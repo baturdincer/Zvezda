@@ -1,0 +1,48 @@
+using System;
+using System.Collections.Generic;
+
+namespace Zvezda.AI
+{
+    // Field names are snake_case on purpose: JsonUtility writes them verbatim and the gateway's
+    // strict model (ai/common/models.py) rejects anything it does not know.
+
+    [Serializable] public class AiResources { public int steel, coal, oil; }
+    [Serializable] public class AiWorkerSummary { public int total, idle, on_steel, on_coal, on_oil, building; }
+    [Serializable] public class AiUnitGroup { public string type; public int count; public string zone; public int avg_hp_pct; }
+    [Serializable] public class AiQueueItem { public string unit_type; public int count; }
+    [Serializable] public class AiOwnBuilding
+    {
+        public string type, zone; public int hp_pct; public bool under_construction;
+        public List<AiQueueItem> queue = new List<AiQueueItem>(); public string researching = "";
+    }
+    [Serializable] public class AiVisibleEnemy { public string kind, type; public int count; public string zone; public int avg_hp_pct; }
+    [Serializable] public class AiVisibleResource { public string type, zone; public int remaining; }
+    [Serializable] public class AiResearch { public string tech; public int progress_pct; }
+    [Serializable] public class AiRecentEvent { public string type, zone; public float seconds_ago; public string detail; }
+
+    /// <summary>
+    /// The ONLY game state that ever leaves Unity for the AI. It is built from the local player's
+    /// own entities plus what FogOfWar says that player can currently see.
+    ///
+    /// Deliberately absent: enemy units/buildings outside vision, exact coordinates, the opponent's
+    /// resources, population, production queues and research, and unexplored map contents.
+    /// </summary>
+    [Serializable]
+    public class AiSafeSnapshot
+    {
+        public string match_id;
+        public int player_index;
+        public float game_time;
+        public AiResources resources = new AiResources();
+        public int population, population_cap;
+        public AiWorkerSummary workers = new AiWorkerSummary();
+        public List<AiUnitGroup> own_units = new List<AiUnitGroup>();
+        public List<AiOwnBuilding> own_buildings = new List<AiOwnBuilding>();
+        public List<AiVisibleEnemy> visible_enemies = new List<AiVisibleEnemy>();
+        public List<AiVisibleResource> visible_resources = new List<AiVisibleResource>();
+        public List<string> researched_tech = new List<string>();
+        public List<AiResearch> researching = new List<AiResearch>();
+        public List<AiRecentEvent> recent_events = new List<AiRecentEvent>();
+        public List<string> explored_zones = new List<string>();
+    }
+}

@@ -1,0 +1,144 @@
+using System.Collections.Generic;
+using Fusion;
+using UnityEngine;
+
+namespace Zvezda
+{
+    /// <summary>
+    /// HOST-ONLY authority for gameplay commands. Every command - whether it came from a mouse click
+    /// or from an approved AI directive - is validated here against the true game state before it
+    /// changes anything: ownership, prerequisites, resources, population, target visibility.
+    /// Returns null on success or a rejection reason.
+    /// </summary>
+    public static class CommandProcessor
+    {
+        public static string Execute(NetworkRunner runner, PlayerAgent player, GameCommand cmd)
+        {
+            if (!World.IsPlaying) return "Match is not running";
+            if (player.Defeated != 0) return "Player is defeated";
+
+            switch (cmd.Kind)
+            {
+                case CommandKind.Move:
+                case CommandKind.AttackMove:
+                {
+                    var units = OwnedUnits(player, cmd.Ids);
+                    if (units.Count == 0) return "No valid units";
+                    Vector3 target = GridMap.Clamp(new Vector3(cmd.X, 0f, cmd.Z));
+                    int columns = Mathf.CeilToInt(Mathf.Sqrt(units.Count + cmd.C));
+                    for (int i = 0; i < units.Count; i++)
+                    {
+                        Vector3 slot = target + FormationOffset(i + cmd.C, Mathf.Max(columns, 1));
+                        if (cmd.Kind == CommandKind.Move) units[i].OrderMove(slot); else units[i].OrderAttackMove(slot);
+                    }
+                    return null;
+                }
+                case CommandKind.Attack:
+                {
+                    var units = OwnedUnits(player, cmd.Ids);
+                    if (units.Count == 0) return "No valid units";
+                    var target = World.Get(cmd.A);
+                    if (target == null || target is ResourceNode) return "Invalid target";
+                    if (target.OwnerIndex == player.PlayerIndex) return "Cannot attack own forces";
+                    // Fog of war is enforced by the authority too: an id alone is not enough to attack.
+                    if (!World.IsVisibleTo(player.PlayerIndex, target.transform.position)) return "Target is not visible";
+                    foreach (var u in units) u.OrderAttack(target.EntityId);
+                    return null;
+                }
+                case CommandKind.Gather:
+                {
+                    var units = OwnedUnits(player, cmd.Ids);
+                    units.RemoveAll(u => !u.Def.IsWorker);
+                    if (units.Count == 0) return "No Trudovik selected";
+                    var node = World.Get(cmd.A) as ResourceNode;
+                    if (node == null) return "Resource deposit not found";
+                    foreach (var u in units) u.OrderGather(node.EntityId);
+                    return null;
+                }
+                case CommandKind.Build:
+                {
+                    var workers = OwnedUnits(player, cmd.Ids);
+                    workers.RemoveAll(u => !u.Def.IsWorker);
+                    if (workers.Count == 0) return "No Trudovik available to build";
+                    var def = GameDatabase.BuildingAt(cmd.A);
+                    string error = GameRules.CheckBuild(player, Budget.From(player), def);
+                    if (error != null) return error;
+                    Vector3 pos = GridMap.ToWorldSnap(new Vector3(cmd.X, 0f, cmd.Z));
+                    if (!GridMap.IsAreaFree(pos, def.size)) return "Location is blocked";
+                    if (!World.IsVisibleTo(player.PlayerIndex, pos)) return "Location is not visible";
+                    player.Spend(def.cost);
+                    var site = WorldSpawner.SpawnBuilding(runner, def, player.PlayerIndex, pos, false);
+                    foreach (var w in workers) w.OrderBuild(site.EntityId);
+                    return null;
+                }
+                case CommandKind.AssistBuild:
+                {
+                    var workers = OwnedUnits(player, cmd.Ids);
+                    workers.RemoveAll(u => !u.Def.IsWorker);
+                    if (workers.Count == 0) return "No Trudovik selected";
+                    var site = World.Get(cmd.A) as BuildingEntity;
+                    if (site == null || site.OwnerIndex != player.PlayerIndex) return "Not your construction site";
+                    if (site.Completed) return "Building is already finished";
+                    foreach (var w in workers) w.OrderBuild(site.EntityId);
+                    return null;
+                }
+                case CommandKind.Train:
+                {
+                    var building = World.Get(cmd.A) as BuildingEntity;
+                    if (building == null || building.OwnerIndex != player.PlayerIndex) return "Not your building";
+                    if (!building.Completed) return "Building is under construction";
+                    var unit = GameDatabase.UnitAt(cmd.B);
+                    if (unit == null || System.Array.IndexOf(building.Def.trains, unit.id) < 0) return "This building cannot train that unit";
+                    int count = cmd.C;
+                    string error = GameRules.CheckTrain(player, Budget.From(player), unit, count);
+                    if (error != null) return error;
+                    if (building.QueueCount + count > GameRules.MaxQueue) return "Production queue is full";
+                    player.Spend(unit.cost.Times(count));
+                    player.Pop += unit.population * count;   // reserve now; MatchState recomputes every tick
+                    for (int i = 0; i < count; i++) building.Enqueue(unit.index);
+                    return null;
+                }
+                case CommandKind.Research:
+                {
+                    var building = World.Get(cmd.A) as BuildingEntity;
+                    if (building == null || building.OwnerIndex != player.PlayerIndex) return "Not your building";
+                    if (!building.Completed) return "Building is under construction";
+                    if (building.ResearchTech >= 0) return "This bureau is already researching";
+                    var tech = GameDatabase.TechAt(cmd.B);
+                    if (tech == null || System.Array.IndexOf(building.Def.researches, tech.id) < 0) return "This building cannot research that";
+                    string error = GameRules.CheckResearch(player, Budget.From(player), tech);
+                    if (error != null) return error;
+                    player.Spend(tech.cost);
+                    building.StartResearch(tech.index);
+                    return null;
+                }
+                case CommandKind.Stop:
+                {
+                    foreach (var u in OwnedUnits(player, cmd.Ids)) u.OrderStop();
+                    return null;
+                }
+            }
+            return "Unknown command";
+        }
+
+        /// <summary>Ownership filter: ids that are not living units of this player are dropped.</summary>
+        static List<UnitEntity> OwnedUnits(PlayerAgent player, int[] ids)
+        {
+            var list = new List<UnitEntity>();
+            if (ids == null) return list;
+            foreach (int id in ids)
+            {
+                var u = World.Get(id) as UnitEntity;
+                if (u != null && u.OwnerIndex == player.PlayerIndex && !list.Contains(u)) list.Add(u);
+            }
+            return list;
+        }
+
+        static Vector3 FormationOffset(int index, int columns)
+        {
+            const float spacing = 1.4f;
+            int row = index / columns, col = index % columns;
+            return new Vector3((col - (columns - 1) * 0.5f) * spacing, 0f, -row * spacing);
+        }
+    }
+}

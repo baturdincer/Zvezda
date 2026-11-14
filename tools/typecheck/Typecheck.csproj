@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Local type-check only: compiles the Unity scripts against Unity reference assemblies and a
+       hand-written Fusion API stub. It is NOT how the game is built; Unity builds the game. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <NoWarn>CS0649;CS0414;CS0169;CS0067;CS1998</NoWarn>
+    <DefineConstants>UNITY_EDITOR;UNITY_STANDALONE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" IncludeAssets="compile" />
+    <Compile Include="FusionStubs.cs" />
+    <Compile Include="../../UnityRTS/Assets/Scripts/**/*.cs" />
+  </ItemGroup>
+</Project>

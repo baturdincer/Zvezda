@@ -1,0 +1,156 @@
+using System.Collections.Generic;
+using System.Text;
+using UnityEngine;
+
+namespace Zvezda.AI
+{
+    /// <summary>
+    /// Security rule 1 - "filter before the model":
+    ///
+    ///     full world state -> FogOfWar.CanSee(localPlayer) -> AiSafeSnapshot -> gateway -> MCP tool -> LLM
+    ///
+    /// Hidden state is removed HERE, in code, before anything is serialised. Nothing downstream is
+    /// asked to "please ignore" hidden values, because it never receives them.
+    /// </summary>
+    public static class AiSnapshotBuilder
+    {
+        static readonly HashSet<string> AllowedEvents = new HashSet<string>
+        {
+            "UNDER_ATTACK", "UNIT_LOST", "BUILDING_LOST", "ENEMY_SPOTTED", "UNIT_TRAINED",
+            "BUILDING_COMPLETED", "RESEARCH_COMPLETED", "RESOURCE_DEPLETED", "COMMAND_REJECTED"
+        };
+
+        public static string MatchId(string sessionName)
+        {
+            var sb = new StringBuilder();
+            foreach (char c in sessionName ?? "")
+                if (char.IsLetterOrDigit(c) && c < 128 || c == '_' || c == '-') sb.Append(c);
+            if (sb.Length == 0) sb.Append("match");
+            return sb.Length > 64 ? sb.ToString(0, 64) : sb.ToString();
+        }
+
+        public static AiSafeSnapshot Build(PlayerAgent me, FogOfWar fog, string sessionName)
+        {
+            var s = new AiSafeSnapshot
+            {
+                match_id = MatchId(sessionName),
+                player_index = me.PlayerIndex,
+                game_time = World.Match != null ? World.Match.GameTime : 0f,
+                population = me.Pop,
+                population_cap = me.PopCap
+            };
+            s.resources.steel = me.Steel; s.resources.coal = me.Coal; s.resources.oil = me.Oil;
+
+            // ---- own units (always known to their owner) ----
+            var ownGroups = new Dictionary<string, Acc>();
+            foreach (var u in World.Units)
+            {
+                if (!u.Alive || u.OwnerIndex != me.PlayerIndex) continue;
+                Add(ownGroups, u.Def.id + "|" + GameDatabase.ZoneAt(u.transform.position).id, u.Hp / u.MaxHp);
+                if (!u.Def.IsWorker) continue;
+                s.workers.total++;
+                var state = u.UnitState;
+                if (state == UnitState.Building) s.workers.building++;
+                else if (u.AssignedResource == (int)ResourceType.Steel) s.workers.on_steel++;
+                else if (u.AssignedResource == (int)ResourceType.Coal) s.workers.on_coal++;
+                else if (u.AssignedResource == (int)ResourceType.Oil) s.workers.on_oil++;
+                else if (state == UnitState.Idle) s.workers.idle++;
+            }
+            foreach (var kv in ownGroups)
+            {
+                var k = kv.Key.Split('|');
+                s.own_units.Add(new AiUnitGroup { type = k[0], zone = k[1], count = kv.Value.count, avg_hp_pct = kv.Value.Pct });
+            }
+
+            // ---- own buildings ----
+            foreach (var b in World.Buildings)
+            {
+                if (!b.Alive || b.OwnerIndex != me.PlayerIndex) continue;
+                var ob = new AiOwnBuilding
+                {
+                    type = b.Def.id, zone = GameDatabase.ZoneAt(b.transform.position).id,
+                    hp_pct = Pct(b.Hp / b.MaxHp), under_construction = !b.Completed
+                };
+                for (int i = 0; i < b.QueueCount; i++)
+                {
+                    string unit = GameDatabase.UnitAt(b.QueueAt(i)).id;
+                    var last = ob.queue.Count > 0 ? ob.queue[ob.queue.Count - 1] : null;
+                    if (last != null && last.unit_type == unit) last.count++;
+                    else ob.queue.Add(new AiQueueItem { unit_type = unit, count = 1 });
+                }
+                if (b.ResearchTech >= 0)
+                {
+                    var tech = GameDatabase.TechAt(b.ResearchTech);
+                    ob.researching = tech.id;
+                    s.researching.Add(new AiResearch { tech = tech.id, progress_pct = Pct(b.ResearchProgress) });
+                }
+                s.own_buildings.Add(ob);
+            }
+
+            // ---- enemies: ONLY those the fog of war says this player can see right now ----
+            var enemyGroups = new Dictionary<string, Acc>();
+            foreach (var u in World.Units)
+            {
+                if (!u.Alive || u.OwnerIndex == me.PlayerIndex || !fog.CanSee(u)) continue;
+                Add(enemyGroups, "unit|" + u.Def.id + "|" + GameDatabase.ZoneAt(u.transform.position).id, u.Hp / u.MaxHp);
+            }
+            foreach (var b in World.Buildings)
+            {
+                if (!b.Alive || b.OwnerIndex == me.PlayerIndex || !fog.CanSee(b)) continue;
+                Add(enemyGroups, "building|" + b.Def.id + "|" + GameDatabase.ZoneAt(b.transform.position).id, b.Hp / b.MaxHp);
+            }
+            foreach (var kv in enemyGroups)
+            {
+                var k = kv.Key.Split('|');
+                s.visible_enemies.Add(new AiVisibleEnemy { kind = k[0], type = k[1], zone = k[2], count = kv.Value.count, avg_hp_pct = kv.Value.Pct });
+            }
+
+            // ---- resource deposits the player has discovered ----
+            var deposits = new Dictionary<string, int>();
+            foreach (var n in World.Nodes)
+            {
+                if (!n.Alive || !fog.CanSee(n)) continue;
+                string key = n.TypeId + "|" + GameDatabase.ZoneAt(n.transform.position).id;
+                deposits.TryGetValue(key, out int sum);
+                deposits[key] = sum + n.Amount;
+            }
+            foreach (var kv in deposits)
+            {
+                var k = kv.Key.Split('|');
+                s.visible_resources.Add(new AiVisibleResource { type = k[0], zone = k[1], remaining = kv.Value });
+            }
+
+            // ---- technology (own) ----
+            foreach (var t in GameDatabase.Techs)
+                if ((me.TechMask & (1 << t.index)) != 0) s.researched_tech.Add(t.id);
+
+            // ---- events this client witnessed ----
+            for (int i = GameEvents.Entries.Count - 1; i >= 0 && s.recent_events.Count < 40; i--)
+            {
+                var e = GameEvents.Entries[i];
+                if (!AllowedEvents.Contains(e.type)) continue;
+                float age = Time.time - e.time;
+                if (age > 300f) break;
+                string detail = e.detail ?? "";
+                s.recent_events.Add(new AiRecentEvent
+                {
+                    type = e.type, zone = GameDatabase.Zone(e.zone) != null ? e.zone : "",
+                    seconds_ago = Mathf.Round(age * 10f) / 10f, detail = detail.Length > 120 ? detail.Substring(0, 120) : detail
+                });
+            }
+
+            foreach (var z in GameDatabase.Map.zones) if (fog.ExploredZones.Contains(z.id)) s.explored_zones.Add(z.id);
+            return s;
+        }
+
+        class Acc { public int count; public float hp; public int Pct => AiSnapshotBuilder.Pct(hp / Mathf.Max(1, count)); }
+
+        static void Add(Dictionary<string, Acc> groups, string key, float hpFraction)
+        {
+            if (!groups.TryGetValue(key, out var acc)) groups[key] = acc = new Acc();
+            acc.count++; acc.hp += hpFraction;
+        }
+
+        static int Pct(float fraction) => Mathf.Clamp(Mathf.RoundToInt(fraction * 100f), 0, 100);
+    }
+}
