@@ -1,0 +1,158 @@
+# Setup
+
+Tested pieces: the Python AI stack (Python 3.10+). Not yet run: the Unity project (see the note in
+the README). Follow the steps in order.
+
+## 0. Requirements
+
+- Unity 6 (6000.x) with Windows Build Support
+- A free Photon account and a **Fusion 2** App Id — https://dashboard.photonengine.com
+- Python 3.10 or newer
+- Node.js (only for MCP Inspector)
+- An API key for a tool-calling LLM (the default provider is Claude)
+
+## 1. AI stack
+
+```bash
+cd ai
+python -m venv .venv
+```
+
+```bash
+source .venv/bin/activate
+```
+
+On Windows PowerShell use `.venv\Scripts\Activate.ps1` instead.
+
+```bash
+pip install -r requirements.txt
+```
+
+```bash
+cp .env.example .env
+```
+
+Edit `ai/.env`:
+
+| Variable | Meaning |
+|---|---|
+| `ZVEZDA_LLM_PROVIDER` | `anthropic`, `openai_compat` or `mock` |
+| `ANTHROPIC_API_KEY` | your key (provider `anthropic`) |
+| `ZVEZDA_LLM_MODEL` | model id; default `claude-opus-5-5`. A smaller model answers faster and costs less — your choice |
+| `ZVEZDA_LLM_EFFORT` | `low` (default) … `max`; higher is slower and more thorough |
+| `ZVEZDA_OPENAI_BASE_URL`, `ZVEZDA_OPENAI_API_KEY` | only for `openai_compat` (for example a local Ollama server) |
+
+`.env` is git-ignored. Never commit keys.
+
+```bash
+python -m rag.build_index
+```
+
+```bash
+python -m pytest -q tests
+```
+
+```bash
+python -m gateway.app
+```
+
+The gateway listens on `http://127.0.0.1:8377`. Check `http://127.0.0.1:8377/health`.
+
+Try the agent without Unity:
+
+```bash
+python ../tools/seed_demo_session.py under_attack_north
+```
+
+```bash
+python -m agent.agent_runner "Enemy tanks are near my base. What should I do?"
+```
+
+`mock` needs no key and no network: it is a rule-based stand-in that lets you run the whole pipeline
+offline. It is useful as a fallback if the LLM API is unreachable during a demo, but it is not an AI.
+
+## 2. Unity project
+
+1. Unity Hub → **Add project from disk** → select `UnityRTS/`. If Hub asks for an editor version,
+   choose your installed Unity 6 version. The first import shows compile errors until step 2 is done;
+   that is expected.
+2. Download the **Fusion 2 SDK** (`.unitypackage`) from the Photon dashboard and import it
+   (`Assets > Import Package > Custom Package`). If Unity asks to enter Safe Mode because of the
+   compile errors, choose *Ignore*, then import.
+3. Open **Tools > Fusion > Fusion Hub** and paste your Fusion App Id.
+4. Run **Zvezda > Setup Project**. It creates the five network prefabs under
+   `Assets/Resources/Net/`, the scene `Assets/Scenes/Main.unity`, the build settings and the player
+   settings (run in background, windowed 1280×720, HTTP to localhost allowed).
+5. Press **Play**. You should see the ZVEZDA lobby.
+
+Notes:
+
+- The project uses the legacy Input Manager and the built-in render pipeline. If you opened it
+  through a template that enabled the new Input System only, set
+  `Project Settings > Player > Active Input Handling` to *Both*.
+- `Assets/Photon/` and the Photon App settings are git-ignored (licence and secret). Every team
+  member imports the SDK locally.
+- After the first successful open, commit the generated `*.meta` files and `ProjectSettings/`.
+
+### If the real Fusion SDK reports a compile error
+
+The scripts were type-checked against a stub of the Fusion API, not the SDK itself. Fusion is
+touched in only a few places, so any signature difference is quick to fix:
+
+| File | Fusion API used |
+|---|---|
+| `Networking/ZvezdaNetwork.cs` | `NetworkRunner.StartGame(StartGameArgs)`, `SceneRef`, `NetworkSceneInfo`, `NetworkSceneManagerDefault`, `Shutdown()` |
+| `Networking/PlayerSpawner.cs` | `SimulationBehaviour`, `IPlayerJoined`, `IPlayerLeft`, `Runner.IsServer` |
+| `Core/WorldSpawner.cs` | `Runner.Spawn(prefab, position, rotation, inputAuthority, onBeforeSpawned)` |
+| `Core/MatchState.cs` | `Runner.Despawn`, `Runner.DeltaTime` |
+| `Core/PlayerAgent.cs` | `[Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]` with a `string` parameter |
+| `Core/Entity.cs` and subclasses | `[Networked]` properties, `Spawned`, `Despawned`, `FixedUpdateNetwork`, `Render` |
+
+## 3. Two players on one PC
+
+1. Start the gateway (`python -m gateway.app`).
+2. **Zvezda > Build Windows Player** → `UnityRTS/Builds/Zvezda/Zvezda.exe`.
+3. Unity Editor: Play → session name `zvezda-demo` → **HOST MATCH** (player 1, Red).
+4. Start `Zvezda.exe` → same session name → **JOIN MATCH** (player 2, Blue).
+5. The match starts when both are in. Each window has its own Gosplan panel (F1) and its own AI
+   session; both may use the same gateway URL.
+
+To test alone, host and press **START ALONE (TEST)**.
+
+## 4. Controls
+
+| Input | Action |
+|---|---|
+| Left click / drag | Select / box-select own units (Shift adds) |
+| Right click | Move; on an enemy: attack; on a deposit (Trudoviks): gather; on your construction site: help build |
+| Ctrl + right click | Attack-move |
+| Q / X / Esc | Select all military units / stop / clear selection |
+| W A S D, arrows, screen edge | Pan camera; mouse wheel zooms; click the minimap to jump |
+| F1 | Show or hide the AI commander |
+| Ctrl + Enter (in the question box) | Ask |
+
+## 5. Evaluation
+
+```bash
+cd evaluation
+```
+
+```bash
+python run_eval.py --provider anthropic
+```
+
+Results are written to `evaluation/results/anthropic/` (`results.csv`, `summary.md`,
+`raw_logs.jsonl`). Running against a real model sends about 16 prompts with several tool-calling
+turns each and is billed by your provider.
+
+## 6. Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| "Network prefabs missing" in the lobby | Run **Zvezda > Setup Project** |
+| Spawn error about an unknown prefab | **Tools > Fusion > Rebuild Prefab Table** |
+| Client cannot join | Same App Id and same session name in both instances; region set to the same value or left empty |
+| "AI gateway unreachable" | Start `python -m gateway.app`; check the URL in the lobby; allow Python through the firewall for localhost |
+| "Insecure connection not allowed" | Run the setup menu again (it sets *Allow downloads over HTTP* to *Always allowed*) |
+| Gateway 422 on ask | The snapshot contained an id the gateway does not know: game data changed without rebuilding; restart the gateway |
+| The second instance freezes when unfocused | *Run In Background* is off; run the setup menu again |

@@ -4,7 +4,7 @@ Use it to try the MCP server in MCP Inspector without running Unity:
 
     cd ai
     python ../tools/seed_demo_session.py under_attack_north
-    ZVEZDA_SESSION=demo mcp dev mcp_server/server.py
+    ZVEZDA_SESSION=demo npx @modelcontextprotocol/inspector python -m mcp_server.server
 """
 import json
 import sys

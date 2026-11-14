@@ -1,0 +1,89 @@
+# MCP tool reference — "Zvezda Strategic Commander"
+
+Server: `ai/mcp_server/server.py` (official MCP Python SDK, stdio transport).
+Nine tools: six read the live match, one computes costs, one is RAG, one records a proposal.
+
+Common rules:
+
+- **No tool takes a player, session or match argument.** The server process is bound to one
+  session through the `ZVEZDA_SESSION` environment variable set by the gateway.
+- Live-state tools read the visibility-filtered snapshot of that session and add
+  `snapshot_age_s` and `stale` (true after 20 s). Without a snapshot they return `{"error": ...}`.
+- Scopes: `read` or `propose`, granted through `ZVEZDA_SCOPES`. A call outside the granted scopes
+  fails and is written to the security log.
+- Every call is logged: tool, scope, arguments, start, end, duration, status, result count, error.
+
+| Tool | Scope | Input | Output (main fields) |
+|---|---|---|---|
+| `get_player_resources` | read | — | `resources{steel,coal,oil}`, `population`, `population_cap`, `workers{total,idle,on_steel,on_coal,on_oil,building}`, `known_deposits[]` |
+| `get_army_status` | read | — | `groups[{type,count,zone,avg_hp_pct}]`, `totals_by_type`, `total_military_units` |
+| `get_base_status` | read | — | `items[{type,zone,hp_pct,under_construction,queue[],researching}]` |
+| `get_visible_enemies` | read | `zone?` (enum of 9 zones) | `groups[{kind,type,count,zone,avg_hp_pct}]`, `total_visible_enemy_units`, `explored_zones` |
+| `get_technology_status` | read | — | `researched[]`, `in_progress[]`, `available[{tech_id,name,cost,prerequisite_tech_met}]`, `has_design_bureau` |
+| `get_recent_events` | read | `seconds` 5–300 (default 60) | `events[{type,zone,seconds_ago,detail}]` |
+| `estimate_plan_cost` | read | `items[1–10]` of `{kind: unit\|building\|technology, id, count 1–50}` | `total`, `available`, `affordable`, `shortage`, `population_needed`, `population_free`, `population_ok` |
+| `search_game_knowledge` | read | `query` (2–200 chars), `top_k` 1–5 (default 3) | `results[{source_id,type,title,score,text}]`, `index_hash` |
+| `submit_action_plan` | propose | `plan` (ActionPlan) | `accepted`, then `status: PENDING_PLAYER_APPROVAL` and `advisory_precheck[]`, or `schema_errors[]` |
+
+## Examples
+
+`estimate_plan_cost`
+
+```json
+// input
+{"items": [{"kind": "unit", "id": "at_rifleman", "count": 8}]}
+// output (stockpile 320 steel / 260 coal, 4 free population)
+{"total": {"steel": 400, "coal": 320, "oil": 0}, "available": {"steel": 320, "coal": 260, "oil": 90},
+ "affordable": false, "shortage": {"steel": 80, "coal": 60},
+ "population_needed": 8, "population_free": 4, "population_ok": false}
+```
+
+`search_game_knowledge`
+
+```json
+// input
+{"query": "counter tanks", "top_k": 2}
+// output
+{"results": [{"source_id": "unit_t34_v1", "type": "unit", "title": "T-34 Diesel Tank", "score": 0.71, "text": "..."},
+             {"source_id": "rule_counters_v1", "type": "rule", "title": "Combat and counter rules", "score": 0.68, "text": "..."}]}
+```
+
+`submit_action_plan` with an invalid plan
+
+```json
+// input
+{"plan": {"summary": "x", "confidence": 2,
+          "actions": [{"action_type": "NUKE", "reason": "r"},
+                      {"action_type": "TRAIN_UNIT", "unit_type": "red_guard", "count": -3, "reason": "r"}]}}
+// output
+{"accepted": false, "schema_errors": [
+   "confidence: 2 is greater than the maximum of 1",
+   "actions/0/action_type: unknown action type 'NUKE'; allowed: [...]",
+   "actions/1/count: -3 is less than the minimum of 1"]}
+```
+
+Invalid input examples that are rejected with a tool error: `get_visible_enemies(zone="moon_base")`,
+`get_recent_events(seconds=99999)`, `search_game_knowledge(query="x")`, `estimate_plan_cost(items=[])`.
+
+## Testing with MCP Inspector
+
+```bash
+cd ai
+python ../tools/seed_demo_session.py under_attack_north    # loads a fixture as session "demo"
+ZVEZDA_SESSION=demo npx @modelcontextprotocol/inspector python -m mcp_server.server
+# Windows PowerShell:  $env:ZVEZDA_SESSION="demo"; npx @modelcontextprotocol/inspector python -m mcp_server.server
+```
+
+List the tools, call each with valid input, then try the invalid inputs above. Take screenshots for
+the report. The same calls are automated in `ai/tests/test_mcp_server.py`.
+
+## Tool log record
+
+```json
+{"tool": "get_visible_enemies", "scope": "read", "arguments": "{\"zone\": \"west_mine\"}",
+ "started_at": 1794671412.31, "ended_at": 1794671412.32, "duration_ms": 8.5,
+ "status": "OK", "result_count": 2, "error": ""}
+```
+
+API keys, bearer tokens and hidden enemy data are never written to the log: the server never
+receives the first two, and the third never leaves Unity.

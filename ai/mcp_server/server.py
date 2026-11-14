@@ -1,7 +1,7 @@
 """Zvezda RTS - custom MCP server for the Gosplan AI Strategic Commander.
 
     cd ai && python -m mcp_server.server            # stdio transport (used by the agent)
-    cd ai && ZVEZDA_SESSION=demo mcp dev mcp_server/server.py   # MCP Inspector
+    cd ai && ZVEZDA_SESSION=demo npx @modelcontextprotocol/inspector python -m mcp_server.server   # MCP Inspector
 
 Security model
 --------------
