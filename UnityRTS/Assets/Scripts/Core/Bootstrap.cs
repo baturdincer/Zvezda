@@ -62,7 +62,7 @@ namespace Zvezda
             ground.name = "Ground";
             ground.transform.SetParent(parent, false);
             ground.transform.localScale = new Vector3(size / 10f, 1f, size / 10f);
-            ground.GetComponent<Renderer>().material.color = new Color(0.30f, 0.31f, 0.27f);
+            Visuals.Paint(ground.GetComponent<Renderer>(), new Color(0.30f, 0.31f, 0.27f));
 
             // Two railway lines crossing at the Central Rail Junction, and a concrete apron per zone.
             Color rail = new Color(0.16f, 0.15f, 0.14f);

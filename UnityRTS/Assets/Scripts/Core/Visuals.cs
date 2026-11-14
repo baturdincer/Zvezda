@@ -15,6 +15,21 @@ namespace Zvezda
         public static Color TeamColor(int owner) => owner >= 0 && owner < Teams.Length ? Teams[owner] : Color.gray;
         public static string TeamName(int owner) => owner == 0 ? "Red Collective" : owner == 1 ? "Blue Collective" : "Neutral";
 
+        static Shader litShader;
+
+        /// <summary>
+        /// Gives a renderer a flat colour using the project's own shader (Resources/Shaders/ZvezdaLit),
+        /// which is always present in a build - unlike the Standard shader of the default material.
+        /// </summary>
+        public static void Paint(Renderer renderer, Color color)
+        {
+            if (litShader == null) litShader = Resources.Load<Shader>("Shaders/ZvezdaLit");
+            if (litShader == null) litShader = Shader.Find("Sprites/Default");
+            var material = new Material(litShader);
+            material.color = color;
+            renderer.material = material;
+        }
+
         public static GameObject Part(Transform parent, PrimitiveType type, Vector3 localPos, Vector3 scale, Color color,
             Vector3? euler = null)
         {
@@ -25,7 +40,7 @@ namespace Zvezda
             go.transform.localPosition = localPos;
             go.transform.localScale = scale;
             if (euler.HasValue) go.transform.localEulerAngles = euler.Value;
-            go.GetComponent<Renderer>().material.color = color;
+            Paint(go.GetComponent<Renderer>(), color);
             return go;
         }
 

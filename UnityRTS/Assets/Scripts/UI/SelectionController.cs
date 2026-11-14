@@ -31,6 +31,7 @@ namespace Zvezda
                 ghost = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 Destroy(ghost.GetComponent<Collider>());
                 ghostRenderer = ghost.GetComponent<Renderer>();
+                Visuals.Paint(ghostRenderer, Color.green);
             }
             ghost.transform.localScale = new Vector3(def.size, 1.5f, def.size);
             ghost.SetActive(true);
