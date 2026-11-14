@@ -1,0 +1,68 @@
+{
+  "match_id": "eval-match-01",
+  "player_index": 0,
+  "game_time": 95.0,
+  "resources": {
+    "steel": 180,
+    "coal": 110,
+    "oil": 50
+  },
+  "population": 6,
+  "population_cap": 10,
+  "workers": {
+    "total": 6,
+    "idle": 2,
+    "on_steel": 2,
+    "on_coal": 2,
+    "on_oil": 0,
+    "building": 0
+  },
+  "own_units": [
+    {
+      "type": "trudovik",
+      "count": 6,
+      "zone": "southwest_complex",
+      "avg_hp_pct": 100
+    }
+  ],
+  "own_buildings": [
+    {
+      "type": "assembly",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [
+        {
+          "unit_type": "trudovik",
+          "count": 1
+        }
+      ],
+      "researching": ""
+    }
+  ],
+  "visible_enemies": [],
+  "visible_resources": [
+    {
+      "type": "steel",
+      "zone": "southwest_complex",
+      "remaining": 2100
+    },
+    {
+      "type": "coal",
+      "zone": "southwest_complex",
+      "remaining": 2050
+    },
+    {
+      "type": "oil",
+      "zone": "south_rail",
+      "remaining": 700
+    }
+  ],
+  "researched_tech": [],
+  "researching": [],
+  "recent_events": [],
+  "explored_zones": [
+    "southwest_complex",
+    "south_rail"
+  ]
+}

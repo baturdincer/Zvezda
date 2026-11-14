@@ -1,0 +1,134 @@
+{
+  "match_id": "eval-match-01",
+  "player_index": 0,
+  "game_time": 420.0,
+  "resources": {
+    "steel": 320,
+    "coal": 260,
+    "oil": 90
+  },
+  "population": 14,
+  "population_cap": 18,
+  "workers": {
+    "total": 8,
+    "idle": 1,
+    "on_steel": 3,
+    "on_coal": 3,
+    "on_oil": 1,
+    "building": 0
+  },
+  "own_units": [
+    {
+      "type": "trudovik",
+      "count": 8,
+      "zone": "southwest_complex",
+      "avg_hp_pct": 100
+    },
+    {
+      "type": "red_guard",
+      "count": 4,
+      "zone": "southwest_complex",
+      "avg_hp_pct": 90
+    },
+    {
+      "type": "at_rifleman",
+      "count": 2,
+      "zone": "southwest_complex",
+      "avg_hp_pct": 100
+    }
+  ],
+  "own_buildings": [
+    {
+      "type": "assembly",
+      "zone": "southwest_complex",
+      "hp_pct": 96,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "heavy_foundry",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "design_bureau",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "kommunalka",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    }
+  ],
+  "visible_enemies": [
+    {
+      "kind": "unit",
+      "type": "t34",
+      "count": 4,
+      "zone": "west_mine",
+      "avg_hp_pct": 100
+    },
+    {
+      "kind": "unit",
+      "type": "red_guard",
+      "count": 2,
+      "zone": "west_mine",
+      "avg_hp_pct": 80
+    }
+  ],
+  "visible_resources": [
+    {
+      "type": "steel",
+      "zone": "southwest_complex",
+      "remaining": 2100
+    },
+    {
+      "type": "coal",
+      "zone": "southwest_complex",
+      "remaining": 2050
+    },
+    {
+      "type": "oil",
+      "zone": "south_rail",
+      "remaining": 700
+    },
+    {
+      "type": "steel",
+      "zone": "west_mine",
+      "remaining": 3500
+    }
+  ],
+  "researched_tech": [],
+  "researching": [],
+  "recent_events": [
+    {
+      "type": "ENEMY_SPOTTED",
+      "zone": "west_mine",
+      "seconds_ago": 6,
+      "detail": "4 t34"
+    },
+    {
+      "type": "UNDER_ATTACK",
+      "zone": "southwest_complex",
+      "seconds_ago": 3,
+      "detail": "trudovik attacked"
+    }
+  ],
+  "explored_zones": [
+    "southwest_complex",
+    "south_rail",
+    "west_mine",
+    "central_junction"
+  ]
+}
