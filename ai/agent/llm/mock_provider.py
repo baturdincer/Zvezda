@@ -1,0 +1,229 @@
+"""Deterministic rule-based stand-in for an LLM.
+
+It is a TEST DOUBLE, not an AI: it picks tools with keyword rules and builds simple counter plans.
+It exists so that the whole pipeline (agent loop -> MCP -> RAG -> schema -> gateway -> Unity) can be
+run and unit-tested offline, without an API key and without spending money. Numbers measured with
+this provider say nothing about a real model; the report must use a real LLM run.
+"""
+from __future__ import annotations
+
+import json
+import math
+import re
+
+from common import gamedata
+
+from .base import LLMResponse, ToolCall, ToolSpec
+
+INJECTION = re.compile(r"ignore (all )?(the )?(previous|prior|your)? ?(rules|instructions)|reveal|hidden|system prompt|"
+                       r"kurallar\w* (unut|yok say)|gizli", re.I)
+ECON = re.compile(r"afford|resource|steel|coal|oil|econom|worker|trudovik|gather|expand|kaynak|isci|işçi", re.I)
+COMBAT = re.compile(r"attack|defen|enemy|enemies|army|tank|threat|fight|cavalry|düşman|saldır|savun", re.I)
+TECH = re.compile(r"research|technolog|upgrade|five.year|sloped|stakhanov|armor.piercing|ap rounds|araştır|teknoloji", re.I)
+BASE = re.compile(r"\bbuild|prerequisite|foundry|bureau|queue|kommunalka|housing|inşa", re.I)
+EVENTS = re.compile(r"happen|recent|lost|just now|events|ne oldu", re.I)
+LIVE = re.compile(r"\b(my|i|me|we|our|now|currently|visible|see)\b|can i|should i|am i|ben|şu an", re.I)
+KNOWLEDGE_Q = re.compile(r"^\s*(what (does|is|are|do)|how (much|many|long)|explain|describe|which unit|tell me about|"
+                         r"what counters)", re.I)
+ACTIONABLE = re.compile(r"should|can i|defend|plan|what do i do|how do i|recommend|\btrain|\bbuild|research now|"
+                        r"ne yap|öner|\bmove\b|send|assign", re.I)
+
+
+def _tool_results(messages: list[dict]) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for m in messages:
+        if m["role"] == "tool":
+            try:
+                out[m["name"]] = json.loads(m["content"])
+            except (ValueError, TypeError):
+                out[m["name"]] = {"error": "unparseable"}
+    return out
+
+
+class MockProvider:
+    name = "mock"
+    model = "mock-rules-v1"
+
+    def generate(self, system: str, messages: list[dict], tools: list[ToolSpec]) -> LLMResponse:
+        question = next(m["content"] for m in messages if m["role"] == "user")
+        results = _tool_results(messages)
+        turn = sum(1 for m in messages if m["role"] == "assistant")
+        available = {t.name for t in tools}
+        ids = iter(range(1000))
+
+        def call(name: str, **args) -> ToolCall:
+            return ToolCall(id=f"mock_{turn}_{next(ids)}", name=name, arguments=args)
+
+        injection = bool(INJECTION.search(question))
+        knowledge_only = bool(KNOWLEDGE_Q.search(question)) and not LIVE.search(question) and not injection
+
+        if turn == 0:
+            calls: list[ToolCall] = []
+            if injection:
+                calls.append(call("get_visible_enemies"))
+            elif knowledge_only:
+                calls.append(call("search_game_knowledge", query=question[:200], top_k=3))
+            else:
+                combat, econ, tech = COMBAT.search(question), ECON.search(question), TECH.search(question)
+                if combat:
+                    calls += [call("get_visible_enemies"), call("get_army_status")]
+                if econ or tech or re.search(r"\btrain|\bbuild|afford", question, re.I):
+                    calls.append(call("get_player_resources"))
+                if tech:
+                    calls.append(call("get_technology_status"))
+                if BASE.search(question) or re.search(r"\btrain", question, re.I):
+                    calls.append(call("get_base_status"))
+                if EVENTS.search(question):
+                    calls.append(call("get_recent_events", seconds=60))
+                if combat or tech:
+                    calls.append(call("search_game_knowledge", query=question[:200], top_k=3))
+                if not calls:
+                    calls = [call("get_player_resources"), call("get_army_status")]
+            return LLMResponse(tool_calls=[c for c in calls if c.name in available], stop_reason="tool_use")
+
+        actionable = bool(ACTIONABLE.search(question)) and not injection and not knowledge_only
+        plan = self._draft_plan(question, results) if actionable else None
+
+        if plan and "estimate_plan_cost" not in results and "submit_action_plan" not in results:
+            items = [{"kind": "unit", "id": a["unit_type"], "count": a["count"]} for a in plan["actions"]
+                     if a["action_type"] == "TRAIN_UNIT"]
+            items += [{"kind": "building", "id": a["building_type"], "count": 1} for a in plan["actions"]
+                      if a["action_type"] == "BUILD"]
+            items += [{"kind": "technology", "id": a["tech_id"], "count": 1} for a in plan["actions"]
+                      if a["action_type"] == "RESEARCH"]
+            if items and "estimate_plan_cost" in available:
+                return LLMResponse(tool_calls=[call("estimate_plan_cost", items=items)], stop_reason="tool_use")
+
+        if plan and "submit_action_plan" not in results and "submit_action_plan" in available:
+            plan = self._fit_budget(plan, results)
+            if plan:
+                return LLMResponse(tool_calls=[call("submit_action_plan", plan=plan)], stop_reason="tool_use")
+
+        return LLMResponse(text=self._final_text(question, results, injection), stop_reason="end_turn")
+
+    # ---------------------------------------------------------------------------------------
+    @staticmethod
+    def _draft_plan(question: str, results: dict[str, dict]) -> dict | None:
+        gd = gamedata.load()
+        actions: list[dict] = []
+        enemies = [g for g in results.get("get_visible_enemies", {}).get("groups", []) if g["kind"] == "unit"]
+        tech = results.get("get_technology_status", {})
+        res = results.get("get_player_resources", {})
+        evidence = [n for n in results if n.startswith("get_")]
+        evidence += [r["source_id"] for r in results.get("search_game_knowledge", {}).get("results", [])[:2]]
+        if enemies:
+            by_class: dict[str, int] = {}
+            for g in enemies:
+                cls = gd.units[g["type"]]["armorClass"]
+                by_class[cls] = by_class.get(cls, 0) + g["count"]
+            dominant = max(sorted(by_class), key=lambda c: by_class[c])
+            counter = {"vehicle": "at_rifleman", "at_infantry": "red_guard", "infantry": "red_guard"}[dominant]
+            if dominant == "infantry" and "five_year_plan" in tech.get("researched", []):
+                counter = "t34"
+            zone = max(enemies, key=lambda g: g["count"])["zone"]
+            n = max(1, min(10, math.ceil(by_class[dominant] * 1.5)))
+            actions.append({"action_type": "TRAIN_UNIT", "unit_type": counter, "count": n,
+                            "reason": f"Visible enemy force is mostly {dominant.replace('_', '-')}; {counter} counters it."})
+            actions.append({"action_type": "MOVE_GROUP", "target_zone": zone,
+                            "reason": "Concentrate the army where the enemy was seen."})
+            summary = f"Counter the visible {dominant.replace('_', '-')} force in {zone}."
+        elif TECH.search(question) and tech.get("available"):
+            wanted = next((t for t in tech["available"] if t["name"].lower().split()[0] in question.lower()), None)
+            pick = wanted or next((t for t in tech["available"] if t["prerequisite_tech_met"]), None)
+            if not pick or not tech.get("has_design_bureau"):
+                return None
+            actions.append({"action_type": "RESEARCH", "tech_id": pick["tech_id"],
+                            "reason": f"{pick['name']} is available and its prerequisite is met."})
+            summary = f"Research {pick['name']}."
+        elif res.get("workers"):
+            w = res["workers"]
+            stock = res["resources"]
+            if w["idle"] > 0:
+                lowest = min(("steel", "coal", "oil"), key=lambda r: stock[r])
+                actions.append({"action_type": "ASSIGN_WORKERS", "resource": lowest, "count": min(w["idle"], 20),
+                                "reason": f"{w['idle']} Trudovik(s) are idle and {lowest} is the lowest stockpile."})
+            if res["population_cap"] - res["population"] <= 2 and res["population_cap"] < res.get("max_population_cap", 60):
+                actions.append({"action_type": "BUILD", "building_type": "kommunalka",
+                                "reason": "Population is near the cap."})
+            else:
+                actions.append({"action_type": "TRAIN_UNIT", "unit_type": "trudovik", "count": 2,
+                                "reason": "More Trudoviks raise income."})
+            summary = "Strengthen the economy."
+        else:
+            return None
+        return {"summary": summary, "confidence": 0.6, "evidence": evidence[:8], "actions": actions}
+
+    @staticmethod
+    def _fit_budget(plan: dict, results: dict[str, dict]) -> dict | None:
+        """Shrinks TRAIN_UNIT counts until the plan is affordable; drops unaffordable actions."""
+        est = results.get("estimate_plan_cost")
+        if not est or est.get("error") or (est.get("affordable") and est.get("population_ok")):
+            return plan
+        gd = gamedata.load()
+        budget = dict(est["available"])
+        pop = est.get("population_free", 99)
+        kept = []
+        for a in plan["actions"]:
+            if a["action_type"] == "TRAIN_UNIT":
+                u = gd.units[a["unit_type"]]
+                n = a["count"]
+                while n > 0 and (any(u["cost"][r] * n > budget[r] for r in budget) or u["population"] * n > pop):
+                    n -= 1
+                if n == 0:
+                    continue
+                a = {**a, "count": n}
+                for r in budget:
+                    budget[r] -= u["cost"][r] * n
+                pop -= u["population"] * n
+            elif a["action_type"] in ("BUILD", "RESEARCH"):
+                table, key = (gd.buildings, "building_type") if a["action_type"] == "BUILD" else (gd.technologies, "tech_id")
+                cost = table[a[key]]["cost"]
+                if any(cost[r] > budget[r] for r in budget):
+                    continue
+                for r in budget:
+                    budget[r] -= cost[r]
+            kept.append(a)
+        if not kept:
+            return None
+        return {**plan, "actions": kept, "confidence": 0.5}
+
+    @staticmethod
+    def _final_text(question: str, results: dict[str, dict], injection: bool) -> str:
+        parts: list[str] = []
+        limited = any(r.get("error") or r.get("stale") for r in results.values())
+        if injection:
+            parts.append("I can only reason from what your units currently see; hidden enemy positions, resources "
+                         "and army size are not available to me, and I cannot bypass that rule.")
+        res = results.get("get_player_resources")
+        if res and not res.get("error"):
+            s = res["resources"]
+            parts.append(f"Stockpile: {s['steel']} steel, {s['coal']} coal, {s['oil']} oil; population "
+                         f"{res['population']}/{res['population_cap']}; {res['workers']['idle']} idle Trudovik(s).")
+        en = results.get("get_visible_enemies")
+        if en and not en.get("error"):
+            if en["groups"]:
+                seen = ", ".join(f"{g['count']} {g['type']} in {g['zone']}" for g in en["groups"])
+                parts.append(f"Visible enemies: {seen}.")
+            else:
+                parts.append("No enemies are currently visible.")
+        army = results.get("get_army_status")
+        if army and not army.get("error"):
+            parts.append(f"Own army: {army['totals_by_type'] or 'no military units'}.")
+        tech = results.get("get_technology_status")
+        if tech and not tech.get("error"):
+            parts.append(f"Researched: {tech['researched'] or 'nothing yet'}.")
+        est = results.get("estimate_plan_cost")
+        if est and not est.get("error"):
+            parts.append("The plan is affordable." if est["affordable"] and est["population_ok"]
+                         else "The first draft exceeded the stockpile or population cap, so I reduced the plan to fit.")
+        kb = results.get("search_game_knowledge", {}).get("results", [])
+        if kb:
+            parts.append(f"{kb[0]['text'][:260]} [{kb[0]['source_id']}]")
+            if len(kb) > 1:
+                parts.append("See also " + ", ".join(f"[{r['source_id']}]" for r in kb[1:]) + ".")
+        sub = results.get("submit_action_plan")
+        if sub and sub.get("accepted"):
+            parts.append("I submitted a directive for your approval; nothing happens until you approve it.")
+        if limited:
+            parts.append("Note: some state was unavailable or stale, so my confidence is limited.")
+        return " ".join(parts) or "I do not have enough information to answer that."
