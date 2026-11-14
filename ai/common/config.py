@@ -1,0 +1,26 @@
+"""Central configuration for the Zvezda AI stack. Everything is overridable via environment."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+AI_DIR = Path(__file__).resolve().parent.parent
+REPO_DIR = AI_DIR.parent
+GAME_DATA_DIR = Path(os.environ.get("ZVEZDA_GAME_DATA", REPO_DIR / "UnityRTS" / "Assets" / "Resources" / "GameData"))
+KNOWLEDGE_DIR = AI_DIR / "rag" / "knowledge"
+INDEX_PATH = Path(os.environ.get("ZVEZDA_INDEX", AI_DIR / "rag" / "index" / "index.json"))
+SCHEMA_PATH = AI_DIR / "agent" / "schemas" / "action_plan.schema.json"
+
+
+def db_path() -> Path:
+    return Path(os.environ.get("ZVEZDA_DB", AI_DIR / "data" / "zvezda.sqlite3"))
+
+
+# Agent limits (PDF 7.3: "Use a maximum tool-call/agent-step limit to prevent loops").
+MAX_AGENT_STEPS = int(os.environ.get("ZVEZDA_MAX_AGENT_STEPS", "8"))
+MAX_TOOL_CALLS = int(os.environ.get("ZVEZDA_MAX_TOOL_CALLS", "14"))
+REQUEST_TIMEOUT_S = float(os.environ.get("ZVEZDA_REQUEST_TIMEOUT_S", "90"))
+TOOL_TIMEOUT_S = float(os.environ.get("ZVEZDA_TOOL_TIMEOUT_S", "10"))
+# A snapshot older than this is reported to the model as stale.
+STALE_AFTER_S = float(os.environ.get("ZVEZDA_STALE_AFTER_S", "20"))
+MAX_QUESTION_CHARS = 600

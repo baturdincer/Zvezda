@@ -1,0 +1,145 @@
+"""Typed model of the visibility-filtered snapshot Unity sends to the AI gateway.
+
+Security notes
+--------------
+* `extra="forbid"` everywhere: a buggy or tampered client cannot smuggle additional fields such
+  as hidden enemy positions into the store - the request is rejected with HTTP 422 instead.
+* Every identifier is checked against the game-data whitelist.
+* There is deliberately NO field for the opponent's resources, technology, population or for
+  entities outside the player's current vision. Hidden state has no place to live in this model.
+"""
+from __future__ import annotations
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from . import gamedata
+
+
+class _Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Resources(_Strict):
+    steel: int = Field(ge=0, le=1_000_000)
+    coal: int = Field(ge=0, le=1_000_000)
+    oil: int = Field(ge=0, le=1_000_000)
+
+
+class WorkerSummary(_Strict):
+    total: int = Field(ge=0, le=200)
+    idle: int = Field(ge=0, le=200)
+    on_steel: int = Field(ge=0, le=200)
+    on_coal: int = Field(ge=0, le=200)
+    on_oil: int = Field(ge=0, le=200)
+    building: int = Field(ge=0, le=200)
+
+
+class UnitGroup(_Strict):
+    type: str
+    count: int = Field(ge=1, le=500)
+    zone: str
+    avg_hp_pct: int = Field(ge=0, le=100)
+
+
+class QueueItem(_Strict):
+    unit_type: str
+    count: int = Field(ge=1, le=100)
+
+
+class OwnBuilding(_Strict):
+    type: str
+    zone: str
+    hp_pct: int = Field(ge=0, le=100)
+    under_construction: bool = False
+    queue: list[QueueItem] = Field(default_factory=list, max_length=16)
+    researching: str = ""
+
+
+class VisibleEnemy(_Strict):
+    kind: Literal["unit", "building"]
+    type: str
+    count: int = Field(ge=1, le=500)
+    zone: str
+    avg_hp_pct: int = Field(ge=0, le=100)
+
+
+class VisibleResource(_Strict):
+    type: Literal["steel", "coal", "oil"]
+    zone: str
+    remaining: int = Field(ge=0)
+
+
+class ResearchInProgress(_Strict):
+    tech: str
+    progress_pct: int = Field(ge=0, le=100)
+
+
+class RecentEvent(_Strict):
+    type: Literal[
+        "UNDER_ATTACK", "UNIT_LOST", "BUILDING_LOST", "ENEMY_SPOTTED", "UNIT_TRAINED",
+        "BUILDING_COMPLETED", "RESEARCH_COMPLETED", "RESOURCE_DEPLETED", "COMMAND_REJECTED",
+    ]
+    zone: str = ""
+    seconds_ago: float = Field(ge=0, le=36_000)
+    detail: str = Field(default="", max_length=120)
+
+
+class AiSafeSnapshot(_Strict):
+    match_id: str = Field(min_length=1, max_length=64)
+    player_index: int = Field(ge=0, le=7)
+    game_time: float = Field(ge=0)
+    resources: Resources
+    population: int = Field(ge=0, le=500)
+    population_cap: int = Field(ge=0, le=500)
+    workers: WorkerSummary
+    own_units: list[UnitGroup] = Field(default_factory=list, max_length=200)
+    own_buildings: list[OwnBuilding] = Field(default_factory=list, max_length=100)
+    visible_enemies: list[VisibleEnemy] = Field(default_factory=list, max_length=200)
+    visible_resources: list[VisibleResource] = Field(default_factory=list, max_length=100)
+    researched_tech: list[str] = Field(default_factory=list, max_length=32)
+    researching: list[ResearchInProgress] = Field(default_factory=list, max_length=8)
+    recent_events: list[RecentEvent] = Field(default_factory=list, max_length=60)
+    explored_zones: list[str] = Field(default_factory=list, max_length=32)
+
+    @model_validator(mode="after")
+    def _whitelist_ids(self) -> "AiSafeSnapshot":
+        gd = gamedata.load()
+        zones = set(gd.zone_ids)
+
+        def zone_ok(z: str, allow_empty: bool = False) -> None:
+            if not (z in zones or (allow_empty and z == "")):
+                raise ValueError(f"unknown zone '{z}'")
+
+        for g in self.own_units:
+            if g.type not in gd.units:
+                raise ValueError(f"unknown unit type '{g.type}'")
+            zone_ok(g.zone)
+        for b in self.own_buildings:
+            if b.type not in gd.buildings:
+                raise ValueError(f"unknown building type '{b.type}'")
+            zone_ok(b.zone)
+            for q in b.queue:
+                if q.unit_type not in gd.units:
+                    raise ValueError(f"unknown unit type '{q.unit_type}'")
+            if b.researching and b.researching not in gd.technologies:
+                raise ValueError(f"unknown technology '{b.researching}'")
+        for e in self.visible_enemies:
+            table = gd.units if e.kind == "unit" else gd.buildings
+            if e.type not in table:
+                raise ValueError(f"unknown enemy type '{e.type}'")
+            zone_ok(e.zone)
+        for r in self.visible_resources:
+            zone_ok(r.zone)
+        for t in self.researched_tech:
+            if t not in gd.technologies:
+                raise ValueError(f"unknown technology '{t}'")
+        for t in self.researching:
+            if t.tech not in gd.technologies:
+                raise ValueError(f"unknown technology '{t.tech}'")
+        for ev in self.recent_events:
+            zone_ok(ev.zone, allow_empty=True)
+        for z in self.explored_zones:
+            zone_ok(z)
+        return self
