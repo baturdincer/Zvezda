@@ -23,11 +23,23 @@ namespace Zvezda
         /// </summary>
         public static void Paint(Renderer renderer, Color color)
         {
+            renderer.sharedMaterial = SharedMaterial(color);
+        }
+
+        static readonly System.Collections.Generic.Dictionary<Color32, Material> materials =
+            new System.Collections.Generic.Dictionary<Color32, Material>();
+
+        /// <summary>One material per distinct colour, shared by every object that uses it.</summary>
+        public static Material SharedMaterial(Color color)
+        {
+            Color32 key = color;
+            if (materials.TryGetValue(key, out var existing) && existing != null) return existing;
             if (litShader == null) litShader = Resources.Load<Shader>("Shaders/ZvezdaLit");
             if (litShader == null) litShader = Shader.Find("Sprites/Default");
             var material = new Material(litShader);
             material.color = color;
-            renderer.material = material;
+            materials[key] = material;
+            return material;
         }
 
         public static GameObject Part(Transform parent, PrimitiveType type, Vector3 localPos, Vector3 scale, Color color,
@@ -54,7 +66,8 @@ namespace Zvezda
 
         public static void BuildUnit(Transform root, UnitDef def, Color team)
         {
-            switch (def.id)
+            if (ModelLibrary.Spawn(root, def.id, team) != null) return;
+            switch (def.id)      // fallback when Resources/Models is missing: plain primitives
             {
                 case "trudovik":
                     Part(root, PrimitiveType.Capsule, new Vector3(0, 0.55f, 0), new Vector3(0.5f, 0.55f, 0.5f), Concrete);
@@ -91,6 +104,7 @@ namespace Zvezda
 
         public static void BuildBuilding(Transform root, BuildingDef def, Color team)
         {
+            if (ModelLibrary.Spawn(root, def.id, team) != null) return;
             float s = def.size - 0.6f;
             switch (def.id)
             {
@@ -120,6 +134,7 @@ namespace Zvezda
 
         public static void BuildResourceNode(Transform root, ResourceType type)
         {
+            if (ModelLibrary.Spawn(root, "deposit_" + GameDatabase.ResourceIds[(int)type], Color.white) != null) return;
             switch (type)
             {
                 case ResourceType.Steel:

@@ -57,6 +57,25 @@ namespace Zvezda
         static void BuildTerrain(Transform parent)
         {
             float size = GameDatabase.Map.mapSize;
+            if (ModelLibrary.Spawn(parent, "ground", Color.white) != null)
+            {
+                // Generated terrain: one vertex-coloured ground mesh and two railway lines that cross
+                // at the Central Rail Junction.
+                const float segment = 8f;
+                int count = Mathf.RoundToInt(size / segment);
+                for (int i = 0; i < count; i++)
+                {
+                    float offset = -size / 2f + segment / 2f + i * segment;
+                    var northSouth = ModelLibrary.Spawn(parent, "rail", Color.white);
+                    if (northSouth == null) break;
+                    northSouth.transform.localPosition = new Vector3(0f, 0.005f, offset);
+                    var eastWest = ModelLibrary.Spawn(parent, "rail", Color.white);
+                    eastWest.transform.localPosition = new Vector3(offset, 0.01f, 0f);
+                    eastWest.transform.localRotation = Quaternion.Euler(0f, 90f, 0f);
+                }
+                return;
+            }
+            // Fallback without generated models: a flat plane with zone tiles.
             var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
             Object.Destroy(ground.GetComponent<Collider>());
             ground.name = "Ground";

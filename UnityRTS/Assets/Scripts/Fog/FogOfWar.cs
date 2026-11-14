@@ -39,7 +39,7 @@ namespace Zvezda
             Destroy(quad.GetComponent<Collider>());
             quad.name = "FogOverlay";
             quad.transform.SetParent(transform, false);
-            quad.transform.position = new Vector3(0f, 0.06f, 0f);
+            quad.transform.position = new Vector3(0f, 0.22f, 0f);   // above the rail bed, below everything that matters
             quad.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
             quad.transform.localScale = new Vector3(size, size, 1f);
             var mat = new Material(Shader.Find("Sprites/Default")) { mainTexture = Texture };

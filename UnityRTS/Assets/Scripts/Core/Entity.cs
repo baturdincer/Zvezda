@@ -18,6 +18,8 @@ namespace Zvezda
         [Networked] public Vector3 NetPos { get; set; }
 
         public bool IsSpawned { get; private set; }
+        /// <summary>Height of the model above the ground; used to place the health bar.</summary>
+        public float VisualHeight { get; private set; } = 1f;
         public bool Alive => IsSpawned && !dying && Hp > 0f;
         public bool VisibleToLocal { get; private set; } = true;
         public bool IsMine => PlayerAgent.Local != null && OwnerIndex == PlayerAgent.Local.PlayerIndex;
@@ -45,6 +47,7 @@ namespace Zvezda
             visualRoot.transform.SetParent(transform, false);
             BuildVisual();
             renderers = visualRoot.GetComponentsInChildren<Renderer>();
+            foreach (var r in renderers) VisualHeight = Mathf.Max(VisualHeight, r.bounds.max.y - transform.position.y);
             selectionRing = Visuals.Ring(transform, Radius + 0.25f);
             selectionRing.SetActive(false);
             OnSpawned();

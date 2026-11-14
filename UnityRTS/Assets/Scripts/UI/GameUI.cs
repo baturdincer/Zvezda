@@ -118,7 +118,7 @@ namespace Zvezda
                 bool damaged = e.Hp < e.MaxHp - 0.5f;
                 bool busy = b != null && (!b.Completed || b.QueueCount > 0 || b.ResearchTech >= 0);
                 if (!damaged && !busy) continue;
-                Vector3 sp = cam.WorldToScreenPoint(e.transform.position + Vector3.up * (b != null ? 4.6f : 2.0f));
+                Vector3 sp = cam.WorldToScreenPoint(e.transform.position + Vector3.up * (e.VisualHeight + 0.35f));
                 if (sp.z <= 0f) continue;
                 float w = b != null ? 60f : 30f;
                 var bar = new Rect(sp.x - w / 2, Screen.height - sp.y, w, 4);

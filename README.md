@@ -37,7 +37,7 @@ GameActionValidator (live state) ─▶ PlayerAgent.RPC_Command ─▶ host Comm
 | `ai/tests/` | 58 automated tests (tools, agent safety, prompt injection, isolation) |
 | `evaluation/` | Labelled prompt set, fixtures, harness, results, security tests |
 | `docs/` | Design brief, architecture, setup, MCP tool reference, demo script, report outline |
-| `tools/` | Demo-session seeding script, local C# type-check project |
+| `tools/` | Model generator (`modelgen`), demo-session seeding script, local C# type-check project |
 
 ## Quick start
 
