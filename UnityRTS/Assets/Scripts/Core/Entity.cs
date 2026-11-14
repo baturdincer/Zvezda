@@ -11,6 +11,11 @@ namespace Zvezda
         [Networked] public int TypeIndex { get; set; }
         [Networked] public float Hp { get; set; }
         [Networked] public float MaxHp { get; set; }
+        /// <summary>
+        /// Replicated position. The prefabs carry no NetworkTransform, so this property is how every
+        /// peer learns where an entity is (units update it each tick; buildings and deposits set it once).
+        /// </summary>
+        [Networked] public Vector3 NetPos { get; set; }
 
         public bool IsSpawned { get; private set; }
         public bool Alive => IsSpawned && !dying && Hp > 0f;
@@ -33,6 +38,7 @@ namespace Zvezda
         {
             GameDatabase.EnsureLoaded();
             IsSpawned = true;
+            transform.position = NetPos;
             registeredId = EntityId;
             World.Register(this);
             visualRoot = new GameObject("Visual");

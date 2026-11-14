@@ -29,9 +29,9 @@ namespace Zvezda
         int registeredOwner = -1;
         string registeredType = "";
 
-        public void Init(int entityId, BuildingDef def, int owner, bool completed)
+        public void Init(int entityId, BuildingDef def, int owner, Vector3 pos, bool completed)
         {
-            EntityId = entityId; TypeIndex = def.index; OwnerIndex = owner;
+            EntityId = entityId; TypeIndex = def.index; OwnerIndex = owner; NetPos = pos;
             MaxHp = def.hp;
             BuildProgress = completed ? 1f : 0f;
             Hp = completed ? def.hp : def.hp * 0.1f;

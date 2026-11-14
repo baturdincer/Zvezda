@@ -15,9 +15,9 @@ namespace Zvezda
         public override string DisplayName => ResourceType + " deposit";
         public override string TypeId => GameDatabase.ResourceIds[TypeIndex];
 
-        public void Init(int entityId, ResourceType type, int amount)
+        public void Init(int entityId, ResourceType type, int amount, Vector3 pos)
         {
-            EntityId = entityId; TypeIndex = (int)type; OwnerIndex = -1;
+            EntityId = entityId; TypeIndex = (int)type; OwnerIndex = -1; NetPos = pos;
             Amount = amount; Hp = 1f; MaxHp = 1f;
         }
 

@@ -12,7 +12,6 @@ namespace Zvezda
     /// </summary>
     public class UnitEntity : Entity
     {
-        [Networked] public Vector3 NetPos { get; set; }
         [Networked] public float NetYaw { get; set; }
         [Networked] public int State { get; set; }
         [Networked] public int AssignedResource { get; set; }   // -1 none; which resource a worker is gathering
@@ -41,7 +40,7 @@ namespace Zvezda
         ResourceType gatherType;
         Vector3 lastNodePos;
         GatherPhase gatherPhase;
-        float attackTimer, gatherTimer, repathTimer, acquireTimer;
+        float attackTimer, gatherTimer, repathTimer, acquireTimer, buildGrace;
 
         // ---- client-side presentation state ----
         int seenShots;
@@ -60,7 +59,6 @@ namespace Zvezda
 
         protected override void OnSpawned()
         {
-            transform.position = NetPos;
             seenShots = ShotCount;
             lastHp = Hp;
             if (IsMine) GameEvents.Add("UNIT_TRAINED", GameDatabase.ZoneAt(NetPos).id, Def.id);
@@ -94,7 +92,7 @@ namespace Zvezda
             if (CarryAmount > 0) BeginReturn(); else BeginApproachNode(node);
         }
 
-        public void OrderBuild(int buildingId) { OrderStop(); order = Order.Build; siteId = buildingId; repathTimer = 0f; }
+        public void OrderBuild(int buildingId) { OrderStop(); order = Order.Build; siteId = buildingId; repathTimer = 0f; buildGrace = 1f; }
 
         // =================================================================== simulation =========
         public override void FixedUpdateNetwork()
@@ -290,7 +288,9 @@ namespace Zvezda
         void TickBuild(float dt)
         {
             var site = World.Get(siteId) as BuildingEntity;
-            if (site == null || site.Completed) { OrderStop(); return; }
+            // A freshly placed site may need a moment to register on this peer; do not give up at once.
+            if (site == null) { buildGrace -= dt; if (buildGrace <= 0f) OrderStop(); return; }
+            if (site.Completed) { OrderStop(); return; }
             if (World.FlatDistance(transform.position, site.transform.position) <= site.Radius + 1.9f)
             {
                 State = (int)UnitState.Building;

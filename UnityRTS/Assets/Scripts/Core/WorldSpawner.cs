@@ -40,8 +40,9 @@ namespace Zvezda
                 var type = (ResourceType)GameDatabase.ResourceIndex(n.type);
                 int id = World.NextEntityId++;
                 int amount = n.amount;
-                runner.Spawn(Load(ref nodePrefab, "ResourceNode"), new Vector3(n.x, 0f, n.z), Quaternion.identity, null,
-                    (r, obj) => obj.GetComponent<ResourceNode>().Init(id, type, amount));
+                var nodePos = new Vector3(n.x, 0f, n.z);
+                runner.Spawn(Load(ref nodePrefab, "ResourceNode"), nodePos, Quaternion.identity, null,
+                    (r, obj) => obj.GetComponent<ResourceNode>().Init(id, type, amount, nodePos));
             }
         }
 
@@ -80,7 +81,7 @@ namespace Zvezda
             int id = World.NextEntityId++;
             pos.y = 0f;
             var obj = runner.Spawn(Load(ref buildingPrefab, "Building"), pos, Quaternion.identity, null,
-                (r, o) => o.GetComponent<BuildingEntity>().Init(id, def, owner, completed));
+                (r, o) => o.GetComponent<BuildingEntity>().Init(id, def, owner, pos, completed));
             GridMap.MarkDirty();
             return obj.GetComponent<BuildingEntity>();
         }
