@@ -1,0 +1,230 @@
+{
+  "units": [
+    {
+      "id": "trudovik",
+      "name": "Trudovik",
+      "role": "worker",
+      "armorClass": "infantry",
+      "cost": {
+        "steel": 0,
+        "coal": 50,
+        "oil": 0
+      },
+      "hp": 40,
+      "damage": 3,
+      "range": 1.5,
+      "cooldown": 1.0,
+      "speed": 3.5,
+      "sight": 7,
+      "population": 1,
+      "trainTime": 10,
+      "trainedAt": "assembly",
+      "requiresTech": "",
+      "bonuses": [
+        {
+          "vs": "vehicle",
+          "multiplier": 0.3
+        }
+      ],
+      "strengths": [],
+      "weaknesses": [
+        "red_guard",
+        "t34",
+        "at_rifleman"
+      ],
+      "description": "Worker of the collective. Gathers steel, coal and oil, constructs buildings. Almost useless in combat; pull workers away from fights."
+    },
+    {
+      "id": "red_guard",
+      "name": "Red Guard",
+      "role": "line infantry",
+      "armorClass": "infantry",
+      "cost": {
+        "steel": 20,
+        "coal": 60,
+        "oil": 0
+      },
+      "hp": 70,
+      "damage": 8,
+      "range": 5.0,
+      "cooldown": 1.0,
+      "speed": 3.2,
+      "sight": 8,
+      "population": 1,
+      "trainTime": 12,
+      "trainedAt": "heavy_foundry",
+      "requiresTech": "",
+      "bonuses": [
+        {
+          "vs": "at_infantry",
+          "multiplier": 2.0
+        },
+        {
+          "vs": "vehicle",
+          "multiplier": 0.4
+        }
+      ],
+      "strengths": [
+        "at_rifleman",
+        "trudovik"
+      ],
+      "weaknesses": [
+        "t34",
+        "katyusha"
+      ],
+      "description": "Cheap militia rifleman. Deals double damage to anti-tank infantry but only 40% damage to vehicles. Use Red Guards to screen your Bronebóyshchiks and to hunt enemy anti-tank teams."
+    },
+    {
+      "id": "at_rifleman",
+      "name": "Bronebóyshchik",
+      "role": "anti-tank infantry",
+      "armorClass": "at_infantry",
+      "cost": {
+        "steel": 50,
+        "coal": 40,
+        "oil": 0
+      },
+      "hp": 55,
+      "damage": 7,
+      "range": 6.0,
+      "cooldown": 1.6,
+      "speed": 3.0,
+      "sight": 8,
+      "population": 1,
+      "trainTime": 14,
+      "trainedAt": "heavy_foundry",
+      "requiresTech": "",
+      "bonuses": [
+        {
+          "vs": "vehicle",
+          "multiplier": 3.0
+        },
+        {
+          "vs": "infantry",
+          "multiplier": 0.6
+        },
+        {
+          "vs": "at_infantry",
+          "multiplier": 0.6
+        }
+      ],
+      "strengths": [
+        "t34",
+        "scout_moto",
+        "katyusha"
+      ],
+      "weaknesses": [
+        "red_guard"
+      ],
+      "description": "Anti-tank rifle team. Triple damage against vehicles (T-34, scout motorcycle, Katyusha) but weak against infantry. The standard answer to an enemy tank push."
+    },
+    {
+      "id": "t34",
+      "name": "T-34 Diesel Tank",
+      "role": "mechanized assault",
+      "armorClass": "vehicle",
+      "cost": {
+        "steel": 120,
+        "coal": 0,
+        "oil": 80
+      },
+      "hp": 220,
+      "damage": 16,
+      "range": 6.5,
+      "cooldown": 1.4,
+      "speed": 5.0,
+      "sight": 9,
+      "population": 2,
+      "trainTime": 22,
+      "trainedAt": "heavy_foundry",
+      "requiresTech": "five_year_plan",
+      "bonuses": [
+        {
+          "vs": "infantry",
+          "multiplier": 1.5
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.8
+        }
+      ],
+      "strengths": [
+        "red_guard",
+        "trudovik"
+      ],
+      "weaknesses": [
+        "at_rifleman"
+      ],
+      "description": "Fast diesel tank. Crushes line infantry and workers (150% damage) but is destroyed quickly by Bronebóyshchik anti-tank rifles. Requires the Five-Year Plan technology and oil."
+    },
+    {
+      "id": "scout_moto",
+      "name": "Scout Motorcycle",
+      "role": "reconnaissance",
+      "armorClass": "vehicle",
+      "cost": {
+        "steel": 40,
+        "coal": 0,
+        "oil": 30
+      },
+      "hp": 45,
+      "damage": 4,
+      "range": 4.0,
+      "cooldown": 1.0,
+      "speed": 7.0,
+      "sight": 14,
+      "population": 1,
+      "trainTime": 8,
+      "trainedAt": "heavy_foundry",
+      "requiresTech": "",
+      "bonuses": [],
+      "strengths": [],
+      "weaknesses": [
+        "at_rifleman",
+        "red_guard",
+        "t34"
+      ],
+      "description": "Very fast scout with the largest sight radius in the game (14). Use it to lift the fog of war and find the enemy Assembly; it loses every fight."
+    },
+    {
+      "id": "katyusha",
+      "name": "Katyusha Rocket Truck",
+      "role": "siege artillery",
+      "armorClass": "vehicle",
+      "cost": {
+        "steel": 100,
+        "coal": 0,
+        "oil": 120
+      },
+      "hp": 80,
+      "damage": 30,
+      "range": 11.0,
+      "cooldown": 4.0,
+      "speed": 2.6,
+      "sight": 8,
+      "population": 2,
+      "trainTime": 28,
+      "trainedAt": "heavy_foundry",
+      "requiresTech": "five_year_plan",
+      "bonuses": [
+        {
+          "vs": "building",
+          "multiplier": 3.0
+        },
+        {
+          "vs": "vehicle",
+          "multiplier": 0.5
+        }
+      ],
+      "strengths": [
+        "building"
+      ],
+      "weaknesses": [
+        "t34",
+        "at_rifleman",
+        "red_guard"
+      ],
+      "description": "Long-range rocket artillery. Triple damage against buildings, slow and fragile. Needs an escort; the best unit for destroying the enemy Comrades' Assembly."
+    }
+  ]
+}

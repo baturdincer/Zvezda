@@ -1,0 +1,97 @@
+{
+  "buildings": [
+    {
+      "id": "assembly",
+      "name": "Comrades' Assembly",
+      "cost": {
+        "steel": 400,
+        "coal": 200,
+        "oil": 0
+      },
+      "hp": 1500,
+      "buildTime": 60,
+      "populationProvided": 10,
+      "isDropOff": true,
+      "trains": [
+        "trudovik"
+      ],
+      "researches": [],
+      "requiresBuilding": "",
+      "size": 5,
+      "sight": 11,
+      "buildable": false,
+      "description": "Headquarters of the collective. Trains Trudoviks, is the drop-off point for all resources and provides 10 population. If your Assembly is destroyed you lose the match. It cannot be rebuilt."
+    },
+    {
+      "id": "heavy_foundry",
+      "name": "Heavy Foundry",
+      "cost": {
+        "steel": 150,
+        "coal": 50,
+        "oil": 0
+      },
+      "hp": 800,
+      "buildTime": 25,
+      "populationProvided": 0,
+      "isDropOff": false,
+      "trains": [
+        "red_guard",
+        "at_rifleman",
+        "scout_moto",
+        "t34",
+        "katyusha"
+      ],
+      "researches": [],
+      "requiresBuilding": "assembly",
+      "size": 4,
+      "sight": 8,
+      "buildable": true,
+      "description": "Military production building. Required to train Red Guards, Bronebóyshchiks, Scout Motorcycles, T-34 tanks and Katyushas."
+    },
+    {
+      "id": "design_bureau",
+      "name": "Design Bureau",
+      "cost": {
+        "steel": 120,
+        "coal": 80,
+        "oil": 0
+      },
+      "hp": 600,
+      "buildTime": 25,
+      "populationProvided": 0,
+      "isDropOff": false,
+      "trains": [],
+      "researches": [
+        "five_year_plan",
+        "stakhanovite_movement",
+        "sloped_armor",
+        "ap_rounds"
+      ],
+      "requiresBuilding": "heavy_foundry",
+      "size": 4,
+      "sight": 8,
+      "buildable": true,
+      "description": "Technology building. All research happens here, including the Five-Year Plan that unlocks T-34 tanks and Katyushas. Requires a Heavy Foundry."
+    },
+    {
+      "id": "kommunalka",
+      "name": "Kommunalka Housing Block",
+      "cost": {
+        "steel": 60,
+        "coal": 0,
+        "oil": 0
+      },
+      "hp": 400,
+      "buildTime": 12,
+      "populationProvided": 8,
+      "isDropOff": false,
+      "trains": [],
+      "researches": [],
+      "requiresBuilding": "",
+      "size": 3,
+      "sight": 6,
+      "buildable": true,
+      "description": "Communal housing. Each block raises the population cap by 8 (maximum cap 60)."
+    }
+  ]
+}

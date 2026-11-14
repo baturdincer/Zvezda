@@ -1,0 +1,38 @@
+# --- secrets (never commit) ---
+.env
+*.env
+!.env.example
+**/PhotonAppSettings.asset
+**/PhotonAppSettings.asset.meta
+
+# --- Python ---
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+ai/data/
+*.sqlite3
+*.sqlite3-*
+
+# --- Unity ---
+UnityRTS/[Ll]ibrary/
+UnityRTS/[Tt]emp/
+UnityRTS/[Oo]bj/
+UnityRTS/[Bb]uild/
+UnityRTS/[Bb]uilds/
+UnityRTS/[Ll]ogs/
+UnityRTS/[Uu]ser[Ss]ettings/
+UnityRTS/*.csproj
+UnityRTS/*.sln
+UnityRTS/*.user
+UnityRTS/.vs/
+UnityRTS/.idea/
+# Photon Fusion SDK is imported locally by each developer (licence: do not redistribute)
+UnityRTS/Assets/Photon/
+UnityRTS/Assets/Photon.meta
+
+# --- local type-check sandbox ---
+tools/typecheck/bin/
+tools/typecheck/obj/
+
+.DS_Store

@@ -1,0 +1,68 @@
+{
+  "technologies": [
+    {
+      "id": "five_year_plan",
+      "name": "Five-Year Plan",
+      "cost": {
+        "steel": 200,
+        "coal": 150,
+        "oil": 100
+      },
+      "researchTime": 40,
+      "researchedAt": "design_bureau",
+      "requiresTech": "",
+      "effectType": "unlock_units",
+      "effectTarget": "t34,katyusha",
+      "effectValue": 0,
+      "effect": "Advances the collective to the Heavy Industry age: unlocks T-34 Diesel Tank and Katyusha Rocket Truck at the Heavy Foundry and unlocks the Sloped Armor research."
+    },
+    {
+      "id": "stakhanovite_movement",
+      "name": "Stakhanovite Movement",
+      "cost": {
+        "steel": 0,
+        "coal": 150,
+        "oil": 0
+      },
+      "researchTime": 25,
+      "researchedAt": "design_bureau",
+      "requiresTech": "",
+      "effectType": "gather_rate",
+      "effectTarget": "trudovik",
+      "effectValue": 0.25,
+      "effect": "Trudoviks gather all resources 25% faster."
+    },
+    {
+      "id": "sloped_armor",
+      "name": "Sloped Armor",
+      "cost": {
+        "steel": 150,
+        "coal": 0,
+        "oil": 100
+      },
+      "researchTime": 30,
+      "researchedAt": "design_bureau",
+      "requiresTech": "five_year_plan",
+      "effectType": "hp_bonus",
+      "effectTarget": "vehicle",
+      "effectValue": 0.2,
+      "effect": "All vehicles (T-34, Scout Motorcycle, Katyusha) gain +20% maximum health. Requires the Five-Year Plan."
+    },
+    {
+      "id": "ap_rounds",
+      "name": "Armor-Piercing Rounds",
+      "cost": {
+        "steel": 100,
+        "coal": 100,
+        "oil": 0
+      },
+      "researchTime": 25,
+      "researchedAt": "design_bureau",
+      "requiresTech": "",
+      "effectType": "damage_bonus",
+      "effectTarget": "at_rifleman",
+      "effectValue": 0.25,
+      "effect": "Bronebóyshchik anti-tank riflemen deal +25% damage."
+    }
+  ]
+}

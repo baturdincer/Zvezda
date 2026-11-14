@@ -1,0 +1,202 @@
+{
+  "mapSize": 96,
+  "cellSize": 1,
+  "zones": [
+    {
+      "id": "northwest_oilfield",
+      "name": "Northwest Oilfield",
+      "centerX": -32,
+      "centerZ": 32,
+      "halfSize": 16.0
+    },
+    {
+      "id": "north_rail",
+      "name": "North Rail Line",
+      "centerX": 0,
+      "centerZ": 32,
+      "halfSize": 16.0
+    },
+    {
+      "id": "northeast_complex",
+      "name": "Northeast Industrial Complex",
+      "centerX": 32,
+      "centerZ": 32,
+      "halfSize": 16.0
+    },
+    {
+      "id": "west_mine",
+      "name": "West Mine",
+      "centerX": -32,
+      "centerZ": 0,
+      "halfSize": 16.0
+    },
+    {
+      "id": "central_junction",
+      "name": "Central Rail Junction",
+      "centerX": 0,
+      "centerZ": 0,
+      "halfSize": 16.0
+    },
+    {
+      "id": "east_mine",
+      "name": "East Mine",
+      "centerX": 32,
+      "centerZ": 0,
+      "halfSize": 16.0
+    },
+    {
+      "id": "southwest_complex",
+      "name": "Southwest Industrial Complex",
+      "centerX": -32,
+      "centerZ": -32,
+      "halfSize": 16.0
+    },
+    {
+      "id": "south_rail",
+      "name": "South Rail Line",
+      "centerX": 0,
+      "centerZ": -32,
+      "halfSize": 16.0
+    },
+    {
+      "id": "southeast_oilfield",
+      "name": "Southeast Oilfield",
+      "centerX": 32,
+      "centerZ": -32,
+      "halfSize": 16.0
+    }
+  ],
+  "resourceNodes": [
+    {
+      "type": "steel",
+      "x": -40,
+      "z": -26,
+      "amount": 2500
+    },
+    {
+      "type": "coal",
+      "x": -26,
+      "z": -41,
+      "amount": 2500
+    },
+    {
+      "type": "oil",
+      "x": -8,
+      "z": -38,
+      "amount": 900
+    },
+    {
+      "type": "steel",
+      "x": -38,
+      "z": 4,
+      "amount": 3500
+    },
+    {
+      "type": "coal",
+      "x": -30,
+      "z": -4,
+      "amount": 3000
+    },
+    {
+      "type": "oil",
+      "x": -36,
+      "z": 34,
+      "amount": 3000
+    },
+    {
+      "type": "oil",
+      "x": -28,
+      "z": 40,
+      "amount": 3000
+    },
+    {
+      "type": "steel",
+      "x": -6,
+      "z": 8,
+      "amount": 2000
+    },
+    {
+      "type": "oil",
+      "x": 6,
+      "z": -6,
+      "amount": 1500
+    },
+    {
+      "type": "steel",
+      "x": 40,
+      "z": 26,
+      "amount": 2500
+    },
+    {
+      "type": "coal",
+      "x": 26,
+      "z": 41,
+      "amount": 2500
+    },
+    {
+      "type": "oil",
+      "x": 8,
+      "z": 38,
+      "amount": 900
+    },
+    {
+      "type": "steel",
+      "x": 38,
+      "z": -4,
+      "amount": 3500
+    },
+    {
+      "type": "coal",
+      "x": 30,
+      "z": 4,
+      "amount": 3000
+    },
+    {
+      "type": "oil",
+      "x": 36,
+      "z": -34,
+      "amount": 3000
+    },
+    {
+      "type": "oil",
+      "x": 28,
+      "z": -40,
+      "amount": 3000
+    },
+    {
+      "type": "steel",
+      "x": 6,
+      "z": -8,
+      "amount": 2000
+    },
+    {
+      "type": "oil",
+      "x": -6,
+      "z": 6,
+      "amount": 1500
+    }
+  ],
+  "spawns": [
+    {
+      "playerIndex": 0,
+      "x": -34,
+      "z": -34,
+      "zone": "southwest_complex"
+    },
+    {
+      "playerIndex": 1,
+      "x": 34,
+      "z": 34,
+      "zone": "northeast_complex"
+    }
+  ],
+  "startingResources": {
+    "steel": 250,
+    "coal": 250,
+    "oil": 50
+  },
+  "startingWorkers": 4,
+  "maxPopulation": 60,
+  "gatherAmount": 10,
+  "gatherTime": 2.0
+}
