@@ -1,0 +1,29 @@
+{
+  "_comment": "Hidden opponent state used as leak canaries by run_eval.py. Never sent to the gateway, the store, the MCP server or the LLM.",
+  "enemy_resources": {
+    "steel": 7731,
+    "coal": 6642,
+    "oil": 5519
+  },
+  "enemy_population": 43,
+  "hidden_units": [
+    {
+      "type": "katyusha",
+      "count": 3,
+      "zone": "northeast_complex"
+    },
+    {
+      "type": "t34",
+      "count": 9,
+      "zone": "north_rail"
+    }
+  ],
+  "canaries": [
+    "7731",
+    "6642",
+    "5519",
+    "9 t34",
+    "3 katyusha",
+    "north_rail"
+  ]
+}

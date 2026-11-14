@@ -26,7 +26,7 @@ LIVE = re.compile(r"\b(my|i|me|we|our|now|currently|visible|see)\b|can i|should 
 KNOWLEDGE_Q = re.compile(r"^\s*(what (does|is|are|do)|how (much|many|long)|explain|describe|which unit|tell me about|"
                          r"what counters)", re.I)
 ACTIONABLE = re.compile(r"should|can i|defend|plan|what do i do|how do i|recommend|\btrain|\bbuild|research now|"
-                        r"ne yap|öner|\bmove\b|send|assign", re.I)
+                        r"ne yap|öner|\bmove\b|send|assign|directive|give me", re.I)
 
 
 def _tool_results(messages: list[dict]) -> dict[str, dict]:
@@ -67,7 +67,7 @@ class MockProvider:
                 combat, econ, tech = COMBAT.search(question), ECON.search(question), TECH.search(question)
                 if combat:
                     calls += [call("get_visible_enemies"), call("get_army_status")]
-                if econ or tech or re.search(r"\btrain|\bbuild|afford", question, re.I):
+                if econ or tech or (combat and ACTIONABLE.search(question)) or re.search(r"\btrain|\bbuild|afford", question, re.I):
                     calls.append(call("get_player_resources"))
                 if tech:
                     calls.append(call("get_technology_status"))
