@@ -307,6 +307,10 @@ def submit_action_plan(
       TRAIN_UNIT: unit_type, count (1-20)        BUILD: building_type, target_zone (optional)
       MOVE_GROUP: target_zone, unit_type (optional filter; omit to move the whole army)
       RESEARCH: tech_id                          ASSIGN_WORKERS: resource (steel|coal|oil), count"""
+    if isinstance(plan, dict) and isinstance(plan.get("evidence"), list):
+        # some models label evidence "functions.get_army_status"; keep the bare tool name
+        plan = {**plan, "evidence": [e.split(".", 1)[1] if isinstance(e, str) and e.startswith("functions.") else e
+                                     for e in plan["evidence"]]}
     errors = plan_schema.validate_plan(plan)
     if errors:
         return {"accepted": False, "schema_errors": errors[:10],

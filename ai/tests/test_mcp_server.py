@@ -162,3 +162,11 @@ def test_every_call_is_logged(seeded, store):
     assert [l["tool"] for l in log] == ["get_army_status", "get_visible_enemies"]
     assert all(l["status"] == "OK" and l["duration_ms"] >= 0 and l["ended_at"] >= l["started_at"] for l in log)
     assert json.loads(log[1]["arguments"]) == {"zone": "west_mine"}
+
+
+def test_provider_prefix_is_removed_from_plan_evidence(seeded, store):
+    plan = {"summary": "s", "confidence": 0.7, "evidence": ["functions.get_army_status", "unit_t34_v1"], "actions": [
+        {"action_type": "RESEARCH", "tech_id": "ap_rounds", "reason": "r"}]}
+    _, out = run_tools(seeded["session_id"], [("submit_action_plan", {"plan": plan})], request_id="req-ev")
+    assert out[0][1]["accepted"] is True
+    assert store.get_proposal("req-ev", seeded["session_id"])["evidence"] == ["get_army_status", "unit_t34_v1"]
