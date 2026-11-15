@@ -1,4 +1,4 @@
-"""LLM provider registry. Select with ZVEZDA_LLM_PROVIDER = anthropic | openai_compat | mock."""
+"""LLM provider registry. Select with ZVEZDA_LLM_PROVIDER = anthropic | openai | openai_compat | mock."""
 from __future__ import annotations
 
 import os
@@ -9,7 +9,12 @@ from .base import LLMError, LLMProvider, LLMResponse, ToolCall, ToolSpec, assist
 def make_provider(name: str | None = None) -> LLMProvider:
     name = (name or os.environ.get("ZVEZDA_LLM_PROVIDER") or "").lower()
     if not name:
-        name = "anthropic" if os.environ.get("ANTHROPIC_API_KEY") else "mock"
+        if os.environ.get("ANTHROPIC_API_KEY"):
+            name = "anthropic"
+        elif os.environ.get("OPENAI_API_KEY") or os.environ.get("ZVEZDA_OPENAI_API_KEY"):
+            name = "openai"
+        else:
+            name = "mock"
     if name == "anthropic":
         from .anthropic_provider import AnthropicProvider
         return AnthropicProvider()

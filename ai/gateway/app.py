@@ -129,7 +129,8 @@ def _unity_payload(res: AgentResult) -> dict:
                       "error": c.error} for c in res.tool_calls],
         "retrieved_sources": res.retrieved_sources, "cited_sources": res.cited_sources,
         "security_flags": res.security_flags, "limited_confidence": res.limited_confidence,
-        "steps": res.steps, "latency_ms": res.latency_ms, "provider": res.provider, "model": res.model,
+        "steps": res.steps, "input_tokens": res.input_tokens, "output_tokens": res.output_tokens,
+        "latency_ms": res.latency_ms, "provider": res.provider, "model": res.model,
         "error": res.error,
     }
 

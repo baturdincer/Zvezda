@@ -44,7 +44,7 @@ namespace Zvezda.AI
         public List<string> cited_sources = new List<string>();
         public List<string> security_flags = new List<string>();
         public bool limited_confidence;
-        public int steps;
+        public int steps, input_tokens, output_tokens;
         public float latency_ms;
         public string provider, model, error;
     }

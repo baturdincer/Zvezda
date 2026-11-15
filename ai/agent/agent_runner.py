@@ -61,6 +61,8 @@ class AgentResult:
     security_flags: list[str] = field(default_factory=list)
     limited_confidence: bool = False
     steps: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
     latency_ms: float = 0.0
     provider: str = ""
     model: str = ""
@@ -179,6 +181,8 @@ class AgentRunner:
             result.steps = step
             response = await asyncio.to_thread(self.provider.generate, SYSTEM_PROMPT, messages, specs)
             messages.append(assistant_message(response))
+            result.input_tokens += response.input_tokens
+            result.output_tokens += response.output_tokens
             if not response.tool_calls:
                 result.answer = response.text.strip()
                 return

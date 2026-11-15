@@ -36,11 +36,21 @@ Edit `ai/.env`:
 
 | Variable | Meaning |
 |---|---|
-| `ZVEZDA_LLM_PROVIDER` | `anthropic`, `openai_compat` or `mock` |
-| `ANTHROPIC_API_KEY` | your key (provider `anthropic`) |
-| `ZVEZDA_LLM_MODEL` | model id; default `claude-opus-5-5`. A smaller model answers faster and costs less — your choice |
-| `ZVEZDA_LLM_EFFORT` | `low` (default) … `max`; higher is slower and more thorough |
-| `ZVEZDA_OPENAI_BASE_URL`, `ZVEZDA_OPENAI_API_KEY` | only for `openai_compat` (for example a local Ollama server) |
+| `ZVEZDA_LLM_PROVIDER` | `openai`, `anthropic`, `openai_compat` or `mock` |
+| `OPENAI_API_KEY`, `ZVEZDA_OPENAI_MODEL` | OpenAI key and model; default model `gpt-4.1-mini` (small, cheap, good at tool calling) |
+| `ANTHROPIC_API_KEY`, `ZVEZDA_LLM_MODEL`, `ZVEZDA_LLM_EFFORT` | Claude key, model (default `claude-opus-5-5`) and effort `low` … `max` |
+| `ZVEZDA_OPENAI_BASE_URL` | only for another OpenAI-style server, for example a local Ollama (`openai_compat`) |
+
+With the provider left empty, the one whose key is present is used. Check which model names your
+OpenAI key can use with the command below (PowerShell: `$env:OPENAI_API_KEY="..."` first), and put the
+chosen name in `ZVEZDA_OPENAI_MODEL`.
+
+```bash
+curl https://api.openai.com/v1/models -H "Authorization: Bearer $OPENAI_API_KEY"
+```
+
+Each question costs a few model calls (the agent calls tools, then answers); the panel and the
+evaluation summary show the tokens used, so you can watch your credit.
 
 `.env` is git-ignored. Never commit keys.
 

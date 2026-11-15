@@ -126,7 +126,8 @@ namespace Zvezda.AI
             if (!string.IsNullOrEmpty(response.error)) UiTheme.Colored("Agent error: " + response.error, UiTheme.Bad, UiTheme.Wrap);
 
             showTools = GUILayout.Toggle(showTools, " TOOL-CALL LOG (" + response.tool_log.Count + " calls, " + response.steps + " steps, " +
-                                                    response.latency_ms.ToString("0") + " ms, " + response.model + ")", UiTheme.Small);
+                                                    response.latency_ms.ToString("0") + " ms, " + response.model +
+                                                    (response.input_tokens > 0 ? ", " + response.input_tokens + "+" + response.output_tokens + " tokens" : "") + ")", UiTheme.Small);
             if (showTools)
             {
                 foreach (var t in response.tool_log)

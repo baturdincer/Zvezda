@@ -48,7 +48,7 @@ Full instructions: [`docs/setup.md`](docs/setup.md).
 cd ai
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
-cp .env.example .env                                    # put your LLM API key in .env
+cp .env.example .env                                    # put your OpenAI or Claude key in .env
 python -m rag.build_index
 python -m pytest -q tests
 python -m gateway.app                                   # http://127.0.0.1:8377

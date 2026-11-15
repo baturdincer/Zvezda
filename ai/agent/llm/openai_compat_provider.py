@@ -1,12 +1,14 @@
-"""Provider for any endpoint that speaks the OpenAI-style /chat/completions tool-calling protocol
-(for example a local Ollama server, Groq, or another hosted model the course allows).
+"""Provider for OpenAI and for any endpoint that speaks the OpenAI-style /chat/completions
+tool-calling protocol (a local Ollama server, Groq, another hosted model the course allows).
 
-This keeps the project provider-neutral as the assignment requires; it is not used for Claude.
+Environment (put these in ai/.env, never in the repository):
+    OPENAI_API_KEY (or ZVEZDA_OPENAI_API_KEY)   your key
+    ZVEZDA_OPENAI_MODEL                         default gpt-4.1-mini
+    ZVEZDA_OPENAI_BASE_URL                      default https://api.openai.com/v1 when a key is set;
+                                                set it (e.g. http://localhost:11434/v1) for other servers
 
-Environment:
-    ZVEZDA_OPENAI_BASE_URL   e.g. http://localhost:11434/v1
-    ZVEZDA_OPENAI_API_KEY    bearer key (may be empty for local servers)
-    ZVEZDA_LLM_MODEL         model name understood by that endpoint
+The model is read from ZVEZDA_OPENAI_MODEL so that a leftover Claude model name in ZVEZDA_LLM_MODEL
+can never be sent to the wrong provider.
 """
 from __future__ import annotations
 
@@ -17,16 +19,28 @@ import httpx
 
 from .base import LLMError, LLMResponse, ToolCall, ToolSpec
 
+OPENAI_URL = "https://api.openai.com/v1"
+DEFAULT_OPENAI_MODEL = "gpt-4.1-mini"
+
 
 class OpenAICompatProvider:
     name = "openai_compat"
 
     def __init__(self, model: str | None = None, base_url: str | None = None, api_key: str | None = None):
-        self.model = model or os.environ.get("ZVEZDA_LLM_MODEL", "")
-        self.base_url = (base_url or os.environ.get("ZVEZDA_OPENAI_BASE_URL", "")).rstrip("/")
-        self.api_key = api_key if api_key is not None else os.environ.get("ZVEZDA_OPENAI_API_KEY", "")
-        if not self.model or not self.base_url:
-            raise LLMError("openai_compat provider needs ZVEZDA_LLM_MODEL and ZVEZDA_OPENAI_BASE_URL")
+        self.api_key = api_key if api_key is not None else (
+            os.environ.get("ZVEZDA_OPENAI_API_KEY") or os.environ.get("OPENAI_API_KEY") or "")
+        self.base_url = (base_url or os.environ.get("ZVEZDA_OPENAI_BASE_URL") or (OPENAI_URL if self.api_key else "")).rstrip("/")
+        generic = os.environ.get("ZVEZDA_LLM_MODEL", "")
+        if generic.lower().startswith("claude"):
+            generic = ""                       # a Claude name must never reach another provider
+        default = DEFAULT_OPENAI_MODEL if self.base_url == OPENAI_URL else ""
+        self.model = model or os.environ.get("ZVEZDA_OPENAI_MODEL") or generic or default
+        if not self.base_url:
+            raise LLMError("openai provider: set OPENAI_API_KEY (or ZVEZDA_OPENAI_BASE_URL for a local server)")
+        if not self.model:
+            raise LLMError("openai provider: set ZVEZDA_OPENAI_MODEL")
+        if self.base_url == OPENAI_URL and not self.api_key:
+            raise LLMError("openai provider: OPENAI_API_KEY is not set")
 
     @staticmethod
     def _to_api_messages(system: str, messages: list[dict]) -> list[dict]:
@@ -45,6 +59,24 @@ class OpenAICompatProvider:
                 out.append({"role": "user", "content": m["content"]})
         return out
 
+    def _explain(self, response: httpx.Response) -> str:
+        """Turns an HTTP error into a message the player can act on (the body never contains the key)."""
+        status = response.status_code
+        try:
+            err = response.json().get("error", {})
+            code, detail = str(err.get("code") or ""), str(err.get("message") or "")[:200]
+        except (ValueError, AttributeError):
+            code, detail = "", ""
+        if status == 401:
+            return "OpenAI authentication failed - check OPENAI_API_KEY"
+        if status == 429 and code == "insufficient_quota":
+            return "OpenAI credit is exhausted - add credit or use another key"
+        if status == 429:
+            return "OpenAI rate limit reached - try again shortly"
+        if status == 404 or code == "model_not_found":
+            return f"Model '{self.model}' is not available for this key - set ZVEZDA_OPENAI_MODEL"
+        return f"LLM endpoint returned HTTP {status}" + (f": {detail}" if detail else "")
+
     def generate(self, system: str, messages: list[dict], tools: list[ToolSpec]) -> LLMResponse:
         body = {
             "model": self.model,
@@ -60,7 +92,7 @@ class OpenAICompatProvider:
             data = r.json()
             choice = data["choices"][0]
         except httpx.HTTPStatusError as exc:
-            raise LLMError(f"LLM endpoint returned HTTP {exc.response.status_code}") from exc
+            raise LLMError(self._explain(exc.response)) from exc
         except (httpx.HTTPError, KeyError, IndexError, ValueError) as exc:
             raise LLMError(f"LLM endpoint error: {type(exc).__name__}") from exc
         msg = choice["message"]
