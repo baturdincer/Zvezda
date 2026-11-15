@@ -42,11 +42,18 @@ Edit `ai/.env`:
 | `ZVEZDA_OPENAI_BASE_URL` | only for another OpenAI-style server, for example a local Ollama (`openai_compat`) |
 
 With the provider left empty, the one whose key is present is used. Check which model names your
-OpenAI key can use with the command below (PowerShell: `$env:OPENAI_API_KEY="..."` first), and put the
+OpenAI key can use with one of the commands below (PowerShell: set `$env:OPENAI_API_KEY="..."` first), and put the
 chosen name in `ZVEZDA_OPENAI_MODEL`.
 
 ```bash
 curl https://api.openai.com/v1/models -H "Authorization: Bearer $OPENAI_API_KEY"
+```
+
+On Windows PowerShell `curl` is an alias of `Invoke-WebRequest` and `$OPENAI_API_KEY` must be written
+`$env:OPENAI_API_KEY`, so use this instead:
+
+```bash
+(Invoke-RestMethod https://api.openai.com/v1/models -Headers @{Authorization="Bearer $env:OPENAI_API_KEY"}).data.id | Sort-Object
 ```
 
 Each question costs a few model calls (the agent calls tools, then answers); the panel and the
