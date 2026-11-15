@@ -24,6 +24,7 @@ namespace Zvezda
             root.AddComponent<FogOfWar>();
             root.AddComponent<SelectionController>();
             root.AddComponent<GameUI>();
+            root.AddComponent<AI.GatewayLauncher>();
             root.AddComponent<AI.AiCommanderPanel>();
 
             var cam = Camera.main;

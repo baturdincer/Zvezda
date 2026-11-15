@@ -17,6 +17,9 @@ namespace Zvezda.AI
         public const string DefaultUrl = "http://127.0.0.1:8377";
         const string PrefKey = "zvezda.gateway.url";
 
+        /// <summary>The URL saved by the player (or the default); used by GatewayLauncher before any client exists.</summary>
+        public static string SavedUrl => PlayerPrefs.GetString(PrefKey, DefaultUrl);
+
         public string BaseUrl { get; private set; }
         public bool Busy { get; private set; }
 
@@ -59,7 +62,8 @@ namespace Zvezda.AI
                     if (req.result != UnityWebRequest.Result.Success)
                     {
                         Busy = false;
-                        done(null, "AI gateway unreachable at " + BaseUrl + " (" + req.error + "). Start it with: python -m gateway.app");
+                        if (GatewayLauncher.Instance != null) GatewayLauncher.Instance.Ensure();   // try to (re)start it
+                        done(null, "AI gateway unreachable at " + BaseUrl + " (" + req.error + "). The game is trying to start it - ask again in a few seconds, or see the lobby status.");
                         yield break;
                     }
                     token = JsonUtility.FromJson<SessionStartReply>(req.downloadHandler.text).token;

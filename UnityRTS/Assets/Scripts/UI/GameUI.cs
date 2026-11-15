@@ -50,7 +50,7 @@ namespace Zvezda
             GUI.Label(new Rect(0, Screen.height * 0.16f, Screen.width, 70), "★  Z V E Z D A  ★", UiTheme.Title);
             GUI.Label(new Rect(0, Screen.height * 0.16f + 62, Screen.width, 26), "RED DIRECTIVE  -  AGENTIC MULTIPLAYER RTS", UiTheme.Center);
 
-            var box = new Rect(Screen.width / 2 - 230, Screen.height * 0.16f + 130, 460, 250);
+            var box = new Rect(Screen.width / 2 - 230, Screen.height * 0.16f + 130, 460, 360);
             GUILayout.BeginArea(box, UiTheme.Panel);
             GUILayout.Label("SESSION NAME (both players must type the same name)", UiTheme.Small);
             GUI.SetNextControlName("txtSession");
@@ -70,11 +70,33 @@ namespace Zvezda
                 GUI.SetNextControlName("txtGateway");
                 gateway.SetBaseUrl(GUILayout.TextField(gateway.BaseUrl, 80, UiTheme.Field, GUILayout.Height(26)));
             }
+            DrawGatewayStatus();
             GUILayout.Space(6);
             GUILayout.Label(net.Status, UiTheme.Wrap);
             GUILayout.EndArea();
             GUI.Label(new Rect(0, Screen.height - 30, Screen.width, 22),
                 "Left click / drag: select   Right click: move, attack, gather   Ctrl+Right click: attack-move   WASD: camera   Q: select army   X: stop   F1: AI commander", UiTheme.Small);
+        }
+
+        static void DrawGatewayStatus()
+        {
+            var launcher = AI.GatewayLauncher.Instance;
+            if (launcher == null) return;
+            Color c = launcher.Status == AI.GatewayLauncher.State.Ready ? UiTheme.Good
+                    : launcher.Status == AI.GatewayLauncher.State.Failed ? UiTheme.Bad : UiTheme.Gold;
+            GUILayout.Space(4);
+            UiTheme.Colored("AI: " + launcher.Message, c, UiTheme.Wrap);
+            GUILayout.BeginHorizontal();
+            launcher.SetAutoStart(GUILayout.Toggle(launcher.AutoStart, " Start the AI gateway automatically", UiTheme.Small));
+            GUILayout.FlexibleSpace();
+            if (GUILayout.Button("RESTART / CHECK", UiTheme.Button, GUILayout.Width(130), GUILayout.Height(22))) launcher.Restart();
+            GUILayout.EndHorizontal();
+            if (!launcher.AiDirValid)
+            {
+                GUILayout.Label("AI FOLDER (the folder that contains gateway/app.py)", UiTheme.Small);
+                GUI.SetNextControlName("txtAiDir");
+                launcher.SetAiDir(GUILayout.TextField(launcher.AiDir, 260, UiTheme.Field, GUILayout.Height(24)));
+            }
         }
 
         // ------------------------------------------------------------------ top bar -----------

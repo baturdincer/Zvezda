@@ -75,6 +75,21 @@ python -m gateway.app
 
 The gateway listens on `http://127.0.0.1:8377`. Check `http://127.0.0.1:8377/health`.
 
+**You normally do not need to start it by hand.** When the game opens it checks that address and, if
+nothing answers, starts the gateway itself (`ai/.venv` if it exists, otherwise `python` from PATH) and
+stops it again when the game closes. The lobby shows the status, a RESTART / CHECK button and the
+option to turn auto-start off. Details:
+
+- If a gateway is already running (for example the Editor started it and you now open `Zvezda.exe`),
+  it is reused and not stopped when the second game closes. Closing the instance that started it
+  stops it, so keep the Editor open while the `.exe` is playing, or start the gateway manually.
+- The game finds the `ai` folder by walking up from its own folder, which works in the Editor and for
+  `UnityRTS/Builds/Zvezda/Zvezda.exe`. If you move the `.exe` elsewhere, paste the path of the `ai`
+  folder into the lobby (or set the environment variable `ZVEZDA_AI_DIR`).
+- Only a local address is started automatically. Output goes to `ai/data/gateway.log`.
+- The packages must be installed once (`pip install -r requirements.txt`); the lobby tells you if not.
+- Settings such as the API key are read by the gateway from `ai/.env`, never by the game.
+
 Try the agent without Unity:
 
 ```bash
@@ -127,7 +142,7 @@ touched in only a few places, so any signature difference is quick to fix:
 
 ## 3. Two players on one PC
 
-1. Start the gateway (`python -m gateway.app`).
+1. Nothing to do: each game starts the gateway if it is not running (see section 1). Starting it by hand with `python -m gateway.app` also works.
 2. **Zvezda > Build Windows Player** → `UnityRTS/Builds/Zvezda/Zvezda.exe`.
 3. Unity Editor: Play → session name `zvezda-demo` → **HOST MATCH** (player 1, Red).
 4. Start `Zvezda.exe` → same session name → **JOIN MATCH** (player 2, Blue).

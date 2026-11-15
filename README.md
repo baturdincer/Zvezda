@@ -51,7 +51,7 @@ pip install -r requirements.txt
 cp .env.example .env                                    # put your OpenAI or Claude key in .env
 python -m rag.build_index
 python -m pytest -q tests
-python -m gateway.app                                   # http://127.0.0.1:8377
+python -m gateway.app                                   # http://127.0.0.1:8377 (optional: the game starts it itself)
 ```
 
 ```text
