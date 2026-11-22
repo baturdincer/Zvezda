@@ -21,6 +21,8 @@
 
 Boyutlar göreli: S bir oturumun küçük işi, M bir oturum, L birkaç oturum, XL birkaç oturum ve sen onay vermeden ilerlenmeyen tasarım adımları.
 
+**Durum:** faz 1 tamamlandı (`main`'de). Sıradakiler: faz 2 (AI hızlandırma) ve faz 3 (veri odaklı temel); ikisi birbirinden bağımsız.
+
 Her fazın başında okunacak ortak kurallar: [00-ortak-kurallar.md](00-ortak-kurallar.md).
 
 ## Bağımlılıklar

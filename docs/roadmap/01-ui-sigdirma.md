@@ -1,6 +1,6 @@
 # Faz 1 — Arayüz sığdırma (istek 6)
 
-> **Durum:** kod yazıldı, dal `phase-01-ui-sigdirma`. Doğrulananlar: `tools/typecheck` 0 hata, `tools/uitests` 30 test geçti. **Unity'de denenmedi**; oynama listesi: [docs/playtest/01-ui.md](../playtest/01-ui.md).
+> **Durum: tamamlandı ve `main`'e birleştirildi.** Unity'de kullanıcı tarafından denendi: açılış, F9 gerilim testi ve tıklama kontrolleri (minimap, seçim kutusu, panel engelleme, inşa yerleştirme) sorunsuz. Ayrıntı: [docs/playtest/01-ui.md](../playtest/01-ui.md).
 
 ## Amaç
 Hiçbir metin kutusundan taşmasın; arayüz 1024×600'den 2560×1440'a kadar her çözünürlükte düzgün dursun; sonraki fazlarda eklenen eleman (daha çok kaynak, bina düğmesi, panel) taşma sorunu çıkarmasın.
