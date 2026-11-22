@@ -21,6 +21,30 @@ def _afford(budget: dict, cost: dict) -> dict:
     return {r: cost[r] - budget[r] for r in RES if cost[r] > budget[r]}
 
 
+def plan_cost(plan: dict, snapshot: dict) -> dict:
+    """Total cost of the purchases in a plan (units, buildings, research) against the stockpile in the snapshot."""
+    gd = gamedata.load()
+    total = {r: 0 for r in RES}
+    for a in plan.get("actions", []):
+        kind = a.get("action_type")
+        if kind == "TRAIN_UNIT" and a.get("unit_type") in gd.units:
+            cost, n = gd.units[a["unit_type"]]["cost"], int(a.get("count", 1))
+        elif kind == "BUILD" and a.get("building_type") in gd.buildings:
+            cost, n = gd.buildings[a["building_type"]]["cost"], 1
+        elif kind == "RESEARCH" and a.get("tech_id") in gd.technologies:
+            cost, n = gd.technologies[a["tech_id"]]["cost"], 1
+        else:
+            continue
+        for r in RES:
+            total[r] += cost[r] * n
+    have = snapshot["resources"]
+    shortage = {r: total[r] - have[r] for r in RES if total[r] > have[r]}
+    out = {"total": {r: v for r, v in total.items() if v}, "affordable": not shortage}
+    if shortage:
+        out["shortage"] = shortage
+    return out
+
+
 def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
     """Returns one {index, ok, reason} entry per action. Costs accumulate across the plan."""
     gd = gamedata.load()

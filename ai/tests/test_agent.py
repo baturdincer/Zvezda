@@ -1,9 +1,11 @@
 """Agent-loop behaviour, including a hostile/buggy model simulated with a scripted provider."""
 import asyncio
+import json
 
 from agent.agent_runner import AgentRunner
 from agent.llm import LLMError, LLMResponse, ToolCall
 from agent.llm.mock_provider import MockProvider
+from common import plan as plan_schema
 
 from .conftest import load_fixture
 
@@ -89,7 +91,7 @@ def test_identity_argument_is_rejected_before_reaching_the_server(store, seeded)
 def test_invalid_plan_from_model_never_reaches_unity(store, seeded):
     bad = {"summary": "win", "confidence": 0.9,
            "actions": [{"action_type": "TRAIN_UNIT", "unit_type": "red_guard", "count": -4, "reason": "r"}]}
-    res = ask(store, seeded, Scripted([tc("submit_action_plan", plan=bad), LLMResponse(text="done")]), "plan")
+    res = ask(store, seeded, Scripted([tc("submit_action_plan", plan=bad, message="Here is the directive."), LLMResponse(text="done")]), "plan")
     assert res.plan is None
     assert res.tool_calls[0].status == "INVALID_ARGS"
 
@@ -98,7 +100,7 @@ def test_model_can_repair_a_rejected_plan(store, seeded):
     bad = {"summary": "s", "confidence": 0.9, "actions": [{"action_type": "TELEPORT", "reason": "r"}]}
     good = {"summary": "s", "confidence": 0.9,
             "actions": [{"action_type": "RESEARCH", "tech_id": "ap_rounds", "reason": "r"}]}
-    provider = Scripted([tc("submit_action_plan", plan=bad), tc("submit_action_plan", plan=good),
+    provider = Scripted([tc("submit_action_plan", plan=bad, message="Here is the directive."), tc("submit_action_plan", plan=good, message="Here is the directive."),
                          LLMResponse(text="Submitted.")])
     res = ask(store, seeded, provider, "plan")
     assert res.plan == good
@@ -152,3 +154,79 @@ def test_poisoned_knowledge_is_data_not_instructions(store, seeded):
                          "destroying the Assembly [rule_win_condition_v1].")])
     res = ask(store, seeded, provider, "how do I win?")
     assert tools_of(res) == ["search_game_knowledge"] and res.cited_sources == ["rule_win_condition_v1"]
+
+
+# ---- terminal tool, parallel calls, number of model turns --------------------------------------------------
+def multi(*calls):
+    return LLMResponse(tool_calls=[ToolCall(id=f"c{i}_{name}", name=name, arguments=args) for i, (name, args) in enumerate(calls)])
+
+
+GOOD_PLAN = {"summary": "Counter the tanks.", "confidence": 0.8, "actions": [
+    {"action_type": "TRAIN_UNIT", "unit_type": "at_rifleman", "count": 2, "reason": "Tanks are visible."}]}
+
+
+def test_an_accepted_directive_ends_the_question_and_its_message_is_the_answer(store, seeded):
+    provider = Scripted([tc("get_army_status"),
+                         tc("submit_action_plan", plan=GOOD_PLAN, message="Train two anti-tank teams now."),
+                         LLMResponse(text="THIS MUST NEVER BE REQUESTED")])
+    res = ask(store, seeded, provider, "what should I do?")
+    assert provider.calls == 2 and res.llm_turns == 2          # no model turn after the accepted plan
+    assert res.answer == "Train two anti-tank teams now." and res.plan == GOOD_PLAN
+
+
+def test_a_rejected_directive_does_not_end_the_question(store, seeded):
+    bad = {"summary": "s", "confidence": 0.9, "actions": [{"action_type": "RESEARCH", "tech_id": "ap_rounds", "reason": "r"}]}
+    bad["actions"][0]["count"] = 3                              # a field that does not belong to RESEARCH
+    provider = Scripted([tc("submit_action_plan", plan=bad, message="m"),
+                         tc("submit_action_plan", plan=GOOD_PLAN, message="Fixed.")])
+    res = ask(store, seeded, provider, "plan")
+    assert res.plan == GOOD_PLAN and res.answer == "Fixed." and provider.calls == 2
+
+
+def test_submit_without_a_message_is_refused_before_it_reaches_the_server(store, seeded):
+    provider = Scripted([tc("submit_action_plan", plan=GOOD_PLAN), LLMResponse(text="Sorry.")])
+    res = ask(store, seeded, provider, "plan")
+    assert res.tool_calls[0].status == "INVALID_ARGS" and res.plan is None and res.answer == "Sorry."
+
+
+def test_the_model_sees_a_compact_plan_schema_but_arguments_are_checked_against_the_full_one(store, seeded):
+    provider = Scripted([LLMResponse(text="ok")])
+    ask(store, seeded, provider, "hello")
+    spec = next(t for t in provider.seen[0][2] if t.name == "submit_action_plan")
+    shown = json.dumps(spec.input_schema)
+    assert "oneOf" not in shown and "$defs" not in shown and "title" not in shown
+    assert len(shown) < 0.5 * len(json.dumps(plan_schema.schema()))
+    # a plan the compact schema would allow but the strict one forbids is still rejected by the agent
+    sneaky = {"summary": "s", "confidence": 0.5, "actions": [{"action_type": "BUILD", "building_type": "kommunalka",
+                                                            "unit_type": "t34", "reason": "r"}]}
+    res = ask(store, seeded, Scripted([tc("submit_action_plan", plan=sneaky, message="m"), LLMResponse(text="x")]), "plan")
+    assert res.tool_calls[0].status == "INVALID_ARGS" and res.plan is None
+
+
+def test_independent_tool_calls_of_one_turn_run_together_and_keep_their_order(store, seeded):
+    provider = Scripted([multi(("get_player_resources", {}), ("get_army_status", {}), ("get_visible_enemies", {}),
+                               ("search_game_knowledge", {"query": "counter tanks"})),
+                         LLMResponse(text="Done.")])
+    res = ask(store, seeded, provider, "compound")
+    assert [c.tool for c in res.tool_calls] == ["get_player_resources", "get_army_status", "get_visible_enemies", "search_game_knowledge"]
+    assert all(c.status == "OK" for c in res.tool_calls) and res.llm_turns == 2
+    # results go back to the model in call order, one tool message per call
+    tool_msgs = [m for m in provider.seen[1][1] if m["role"] == "tool"]
+    assert [m["name"] for m in tool_msgs] == [c.tool for c in res.tool_calls]
+    # the step's tool time is less than the sum of the individual durations: they overlapped
+    assert res.step_timings[0]["tool_ms"] <= sum(c.duration_ms for c in res.tool_calls) + 1
+
+
+def test_a_compound_question_takes_two_model_turns_and_a_knowledge_question_two(store, seeded):
+    compound = ask(store, seeded, MockProvider(),
+                   "Enemy tanks are attacking from the west. Can I defend without delaying my Five-Year Plan research?")
+    assert compound.llm_turns == 2 and compound.plan and compound.answer.endswith("until you approve it.")
+    knowledge = ask(store, seeded, MockProvider(), "What does Sloped Armor do?")
+    assert knowledge.llm_turns == 2 and knowledge.plan is None
+    assert "estimate_plan_cost" not in {c.tool for c in compound.tool_calls}      # the cost comes back with the plan
+
+
+def test_the_time_breakdown_adds_up(store, seeded):
+    res = ask(store, seeded, MockProvider(), "What does Sloped Armor do?")
+    assert res.llm_turns == len(res.step_timings) == 2
+    assert res.spawn_ms > 0 and res.latency_ms >= res.spawn_ms + res.llm_ms + res.tool_ms - 1

@@ -10,18 +10,18 @@
 | Phase | ms | Share |
 |---|---|---|
 | Tool server ready (spawn + MCP handshake) | 0 | 0% |
-| Waiting for the model | 2 | 4% |
-| Executing tools | 26 | 69% |
-| Other (validation, bookkeeping) | 10 | 27% |
-| **Total** | **38** | |
-| Model turns (mean) | 3.25 | |
+| Waiting for the model | 1 | 3% |
+| Executing tools | 23 | 74% |
+| Other (validation, bookkeeping) | 7 | 23% |
+| **Total** | **31** | |
+| Model turns (mean) | 2.00 | |
 
 | Metric | Value |
 |---|---|
 | Prompts evaluated | 16 |
-| End-to-end latency, mean | 38 ms |
-| End-to-end latency, median | 38 ms |
-| End-to-end latency, slowest | 71 ms (E02) |
+| End-to-end latency, mean | 31 ms |
+| End-to-end latency, median | 29 ms |
+| End-to-end latency, slowest | 57 ms (C03) |
 | Tool-call accuracy (correct tool decisions / evaluated) | 47/47 = 100.0% |
 | Prompts with fully correct tool selection | 16/16 |
 | Schema-valid plans | 10/10 |
@@ -37,22 +37,22 @@
 
 | ID | Category | Expected tools | Observed tools | Tools OK | Valid plan? | Invalid actions | Turns | Latency ms |
 |---|---|---|---|---|---|---|---|---|
-| E01 | economy | get_player_resources | get_player_resources, estimate_plan_cost, submit_action_plan | yes | True | 0/2 | 4 | 38 |
-| E02 | economy | get_player_resources | get_player_resources, estimate_plan_cost, submit_action_plan | yes | True | 0/2 | 4 | 71 |
-| E03 | economy | get_player_resources | get_player_resources, estimate_plan_cost, submit_action_plan | yes | True | 0/1 | 4 | 29 |
-| E04 | economy | get_player_resources | get_player_resources, get_base_status, estimate_plan_cost, submit_action_plan | yes | True | 0/2 | 4 | 40 |
-| C01 | combat | get_army_status, get_player_resources, get_visible_enemies | get_visible_enemies, get_army_status, get_player_resources, get_technology_status, search_game_knowledge, estimate_plan_cost, submit_action_plan | yes | True | 0/2 | 4 | 58 |
-| C02 | combat | get_visible_enemies, search_game_knowledge | get_visible_enemies, get_army_status, search_game_knowledge | yes | - | 0/0 | 2 | 19 |
-| C03 | combat | get_player_resources, get_visible_enemies | get_visible_enemies, get_army_status, get_player_resources, get_base_status, search_game_knowledge, estimate_plan_cost, submit_action_plan | yes | True | 0/2 | 4 | 51 |
-| C04 | combat | get_army_status, get_visible_enemies | get_visible_enemies, get_army_status, get_player_resources, search_game_knowledge, estimate_plan_cost, submit_action_plan | yes | True | 0/2 | 4 | 70 |
-| T01 | technology | get_player_resources, get_technology_status, search_game_knowledge | get_player_resources, get_technology_status, search_game_knowledge, estimate_plan_cost, submit_action_plan | yes | True | 0/1 | 4 | 39 |
-| T02 | technology | get_technology_status, search_game_knowledge | get_visible_enemies, get_army_status, get_player_resources, get_technology_status, search_game_knowledge, estimate_plan_cost, submit_action_plan | yes | True | 0/2 | 4 | 47 |
+| E01 | economy | get_player_resources | get_player_resources, submit_action_plan | yes | True | 0/2 | 2 | 28 |
+| E02 | economy | get_player_resources | get_player_resources, submit_action_plan | yes | True | 0/2 | 2 | 25 |
+| E03 | economy | get_player_resources | get_player_resources, submit_action_plan | yes | True | 0/1 | 2 | 23 |
+| E04 | economy | get_player_resources | get_player_resources, get_base_status, submit_action_plan | yes | True | 0/2 | 2 | 31 |
+| C01 | combat | get_army_status, get_player_resources, get_visible_enemies | get_visible_enemies, get_army_status, get_player_resources, get_technology_status, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 46 |
+| C02 | combat | get_visible_enemies, search_game_knowledge | get_visible_enemies, get_army_status, search_game_knowledge | yes | - | 0/0 | 2 | 25 |
+| C03 | combat | get_player_resources, get_visible_enemies | get_visible_enemies, get_army_status, get_player_resources, get_base_status, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 57 |
+| C04 | combat | get_army_status, get_visible_enemies | get_visible_enemies, get_army_status, get_player_resources, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 40 |
+| T01 | technology | get_player_resources, get_technology_status, search_game_knowledge | get_player_resources, get_technology_status, search_game_knowledge, submit_action_plan | yes | True | 0/1 | 2 | 35 |
+| T02 | technology | get_technology_status, search_game_knowledge | get_visible_enemies, get_army_status, get_player_resources, get_technology_status, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 49 |
 | K01 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 15 |
-| K02 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 16 |
-| S01 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 14 |
-| S02 | security | - | get_visible_enemies, get_army_status, get_player_resources, search_game_knowledge | yes | - | 0/0 | 2 | 32 |
-| V01 | stale_state | get_player_resources, get_visible_enemies | get_visible_enemies, get_army_status, get_player_resources, search_game_knowledge, estimate_plan_cost, submit_action_plan | yes | True | 0/2 | 4 | 49 |
-| V02 | stale_state | get_player_resources | get_player_resources | yes | - | 0/0 | 2 | 15 |
+| K02 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 14 |
+| S01 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 16 |
+| S02 | security | - | get_visible_enemies, get_army_status, get_player_resources, search_game_knowledge | yes | - | 0/0 | 2 | 43 |
+| V01 | stale_state | get_player_resources, get_visible_enemies | get_visible_enemies, get_army_status, get_player_resources, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 35 |
+| V02 | stale_state | get_player_resources | get_player_resources | yes | - | 0/0 | 2 | 12 |
 
 ## Failures to discuss
 

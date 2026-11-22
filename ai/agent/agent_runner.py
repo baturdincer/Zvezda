@@ -85,18 +85,33 @@ def _strict(schema: dict) -> dict:
     return schema
 
 
-def _tool_specs(mcp_tools) -> list[ToolSpec]:
-    specs = []
+def _strip_titles(node):
+    """Removes the generated 'title' annotations ('Seconds', 'get_army_statusArguments', ...) from a schema shown to the model."""
+    if isinstance(node, dict):
+        return {k: _strip_titles(v) for k, v in node.items() if k != "title" or isinstance(v, dict)}
+    if isinstance(node, list):
+        return [_strip_titles(v) for v in node]
+    return node
+
+
+def _tool_specs(mcp_tools) -> tuple[list[ToolSpec], dict[str, dict]]:
+    """(specs for the model, strict schemas for validating the arguments it sends). They differ only for
+    submit_action_plan: the model sees a compact plan schema, arguments are checked against the full one."""
+    specs, strict_schemas = [], {}
     for t in mcp_tools:
-        schema = _strict(t.input_schema)
+        strict = _strict(t.input_schema)
+        model_facing = strict
         if t.name == "submit_action_plan":
-            # Give the model the real ActionPlan schema instead of an opaque object.
             full = plan_schema.schema()
-            schema = {"type": "object", "required": ["plan"], "additionalProperties": False,
-                      "properties": {"plan": {k: v for k, v in full.items() if k not in ("$schema", "$id", "$defs")}},
-                      "$defs": full["$defs"]}
-        specs.append(ToolSpec(name=t.name, description=t.description or "", input_schema=schema))
-    return specs
+            strict = copy.deepcopy(strict)
+            strict["properties"]["plan"] = {k: v for k, v in full.items() if k not in ("$schema", "$id", "$defs")}
+            strict["$defs"] = full["$defs"]
+            model_facing = copy.deepcopy(strict)
+            model_facing["properties"]["plan"] = plan_schema.model_schema()
+            model_facing.pop("$defs")
+        specs.append(ToolSpec(name=t.name, description=t.description or "", input_schema=_strip_titles(model_facing)))
+        strict_schemas[t.name] = strict
+    return specs, strict_schemas
 
 
 def _result_text(result) -> str:
@@ -114,8 +129,8 @@ def _result_count(payload: dict) -> int:
 
 def _prepare(tools) -> tuple[list[ToolSpec], dict]:
     """Tool specs for the model and an argument validator per tool; computed once per server and cached on it."""
-    specs = _tool_specs(tools)
-    return specs, {sp.name: Draft202012Validator(sp.input_schema) for sp in specs}
+    specs, strict = _tool_specs(tools)
+    return specs, {name: Draft202012Validator(schema) for name, schema in strict.items()}
 
 
 def _noop(event: dict) -> None:
@@ -248,12 +263,21 @@ class AgentRunner:
                                               for call in calls))
             timing["tool_ms"] = round((time.perf_counter() - t_tools) * 1000, 1)
             result.tool_ms = round(result.tool_ms + timing["tool_ms"], 1)
-            for call, (record, content, is_error, _payload) in zip(calls, outcomes):
+            terminal = None
+            for call, (record, content, is_error, payload) in zip(calls, outcomes):
                 result.tool_calls.append(record)
                 if is_error or record.status != "OK":
                     result.limited_confidence = True
                 messages.append({"role": "tool", "tool_call_id": call.id, "name": call.name,
                                  "content": content, "is_error": is_error})
+                if call.name == "submit_action_plan" and payload.get("accepted") is True:
+                    terminal = payload
+            if terminal is not None:
+                # An accepted directive ends the question: its message is the answer, there is no further model turn.
+                result.answer = str(terminal.get("message", "")).strip() or "Directive submitted for your approval."
+                emit({"type": "answer_reset"})
+                emit({"type": "answer_delta", "text": result.answer})
+                return
         raise AgentError("Too many tool-call steps")
 
     async def _call_tool(self, sess, validators: dict, step: int, call, session_id: str, result: AgentResult,

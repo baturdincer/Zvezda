@@ -22,6 +22,29 @@ def _validator() -> Draft202012Validator:
     return Draft202012Validator(schema())
 
 
+def model_schema() -> dict:
+    """The ActionPlan schema as shown to the model: the same enums and limits, but flat (one action object with the
+    optional fields instead of a five-way oneOf) and without titles and descriptions - about a quarter of the size.
+    Only schema() validates; this one just tells the model what a plan looks like, and a plan that is valid here
+    but not there is rejected with a readable error that the model can fix."""
+    d = schema()["$defs"]
+    return {
+        "type": "object", "required": ["summary", "confidence", "actions"], "additionalProperties": False,
+        "properties": {
+            "summary": {"type": "string", "maxLength": 400},
+            "confidence": {"type": "number", "minimum": 0, "maximum": 1},
+            "evidence": {"type": "array", "maxItems": 8, "items": {"type": "string"}},
+            "actions": {"type": "array", "minItems": 1, "maxItems": 8, "items": {
+                "type": "object", "required": ["action_type", "reason"], "additionalProperties": False,
+                "properties": {
+                    "action_type": {"enum": list(ACTION_TYPES)}, "reason": {"type": "string", "maxLength": 250},
+                    "unit_type": d["unit_type"], "building_type": d["building_type"], "tech_id": d["tech_id"],
+                    "resource": d["ASSIGN_WORKERS"]["properties"]["resource"], "target_zone": d["zone"],
+                    "count": {"type": "integer", "minimum": 1, "maximum": 20}}}},
+        },
+    }
+
+
 def _path(err) -> str:
     return "/".join(str(p) for p in err.absolute_path) or "(root)"
 
