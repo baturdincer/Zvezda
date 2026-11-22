@@ -77,6 +77,7 @@ namespace Zvezda
             thumb.normal.background = Solid(new Color(0.50f, 0.13f, 0.10f)); thumb.hover.background = Solid(Red); thumb.active.background = Solid(Red);
             thumb.border = new RectOffset();
             ScrollBar = bar;
+            UiFit.Calibrate();
         }
 
         public static void Fill(Rect r, Color c)

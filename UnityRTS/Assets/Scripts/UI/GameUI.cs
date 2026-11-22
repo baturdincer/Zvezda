@@ -24,6 +24,7 @@ namespace Zvezda
 
         void OnGUI()
         {
+            GUI.depth = 0;
             UiTheme.Ensure();
             var net = ZvezdaNetwork.Instance;
             if (net == null) return;
@@ -449,7 +450,7 @@ namespace Zvezda
         {
             string text = UiStress.Active ? UiStress.ToastText : GameEvents.ToastText;
             if (!UiStress.Active && (Time.time > GameEvents.ToastUntil || string.IsNullOrEmpty(text))) return;
-            float w = Mathf.Min(UiScale.W - 40f, 560f);
+            float w = Mathf.Min(UiScale.W - 40f, 520f);
             var style = UiTheme.CenterWrap;
             string safe = UiFit.Safe(text, style, w - 16f);
             float h = UiFit.TextHeight(safe, style, w - 16f) + 10f;

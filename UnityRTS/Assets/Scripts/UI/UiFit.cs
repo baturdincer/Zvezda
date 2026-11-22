@@ -40,24 +40,66 @@ namespace Zvezda
         static void Cap<K, V>(Dictionary<K, V> d) { if (d.Count > 600) d.Clear(); }
 
         // ------------------------------------------------------------------ measuring ---------
-        public static float TextWidth(string text, GUIStyle style) { probe.text = text; return style.CalcSize(probe).x; }
+        // Unity does not document whether CalcSize / CalcHeight include the style's padding, nor whether the
+        // width given to CalcHeight is the outer or the inner width. Guessing wrong makes every text look
+        // too wide (everything is cut down to "..."), so the answers are measured once, from styles with
+        // large padding (Calibrate, called when the theme is built) and used by the helpers below.
+        static bool sizeInclPadX = true, sizeInclPadY = true, heightInclPadY = true, widthIsOuter = true;
+        public static string CalibrationReport { get; private set; } = "not calibrated";
+
+        public static void Calibrate()
+        {
+            var plain = new GUIStyle(GUI.skin.label) { fontSize = 13, wordWrap = false, padding = new RectOffset(0, 0, 0, 0) };
+            var padded = new GUIStyle(plain) { padding = new RectOffset(40, 40, 30, 30) };
+            var word = new GUIContent("MMMM");
+            var wide = new GUIContent("MMMM MMMM MMMM");
+            Vector2 a = plain.CalcSize(word), b = padded.CalcSize(word);
+            sizeInclPadX = b.x - a.x > 40f;
+            sizeInclPadY = b.y - a.y > 30f;
+            float contentWidth = plain.CalcSize(wide).x;            // unwrapped, and the plain style has no padding
+
+            plain.wordWrap = true; padded.wordWrap = true;
+            float plainOne = plain.CalcHeight(word, contentWidth * 3f);
+            float paddedOne = padded.CalcHeight(word, contentWidth * 3f);
+            heightInclPadY = paddedOne - plainOne > 30f;
+            // Width = text width + 60. As an OUTER width the padded style (80 horizontal padding) is left 20 too narrow
+            // for the text and must wrap; as an INNER width the text fits on one line.
+            float wrapped = padded.CalcHeight(wide, contentWidth + 60f);
+            widthIsOuter = wrapped > paddedOne + 2f;
+            CalibrationReport = "CalcSize includes padding x=" + sizeInclPadX + " y=" + sizeInclPadY +
+                                "; CalcHeight includes vertical padding=" + heightInclPadY + ", width is outer=" + widthIsOuter;
+            Debug.Log("UiFit calibration: " + CalibrationReport);
+        }
+
+        /// <summary>Unwrapped width `text` needs in a control of this style: the text plus the horizontal padding.</summary>
+        public static float TextWidth(string text, GUIStyle style)
+        {
+            probe.text = text;
+            float x = style.CalcSize(probe).x;
+            return sizeInclPadX ? x : x + style.padding.horizontal;
+        }
+
+        /// <summary>Height of one line of text in this style, without padding.</summary>
+        public static float LineHeight(GUIStyle style)
+        {
+            probe.text = "Ag";
+            float y = style.CalcSize(probe).y;
+            return sizeInclPadY ? y - style.padding.vertical : y;
+        }
+
+        /// <summary>Total height of a control showing `text` wrapped at the outer `width`: wrapped text plus vertical padding.</summary>
+        public static float TextHeight(string text, GUIStyle style, float width)
+        {
+            probe.text = text;
+            float h = style.CalcHeight(probe, Mathf.Max(8f, widthIsOuter ? width : width - style.padding.horizontal));
+            return heightInclPadY ? h : h + style.padding.vertical;
+        }
 
         /// <summary>Width a single-line button needs for `text`, never below `minWidth`.</summary>
         public static float ButtonWidth(string text, float minWidth, GUIStyle style = null)
         {
             style = style ?? UiTheme.Button;
-            return Mathf.Max(minWidth, TextWidth(text, style) + style.padding.horizontal + 12f);
-        }
-
-        /// <summary>
-        /// Height `text` needs at `width` (the outer width of the control). The padding is taken off before asking
-        /// Unity: if CalcHeight already subtracts it the text is measured slightly narrower, so the result can
-        /// only be too tall, never too short - a measurement that errs this way cannot make text overflow.
-        /// </summary>
-        public static float TextHeight(string text, GUIStyle style, float width)
-        {
-            probe.text = text;
-            return style.CalcHeight(probe, Mathf.Max(8f, width - style.padding.horizontal));
+            return Mathf.Max(minWidth, TextWidth(text, style) + 12f);
         }
 
         /// <summary>The style with another font size (cached; the base style is not modified).</summary>
@@ -72,8 +114,8 @@ namespace Zvezda
         /// <summary>Does `text` fit in `width` within `maxLines` lines? Non-wrapping styles must fit on one line.</summary>
         public static bool Fits(string text, GUIStyle style, float width, int maxLines)
         {
-            if (!style.wordWrap) return TextWidth(text, style) + style.padding.horizontal <= width;
-            return TextHeight(text, style, width) <= style.lineHeight * maxLines + style.padding.vertical + 0.5f;
+            if (maxLines <= 1 && text.IndexOf('\n') < 0) return TextWidth(text, style) <= width + 0.5f;
+            return TextHeight(text, style, width) <= LineHeight(style) * maxLines + style.padding.vertical + 0.5f;
         }
 
         /// <summary>Largest font (down to MinFont) at which the single-line text fits `width`; the style itself if none does.</summary>
@@ -84,7 +126,7 @@ namespace Zvezda
             {
                 size = MinFont;
                 for (int s = style.fontSize; s >= MinFont; s--)
-                    if (TextWidth(text, Sized(style, s)) + style.padding.horizontal <= width) { size = s; break; }
+                    if (TextWidth(text, Sized(style, s)) <= width) { size = s; break; }
                 Cap(shrink); shrink[key] = size;
             }
             return Sized(style, size);
@@ -119,16 +161,16 @@ namespace Zvezda
             if (string.IsNullOrEmpty(text)) return "";
             var key = (text, Mathf.RoundToInt(width), style.GetHashCode());
             if (safe.TryGetValue(key, out var cached)) return cached;
-            float inner = width - style.padding.horizontal - 2f;
+            float maxOuter = width - 2f;
             string result = text;
-            if (inner >= 24f)
+            if (maxOuter >= 24f + style.padding.horizontal)
             {
                 var sb = new StringBuilder(text.Length + 8);
                 int i = 0;
                 while (i < text.Length)
                 {
                     int j = i; while (j < text.Length && !char.IsWhiteSpace(text[j])) j++;
-                    if (j > i) AppendWord(sb, text.Substring(i, j - i), style, inner);
+                    if (j > i) AppendWord(sb, text.Substring(i, j - i), style, maxOuter);
                     int k = j; while (k < text.Length && char.IsWhiteSpace(text[k])) k++;
                     if (k > j) sb.Append(text, j, k - j);
                     i = k;
@@ -139,11 +181,13 @@ namespace Zvezda
             return result;
         }
 
-        static void AppendWord(StringBuilder sb, string word, GUIStyle style, float inner)
+        static void AppendWord(StringBuilder sb, string word, GUIStyle style, float maxOuter)
         {
-            float w = TextWidth(word, style);
-            if (w <= inner) { sb.Append(word); return; }
-            int perLine = Mathf.Max(3, Mathf.FloorToInt(word.Length * inner / w * 0.92f));
+            float outer = TextWidth(word, style);
+            if (outer <= maxOuter) { sb.Append(word); return; }
+            float pad = style.padding.horizontal;
+            float content = Mathf.Max(1f, outer - pad), allowed = Mathf.Max(8f, maxOuter - pad);
+            int perLine = Mathf.Max(3, Mathf.FloorToInt(word.Length * allowed / content * 0.92f));
             for (int p = 0; p < word.Length; p += perLine)
             {
                 if (p > 0) sb.Append('\n');
@@ -203,16 +247,15 @@ namespace Zvezda
             bool hasSub = subtitle.Length > 0;
             string full = hasSub ? title + "\n" + subtitle : title;
             string tip = hasSub ? title + "\n" + subtitle : title;
-            float inner = width - baseStyle.padding.horizontal - 2f;
             for (int size = baseStyle.fontSize; size >= MinFont; size--)
             {
                 var s = Sized(baseStyle, size);
-                bool titleOk = !hasSub || TextWidth(title, s) <= inner;
+                bool titleOk = !hasSub || TextWidth(title, s) <= width - 2f;
                 if (titleOk && TextHeight(full, s, width) <= height)
                     return new ButtonFit { style = s, text = full, tip = tip, cut = false };
             }
             var m = Sized(baseStyle, MinFont);
-            int lines = Mathf.Max(1, Mathf.FloorToInt((height - m.padding.vertical) / Mathf.Max(1f, m.lineHeight)));
+            int lines = Mathf.Max(1, Mathf.FloorToInt((height - m.padding.vertical) / Mathf.Max(1f, LineHeight(m))));
             bool cut1 = false, cut2 = false;
             string text;
             if (hasSub)

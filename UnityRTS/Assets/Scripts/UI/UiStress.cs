@@ -152,18 +152,19 @@ namespace Zvezda
         void OnGUI()
         {
             if (!Active) return;
+            GUI.depth = -100;                  // lower depth is drawn later: on top of the lobby, the HUD and the toast
             UiTheme.Ensure();
             using (UiScale.Begin())
             {
                 UiTheme.Frame(new Rect(0, 0, UiScale.W, UiScale.H), UiTheme.Gold, 2f);
                 var over = UiOverflow.Current(UiOverflow.Kind.Overflow);
                 var cut = UiOverflow.Current(UiOverflow.Kind.Truncated);
-                float w = Mathf.Min(UiScale.W - 40f, 520f);
+                float w = Mathf.Min(UiScale.W * 0.28f, 380f);      // top left: the toast is centred and the AI panel is on the right
                 string header = "UI STRESS TEST  -  " + Presets[step].name + "   (logical " + Mathf.RoundToInt(UiScale.W) + "x" + Mathf.RoundToInt(UiScale.H) + ", scale " + UiScale.Factor.ToString("0.00") + ")";
                 string verdict = over.Count == 0 ? "No panel overflows." : "OVERFLOW: " + string.Join("; ", over);
                 string detail = cut.Count + " text(s) shortened with an ellipsis (yellow); full text in the tooltip.   F9 next, Shift+F9 previous, UI only.";
                 float h = 12f + UiFit.TextHeight(header, UiTheme.Wrap, w - 16f) + UiFit.TextHeight(verdict, UiTheme.Wrap, w - 16f) + UiFit.TextHeight(detail, UiTheme.Small, w - 16f);
-                var r = new Rect((UiScale.W - w) / 2f, UiLayout.TopBarH + 6f, w, h);
+                var r = new Rect(UiLayout.Margin, UiLayout.TopBarH + 6f, w, h);
                 UiState.Block(r);
                 UiTheme.Fill(r, new Color(0f, 0f, 0f, 0.88f));
                 UiTheme.Frame(r, over.Count == 0 ? UiTheme.Good : UiTheme.Bad, 2f);

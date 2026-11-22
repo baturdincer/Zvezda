@@ -49,6 +49,7 @@ namespace Zvezda.AI
             var net = ZvezdaNetwork.Instance;
             var me = PlayerAgent.Local;
             if (net == null || !net.InSession || me == null) return;
+            GUI.depth = -1;                    // in front of the HUD (depth 0), so its tooltips are not covered
             UiTheme.Ensure();
             using (UiScale.Begin())
             {
@@ -73,7 +74,7 @@ namespace Zvezda.AI
             var panel = UiPanel.Begin("ai-panel", r);
             float w = panel.InnerWidth;
 
-            const float closeW = 34f;
+            float closeW = UiFit.ButtonWidth("F1", 34f);
             GUILayout.BeginHorizontal();
             UiFit.Label("\u2605 GOSPLAN  -  AI STRATEGIC COMMANDER", UiTheme.Header, w - closeW - Gap, 1);
             if (UiFit.Button("F1", "", closeW, 22f)) open = false;
