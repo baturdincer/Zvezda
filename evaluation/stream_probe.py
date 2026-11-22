@@ -21,12 +21,17 @@ import httpx
 HERE = Path(__file__).resolve().parent
 
 
+# trust_env=False: do not look up system proxy settings (on Windows that lookup alone can cost most of a second).
+CLIENT = httpx.Client(trust_env=False)
+
+
 def ask(base: str, headers: dict, question: str, snapshot: dict) -> dict:
     t0 = time.monotonic()
     marks: dict[str, float] = {}
     done = None
-    with httpx.stream("POST", base + "/commander/ask/stream", headers=headers, timeout=180,
-                      json={"question": question, "snapshot": snapshot}) as r:
+    with CLIENT.stream("POST", base + "/commander/ask/stream", headers=headers, timeout=180,
+                       json={"question": question, "snapshot": snapshot}) as r:
+        marks["headers_ms"] = (time.monotonic() - t0) * 1000       # response headers arrived (before the first line)
         r.raise_for_status()
         for line in r.iter_lines():
             event = json.loads(line)
@@ -53,7 +58,11 @@ def main() -> None:
     cases = [json.loads(l) for l in (HERE / "prompts.jsonl").read_text().splitlines() if l.strip()]
     cases = [c for c in cases if c["id"] in args.only]
     health = httpx.get(args.url + "/health", timeout=10).json()
-    print(f"gateway {args.url}: {health.get('provider')} / {health.get('model')}\n")
+    print(f"gateway {args.url}: {health.get('provider')} / {health.get('model')}")
+    floor = []
+    for _ in range(5):
+        t = time.monotonic(); CLIENT.get(args.url + "/health", timeout=10); floor.append((time.monotonic() - t) * 1000)
+    print(f"plain round trip to /health with this client: median {sorted(floor)[2]:.0f} ms\n")
     rows = []
     for run in range(args.runs):
         for case in cases:
@@ -70,7 +79,7 @@ def main() -> None:
             m = ask(args.url, headers, case["prompt"], snapshot)
             r = m["result"]
             rows.append((case["id"], m, r))
-            print(f"{case['id']} run {run + 1}: first event {m['first_event_ms']:.0f} ms, first tool {m.get('first_tool_ms', 0):.0f} ms, "
+            print(f"{case['id']} run {run + 1}: headers {m['headers_ms']:.0f} ms, first event {m['first_event_ms']:.0f} ms, first tool {m.get('first_tool_ms', 0):.0f} ms, "
                   f"first text {m.get('first_text_ms', 0):.0f} ms, done {m['done_ms']:.0f} ms | turns {r['llm_turns']}, "
                   f"spawn {r['spawn_ms']:.0f} ms, model {r['llm_ms']:.0f} ms, tools {r['tool_ms']:.0f} ms | "
                   f"tokens {r['input_tokens']}+{r['output_tokens']} | plan {'yes' if r['has_plan'] else 'no'}"
