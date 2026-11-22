@@ -32,6 +32,11 @@ namespace Zvezda.AI
         List<ActionOutcome> outcomes;
         string planOrigin = "";
         float askedAt;
+        // What the gateway reports while a question is being worked on (cleared when the final result arrives).
+        readonly List<string> liveLog = new List<string>();
+        readonly List<bool> liveOk = new List<bool>();
+        string liveAnswer = "";
+        bool liveStarted;
 
         void Awake()
         {
@@ -95,7 +100,13 @@ namespace Zvezda.AI
                 Ask("Give me a situation report: economy, army and any visible threats. What should I do next?", me, net);
             GUI.enabled = true;
             GUILayout.EndHorizontal();
-            if (Gateway.Busy) UiFit.Label("Consulting the plan... " + (Time.time - askedAt).ToString("0") + " s", UiTheme.Small, w, 1);
+            if (Gateway.Busy)
+            {
+                GUILayout.BeginHorizontal();
+                UiFit.Label((liveStarted ? "Working... " : "Contacting the commander... ") + (Time.time - askedAt).ToString("0.0") + " s", UiTheme.Small, w - 84f - Gap, 1);
+                if (UiFit.Button("CANCEL", "Stop this question; nothing is executed.", 84f, 22f)) Gateway.Cancel();
+                GUILayout.EndHorizontal();
+            }
             if (status.Length > 0) UiFit.TextColored(status, UiTheme.Bad, UiTheme.Wrap, w);
 
             // Everything below scrolls: the answer, the tool log and the directive can be arbitrarily long.
@@ -103,7 +114,8 @@ namespace Zvezda.AI
             scroll = UiFit.BeginScroll(scroll, 0f);
             bool stress = UiStress.Active;
             var res = stress ? UiStress.Response : response;
-            if (res != null) DrawResponse(res, cw);
+            if (Gateway.Busy && !stress) DrawLive(cw);
+            else if (res != null) DrawResponse(res, cw);
             if (stress)
             {
                 DrawPlan(me, UiStress.Plan, PlanState.Pending, null, null, "Proposed by the commander", cw, false);
@@ -122,8 +134,11 @@ namespace Zvezda.AI
             askedAt = Time.time;
             // The snapshot is built here, at question time, from the fog-of-war-filtered view only.
             var snapshot = AiSnapshotBuilder.Build(me, FogOfWar.Instance, net.SessionName);
-            Gateway.Ask(text, snapshot, (res, error) =>
+            liveLog.Clear(); liveOk.Clear(); liveAnswer = ""; liveStarted = false;
+            Gateway.AskStream(text, snapshot, OnStreamEvent, (res, error) =>
             {
+                liveLog.Clear(); liveOk.Clear(); liveAnswer = ""; liveStarted = false;
+                if (error == AiGatewayClient.CancelledMessage) { status = "Cancelled."; return; }
                 if (error != null) { status = error; return; }
                 response = res;
                 outcomes = null;
@@ -131,6 +146,32 @@ namespace Zvezda.AI
                 else { plan = null; planState = PlanState.None; }
                 scroll = Vector2.zero;
             });
+        }
+
+        void OnStreamEvent(AiStreamEvent ev)
+        {
+            switch (ev.type)
+            {
+                case "started": liveStarted = true; break;
+                case "tool_start":
+                    liveLog.Add("[" + ev.step + "] " + ev.tool + "(" + (ev.arguments_json == "{}" ? "" : ev.arguments_json) + ") ...");
+                    liveOk.Add(true);
+                    break;
+                case "tool_end":
+                {
+                    string head = "[" + ev.step + "] " + ev.tool + "(";
+                    for (int i = liveLog.Count - 1; i >= 0; i--)
+                    {
+                        if (!liveLog[i].StartsWith(head) || !liveLog[i].EndsWith("...")) continue;
+                        liveLog[i] = liveLog[i].Substring(0, liveLog[i].Length - 3) + "-> " + ev.status + "  " + ev.duration_ms.ToString("0.#") + " ms";
+                        liveOk[i] = ev.status == "OK";
+                        break;
+                    }
+                    break;
+                }
+                case "answer_delta": liveAnswer += ev.text; break;
+                case "answer_reset": liveAnswer = ""; break;
+            }
         }
 
         void SetPlan(ActionPlan candidate, string origin)
@@ -143,6 +184,17 @@ namespace Zvezda.AI
         }
 
         // ------------------------------------------------------------------ drawing -----------
+        /// <summary>The answer as it is typed and the tools as they run, until the final result replaces them.</summary>
+        void DrawLive(float w)
+        {
+            GUILayout.Space(4f);
+            UiFit.Label("COMMANDER'S ASSESSMENT", UiTheme.Header, w, 1);
+            UiFit.Text(liveAnswer.Length > 0 ? liveAnswer : "...", UiTheme.Wrap, w);
+            UiFit.Label("TOOL-CALL LOG (live)", UiTheme.Small, w, 1);
+            for (int i = 0; i < liveLog.Count; i++)
+                UiFit.LabelColored(liveLog[i], liveOk[i] ? Color.white : UiTheme.Bad, UiTheme.MonoLine, w, 1);
+        }
+
         void DrawResponse(AiResponse res, float w)
         {
             GUILayout.Space(4f);
@@ -154,7 +206,8 @@ namespace Zvezda.AI
             if (!string.IsNullOrEmpty(res.error)) UiFit.TextColored("Agent error: " + res.error, UiTheme.Bad, UiTheme.Wrap, w);
 
             string header = "TOOL-CALL LOG (" + res.tool_log.Count + " calls, " + res.steps + " steps, " + res.latency_ms.ToString("0") + " ms, " + res.model +
-                            (res.input_tokens > 0 ? ", " + res.input_tokens + "+" + res.output_tokens + " tokens" : "") + ")";
+                            (res.input_tokens > 0 ? ", " + res.input_tokens + "+" + res.output_tokens + " tokens" : "") +
+                            (res.llm_turns > 0 ? ", " + res.llm_turns + " model turns (model " + res.llm_ms.ToString("0") + " ms, tools " + res.tool_ms.ToString("0") + " ms, start " + res.spawn_ms.ToString("0") + " ms)" : "") + ")";
             showTools = GUILayout.Toggle(showTools, UiFit.Safe(header, UiTheme.Toggle, w - 24f), UiTheme.Toggle, GUILayout.Width(w));
             if (!showTools) return;
             foreach (var t in res.tool_log)

@@ -44,10 +44,25 @@ namespace Zvezda.AI
         public List<string> cited_sources = new List<string>();
         public List<string> security_flags = new List<string>();
         public bool limited_confidence;
-        public int steps, input_tokens, output_tokens;
-        public float latency_ms;
+        public int steps, input_tokens, output_tokens, llm_turns;
+        public float latency_ms, spawn_ms, llm_ms, tool_ms;
         public string provider, model, error;
     }
+
+    /// <summary>
+    /// One line of /commander/ask/stream. `type` is started, step, tool_start, tool_end, answer_delta, answer_reset,
+    /// done or error; the other fields are filled as the type needs (JsonUtility ignores fields it does not know).
+    /// </summary>
+    [Serializable]
+    public class AiStreamEvent
+    {
+        public string type, request_id, tool, arguments_json, status, text, error, message;
+        public int step, result_count;
+        public float duration_ms;
+    }
+
+    /// <summary>The final line of the stream: the same result as the plain endpoint returns.</summary>
+    [Serializable] public class AiStreamDone { public string type; public AiResponse result; }
 
     public struct ValidationResult
     {
