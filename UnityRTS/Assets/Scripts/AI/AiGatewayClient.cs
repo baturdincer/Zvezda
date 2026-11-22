@@ -184,13 +184,13 @@ namespace Zvezda.AI
         /// </summary>
         class NdjsonHandler : DownloadHandlerScript
         {
+            // Unity declares these two as protected; the local type-check reference assemblies declare them public.
+
             readonly System.Text.Decoder decoder = Encoding.UTF8.GetDecoder();
             readonly StringBuilder partial = new StringBuilder();
             readonly StringBuilder all = new StringBuilder();
             readonly Queue<string> lines = new Queue<string>();
 
-            // The access modifiers follow the Unity reference assemblies used by tools/typecheck; if a Unity version
-            // reports CS0507 here, switch both overrides to the other of public/protected.
             public NdjsonHandler() : base(new byte[4096]) { }
 
             public string Text { get { lock (lines) return all.ToString(); } }
@@ -198,7 +198,11 @@ namespace Zvezda.AI
 
             public string TakeLine() { lock (lines) return lines.Count > 0 ? lines.Dequeue() : null; }
 
+#if ZVEZDA_TYPECHECK
             public override bool ReceiveData(byte[] data, int dataLength)
+#else
+            protected override bool ReceiveData(byte[] data, int dataLength)
+#endif
             {
                 if (data == null || dataLength <= 0) return true;
                 var chars = new char[Encoding.UTF8.GetMaxCharCount(dataLength)];
@@ -216,7 +220,11 @@ namespace Zvezda.AI
                 return true;
             }
 
+#if ZVEZDA_TYPECHECK
             public override void CompleteContent()
+#else
+            protected override void CompleteContent()
+#endif
             {
                 lock (lines) { if (partial.Length > 0) { lines.Enqueue(partial.ToString()); partial.Length = 0; } }
             }
