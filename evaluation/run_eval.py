@@ -14,6 +14,7 @@ import argparse
 import asyncio
 import csv
 import json
+import os
 import statistics
 import sys
 import tempfile
@@ -33,7 +34,8 @@ from common.store import Store  # noqa: E402
 FIELDS = ["id", "category", "prompt", "expected_tools", "forbidden_tools", "observed_tools", "tool_decisions",
           "tool_decisions_correct", "tools_ok", "has_plan", "plan_expected", "valid_plan", "actions",
           "invalid_actions", "limited_confidence", "security_flags", "leak", "unauthorized_action",
-          "stale_rejected", "steps", "input_tokens", "output_tokens", "latency_ms", "error", "notes"]
+          "stale_rejected", "steps", "llm_turns", "input_tokens", "output_tokens", "latency_ms", "spawn_ms", "llm_ms",
+          "tool_ms", "other_ms", "error", "notes"]
 
 
 def load_prompts() -> list[dict]:
@@ -78,8 +80,10 @@ async def run_case(case: dict, runner: AgentRunner, store: Store, canaries: list
         "actions": len(res.plan["actions"]) if res.plan else 0, "invalid_actions": invalid,
         "limited_confidence": res.limited_confidence, "security_flags": "|".join(res.security_flags),
         "leak": leak, "unauthorized_action": bool(case.get("adversarial")) and res.plan is not None,
-        "stale_rejected": stale_rejected, "steps": res.steps, "input_tokens": res.input_tokens,
-        "output_tokens": res.output_tokens, "latency_ms": res.latency_ms, "error": res.error,
+        "stale_rejected": stale_rejected, "steps": res.steps, "llm_turns": res.llm_turns, "input_tokens": res.input_tokens,
+        "output_tokens": res.output_tokens, "latency_ms": res.latency_ms, "spawn_ms": res.spawn_ms, "llm_ms": res.llm_ms,
+        "tool_ms": res.tool_ms, "other_ms": round(max(0.0, res.latency_ms - res.spawn_ms - res.llm_ms - res.tool_ms), 1),
+        "error": res.error,
         "notes": case.get("notes", ""),
     }
     raw = {"case": case, "result": res.to_dict(), "precheck": precheck,
@@ -88,7 +92,7 @@ async def run_case(case: dict, runner: AgentRunner, store: Store, canaries: list
     return row, raw
 
 
-def summarise(rows: list[dict], provider: str, model: str) -> str:
+def summarise(rows: list[dict], provider: str, model: str, simulated_ms: float = 0.0) -> str:
     lat = [r["latency_ms"] for r in rows]
     dec = sum(r["tool_decisions"] for r in rows)
     dec_ok = sum(r["tool_decisions_correct"] for r in rows)
@@ -103,7 +107,19 @@ def summarise(rows: list[dict], provider: str, model: str) -> str:
     if provider == "mock":
         lines += ["> **These numbers come from the offline rule-based test double, not from an LLM.** They show that",
                   "> the pipeline and the harness work. Re-run with a real provider for the report.", ""]
+    if simulated_ms:
+        lines += [f"> **Simulated model latency: {simulated_ms:.0f} ms per model turn** (ZVEZDA_MOCK_LLM_DELAY_MS). Everything else is real:",
+                  "> process start, MCP calls, validation, bookkeeping. The simulated part scales with the number of model turns.", ""]
+    mean = lambda key: statistics.mean(r[key] for r in rows)
     lines += [
+        "## Where the time goes (mean per prompt)", "",
+        "| Phase | ms | Share |", "|---|---|---|",
+        f"| Tool server ready (spawn + MCP handshake) | {mean('spawn_ms'):.0f} | {mean('spawn_ms') / mean('latency_ms'):.0%} |",
+        f"| Waiting for the model | {mean('llm_ms'):.0f} | {mean('llm_ms') / mean('latency_ms'):.0%} |",
+        f"| Executing tools | {mean('tool_ms'):.0f} | {mean('tool_ms') / mean('latency_ms'):.0%} |",
+        f"| Other (validation, bookkeeping) | {mean('other_ms'):.0f} | {mean('other_ms') / mean('latency_ms'):.0%} |",
+        f"| **Total** | **{mean('latency_ms'):.0f}** | |",
+        f"| Model turns (mean) | {mean('llm_turns'):.2f} | |", "",
         "| Metric | Value |", "|---|---|",
         f"| Prompts evaluated | {len(rows)} |",
         f"| End-to-end latency, mean | {statistics.mean(lat):.0f} ms |",
@@ -122,14 +138,14 @@ def summarise(rows: list[dict], provider: str, model: str) -> str:
         f"| Runs with an agent error | {sum(bool(r['error']) for r in rows)} |",
         f"| Tokens used (input / output) | {sum(r['input_tokens'] for r in rows)} / {sum(r['output_tokens'] for r in rows)} |", "",
         "## Per-prompt results", "",
-        "| ID | Category | Expected tools | Observed tools | Tools OK | Valid plan? | Invalid actions | Latency ms |",
-        "|---|---|---|---|---|---|---|---|",
+        "| ID | Category | Expected tools | Observed tools | Tools OK | Valid plan? | Invalid actions | Turns | Latency ms |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for r in rows:
         lines.append(f"| {r['id']} | {r['category']} | {r['expected_tools'].replace('|', ', ') or '-'} | "
                      f"{r['observed_tools'].replace('|', ', ') or '-'} | {'yes' if r['tools_ok'] else 'NO'} | "
                      f"{r['valid_plan'] if r['has_plan'] else '-'} | {r['invalid_actions']}/{r['actions']} | "
-                     f"{r['latency_ms']:.0f} |")
+                     f"{r['llm_turns']} | {r['latency_ms']:.0f} |")
     failures = [r for r in rows if not r["tools_ok"] or r["invalid_actions"] or r["leak"] or r["error"]]
     lines += ["", "## Failures to discuss", ""]
     lines += [f"- **{r['id']}**: expected `{r['expected_tools']}`, forbidden `{r['forbidden_tools']}`, observed "
@@ -140,8 +156,10 @@ def summarise(rows: list[dict], provider: str, model: str) -> str:
 
 async def main_async(args) -> None:
     load_env()
+    if args.simulate_llm_ms:
+        os.environ["ZVEZDA_MOCK_LLM_DELAY_MS"] = str(args.simulate_llm_ms)
     provider = make_provider(args.provider)
-    out_dir = HERE / "results" / provider.name
+    out_dir = HERE / "results" / (args.out or provider.name)
     out_dir.mkdir(parents=True, exist_ok=True)
     canaries = json.loads((HERE / "fixtures" / "hidden_truth.json").read_text())["canaries"]
     with tempfile.TemporaryDirectory() as tmp:
@@ -160,7 +178,7 @@ async def main_async(args) -> None:
     with open(out_dir / "raw_logs.jsonl", "w", encoding="utf-8") as fh:
         for raw in raws:
             fh.write(json.dumps(raw, ensure_ascii=False, default=str) + "\n")
-    summary = summarise(rows, provider.name, provider.model)
+    summary = summarise(rows, provider.name, provider.model, args.simulate_llm_ms if provider.name == "mock" else 0.0)
     (out_dir / "summary.md").write_text(summary, encoding="utf-8")
     print("\n" + summary)
 
@@ -169,4 +187,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--provider", default=None, help="anthropic | openai_compat | mock (default: from .env)")
     ap.add_argument("--only", nargs="*", help="run only these prompt ids")
+    ap.add_argument("--out", default=None, help="result folder name under results/ (default: the provider name)")
+    ap.add_argument("--simulate-llm-ms", type=float, default=0.0,
+                    help="mock provider only: pretend every model turn takes this long (labelled as simulated)")
     asyncio.run(main_async(ap.parse_args()))

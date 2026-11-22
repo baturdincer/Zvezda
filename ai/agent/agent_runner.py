@@ -64,6 +64,12 @@ class AgentResult:
     input_tokens: int = 0
     output_tokens: int = 0
     latency_ms: float = 0.0
+    # Where the time went (milliseconds). latency_ms = spawn + llm + tool + other (validation, bookkeeping).
+    spawn_ms: float = 0.0          # getting a tool server ready (process start, MCP handshake, tool list)
+    llm_ms: float = 0.0            # waiting for the model, summed over turns
+    tool_ms: float = 0.0           # executing tool calls, wall clock, summed over turns
+    llm_turns: int = 0
+    step_timings: list[dict] = field(default_factory=list)
     provider: str = ""
     model: str = ""
     error: str = ""
@@ -162,8 +168,10 @@ class AgentRunner:
         return result
 
     async def _loop(self, session_id: str, question: str, result: AgentResult) -> None:
+        t_spawn = time.perf_counter()
         async with Client(self._server_params(session_id, result.request_id)) as client:
             listed = await client.list_tools()
+            result.spawn_ms = round((time.perf_counter() - t_spawn) * 1000, 1)
             specs = _tool_specs(listed.tools)
             validators = {s.name: Draft202012Validator(s.input_schema) for s in specs}
             messages: list[dict] = [{"role": "user", "content": question}]
@@ -179,13 +187,21 @@ class AgentRunner:
         total_calls = 0
         for step in range(1, self.max_steps + 1):
             result.steps = step
+            t_llm = time.perf_counter()
             response = await asyncio.to_thread(self.provider.generate, SYSTEM_PROMPT, messages, specs)
+            llm_ms = (time.perf_counter() - t_llm) * 1000
+            result.llm_ms = round(result.llm_ms + llm_ms, 1)
+            result.llm_turns += 1
+            timing = {"step": step, "llm_ms": round(llm_ms, 1), "tool_ms": 0.0,
+                      "input_tokens": response.input_tokens, "output_tokens": response.output_tokens}
+            result.step_timings.append(timing)
             messages.append(assistant_message(response))
             result.input_tokens += response.input_tokens
             result.output_tokens += response.output_tokens
             if not response.tool_calls:
                 result.answer = response.text.strip()
                 return
+            t_tools = time.perf_counter()
             for call in response.tool_calls:
                 total_calls += 1
                 if total_calls > config.MAX_TOOL_CALLS:
@@ -197,6 +213,8 @@ class AgentRunner:
                     result.limited_confidence = True
                 messages.append({"role": "tool", "tool_call_id": call.id, "name": call.name,
                                  "content": content, "is_error": is_error})
+            timing["tool_ms"] = round((time.perf_counter() - t_tools) * 1000, 1)
+            result.tool_ms = round(result.tool_ms + timing["tool_ms"], 1)
         raise AgentError("Too many tool-call steps")
 
     async def _call_tool(self, client: Client, validators: dict, step: int, call, session_id: str,

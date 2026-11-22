@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
+import time
 
 from common import gamedata
 
@@ -45,6 +47,11 @@ class MockProvider:
     model = "mock-rules-v1"
 
     def generate(self, system: str, messages: list[dict], tools: list[ToolSpec]) -> LLMResponse:
+        # ZVEZDA_MOCK_LLM_DELAY_MS pretends that every model turn takes that long, so that the effect of
+        # fewer turns can be measured offline. It is a simulation and is labelled as such in reports.
+        delay = float(os.environ.get("ZVEZDA_MOCK_LLM_DELAY_MS", "0") or 0)
+        if delay > 0:
+            time.sleep(delay / 1000.0)
         question = next(m["content"] for m in messages if m["role"] == "user")
         results = _tool_results(messages)
         turn = sum(1 for m in messages if m["role"] == "assistant")
