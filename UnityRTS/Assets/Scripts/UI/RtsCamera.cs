@@ -68,22 +68,4 @@ namespace Zvezda
             return true;
         }
     }
-
-    /// <summary>Shared UI flags so that game hotkeys and clicks do not fire while the UI is in use.</summary>
-    public static class UiState
-    {
-        public static bool TextFocused;
-        public static bool MouseOverUi;
-        static readonly System.Collections.Generic.List<Rect> blocks = new System.Collections.Generic.List<Rect>();
-
-        public static void BeginFrame() { blocks.Clear(); }
-        public static void Block(Rect guiRect) { blocks.Add(guiRect); }
-
-        public static void Refresh()
-        {
-            Vector2 m = new Vector2(Input.mousePosition.x, Screen.height - Input.mousePosition.y);
-            MouseOverUi = false;
-            foreach (var r in blocks) if (r.Contains(m)) { MouseOverUi = true; break; }
-        }
-    }
 }

@@ -3,21 +3,40 @@ using UnityEngine;
 
 namespace Zvezda
 {
-    /// <summary>Lobby, resource bar, selection/command panel, minimap, health bars, match result.</summary>
+    /// <summary>
+    /// Lobby, resource bar, selection/command panel, minimap, health bars, match result.
+    ///
+    /// Layout rules (see UiScale / UiFit): everything is placed in GUI units on the logical screen
+    /// (UiScale.W x H), widths come from the panel that contains the text, long or unknown text is
+    /// wrapped inside a scroll view or cut with an ellipsis, and no pixel width is hard-coded for text.
+    /// </summary>
     public class GameUI : MonoBehaviour
     {
         string sessionName = "zvezda-demo";
-        const float BottomH = 170f, MiniSize = 170f;
+        Vector2 lobbyScroll, selectionScroll;
+        readonly List<CommandItem> commands = new List<CommandItem>();
+        readonly List<(string text, Color color)> chips = new List<(string, Color)>();
+
+        const float Gap = 4f, HeaderH = 30f;
+        const int KindTrain = 0, KindResearch = 1, KindBuild = 2;
+
+        static float MiniSize => Mathf.Clamp(UiScale.H * 0.24f, 140f, 210f);
 
         void OnGUI()
         {
             UiTheme.Ensure();
-            if (Event.current.type == EventType.Layout) UiState.BeginFrame();
             var net = ZvezdaNetwork.Instance;
             if (net == null) return;
+            using (UiScale.Begin())
+            {
+                if (!net.InSession) DrawLobby(net); else DrawInGame(net);
+                UiFit.DrawTooltip();
+            }
+            TrackFocus();
+        }
 
-            if (!net.InSession) { DrawLobby(net); TrackFocus(); return; }
-
+        void DrawInGame(ZvezdaNetwork net)
+        {
             DrawWorldOverlays();
             DrawTopBar(net);
             var local = PlayerAgent.Local;
@@ -27,13 +46,19 @@ namespace Zvezda
             if (match != null && match.IsSpawned && match.Phase == MatchState.PhaseWaiting)
             {
                 var r = CenterBox(net.IsHost ? "Waiting for the second player to join session '" + net.SessionName + "'" : "Waiting for the match to start");
-                if (net.IsHost && GUI.Button(new Rect(r.x + r.width / 2 - 110, r.yMax + 6, 220, 30), "START ALONE (TEST)", UiTheme.Button)) match.ForceStart();
+                if (net.IsHost)
+                {
+                    const string label = "START ALONE (TEST)";
+                    float bw = UiFit.ButtonWidth(label, 220f);
+                    var button = new Rect(r.center.x - bw / 2f, r.yMax + 6f, bw, 30f);
+                    UiState.Block(button);
+                    if (GUI.Button(button, label, UiTheme.Button)) match.ForceStart();
+                }
             }
             DrawMinimap();
             DrawSelectionPanel(local);
             DrawToast();
             if (match != null && match.IsSpawned && match.Phase == MatchState.PhaseEnded) DrawResult(net, local, match);
-            TrackFocus();
         }
 
         static void TrackFocus()
@@ -45,85 +70,155 @@ namespace Zvezda
         // ------------------------------------------------------------------ lobby -------------
         void DrawLobby(ZvezdaNetwork net)
         {
-            UiTheme.Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0.07f, 0.07f, 0.08f));
-            UiTheme.Fill(new Rect(0, Screen.height * 0.16f, Screen.width, 96), UiTheme.Red);
-            GUI.Label(new Rect(0, Screen.height * 0.16f, Screen.width, 70), "★  Z V E Z D A  ★", UiTheme.Title);
-            GUI.Label(new Rect(0, Screen.height * 0.16f + 62, Screen.width, 26), "RED DIRECTIVE  -  AGENTIC MULTIPLAYER RTS", UiTheme.Center);
+            float W = UiScale.W, H = UiScale.H;
+            UiTheme.Fill(new Rect(0, 0, W, H), new Color(0.07f, 0.07f, 0.08f));
+            float bandY = Mathf.Max(8f, H * 0.08f);
+            UiTheme.Fill(new Rect(0, bandY, W, 96f), UiTheme.Red);
+            string title = "★  Z V E Z D A  ★", subtitle = "RED DIRECTIVE  -  AGENTIC MULTIPLAYER RTS";
+            GUI.Label(new Rect(0, bandY, W, 70f), title, UiFit.ShrinkToFit(title, UiTheme.Title, W - 40f));
+            GUI.Label(new Rect(0, bandY + 62f, W, 26f), subtitle, UiFit.ShrinkToFit(subtitle, UiTheme.Center, W - 40f));
 
-            var box = new Rect(Screen.width / 2 - 230, Screen.height * 0.16f + 130, 460, 360);
-            GUILayout.BeginArea(box, UiTheme.Panel);
-            GUILayout.Label("SESSION NAME (both players must type the same name)", UiTheme.Small);
+            const string hint = "Left click / drag: select   Right click: move, attack, gather   Ctrl+Right click: attack-move   WASD: camera   Q: select army   X: stop   F1: AI commander";
+            float hintW = W - 40f;
+            float hintH = UiFit.TextHeight(hint, UiTheme.Hint, hintW);
+
+            float boxW = Mathf.Min(W - 40f, 480f);
+            float boxY = bandY + 96f + 12f;
+            float boxH = Mathf.Min(460f, Mathf.Max(180f, H - boxY - hintH - 16f));
+            var panel = UiPanel.Begin("lobby", new Rect((W - boxW) / 2f, boxY, boxW, boxH));
+            float w = panel.InnerWidth - UiFit.ScrollBarWidth - 4f;
+            lobbyScroll = UiFit.BeginScroll(lobbyScroll, panel.InnerHeight);
+
+            UiFit.Label("SESSION NAME (both players must type the same name)", UiTheme.Small, w, 2);
             GUI.SetNextControlName("txtSession");
-            sessionName = GUILayout.TextField(sessionName, 32, UiTheme.Field, GUILayout.Height(28));
-            GUILayout.Space(8);
+            sessionName = GUILayout.TextField(sessionName, 32, UiTheme.Field, GUILayout.Width(w), GUILayout.Height(28f));
+            GUILayout.Space(8f);
             GUI.enabled = !net.Busy && sessionName.Trim().Length > 0;
+            float half = (w - Gap) / 2f;
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("HOST MATCH\n(player 1 - Red)", UiTheme.Button, GUILayout.Height(46))) net.StartSession(true, sessionName.Trim());
-            if (GUILayout.Button("JOIN MATCH\n(player 2 - Blue)", UiTheme.Button, GUILayout.Height(46))) net.StartSession(false, sessionName.Trim());
+            if (UiFit.Button("HOST MATCH", "(player 1 - Red)", half, 46f)) net.StartSession(true, sessionName.Trim());
+            if (UiFit.Button("JOIN MATCH", "(player 2 - Blue)", half, 46f)) net.StartSession(false, sessionName.Trim());
             GUILayout.EndHorizontal();
             GUI.enabled = true;
-            GUILayout.Space(8);
-            GUILayout.Label("AI GATEWAY URL", UiTheme.Small);
+            GUILayout.Space(8f);
+            UiFit.Label("AI GATEWAY URL", UiTheme.Small, w, 1);
             var gateway = AI.AiCommanderPanel.Instance != null ? AI.AiCommanderPanel.Instance.Gateway : null;
             if (gateway != null)
             {
                 GUI.SetNextControlName("txtGateway");
-                gateway.SetBaseUrl(GUILayout.TextField(gateway.BaseUrl, 80, UiTheme.Field, GUILayout.Height(26)));
+                gateway.SetBaseUrl(GUILayout.TextField(gateway.BaseUrl, 80, UiTheme.Field, GUILayout.Width(w), GUILayout.Height(26f)));
             }
-            DrawGatewayStatus();
-            GUILayout.Space(6);
-            GUILayout.Label(net.Status, UiTheme.Wrap);
-            GUILayout.EndArea();
-            GUI.Label(new Rect(0, Screen.height - 30, Screen.width, 22),
-                "Left click / drag: select   Right click: move, attack, gather   Ctrl+Right click: attack-move   WASD: camera   Q: select army   X: stop   F1: AI commander", UiTheme.Small);
+            DrawGatewayStatus(w);
+            GUILayout.Space(6f);
+            UiFit.Text(UiStress.Text(net.Status, UiStress.LongStatus), UiTheme.Wrap, w);
+
+            UiFit.EndScroll();
+            panel.End();
+
+            GUI.Label(new Rect(20f, H - hintH - 8f, hintW, hintH), hint, UiTheme.Hint);
         }
 
-        static void DrawGatewayStatus()
+        static void DrawGatewayStatus(float w)
         {
             var launcher = AI.GatewayLauncher.Instance;
             if (launcher == null) return;
             Color c = launcher.Status == AI.GatewayLauncher.State.Ready ? UiTheme.Good
                     : launcher.Status == AI.GatewayLauncher.State.Failed ? UiTheme.Bad : UiTheme.Gold;
-            GUILayout.Space(4);
-            UiTheme.Colored("AI: " + launcher.Message, c, UiTheme.Wrap);
+            GUILayout.Space(4f);
+            UiFit.TextColored("AI: " + UiStress.Text(launcher.Message, UiStress.LongGatewayMessage), c, UiTheme.Wrap, w);
+            const float buttonW = 130f;
             GUILayout.BeginHorizontal();
-            launcher.SetAutoStart(GUILayout.Toggle(launcher.AutoStart, " Start the AI gateway automatically", UiTheme.Small));
-            GUILayout.FlexibleSpace();
-            if (GUILayout.Button("RESTART / CHECK", UiTheme.Button, GUILayout.Width(130), GUILayout.Height(22))) launcher.Restart();
+            launcher.SetAutoStart(GUILayout.Toggle(launcher.AutoStart, "Start the AI gateway automatically", UiTheme.Toggle, GUILayout.Width(w - buttonW - Gap)));
+            if (UiFit.Button("RESTART / CHECK", "", buttonW, 24f)) launcher.Restart();
             GUILayout.EndHorizontal();
-            if (!launcher.AiDirValid)
+            if (!launcher.AiDirValid || UiStress.Active)
             {
-                GUILayout.Label("AI FOLDER (the folder that contains gateway/app.py)", UiTheme.Small);
+                UiFit.Label("AI FOLDER (the folder that contains gateway/app.py)", UiTheme.Small, w, 2);
                 GUI.SetNextControlName("txtAiDir");
-                launcher.SetAiDir(GUILayout.TextField(launcher.AiDir, 260, UiTheme.Field, GUILayout.Height(24)));
+                launcher.SetAiDir(GUILayout.TextField(launcher.AiDir, 260, UiTheme.Field, GUILayout.Width(w), GUILayout.Height(24f)));
             }
         }
 
         // ------------------------------------------------------------------ top bar -----------
+        /// <summary>
+        /// Resource "chips" are measured, not given a column each: if they do not fit one row at 13 pt they
+        /// are set at 11 pt, and if they still do not fit they continue on further rows (the bar grows).
+        /// </summary>
         void DrawTopBar(ZvezdaNetwork net)
         {
-            var r = new Rect(0, 0, Screen.width, 30);
-            UiState.Block(r);
-            UiTheme.Fill(r, new Color(0.09f, 0.09f, 0.10f, 0.95f));
-            UiTheme.Fill(new Rect(0, 30, Screen.width, 3), UiTheme.Red);
+            const float pad = 10f, gap = 16f, rowH = 22f;
+            float W = UiScale.W;
+            float leaveW = UiFit.ButtonWidth("LEAVE", 64f);
             var p = PlayerAgent.Local;
-            GUILayout.BeginArea(new Rect(10, 5, Screen.width - 20, 24));
-            GUILayout.BeginHorizontal();
-            if (p != null)
+
+            chips.Clear();
+            if (UiStress.Active) UiStress.FillChips(chips);
+            else if (p != null)
             {
-                UiTheme.Colored("★ " + Visuals.TeamName(p.PlayerIndex).ToUpper(), Visuals.TeamColor(p.PlayerIndex) * 1.6f, UiTheme.Label, GUILayout.Width(150));
-                GUILayout.Label("STEEL " + p.Steel, UiTheme.Label, GUILayout.Width(100));
-                GUILayout.Label("COAL " + p.Coal, UiTheme.Label, GUILayout.Width(100));
-                GUILayout.Label("OIL " + p.Oil, UiTheme.Label, GUILayout.Width(90));
-                UiTheme.Colored("POPULATION " + p.Pop + " / " + p.PopCap, p.Pop >= p.PopCap ? UiTheme.Bad : UiTheme.Cream, UiTheme.Label, GUILayout.Width(170));
+                chips.Add(("★ " + Visuals.TeamName(p.PlayerIndex).ToUpper(), Visuals.TeamColor(p.PlayerIndex) * 1.6f));
+                chips.Add(("STEEL " + p.Steel, UiTheme.Cream));
+                chips.Add(("COAL " + p.Coal, UiTheme.Cream));
+                chips.Add(("OIL " + p.Oil, UiTheme.Cream));
+                chips.Add(("POPULATION " + p.Pop + " / " + p.PopCap, p.Pop >= p.PopCap ? UiTheme.Bad : UiTheme.Cream));
             }
-            GUILayout.FlexibleSpace();
+
             float t = World.Match != null && World.Match.IsSpawned ? World.Match.GameTime : 0f;
-            GUILayout.Label(string.Format("{0:00}:{1:00}", (int)t / 60, (int)t % 60), UiTheme.Label, GUILayout.Width(50));
-            GUILayout.Label((net.IsHost ? "HOST" : "CLIENT") + " - " + net.SessionName, UiTheme.Small, GUILayout.Width(170));
-            if (GUILayout.Button("LEAVE", UiTheme.Button, GUILayout.Width(60), GUILayout.Height(20))) net.LeaveSession();
-            GUILayout.EndHorizontal();
-            GUILayout.EndArea();
+            string timer = string.Format("{0:00}:{1:00}", (int)t / 60, (int)t % 60);
+            string where = (net.IsHost ? "HOST" : "CLIENT") + " - " + UiStress.Text(net.SessionName, UiStress.LongStatus);
+            float whereMax = Mathf.Min(260f, W * 0.22f);
+            string whereShown = UiFit.Ellipsize(where, UiTheme.ChipSmall, whereMax, 1, out bool whereCut);
+            float whereW = Mathf.Min(whereMax, UiFit.TextWidth(whereShown, UiTheme.ChipSmall) + 8f);
+            float timerW = UiFit.TextWidth(timer, UiTheme.Chip) + 8f;
+            float rightW = leaveW + 8f + timerW + 8f + whereW;
+
+            var chipStyle = UiTheme.Chip;
+            float[] widths = MeasureChips(chipStyle);
+            float firstCap = W - 2f * pad - rightW - gap, otherCap = W - 2f * pad;
+            int[] rows = UiMath.AssignRows(widths, gap, firstCap, otherCap);
+            if (UiMath.RowCount(rows) > 1)
+            {
+                chipStyle = UiTheme.ChipSmall;
+                widths = MeasureChips(chipStyle);
+                rows = UiMath.AssignRows(widths, gap, firstCap, otherCap);
+            }
+            float barH = Mathf.Max(34f, 12f + UiMath.RowCount(rows) * rowH);
+            UiLayout.TopBarH = barH + 3f;
+
+            var bar = new Rect(0, 0, W, barH);
+            UiState.Block(new Rect(0, 0, W, barH + 3f));
+            UiTheme.Fill(bar, new Color(0.09f, 0.09f, 0.10f, 0.95f));
+            UiTheme.Fill(new Rect(0, barH, W, 3f), UiTheme.Red);
+
+            float x = pad; int row = 0;
+            for (int i = 0; i < chips.Count; i++)
+            {
+                if (rows[i] != row) { row = rows[i]; x = pad; }
+                DrawChip(new Rect(x, 6f + row * rowH, widths[i], rowH), chips[i].text, chips[i].color, chipStyle);
+                x += widths[i] + gap;
+            }
+
+            float rx = W - pad - leaveW;
+            if (GUI.Button(new Rect(rx, 6f, leaveW, 22f), "LEAVE", UiTheme.Button)) net.LeaveSession();
+            rx -= 8f + whereW;
+            var old = GUI.contentColor; GUI.contentColor = UiTheme.Dim;
+            GUI.Label(new Rect(rx, 6f, whereW, rowH), new GUIContent(whereShown, whereCut ? where : null), UiTheme.ChipSmall);
+            GUI.contentColor = old;
+            rx -= 8f + timerW;
+            GUI.Label(new Rect(rx, 6f, timerW, rowH), timer, UiTheme.Chip);
+        }
+
+        float[] MeasureChips(GUIStyle style)
+        {
+            var widths = new float[chips.Count];
+            for (int i = 0; i < widths.Length; i++) widths[i] = UiFit.TextWidth(chips[i].text, style) + 4f;
+            return widths;
+        }
+
+        static void DrawChip(Rect r, string text, Color color, GUIStyle style)
+        {
+            var old = GUI.contentColor; GUI.contentColor = color;
+            GUI.Label(r, text, style);
+            GUI.contentColor = old;
         }
 
         // ------------------------------------------------------------------ world overlays ----
@@ -142,37 +237,37 @@ namespace Zvezda
                 if (!damaged && !busy) continue;
                 Vector3 sp = cam.WorldToScreenPoint(e.transform.position + Vector3.up * (e.VisualHeight + 0.35f));
                 if (sp.z <= 0f) continue;
+                Vector2 g = UiScale.PixelToGui(sp);               // pixels (bottom-left origin) -> GUI units
                 float w = b != null ? 60f : 30f;
-                var bar = new Rect(sp.x - w / 2, Screen.height - sp.y, w, 4);
+                var bar = new Rect(g.x - w / 2f, g.y, w, 4f);
                 UiTheme.Fill(bar, new Color(0, 0, 0, 0.8f));
                 float f = Mathf.Clamp01(e.Hp / e.MaxHp);
-                UiTheme.Fill(new Rect(bar.x, bar.y, w * f, 4), f > 0.5f ? UiTheme.Good : f > 0.25f ? UiTheme.Gold : UiTheme.Bad);
+                UiTheme.Fill(new Rect(bar.x, bar.y, w * f, 4f), f > 0.5f ? UiTheme.Good : f > 0.25f ? UiTheme.Gold : UiTheme.Bad);
                 if (b != null && b.IsMine && busy)
                 {
                     float prog = !b.Completed ? b.BuildProgress : b.QueueCount > 0 ? b.QueueProgress : b.ResearchProgress;
-                    UiTheme.Fill(new Rect(bar.x, bar.y + 6, w, 3), new Color(0, 0, 0, 0.8f));
-                    UiTheme.Fill(new Rect(bar.x, bar.y + 6, w * Mathf.Clamp01(prog), 3), new Color(0.5f, 0.75f, 1f));
+                    UiTheme.Fill(new Rect(bar.x, bar.y + 6f, w, 3f), new Color(0, 0, 0, 0.8f));
+                    UiTheme.Fill(new Rect(bar.x, bar.y + 6f, w * Mathf.Clamp01(prog), 3f), new Color(0.5f, 0.75f, 1f));
                 }
             }
             var sel = SelectionController.Instance;
             if (sel != null && sel.Dragging)
             {
-                var d = sel.DragRect;
-                var gr = new Rect(d.xMin, Screen.height - d.yMax, d.width, d.height);
+                var gr = UiScale.PixelRectToGui(sel.DragRect);    // the drag box is kept in screen pixels
                 UiTheme.Fill(gr, new Color(0.3f, 1f, 0.4f, 0.12f));
-                UiTheme.Fill(new Rect(gr.x, gr.y, gr.width, 1), UiTheme.Good); UiTheme.Fill(new Rect(gr.x, gr.yMax, gr.width, 1), UiTheme.Good);
-                UiTheme.Fill(new Rect(gr.x, gr.y, 1, gr.height), UiTheme.Good); UiTheme.Fill(new Rect(gr.xMax, gr.y, 1, gr.height), UiTheme.Good);
+                UiTheme.Frame(gr, UiTheme.Good, 1f);
             }
         }
 
         // ------------------------------------------------------------------ minimap -----------
         void DrawMinimap()
         {
-            var r = new Rect(8, Screen.height - MiniSize - 8, MiniSize, MiniSize);
+            float mini = MiniSize, m = UiLayout.Margin;
+            var r = new Rect(m, UiScale.H - m - mini, mini, mini);
             UiState.Block(r);
-            UiTheme.Fill(new Rect(r.x - 2, r.y - 2, r.width + 4, r.height + 4), UiTheme.Red);
+            UiTheme.Fill(new Rect(r.x - 2f, r.y - 2f, r.width + 4f, r.height + 4f), UiTheme.Red);
             UiTheme.Fill(r, new Color(0.22f, 0.24f, 0.2f));
-            float half = GameDatabase.HalfMap, k = MiniSize / (half * 2f);
+            float half = GameDatabase.HalfMap, k = mini / (half * 2f);
             foreach (var kv in World.ById)
             {
                 var e = kv.Value;
@@ -180,15 +275,19 @@ namespace Zvezda
                 Vector3 p = e.transform.position;
                 float s = e is BuildingEntity ? 6f : e is ResourceNode ? 4f : 3f;
                 Color c = e is ResourceNode ? UiTheme.Gold : Visuals.TeamColor(e.OwnerIndex) * 1.5f;
-                UiTheme.Fill(new Rect(r.x + (p.x + half) * k - s / 2, r.yMax - (p.z + half) * k - s / 2, s, s), c);
+                UiTheme.Fill(new Rect(r.x + (p.x + half) * k - s / 2f, r.yMax - (p.z + half) * k - s / 2f, s, s), c);
             }
             // The fog texture has (0,0) at the south-west corner, as GUI textures are drawn bottom-up.
             if (FogOfWar.Instance != null) GUI.DrawTexture(r, FogOfWar.Instance.Texture);
-            if (Event.current.type == EventType.MouseDown && r.Contains(Event.current.mousePosition) && RtsCamera.Instance != null)
+            if (Event.current.type == EventType.MouseDown && RtsCamera.Instance != null)
             {
-                Vector2 m = Event.current.mousePosition;
-                RtsCamera.Instance.Focus(new Vector3((m.x - r.x) / k - half, 0f, (r.yMax - m.y) / k - half));
-                Event.current.Use();
+                // The mouse is converted from pixels ourselves instead of trusting Event.mousePosition under GUI.matrix.
+                Vector2 m2 = UiScale.PixelToGui(new Vector2(Input.mousePosition.x, Input.mousePosition.y));
+                if (r.Contains(m2))
+                {
+                    RtsCamera.Instance.Focus(new Vector3((m2.x - r.x) / k - half, 0f, (r.yMax - m2.y) / k - half));
+                    Event.current.Use();
+                }
             }
         }
 
@@ -196,57 +295,80 @@ namespace Zvezda
         void DrawSelectionPanel(PlayerAgent local)
         {
             var sel = SelectionController.Instance;
-            var r = new Rect(MiniSize + 20, Screen.height - BottomH - 8, Mathf.Min(760f, Screen.width - MiniSize - 440f), BottomH);
-            if (r.width < 300f) r.width = 300f;
-            UiState.Block(r);
-            GUILayout.BeginArea(r, UiTheme.Panel);
-            if (sel == null || sel.Selected.Count == 0)
+            float mini = MiniSize, m = UiLayout.Margin;
+            float x = m + mini + m;
+            float right = UiScale.W - m - AI.AiCommanderPanel.OccupiedWidth;
+            var r = new Rect(x, UiScale.H - m - mini, Mathf.Max(260f, right - x), mini);
+            var panel = UiPanel.Begin("selection", r);
+            float w = panel.InnerWidth;
+            float cw = w - UiFit.ScrollBarWidth - 4f;
+
+            Entity single = null;
+            string title;
+            bool none = sel == null || sel.Selected.Count == 0;
+            if (UiStress.Active) title = UiStress.Title;
+            else if (none) title = "NO SELECTION";
+            else if (sel.Selected.Count == 1)
             {
-                GUILayout.Label("NO SELECTION", UiTheme.Header);
-                GUILayout.Label("Select Trudoviks to build and gather, the Assembly or the Heavy Foundry to train, the Design Bureau to research.", UiTheme.Wrap);
-                GUILayout.EndArea();
-                return;
+                single = sel.Selected[0];
+                title = single.DisplayName.ToUpper() + (single.OwnerIndex < 0 ? "" : "  -  " + Visuals.TeamName(single.OwnerIndex));
             }
-            Entity first = sel.Selected[0];
-            if (sel.Selected.Count == 1) DrawSingle(first, local, sel); else DrawGroup(sel, local);
-            GUILayout.EndArea();
+            else title = sel.Selected.Count + " UNITS SELECTED";
+
+            UiFit.Label(title, UiTheme.Header, w, 1);
+            GUILayout.Space(2f);
+            selectionScroll = UiFit.BeginScroll(selectionScroll, panel.InnerHeight - HeaderH - 4f);
+            if (UiStress.Active) DrawStressBody(cw);
+            else if (none) UiFit.Text("Select Trudoviks to build and gather, the Assembly or the Heavy Foundry to train, the Design Bureau to research.", UiTheme.Wrap, cw);
+            else if (single != null) DrawSingle(single, local, sel, cw);
+            else DrawGroup(sel, local, cw);
+            UiFit.EndScroll();
+            panel.End();
         }
 
-        void DrawSingle(Entity e, PlayerAgent local, SelectionController sel)
+        void DrawStressBody(float cw)
         {
-            string owner = e.OwnerIndex < 0 ? "" : "  -  " + Visuals.TeamName(e.OwnerIndex);
-            GUILayout.Label(e.DisplayName.ToUpper() + owner, UiTheme.Header);
-            if (e is ResourceNode node) { GUILayout.Label("Remaining: " + node.Amount + " " + node.TypeId, UiTheme.Label); return; }
-            GUILayout.Label("Health " + Mathf.CeilToInt(e.Hp) + " / " + Mathf.CeilToInt(e.MaxHp), UiTheme.Label);
+            UiFit.Text("Health 2200 / 2200", UiTheme.Label, cw);
+            UiFit.Text(UiStress.StressStats, UiTheme.Small, cw);
+            UiFit.Text(UiStress.StressQueue, UiTheme.Small, cw);
+            commands.Clear();
+            commands.AddRange(UiStress.Commands());
+            DrawCommandGrid(commands, cw);
+            UiFit.Text("Shift+click trains 5.", UiTheme.Small, cw);
+        }
+
+        void DrawSingle(Entity e, PlayerAgent local, SelectionController sel, float cw)
+        {
+            if (e is ResourceNode node) { UiFit.Text("Remaining: " + node.Amount + " " + node.TypeId, UiTheme.Label, cw); return; }
+            UiFit.Text("Health " + Mathf.CeilToInt(e.Hp) + " / " + Mathf.CeilToInt(e.MaxHp), UiTheme.Label, cw);
 
             if (e is UnitEntity u)
             {
-                GUILayout.Label(u.Def.role + "  |  damage " + u.Def.damage + "  range " + u.Def.range + "  speed " + u.Def.speed + "  |  " + u.UnitState
-                                + (u.CarryAmount > 0 ? "  |  carrying " + u.CarryAmount : ""), UiTheme.Small);
-                if (u.IsMine && u.Def.IsWorker) DrawBuildMenu(local, sel);
+                UiFit.Text(u.Def.role + "  |  damage " + u.Def.damage + "  range " + u.Def.range + "  speed " + u.Def.speed + "  |  " + u.UnitState
+                           + (u.CarryAmount > 0 ? "  |  carrying " + u.CarryAmount : ""), UiTheme.Small, cw);
+                if (u.IsMine && u.Def.IsWorker) DrawBuildMenu(local, sel, cw);
                 return;
             }
             var b = (BuildingEntity)e;
-            if (!b.Completed) { GUILayout.Label("Under construction: " + Mathf.RoundToInt(b.BuildProgress * 100f) + "%", UiTheme.Label); return; }
+            if (!b.Completed) { UiFit.Text("Under construction: " + Mathf.RoundToInt(b.BuildProgress * 100f) + "%", UiTheme.Label, cw); return; }
             if (!b.IsMine) return;
 
             if (b.QueueCount > 0)
             {
                 var names = new List<string>();
                 for (int i = 0; i < b.QueueCount; i++) names.Add(GameDatabase.UnitAt(b.QueueAt(i)).name);
-                GUILayout.Label("Queue (" + Mathf.RoundToInt(b.QueueProgress * 100f) + "%): " + string.Join(", ", names), UiTheme.Small);
+                UiFit.Text("Queue (" + Mathf.RoundToInt(b.QueueProgress * 100f) + "%): " + string.Join(", ", names), UiTheme.Small, cw);
             }
             if (b.ResearchTech >= 0)
-                GUILayout.Label("Researching " + GameDatabase.TechAt(b.ResearchTech).name + ": " + Mathf.RoundToInt(b.ResearchProgress * 100f) + "%", UiTheme.Small);
+                UiFit.Text("Researching " + GameDatabase.TechAt(b.ResearchTech).name + ": " + Mathf.RoundToInt(b.ResearchProgress * 100f) + "%", UiTheme.Small, cw);
 
-            GUILayout.BeginHorizontal();
+            commands.Clear();
             foreach (string id in b.Def.trains)
             {
                 var unit = GameDatabase.Unit(id);
                 string why = GameRules.CheckTrain(local, Budget.From(local), unit, 1);
                 if (why == null && b.QueueCount >= GameRules.MaxQueue) why = "Production queue is full";
-                if (CommandButton(unit.name, unit.cost.ToString(), why))
-                    local.Send(new GameCommand { Kind = CommandKind.Train, A = b.EntityId, B = unit.index, C = Event.current.shift ? 5 : 1 });
+                commands.Add(new CommandItem { title = unit.name, cost = unit.cost.ToString(), blockedBy = why, kind = KindTrain, id = id });
             }
             foreach (string id in b.Def.researches)
             {
@@ -254,14 +376,21 @@ namespace Zvezda
                 if (GameRules.HasTech(local, tech.id)) continue;
                 string why = GameRules.CheckResearch(local, Budget.From(local), tech);
                 if (why == null && b.ResearchTech >= 0) why = "This bureau is already researching";
-                if (CommandButton(tech.name, tech.cost.ToString(), why))
-                    local.Send(new GameCommand { Kind = CommandKind.Research, A = b.EntityId, B = tech.index });
+                commands.Add(new CommandItem { title = tech.name, cost = tech.cost.ToString(), blockedBy = why, kind = KindResearch, id = id });
             }
-            GUILayout.EndHorizontal();
-            if (b.Def.trains.Length > 0) GUILayout.Label("Shift+click trains 5.", UiTheme.Small);
+            int clicked = DrawCommandGrid(commands, cw);
+            if (clicked >= 0)
+            {
+                var item = commands[clicked];
+                if (item.kind == KindTrain)
+                    local.Send(new GameCommand { Kind = CommandKind.Train, A = b.EntityId, B = GameDatabase.Unit(item.id).index, C = Event.current.shift ? 5 : 1 });
+                else
+                    local.Send(new GameCommand { Kind = CommandKind.Research, A = b.EntityId, B = GameDatabase.Tech(item.id).index });
+            }
+            if (b.Def.trains.Length > 0) UiFit.Text("Shift+click trains 5.", UiTheme.Small, cw);
         }
 
-        void DrawGroup(SelectionController sel, PlayerAgent local)
+        void DrawGroup(SelectionController sel, PlayerAgent local, float cw)
         {
             var counts = new Dictionary<string, int>();
             bool anyWorker = false;
@@ -270,63 +399,94 @@ namespace Zvezda
                 counts.TryGetValue(e.DisplayName, out int n); counts[e.DisplayName] = n + 1;
                 if (e is UnitEntity u && u.IsMine && u.Def.IsWorker) anyWorker = true;
             }
-            GUILayout.Label(sel.Selected.Count + " UNITS SELECTED", UiTheme.Header);
             var parts = new List<string>();
             foreach (var kv in counts) parts.Add(kv.Value + " x " + kv.Key);
-            GUILayout.Label(string.Join("   ", parts), UiTheme.Wrap);
-            if (anyWorker) DrawBuildMenu(local, sel);
+            UiFit.Text(string.Join("   ", parts), UiTheme.Wrap, cw);
+            if (anyWorker) DrawBuildMenu(local, sel, cw);
         }
 
-        void DrawBuildMenu(PlayerAgent local, SelectionController sel)
+        void DrawBuildMenu(PlayerAgent local, SelectionController sel, float cw)
         {
-            GUILayout.Label("BUILD", UiTheme.Small);
-            GUILayout.BeginHorizontal();
+            UiFit.Text("BUILD", UiTheme.Small, cw);
+            commands.Clear();
             foreach (var def in GameDatabase.Buildings)
             {
                 if (!def.buildable) continue;
-                if (CommandButton(def.name, def.cost.ToString(), GameRules.CheckBuild(local, Budget.From(local), def))) sel.BeginPlacement(def);
+                commands.Add(new CommandItem { title = def.name, cost = def.cost.ToString(), blockedBy = GameRules.CheckBuild(local, Budget.From(local), def), kind = KindBuild, id = def.id });
             }
-            GUILayout.EndHorizontal();
-            if (sel.PendingBuild != null) UiTheme.Colored("Click the map to place the " + sel.PendingBuild.name + " (right click cancels).", UiTheme.Gold, UiTheme.Small);
+            int clicked = DrawCommandGrid(commands, cw);
+            if (clicked >= 0) sel.BeginPlacement(GameDatabase.Building(commands[clicked].id));
+            if (sel.PendingBuild != null)
+                UiFit.TextColored("Click the map to place the " + sel.PendingBuild.name + " (right click cancels).", UiTheme.Gold, UiTheme.Small, cw);
         }
 
-        /// <summary>A button that is greyed out, with the rule that blocks it, when the action is illegal.</summary>
-        static bool CommandButton(string title, string cost, string blockedBy)
+        /// <summary>
+        /// A wrapping grid of equally wide buttons (greyed out, with the rule that blocks them, when the
+        /// action is illegal). The column count follows the width, so a narrow panel gets fewer columns
+        /// instead of clipped buttons. Returns the index of the clicked item, or -1.
+        /// </summary>
+        static int DrawCommandGrid(List<CommandItem> items, float width)
         {
-            bool was = GUI.enabled;
-            GUI.enabled = was && blockedBy == null;
-            bool clicked = GUILayout.Button(title + "\n" + (blockedBy ?? cost), UiTheme.Button, GUILayout.Width(138), GUILayout.Height(48));
-            GUI.enabled = was;
+            const float minButton = 138f, buttonH = 54f;
+            int cols = UiFit.Columns(width, minButton, Gap);
+            float bw = UiFit.ItemWidth(width, cols, Gap);
+            int clicked = -1;
+            var flow = UiFit.Flow.Begin(width, Gap);
+            for (int i = 0; i < items.Count; i++)
+            {
+                flow.Next(bw);
+                bool was = GUI.enabled;
+                GUI.enabled = was && items[i].blockedBy == null;
+                if (UiFit.Button(items[i].title, items[i].blockedBy ?? items[i].cost, bw, buttonH)) clicked = i;
+                GUI.enabled = was;
+            }
+            flow.End();
             return clicked;
         }
 
         // ------------------------------------------------------------------ misc --------------
         void DrawToast()
         {
-            if (Time.time > GameEvents.ToastUntil || string.IsNullOrEmpty(GameEvents.ToastText)) return;
-            var r = new Rect(Screen.width / 2 - 260, 44, 520, 28);
+            string text = UiStress.Active ? UiStress.ToastText : GameEvents.ToastText;
+            if (!UiStress.Active && (Time.time > GameEvents.ToastUntil || string.IsNullOrEmpty(text))) return;
+            float w = Mathf.Min(UiScale.W - 40f, 560f);
+            var style = UiTheme.CenterWrap;
+            string safe = UiFit.Safe(text, style, w - 16f);
+            float h = UiFit.TextHeight(safe, style, w - 16f) + 10f;
+            var r = new Rect((UiScale.W - w) / 2f, UiLayout.TopBarH + 8f, w, h);
             UiTheme.Fill(r, new Color(0.45f, 0.06f, 0.05f, 0.92f));
-            GUI.Label(r, GameEvents.ToastText, UiTheme.Center);
+            GUI.Label(new Rect(r.x + 8f, r.y + 4f, r.width - 16f, r.height - 6f), safe, style);
         }
 
         static Rect CenterBox(string text)
         {
-            var r = new Rect(Screen.width / 2 - 300, Screen.height / 2 - 30, 600, 44);
+            float w = Mathf.Min(UiScale.W - 40f, 600f);
+            var style = UiTheme.CenterWrap;
+            string safe = UiFit.Safe(text, style, w - 20f);
+            float h = UiFit.TextHeight(safe, style, w - 20f) + 16f;
+            var r = new Rect((UiScale.W - w) / 2f, UiScale.H / 2f - h / 2f, w, h);
             UiTheme.Fill(r, new Color(0.09f, 0.09f, 0.10f, 0.92f));
-            GUI.Label(r, text, UiTheme.Center);
+            GUI.Label(new Rect(r.x + 10f, r.y + 8f, r.width - 20f, r.height - 12f), safe, style);
             return r;
         }
 
         void DrawResult(ZvezdaNetwork net, PlayerAgent local, MatchState match)
         {
             bool won = match.WinnerIndex == local.PlayerIndex;
-            var r = new Rect(Screen.width / 2 - 260, Screen.height / 2 - 90, 520, 150);
+            string word = won ? "VICTORY" : "DEFEAT";
+            string msg = won ? "The enemy Comrades' Assembly has fallen." : "Your Comrades' Assembly was destroyed.";
+            float w = Mathf.Min(UiScale.W - 40f, 520f);
+            var style = UiTheme.CenterWrap;
+            string safe = UiFit.Safe(msg, style, w - 24f);
+            float msgH = UiFit.TextHeight(safe, style, w - 24f);
+            float h = 8f + 60f + 6f + msgH + 14f + 30f + 14f;
+            var r = new Rect((UiScale.W - w) / 2f, (UiScale.H - h) / 2f, w, h);
             UiState.Block(r);
             UiTheme.Fill(r, won ? new Color(0.5f, 0.07f, 0.05f, 0.95f) : new Color(0.1f, 0.1f, 0.11f, 0.95f));
-            GUI.Label(new Rect(r.x, r.y + 8, r.width, 60), won ? "VICTORY" : "DEFEAT", UiTheme.Title);
-            GUI.Label(new Rect(r.x, r.y + 70, r.width, 24),
-                won ? "The enemy Comrades' Assembly has fallen." : "Your Comrades' Assembly was destroyed.", UiTheme.Center);
-            if (GUI.Button(new Rect(r.x + r.width / 2 - 80, r.y + 106, 160, 30), "LEAVE MATCH", UiTheme.Button)) net.LeaveSession();
+            GUI.Label(new Rect(r.x, r.y + 8f, r.width, 60f), word, UiFit.ShrinkToFit(word, UiTheme.Title, w - 20f));
+            GUI.Label(new Rect(r.x + 12f, r.y + 74f, r.width - 24f, msgH), safe, style);
+            float leaveW = UiFit.ButtonWidth("LEAVE MATCH", 160f);
+            if (GUI.Button(new Rect(r.center.x - leaveW / 2f, r.yMax - 44f, leaveW, 30f), "LEAVE MATCH", UiTheme.Button)) net.LeaveSession();
         }
     }
 }
