@@ -22,6 +22,7 @@ import asyncio
 import contextlib
 import hmac
 import json
+import uuid
 import os
 from contextlib import asynccontextmanager
 from typing import Literal
@@ -210,12 +211,13 @@ async def commander_ask_stream(body: AskRequest, session: dict = Depends(current
     snapshot = _accept(body, session)
     lock = _session_lock(sid)
     events: asyncio.Queue = asyncio.Queue()
+    request_id = "r_" + uuid.uuid4().hex[:12]
 
     async def work() -> None:
         try:
             async with lock:                      # held until the question has finished or been cancelled
                 store().put_snapshot(sid, snapshot.model_dump())
-                result = await runner().run(sid, body.question, emit=events.put_nowait)
+                result = await runner().run(sid, body.question, request_id=request_id, emit=events.put_nowait)
             events.put_nowait({"type": "done", "result": _unity_payload(result)})
         except asyncio.CancelledError:
             raise
@@ -226,6 +228,8 @@ async def commander_ask_stream(body: AskRequest, session: dict = Depends(current
 
     async def stream():
         try:
+            # Something goes out before any database write or model call, so the player sees life at once.
+            yield json.dumps({"type": "started", "request_id": request_id}) + "\n"
             while True:
                 event = await events.get()
                 yield json.dumps(event, ensure_ascii=False) + "\n"

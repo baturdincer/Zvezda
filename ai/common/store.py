@@ -44,6 +44,7 @@ class Store:
         self.path = Path(path) if path else config.db_path()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._conn() as c:
+            c.execute("PRAGMA journal_mode=WAL")       # persistent in the file: set once, not on every connection
             c.executescript(_SCHEMA)
 
     @contextmanager
@@ -51,7 +52,7 @@ class Store:
         conn = sqlite3.connect(self.path, timeout=10)
         conn.row_factory = sqlite3.Row
         try:
-            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute("PRAGMA synchronous=NORMAL")      # safe with WAL; avoids a disk flush on every commit (slow on Windows)
             yield conn
             conn.commit()
         finally:
