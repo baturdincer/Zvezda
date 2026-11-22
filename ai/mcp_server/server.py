@@ -298,8 +298,8 @@ def search_game_knowledge(
 # --------------------------------------------------------------------------------------------
 @tool("propose")
 def submit_action_plan(
+    message: Annotated[str, Field(min_length=1, max_length=700, description="Your answer to the player, in English, under about 120 words. Write it first.")],
     plan: Annotated[dict, Field(description="ActionPlan: summary, confidence 0-1, evidence?, actions[1-8].")],
-    message: Annotated[str, Field(min_length=1, max_length=700, description="Your answer to the player, in English, under about 120 words.")],
 ) -> dict:
     """Submit your final directive for the player's approval and end your turn: `message` is shown as your answer, no
     further message follows. Call it once, only when action is wanted. On schema errors fix and resubmit. Nothing is

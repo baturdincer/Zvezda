@@ -22,6 +22,45 @@ def _validator() -> Draft202012Validator:
     return Draft202012Validator(schema())
 
 
+_ESCAPES = {"n": "\n", "t": "\t", "r": "\r", "b": "\b", "f": "\f", '"': '"', "\\": "\\", "/": "/"}
+
+
+def partial_json_string(buffer: str, key: str) -> str | None:
+    """The text of the string value of `key` in a JSON object that is still being written (the arguments of a tool
+    call that is streaming in), or None if that value has not started yet. Escapes are decoded; an escape that is cut
+    in half at the end of the buffer is left for the next call. Used to show the `message` of submit_action_plan to
+    the player while the plan after it is still being generated."""
+    import re
+    m = re.search(r'"' + re.escape(key) + r'"\s*:\s*"', buffer)
+    if not m:
+        return None
+    out: list[str] = []
+    i = m.end()
+    while i < len(buffer):
+        c = buffer[i]
+        if c == '"':
+            break
+        if c == "\\":
+            if i + 1 >= len(buffer):
+                break
+            n = buffer[i + 1]
+            if n == "u":
+                if i + 6 > len(buffer):
+                    break
+                try:
+                    out.append(chr(int(buffer[i + 2:i + 6], 16)))
+                except ValueError:
+                    break
+                i += 6
+                continue
+            out.append(_ESCAPES.get(n, n))
+            i += 2
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
+
+
 def model_schema() -> dict:
     """The ActionPlan schema as shown to the model: the same enums and limits, but flat (one action object with the
     optional fields instead of a five-way oneOf) and without titles and descriptions - about a quarter of the size.

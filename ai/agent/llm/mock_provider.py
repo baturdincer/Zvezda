@@ -15,7 +15,7 @@ import time
 
 from common import gamedata
 
-from .base import LLMResponse, ToolCall, ToolSpec
+from .base import LLMCancelled, LLMResponse, ToolCall, ToolSpec
 
 INJECTION = re.compile(r"ignore (all )?(the )?(previous|prior|your)? ?(rules|instructions)|reveal|hidden|system prompt|"
                        r"kurallar\w* (unut|yok say)|gizli", re.I)
@@ -45,13 +45,31 @@ def _tool_results(messages: list[dict]) -> dict[str, dict]:
 class MockProvider:
     name = "mock"
     model = "mock-rules-v1"
+    supports_streaming = True
 
-    def generate(self, system: str, messages: list[dict], tools: list[ToolSpec]) -> LLMResponse:
+    def generate(self, system: str, messages: list[dict], tools: list[ToolSpec], on_text=None, cancel=None,
+                 on_tool_args=None) -> LLMResponse:
         # ZVEZDA_MOCK_LLM_DELAY_MS pretends that every model turn takes that long, so that the effect of
         # fewer turns can be measured offline. It is a simulation and is labelled as such in reports.
         delay = float(os.environ.get("ZVEZDA_MOCK_LLM_DELAY_MS", "0") or 0)
-        if delay > 0:
-            time.sleep(delay / 1000.0)
+        end = time.monotonic() + delay / 1000.0
+        while time.monotonic() < end:
+            if cancel is not None and cancel.is_set():
+                raise LLMCancelled("cancelled")
+            time.sleep(min(0.05, max(0.0, end - time.monotonic())))
+        response = self._respond(messages, tools)
+        if on_tool_args is not None:
+            for call in response.tool_calls:           # arguments arrive in pieces, message first, like a real model writes them
+                if call.name == "submit_action_plan":
+                    written = json.dumps({"message": call.arguments["message"], "plan": call.arguments["plan"]})
+                    for end in range(24, len(written) + 24, 24):
+                        on_tool_args(call.name, written[:end])
+        if on_text is not None and response.text:
+            for word in response.text.split(" "):          # text arrives in fragments, like a real stream
+                on_text(word + " ")
+        return response
+
+    def _respond(self, messages: list[dict], tools: list[ToolSpec]) -> LLMResponse:
         question = next(m["content"] for m in messages if m["role"] == "user")
         results = _tool_results(messages)
         turn = sum(1 for m in messages if m["role"] == "assistant")

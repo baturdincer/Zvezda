@@ -9,10 +9,12 @@ from __future__ import annotations
 import argparse
 import asyncio
 import copy
+import functools
 import json
 import os
 import re
 import sys
+import threading
 import time
 import uuid
 from dataclasses import asdict, dataclass, field
@@ -137,6 +139,28 @@ def _noop(event: dict) -> None:
     pass
 
 
+class _MessageStream:
+    """Turns the growing arguments of a submit_action_plan call into answer text for the player, so that the answer can
+    be read while the plan after it is still being written. Runs in the provider's thread; emits through `post`."""
+
+    def __init__(self, post):
+        self._post = post
+        self.active = False
+        self.sent = ""
+
+    def feed(self, tool: str, arguments_so_far: str) -> None:
+        if tool != "submit_action_plan":
+            return
+        text = plan_schema.partial_json_string(arguments_so_far, "message")
+        if text is None or not text.startswith(self.sent) or len(text) == len(self.sent):
+            return
+        if not self.active:
+            self.active = True
+            self._post({"type": "answer_reset"})        # whatever was streamed before the tool call was not the answer
+        self._post({"type": "answer_delta", "text": text[len(self.sent):]})
+        self.sent = text
+
+
 class AgentRunner:
     """Runs the LLM <-> MCP tool loop for one question at a time per session.
 
@@ -182,12 +206,15 @@ class AgentRunner:
         # The tool server of this session reads the request id from here on every call.
         self.store.set_active_request(session_id, request_id)
         emit({"type": "started", "request_id": request_id})
+        cancel = threading.Event()          # tells a streaming provider (which runs in a thread) to stop reading
         try:
-            await asyncio.wait_for(self._loop(session_id, question, result, emit), timeout=config.REQUEST_TIMEOUT_S)
+            await asyncio.wait_for(self._loop(session_id, question, result, emit, cancel), timeout=config.REQUEST_TIMEOUT_S)
         except asyncio.TimeoutError:
+            cancel.set()
             result.error = "The commander took too long to answer."
             await asyncio.shield(self.pool.invalidate(session_id))      # the server may still be mid-call
         except asyncio.CancelledError:
+            cancel.set()
             await asyncio.shield(self.pool.invalidate(session_id))      # a half-finished call must not poison the next question
             raise
         except (LLMError, AgentError) as exc:
@@ -221,7 +248,7 @@ class AgentRunner:
         result.latency_ms = round((time.perf_counter() - started) * 1000, 1)
         return result
 
-    async def _loop(self, session_id: str, question: str, result: AgentResult, emit) -> None:
+    async def _loop(self, session_id: str, question: str, result: AgentResult, emit, cancel) -> None:
         async with self.pool.session(session_id) as sess:
             result.spawn_ms = sess.spawn_ms
             if sess.prepared is None:
@@ -229,18 +256,32 @@ class AgentRunner:
             specs, validators = sess.prepared
             messages: list[dict] = [{"role": "user", "content": question}]
             try:
-                await self._steps(sess, specs, validators, messages, session_id, result, emit)
+                await self._steps(sess, specs, validators, messages, session_id, result, emit, cancel)
             except (LLMError, AgentError) as exc:
                 result.error = str(exc)
 
     async def _steps(self, sess, specs: list[ToolSpec], validators: dict, messages: list[dict],
-                     session_id: str, result: AgentResult, emit) -> None:
+                     session_id: str, result: AgentResult, emit, cancel) -> None:
         total_calls = 0
+        # Streaming is used only when somebody is listening (a stream endpoint passed `emit`) and the provider can stream.
+        streaming = emit is not _noop and getattr(self.provider, "supports_streaming", False)
+        loop = asyncio.get_running_loop()
+
+        def on_text(fragment: str) -> None:          # called from the provider's thread
+            loop.call_soon_threadsafe(emit, {"type": "answer_delta", "text": fragment})
+
+        def post(event: dict) -> None:
+            loop.call_soon_threadsafe(emit, event)
+
         for step in range(1, self.max_steps + 1):
             result.steps = step
             emit({"type": "step", "step": step})
             t_llm = time.perf_counter()
-            response = await asyncio.to_thread(self.provider.generate, SYSTEM_PROMPT, messages, specs)
+            message_stream = _MessageStream(post)
+            generate = functools.partial(self.provider.generate, SYSTEM_PROMPT, messages, specs,
+                                         **({"on_text": on_text, "cancel": cancel, "on_tool_args": message_stream.feed}
+                                            if streaming else {}))
+            response = await asyncio.to_thread(generate)
             llm_ms = (time.perf_counter() - t_llm) * 1000
             result.llm_ms = round(result.llm_ms + llm_ms, 1)
             result.llm_turns += 1
@@ -254,6 +295,8 @@ class AgentRunner:
                 result.answer = response.text.strip()
                 return
             calls = response.tool_calls
+            if streaming and not message_stream.active:
+                emit({"type": "answer_reset"})        # text streamed before tool calls was not the answer
             if total_calls + len(calls) > config.MAX_TOOL_CALLS:
                 raise AgentError("Too many tool calls")
             total_calls += len(calls)
@@ -275,8 +318,10 @@ class AgentRunner:
             if terminal is not None:
                 # An accepted directive ends the question: its message is the answer, there is no further model turn.
                 result.answer = str(terminal.get("message", "")).strip() or "Directive submitted for your approval."
-                emit({"type": "answer_reset"})
-                emit({"type": "answer_delta", "text": result.answer})
+                if not (message_stream.active and message_stream.sent.strip() == result.answer):
+                    # not streamed (or streamed differently): show the answer in one piece
+                    emit({"type": "answer_reset"})
+                    emit({"type": "answer_delta", "text": result.answer})
                 return
         raise AgentError("Too many tool-call steps")
 

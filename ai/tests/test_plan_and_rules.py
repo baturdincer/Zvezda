@@ -115,3 +115,23 @@ def test_plan_cost_sums_purchases_and_reports_shortage():
     cost = rules.plan_cost(dear, snap)
     assert cost["total"] == {"steel": 600, "coal": 470, "oil": 100} and not cost["affordable"]
     assert cost["shortage"] == {"steel": 280, "coal": 210, "oil": 10}
+
+
+# ---- reading the message of a tool call that is still being written ----------------------------------------------
+def test_partial_json_string_follows_a_growing_tool_call():
+    partial = plan_schema.partial_json_string
+    full = '{"message": "Train two\\nanti-tank teams, caf\\u00e9 \\"now\\"", "plan": {"summary": "s"}}'
+    expected = 'Train two\nanti-tank teams, café "now"'
+    # every prefix of the stream gives a prefix of the final text (never wrong text), and the whole gives all of it
+    previous = ""
+    for end in range(1, len(full) + 1):
+        text = partial(full[:end], "message")
+        if text is None:
+            assert previous == ""
+            continue
+        assert expected.startswith(text) and text.startswith(previous)
+        previous = text
+    assert previous == expected
+    assert partial('{"plan": {"summary": "s"}', "message") is None          # not started yet
+    assert partial('{"message": "abc\\', "message") == "abc"                   # a cut escape waits for more input
+    assert partial('{"message": "x\\u00', "message") == "x"

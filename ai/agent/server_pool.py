@@ -167,7 +167,8 @@ class SessionServerPool:
         return StdioServerParameters(command=sys.executable, args=["-m", "mcp_server.server"], env=env, cwd=str(AI_DIR))
 
     def stats(self) -> dict:
-        return {"servers": len(self._handles), "in_use": sum(h.in_use > 0 for h in self._handles.values()),
+        return {"servers": len(self._handles), "ready": sum(h.ready.is_set() and h.alive for h in self._handles.values()),
+                "in_use": sum(h.in_use > 0 for h in self._handles.values()),
                 "max_servers": self.max_servers, "idle_ttl_s": self.idle_ttl_s, "started_total": self.started_total,
                 "reaped_total": self.reaped_total, "evicted_total": self.evicted_total,
                 "replaced_total": self.replaced_total}

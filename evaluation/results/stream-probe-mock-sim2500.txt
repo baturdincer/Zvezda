@@ -1,0 +1,11 @@
+gateway http://127.0.0.1:8391: mock / mock-rules-v1
+
+E01 run 1: first event 22 ms, first tool 2524 ms, first text 5034 ms, done 5054 ms | turns 2, spawn 0 ms, model 5004 ms, tools 24 ms | tokens 0+0 | plan yes
+C01 run 1: first event 18 ms, first tool 2520 ms, first text 5045 ms, done 5065 ms | turns 2, spawn 0 ms, model 5006 ms, tools 36 ms | tokens 0+0 | plan yes
+K01 run 1: first event 17 ms, first tool 2518 ms, first text 5028 ms, done 5032 ms | turns 2, spawn 0 ms, model 5003 ms, tools 9 ms | tokens 0+0 | plan no
+E01 run 2: first event 16 ms, first tool 2517 ms, first text 5026 ms, done 5047 ms | turns 2, spawn 0 ms, model 5003 ms, tools 25 ms | tokens 0+0 | plan yes
+C01 run 2: first event 25 ms, first tool 2527 ms, first text 5065 ms, done 5085 ms | turns 2, spawn 1 ms, model 5006 ms, tools 49 ms | tokens 0+0 | plan yes
+K01 run 2: first event 26 ms, first tool 2527 ms, first text 5041 ms, done 5046 ms | turns 2, spawn 0 ms, model 5004 ms, tools 13 ms | tokens 0+0 | plan no
+
+first event (anything on screen)   mean      20 ms   median      20 ms   slowest      26 ms
+question done                      mean    5055 ms   median    5050 ms   slowest    5085 ms
