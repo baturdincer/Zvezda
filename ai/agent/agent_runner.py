@@ -19,13 +19,12 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 from jsonschema import Draft202012Validator
-from mcp import Client
-from mcp.client.stdio import StdioServerParameters
 
 from common import config, plan as plan_schema, rules
 from common.store import Store
 
 from . import security
+from .server_pool import PoolBusy, ServerStartError, SessionServerPool
 from .llm import LLMError, LLMProvider, ToolSpec, assistant_message, make_provider
 from .prompts import SYSTEM_PROMPT
 
@@ -113,23 +112,50 @@ def _result_count(payload: dict) -> int:
     return 1
 
 
+def _prepare(tools) -> tuple[list[ToolSpec], dict]:
+    """Tool specs for the model and an argument validator per tool; computed once per server and cached on it."""
+    specs = _tool_specs(tools)
+    return specs, {sp.name: Draft202012Validator(sp.input_schema) for sp in specs}
+
+
+def _noop(event: dict) -> None:
+    pass
+
+
 class AgentRunner:
+    """Runs the LLM <-> MCP tool loop for one question at a time per session.
+
+    persistent=False (default, used by tests and the command line): the session's tool server is closed when the
+    question is answered, as before. persistent=True (the gateway): servers stay in the pool between questions.
+    """
+
     def __init__(self, provider: LLMProvider | None = None, store: Store | None = None,
-                 max_steps: int | None = None):
+                 max_steps: int | None = None, pool: SessionServerPool | None = None, persistent: bool = False):
         self.provider = provider or make_provider()
         self.store = store or Store()
         self.max_steps = max_steps or config.MAX_AGENT_STEPS
+        self.pool = pool or SessionServerPool(self.store)
+        self.persistent = persistent
 
-    def _server_params(self, session_id: str, request_id: str) -> StdioServerParameters:
-        env = {"ZVEZDA_SESSION": session_id, "ZVEZDA_REQUEST_ID": request_id,
-               "ZVEZDA_DB": str(self.store.path), "ZVEZDA_SCOPES": "read,propose",
-               "ZVEZDA_GAME_DATA": str(config.GAME_DATA_DIR), "ZVEZDA_INDEX": str(config.INDEX_PATH)}
-        # Only configuration is passed on. API keys are deliberately NOT forwarded to the tool server.
-        return StdioServerParameters(command=sys.executable, args=["-m", "mcp_server.server"], env=env, cwd=str(AI_DIR))
+    async def warm(self, session_id: str) -> None:
+        """Starts the tool server of a session and prepares its tool specs, ahead of the first question."""
+        async with self.pool.session(session_id) as sess:
+            if sess.prepared is None:
+                sess.prepared = _prepare(sess.tools)
 
-    async def run(self, session_id: str, question: str, request_id: str | None = None) -> AgentResult:
+    async def aclose(self) -> None:
+        await self.pool.close_all()
+
+    async def run(self, session_id: str, question: str, request_id: str | None = None, emit=None) -> AgentResult:
+        try:
+            return await self._run(session_id, question, request_id, emit or _noop)
+        finally:
+            if not self.persistent:
+                await self.pool.close(session_id)
+
+    async def _run(self, session_id: str, question: str, request_id: str | None, emit) -> AgentResult:
         request_id = request_id or "r_" + uuid.uuid4().hex[:12]
-        started = time.time()
+        started = time.perf_counter()
         result = AgentResult(request_id=request_id, question=question, provider=self.provider.name,
                              model=self.provider.model)
         question = question.strip()[: config.MAX_QUESTION_CHARS]
@@ -138,14 +164,27 @@ class AgentRunner:
         if result.security_flags:
             self.store.log_security(session_id, request_id, "policy_bypass_attempt",
                                     f"{','.join(result.security_flags)} | {question[:300]}")
+        # The tool server of this session reads the request id from here on every call.
+        self.store.set_active_request(session_id, request_id)
+        emit({"type": "started", "request_id": request_id})
         try:
-            await asyncio.wait_for(self._loop(session_id, question, result), timeout=config.REQUEST_TIMEOUT_S)
+            await asyncio.wait_for(self._loop(session_id, question, result, emit), timeout=config.REQUEST_TIMEOUT_S)
         except asyncio.TimeoutError:
             result.error = "The commander took too long to answer."
+            await asyncio.shield(self.pool.invalidate(session_id))      # the server may still be mid-call
+        except asyncio.CancelledError:
+            await asyncio.shield(self.pool.invalidate(session_id))      # a half-finished call must not poison the next question
+            raise
         except (LLMError, AgentError) as exc:
             result.error = str(exc)
+        except PoolBusy:
+            result.error = "The commander is busy with other players; try again in a moment."
+        except ServerStartError as exc:
+            result.error = f"The tool server could not be started: {exc}"
         except Exception as exc:  # never let an agent failure crash the gateway
             result.error = f"Agent failure: {type(exc).__name__}: {exc}"
+        finally:
+            self.store.clear_active_request(session_id, request_id)
 
         # The plan is taken from the proposal store (written by submit_action_plan), then validated again
         # here: nothing that fails the schema is ever handed to Unity.
@@ -164,29 +203,27 @@ class AgentRunner:
             result.limited_confidence = True
             if not result.answer:
                 result.answer = f"Commander unavailable: {result.error}"
-        result.latency_ms = round((time.time() - started) * 1000, 1)
+        result.latency_ms = round((time.perf_counter() - started) * 1000, 1)
         return result
 
-    async def _loop(self, session_id: str, question: str, result: AgentResult) -> None:
-        t_spawn = time.perf_counter()
-        async with Client(self._server_params(session_id, result.request_id)) as client:
-            listed = await client.list_tools()
-            result.spawn_ms = round((time.perf_counter() - t_spawn) * 1000, 1)
-            specs = _tool_specs(listed.tools)
-            validators = {s.name: Draft202012Validator(s.input_schema) for s in specs}
+    async def _loop(self, session_id: str, question: str, result: AgentResult, emit) -> None:
+        async with self.pool.session(session_id) as sess:
+            result.spawn_ms = sess.spawn_ms
+            if sess.prepared is None:
+                sess.prepared = _prepare(sess.tools)
+            specs, validators = sess.prepared
             messages: list[dict] = [{"role": "user", "content": question}]
-            # Errors are recorded here rather than raised: an exception crossing the MCP client's task
-            # group would surface as an opaque ExceptionGroup.
             try:
-                await self._steps(client, specs, validators, messages, session_id, result)
+                await self._steps(sess, specs, validators, messages, session_id, result, emit)
             except (LLMError, AgentError) as exc:
                 result.error = str(exc)
 
-    async def _steps(self, client: Client, specs: list[ToolSpec], validators: dict, messages: list[dict],
-                     session_id: str, result: AgentResult) -> None:
+    async def _steps(self, sess, specs: list[ToolSpec], validators: dict, messages: list[dict],
+                     session_id: str, result: AgentResult, emit) -> None:
         total_calls = 0
         for step in range(1, self.max_steps + 1):
             result.steps = step
+            emit({"type": "step", "step": step})
             t_llm = time.perf_counter()
             response = await asyncio.to_thread(self.provider.generate, SYSTEM_PROMPT, messages, specs)
             llm_ms = (time.perf_counter() - t_llm) * 1000
@@ -201,30 +238,36 @@ class AgentRunner:
             if not response.tool_calls:
                 result.answer = response.text.strip()
                 return
+            calls = response.tool_calls
+            if total_calls + len(calls) > config.MAX_TOOL_CALLS:
+                raise AgentError("Too many tool calls")
+            total_calls += len(calls)
+            # Independent calls of one turn run at the same time; results keep the order of the calls.
             t_tools = time.perf_counter()
-            for call in response.tool_calls:
-                total_calls += 1
-                if total_calls > config.MAX_TOOL_CALLS:
-                    raise AgentError("Too many tool calls")
-                record, content, is_error = await self._call_tool(client, validators, step, call, session_id,
-                                                                  result)
+            outcomes = await asyncio.gather(*(self._call_tool(sess, validators, step, call, session_id, result, emit)
+                                              for call in calls))
+            timing["tool_ms"] = round((time.perf_counter() - t_tools) * 1000, 1)
+            result.tool_ms = round(result.tool_ms + timing["tool_ms"], 1)
+            for call, (record, content, is_error, _payload) in zip(calls, outcomes):
                 result.tool_calls.append(record)
                 if is_error or record.status != "OK":
                     result.limited_confidence = True
                 messages.append({"role": "tool", "tool_call_id": call.id, "name": call.name,
                                  "content": content, "is_error": is_error})
-            timing["tool_ms"] = round((time.perf_counter() - t_tools) * 1000, 1)
-            result.tool_ms = round(result.tool_ms + timing["tool_ms"], 1)
         raise AgentError("Too many tool-call steps")
 
-    async def _call_tool(self, client: Client, validators: dict, step: int, call, session_id: str,
-                         result: AgentResult) -> tuple[ToolCallRecord, str, bool]:
-        t0 = time.time()
+    async def _call_tool(self, sess, validators: dict, step: int, call, session_id: str, result: AgentResult,
+                         emit) -> tuple[ToolCallRecord, str, bool, dict]:
+        t0 = time.perf_counter()
+        emit({"type": "tool_start", "step": step, "tool": call.name,
+              "arguments_json": json.dumps(call.arguments, ensure_ascii=False)[:400]})
 
-        def done(status: str, content: str, count: int = 0, error: str = "") -> tuple[ToolCallRecord, str, bool]:
+        def done(status: str, content: str, count: int = 0, error: str = "", payload: dict | None = None):
             rec = ToolCallRecord(step=step, tool=call.name, arguments=call.arguments, status=status,
-                                 duration_ms=round((time.time() - t0) * 1000, 2), result_count=count, error=error)
-            return rec, content, status != "OK"
+                                 duration_ms=round((time.perf_counter() - t0) * 1000, 2), result_count=count, error=error)
+            emit({"type": "tool_end", "step": step, "tool": call.name, "status": status, "duration_ms": rec.duration_ms,
+                  "result_count": count, "error": error[:200]})
+            return rec, content, status != "OK", payload or {}
 
         if call.name not in validators:
             self.store.log_security(session_id, result.request_id, "unknown_tool_requested", call.name[:80])
@@ -239,7 +282,7 @@ class AgentRunner:
             msg = "; ".join(e.message for e in errors[:3])
             return done("INVALID_ARGS", json.dumps({"error": f"invalid arguments: {msg}"}), error=msg[:300])
         try:
-            raw = await asyncio.wait_for(client.call_tool(call.name, call.arguments), timeout=config.TOOL_TIMEOUT_S)
+            raw = await sess.call_tool(call.name, call.arguments, config.TOOL_TIMEOUT_S)
         except asyncio.TimeoutError:
             return done("TIMEOUT", json.dumps({"error": "tool timed out; state unknown"}), error="timeout")
         except Exception as exc:
@@ -260,7 +303,8 @@ class AgentRunner:
                 for r in payload.get("results", []):
                     if r["source_id"] not in result.retrieved_sources:
                         result.retrieved_sources.append(r["source_id"])
-        return done("OK", text, count=_result_count(payload) if isinstance(payload, dict) else 1)
+        return done("OK", text, count=_result_count(payload) if isinstance(payload, dict) else 1,
+                    payload=payload if isinstance(payload, dict) else None)
 
 
 def main() -> None:

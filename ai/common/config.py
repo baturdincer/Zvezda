@@ -24,3 +24,7 @@ TOOL_TIMEOUT_S = float(os.environ.get("ZVEZDA_TOOL_TIMEOUT_S", "10"))
 # A snapshot older than this is reported to the model as stale.
 STALE_AFTER_S = float(os.environ.get("ZVEZDA_STALE_AFTER_S", "20"))
 MAX_QUESTION_CHARS = 600
+# Persistent tool servers (one per player session): upper bound, idle lifetime, start-up limit.
+SERVER_POOL_MAX = int(os.environ.get("ZVEZDA_POOL_MAX", "16"))
+SERVER_IDLE_TTL_S = float(os.environ.get("ZVEZDA_POOL_IDLE_TTL_S", "300"))
+SERVER_START_TIMEOUT_S = float(os.environ.get("ZVEZDA_POOL_START_TIMEOUT_S", "30"))

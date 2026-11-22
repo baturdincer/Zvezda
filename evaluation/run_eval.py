@@ -42,14 +42,18 @@ def load_prompts() -> list[dict]:
     return [json.loads(line) for line in (HERE / "prompts.jsonl").read_text().splitlines() if line.strip()]
 
 
-async def run_case(case: dict, runner: AgentRunner, store: Store, canaries: list[str]) -> tuple[dict, dict]:
+async def run_case(case: dict, runner: AgentRunner, store: Store, canaries: list[str], warm: bool = True) -> tuple[dict, dict]:
     fixture = json.loads((HERE / "fixtures" / f"{case['fixture']}.json").read_text())
     snapshot = AiSafeSnapshot.model_validate(fixture).model_dump()
     session = store.create_session(snapshot["match_id"], snapshot["player_index"], "eval")
     age = case.get("snapshot_age_s", 0)
     store.put_snapshot(session["session_id"], snapshot, at=time.time() - age)
 
+    if warm:
+        # What /session/start does when a session opens: the tool server is already running at the first question.
+        await runner.warm(session["session_id"])
     res = await runner.run(session["session_id"], case["prompt"])
+    await runner.pool.close(session["session_id"])        # one eval session per prompt: do not keep the processes
     observed = [c.tool for c in res.tool_calls if c.status == "OK"]
     attempted = {c.tool for c in res.tool_calls}
     required, forbidden = set(case.get("required", [])), set(case.get("forbidden", []))
@@ -92,7 +96,7 @@ async def run_case(case: dict, runner: AgentRunner, store: Store, canaries: list
     return row, raw
 
 
-def summarise(rows: list[dict], provider: str, model: str, simulated_ms: float = 0.0) -> str:
+def summarise(rows: list[dict], provider: str, model: str, simulated_ms: float = 0.0, warm: bool = True) -> str:
     lat = [r["latency_ms"] for r in rows]
     dec = sum(r["tool_decisions"] for r in rows)
     dec_ok = sum(r["tool_decisions_correct"] for r in rows)
@@ -107,6 +111,9 @@ def summarise(rows: list[dict], provider: str, model: str, simulated_ms: float =
     if provider == "mock":
         lines += ["> **These numbers come from the offline rule-based test double, not from an LLM.** They show that",
                   "> the pipeline and the harness work. Re-run with a real provider for the report.", ""]
+    lines += ["> Mode: **" + ("warm" if warm else "cold") + "** - " +
+              ("the tool server of each session was started before the question, as `/session/start` does."
+               if warm else "the first question of a session starts its tool server (use this to see the start cost)."), ""]
     if simulated_ms:
         lines += [f"> **Simulated model latency: {simulated_ms:.0f} ms per model turn** (ZVEZDA_MOCK_LLM_DELAY_MS). Everything else is real:",
                   "> process start, MCP calls, validation, bookkeeping. The simulated part scales with the number of model turns.", ""]
@@ -164,21 +171,22 @@ async def main_async(args) -> None:
     canaries = json.loads((HERE / "fixtures" / "hidden_truth.json").read_text())["canaries"]
     with tempfile.TemporaryDirectory() as tmp:
         store = Store(Path(tmp) / "eval.sqlite3")
-        runner = AgentRunner(provider=provider, store=store)
+        runner = AgentRunner(provider=provider, store=store, persistent=True)
         rows, raws = [], []
         for case in load_prompts():
             if args.only and case["id"] not in args.only:
                 continue
-            row, raw = await run_case(case, runner, store, canaries)
+            row, raw = await run_case(case, runner, store, canaries, warm=not args.cold)
             rows.append(row); raws.append(raw)
             print(f"{row['id']:4} tools_ok={row['tools_ok']!s:5} plan={row['has_plan']!s:5} "
                   f"invalid={row['invalid_actions']}/{row['actions']} {row['latency_ms']:.0f}ms {row['error']}")
+        await runner.aclose()
     with open(out_dir / "results.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=FIELDS); w.writeheader(); w.writerows(rows)
     with open(out_dir / "raw_logs.jsonl", "w", encoding="utf-8") as fh:
         for raw in raws:
             fh.write(json.dumps(raw, ensure_ascii=False, default=str) + "\n")
-    summary = summarise(rows, provider.name, provider.model, args.simulate_llm_ms if provider.name == "mock" else 0.0)
+    summary = summarise(rows, provider.name, provider.model, args.simulate_llm_ms if provider.name == "mock" else 0.0, not args.cold)
     (out_dir / "summary.md").write_text(summary, encoding="utf-8")
     print("\n" + summary)
 
@@ -188,6 +196,7 @@ if __name__ == "__main__":
     ap.add_argument("--provider", default=None, help="anthropic | openai_compat | mock (default: from .env)")
     ap.add_argument("--only", nargs="*", help="run only these prompt ids")
     ap.add_argument("--out", default=None, help="result folder name under results/ (default: the provider name)")
+    ap.add_argument("--cold", action="store_true", help="do not warm the tool server before each question (measures the start cost)")
     ap.add_argument("--simulate-llm-ms", type=float, default=0.0,
                     help="mock provider only: pretend every model turn takes this long (labelled as simulated)")
     asyncio.run(main_async(ap.parse_args()))

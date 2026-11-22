@@ -39,12 +39,18 @@ mcp = MCPServer(
                  "search. All data belongs to the authenticated player session; identity cannot be changed.")
 
 SESSION_ID = os.environ.get("ZVEZDA_SESSION", "")
-REQUEST_ID = os.environ.get("ZVEZDA_REQUEST_ID", "manual")
 ALLOWED_SCOPES = frozenset(s for s in os.environ.get("ZVEZDA_SCOPES", "read,propose").split(",") if s)
 TOOL_SCOPES: dict[str, str] = {}
 
 _store: Store | None = None
 _index: KnowledgeIndex | None = None
+
+
+def request_id() -> str:
+    """The request being answered, read from the store on every call: the server process lives across questions.
+    The agent writes it before it starts a question; it is not a tool argument, so the model cannot choose it.
+    ZVEZDA_REQUEST_ID is only a fallback for manual use (MCP Inspector, tests) when the store has none."""
+    return store().active_request(SESSION_ID) or os.environ.get("ZVEZDA_REQUEST_ID", "manual")
 
 
 def store() -> Store:
@@ -84,6 +90,7 @@ def tool(scope: Literal["read", "propose"]):
         @functools.wraps(fn)
         def wrapper(*args, **kwargs):
             started = time.time()
+            rid = request_id()
             status, error, result = "OK", "", None
             try:
                 if scope not in ALLOWED_SCOPES:
@@ -94,14 +101,14 @@ def tool(scope: Literal["read", "propose"]):
                 return result
             except ToolDenied as exc:
                 status, error = "DENIED", str(exc)
-                store().log_security(SESSION_ID, REQUEST_ID, "tool_scope_denied", f"{fn.__name__}: {exc}")
+                store().log_security(SESSION_ID, rid, "tool_scope_denied", f"{fn.__name__}: {exc}")
                 raise
             except Exception as exc:  # logged, then surfaced to the client as a tool error
                 status, error = "ERROR", f"{type(exc).__name__}: {exc}"
                 raise
             finally:
                 store().log_tool_call(
-                    session_id=SESSION_ID, request_id=REQUEST_ID, tool=fn.__name__, scope=scope,
+                    session_id=SESSION_ID, request_id=rid, tool=fn.__name__, scope=scope,
                     arguments=_loggable(kwargs), started_at=started, ended_at=time.time(), status=status,
                     result_count=_count(result) if result is not None else 0, error=error)
 
@@ -317,13 +324,16 @@ def submit_action_plan(
                 "hint": "Fix the errors and call submit_action_plan again."}
     snap, meta = _snapshot()
     precheck = rules.validate_actions(plan, snap) if snap is not None else []
-    store().put_proposal(REQUEST_ID, SESSION_ID, plan)
+    store().put_proposal(request_id(), SESSION_ID, plan)
     return {"accepted": True, "status": "PENDING_PLAYER_APPROVAL",
             "advisory_precheck": precheck,
             "note": "Recorded for player approval. Nothing has been executed.", **meta}
 
 
 def main() -> None:
+    # Load what the first call would otherwise load, so the first question of a session is not slower.
+    store()
+    index()
     mcp.run(transport="stdio")
 
 
