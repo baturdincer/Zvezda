@@ -23,7 +23,7 @@ Common rules:
 | `get_recent_events` | read | `seconds` 5–300 (default 60) | `events[{type,zone,seconds_ago,detail}]` |
 | `estimate_plan_cost` | read | `items[1–10]` of `{kind: unit\|building\|technology, id, count 1–50}` | `total`, `available`, `affordable`, `shortage`, `population_needed`, `population_free`, `population_ok` |
 | `search_game_knowledge` | read | `query` (2–200 chars), `top_k` 1–5 (default 3) | `results[{source_id,type,title,score,text}]`, `index_hash` |
-| `submit_action_plan` | propose | `plan` (ActionPlan) | `accepted`, then `status: PENDING_PLAYER_APPROVAL` and `advisory_precheck[]`, or `schema_errors[]` |
+| `submit_action_plan` | propose | `message` (the answer shown to the player), `plan` (ActionPlan) | **Terminal tool.** `accepted`, `message`, `status: PENDING_PLAYER_APPROVAL`, `legal_now[]`, `cost`; or `schema_errors[]` (the loop continues so the model can fix it) |
 
 ## Examples
 
@@ -87,3 +87,10 @@ the report. The same calls are automated in `ai/tests/test_mcp_server.py`.
 
 API keys, bearer tokens and hidden enemy data are never written to the log: the server never
 receives the first two, and the third never leaves Unity.
+
+## Phase 2 notes
+
+- The request id is read from the store on every call (`active_requests`); it is not an environment variable and
+  never a tool argument. One server process serves one session for its whole life (`agent/server_pool.py`).
+- Tool results are compact: empty fields are dropped and freshness metadata appears only when a value is stale.
+- `estimate_plan_cost` is optional; `submit_action_plan` already returns cost and legality.

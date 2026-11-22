@@ -141,3 +141,7 @@ covers spelling variants. This is the "another documented retrieval index" optio
 - No unit stances, patrols, rally points, repair or cancel/refund.
 - One AI question at a time per player; a full answer takes several seconds with a real model.
 - The gateway is designed for localhost. It has bearer tokens and an optional shared key but no TLS.
+
+## AI request path (phase 2)
+
+`/session/start` warms a per-session MCP tool-server process (pool, idle TTL, restart on death). Each question writes its request id into the store; the tool server reads it on every call. `/commander/ask/stream` streams `tool_start`/`tool_end`/`answer_delta` lines; the Unity panel shows them live and can cancel by closing the connection. `submit_action_plan(message, plan)` ends the turn.

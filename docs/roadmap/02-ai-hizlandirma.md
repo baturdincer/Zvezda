@@ -1,5 +1,7 @@
 # Faz 2 — AI akışını hızlandırma (istek 1)
 
+> **Durum: uygulandı** (dal `phase-02-ai-hizlandirma`). Ölçümler: docs/ai-performance.md, kullanıcı kontrol listesi: docs/playtest/02-ai.md.
+
 ## Amaç
 Soru sorulunca ilk görsel geri bildirim yarım saniyenin altında; bileşik bir soruda cevap ve plan için hedef medyan yaklaşık 6 saniye, yalnızca bilgi sorusunda yaklaşık 3 saniye. (Hedefler; ölçüme göre güncellenir.)
 

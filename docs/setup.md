@@ -39,6 +39,7 @@ Edit `ai/.env`:
 | `ZVEZDA_LLM_PROVIDER` | `openai`, `anthropic`, `openai_compat` or `mock` |
 | `OPENAI_API_KEY`, `ZVEZDA_OPENAI_MODEL` | OpenAI key and model; default model `gpt-4.1-mini` (small, cheap, good at tool calling) |
 | `ANTHROPIC_API_KEY`, `ZVEZDA_LLM_MODEL`, `ZVEZDA_LLM_EFFORT` | Claude key, model (default `claude-opus-5-5`) and effort `low` … `max` |
+| `ZVEZDA_POOL_MAX`, `ZVEZDA_POOL_IDLE_TTL_S`, `ZVEZDA_POOL_START_TIMEOUT_S` | tool-server pool: max live processes (16), idle seconds before closing (300), start timeout (30) |
 | `ZVEZDA_OPENAI_BASE_URL` | only for another OpenAI-style server, for example a local Ollama (`openai_compat`) |
 
 With the provider left empty, the one whose key is present is used. Check which model names your
@@ -189,3 +190,7 @@ turns each and is billed by your provider.
 | "Insecure connection not allowed" | Run the setup menu again (it sets *Allow downloads over HTTP* to *Always allowed*) |
 | Gateway 422 on ask | The snapshot contained an id the gateway does not know: game data changed without rebuilding; restart the gateway |
 | The second instance freezes when unfocused | *Run In Background* is off; run the setup menu again |
+
+## Measuring AI speed
+
+See `docs/ai-performance.md` (`evaluation/stream_probe.py`, `run_eval.py --simulate-llm-ms N --cold --out DIR`).
