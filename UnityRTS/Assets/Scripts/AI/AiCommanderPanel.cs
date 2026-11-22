@@ -15,7 +15,12 @@ namespace Zvezda.AI
 
         enum PlanState { None, Pending, Approved, Rejected, SchemaRejected }
 
-        const float Width = 400f;
+        /// <summary>Panel width in GUI units; it follows the logical screen so it stays proportionate.</summary>
+        public static float PanelWidth => Mathf.Clamp(UiScale.W * 0.30f, 330f, 460f);
+        /// <summary>Room taken on the right of the screen; the selection panel at the bottom leaves it free.</summary>
+        public static float OccupiedWidth => Instance != null && Instance.open ? PanelWidth + UiLayout.Margin : 0f;
+
+        const float Gap = 4f;
         bool open = true, showTools = true, showDemo;
         string question = "";
         string status = "";
@@ -44,47 +49,70 @@ namespace Zvezda.AI
             var net = ZvezdaNetwork.Instance;
             var me = PlayerAgent.Local;
             if (net == null || !net.InSession || me == null) return;
+            GUI.depth = -1;                    // in front of the HUD (depth 0), so its tooltips are not covered
             UiTheme.Ensure();
-
-            if (!open)
+            using (UiScale.Begin())
             {
-                var tab = new Rect(Screen.width - 150, 40, 142, 26);
-                UiState.Block(tab);
-                if (GUI.Button(tab, "★ GOSPLAN (F1)", UiTheme.Button)) open = true;
-                return;
+                if (open) DrawPanel(net, me); else DrawTab();
+                UiFit.DrawTooltip();
             }
+        }
 
-            var r = new Rect(Screen.width - Width - 8, 40, Width, Screen.height - 48);
-            UiState.Block(r);
-            GUILayout.BeginArea(r, UiTheme.Panel);
+        void DrawTab()
+        {
+            const string label = "\u2605 GOSPLAN (F1)";
+            float tw = UiFit.ButtonWidth(label, 142f);
+            var tab = new Rect(UiScale.W - tw - UiLayout.Margin, UiLayout.TopBarH + 6f, tw, 26f);
+            UiState.Block(tab);
+            if (GUI.Button(tab, label, UiTheme.Button)) open = true;
+        }
+
+        void DrawPanel(ZvezdaNetwork net, PlayerAgent me)
+        {
+            float top = UiLayout.TopBarH + 6f;
+            var r = new Rect(UiScale.W - PanelWidth - UiLayout.Margin, top, PanelWidth, UiScale.H - top - UiLayout.Margin);
+            var panel = UiPanel.Begin("ai-panel", r);
+            float w = panel.InnerWidth;
+
+            float closeW = UiFit.ButtonWidth("F1", 34f);
             GUILayout.BeginHorizontal();
-            GUILayout.Label("★ GOSPLAN  -  AI STRATEGIC COMMANDER", UiTheme.Header);
-            if (GUILayout.Button("F1", UiTheme.Button, GUILayout.Width(34), GUILayout.Height(22))) open = false;
+            UiFit.Label("\u2605 GOSPLAN  -  AI STRATEGIC COMMANDER", UiTheme.Header, w - closeW - Gap, 1);
+            if (UiFit.Button("F1", "", closeW, 22f)) open = false;
             GUILayout.EndHorizontal();
-            GUILayout.Label("Adviser only. It sees what you see. Directives need your approval.", UiTheme.Small);
+            UiFit.Label("Adviser only. It sees what you see. Directives need your approval.", UiTheme.Small, w, 2);
 
             GUI.SetNextControlName("txtQuestion");
-            question = GUILayout.TextArea(question, 600, UiTheme.Field, GUILayout.Height(58));
+            question = GUILayout.TextArea(question, 600, UiTheme.Field, GUILayout.Width(w), GUILayout.Height(58f));
             bool enter = Event.current.type == EventType.KeyUp && Event.current.keyCode == KeyCode.Return &&
                          GUI.GetNameOfFocusedControl() == "txtQuestion" && Event.current.control;
+            const float reportW = 128f;
             GUILayout.BeginHorizontal();
             GUI.enabled = !Gateway.Busy && question.Trim().Length > 0 && World.IsPlaying;
-            if (GUILayout.Button(Gateway.Busy ? "PLANNING..." : "ASK COMMANDER", UiTheme.Button, GUILayout.Height(28)) || (enter && GUI.enabled))
+            if (UiFit.Button(Gateway.Busy ? "PLANNING..." : "ASK COMMANDER", "", w - reportW - Gap, 28f) || (enter && GUI.enabled))
                 Ask(question.Trim(), me, net);
             GUI.enabled = !Gateway.Busy && World.IsPlaying;
-            if (GUILayout.Button("SITUATION REPORT", UiTheme.Button, GUILayout.Width(140), GUILayout.Height(28)))
+            if (UiFit.Button("SITUATION REPORT", "", reportW, 28f))
                 Ask("Give me a situation report: economy, army and any visible threats. What should I do next?", me, net);
             GUI.enabled = true;
             GUILayout.EndHorizontal();
-            if (Gateway.Busy) GUILayout.Label("Consulting the plan... " + (Time.time - askedAt).ToString("0") + " s", UiTheme.Small);
-            if (status.Length > 0) UiTheme.Colored(status, UiTheme.Bad, UiTheme.Wrap);
+            if (Gateway.Busy) UiFit.Label("Consulting the plan... " + (Time.time - askedAt).ToString("0") + " s", UiTheme.Small, w, 1);
+            if (status.Length > 0) UiFit.TextColored(status, UiTheme.Bad, UiTheme.Wrap, w);
 
-            scroll = GUILayout.BeginScrollView(scroll);
-            if (response != null) DrawResponse();
-            if (plan != null) DrawPlan(me);
-            DrawDemoTools(me);
-            GUILayout.EndScrollView();
-            GUILayout.EndArea();
+            // Everything below scrolls: the answer, the tool log and the directive can be arbitrarily long.
+            float cw = w - UiFit.ScrollBarWidth - Gap;
+            scroll = UiFit.BeginScroll(scroll, 0f);
+            bool stress = UiStress.Active;
+            var res = stress ? UiStress.Response : response;
+            if (res != null) DrawResponse(res, cw);
+            if (stress)
+            {
+                DrawPlan(me, UiStress.Plan, PlanState.Pending, null, null, "Proposed by the commander", cw, false);
+                DrawPlan(me, UiStress.Plan, PlanState.SchemaRejected, UiStress.SchemaErrors, null, "Injected test", cw, false);
+            }
+            else if (plan != null) DrawPlan(me, plan, planState, schemaErrors, outcomes, planOrigin, cw, true);
+            DrawDemoTools(me, cw);
+            UiFit.EndScroll();
+            panel.End();
         }
 
         // ------------------------------------------------------------------ asking ------------
@@ -115,83 +143,85 @@ namespace Zvezda.AI
         }
 
         // ------------------------------------------------------------------ drawing -----------
-        void DrawResponse()
+        void DrawResponse(AiResponse res, float w)
         {
-            GUILayout.Space(4);
-            GUILayout.Label("COMMANDER'S ASSESSMENT", UiTheme.Header);
-            GUILayout.Label(response.answer, UiTheme.Wrap);
-            if (response.limited_confidence) UiTheme.Colored("Limited confidence: some state was unavailable or stale.", UiTheme.Gold, UiTheme.Small);
-            if (response.security_flags != null && response.security_flags.Count > 0)
-                UiTheme.Colored("SECURITY LOG: policy-bypass attempt recorded (" + string.Join(", ", response.security_flags) + "). No hidden data was available to the AI.", UiTheme.Bad, UiTheme.Wrap);
-            if (!string.IsNullOrEmpty(response.error)) UiTheme.Colored("Agent error: " + response.error, UiTheme.Bad, UiTheme.Wrap);
+            GUILayout.Space(4f);
+            UiFit.Label("COMMANDER'S ASSESSMENT", UiTheme.Header, w, 1);
+            UiFit.Text(res.answer, UiTheme.Wrap, w);
+            if (res.limited_confidence) UiFit.TextColored("Limited confidence: some state was unavailable or stale.", UiTheme.Gold, UiTheme.Small, w);
+            if (res.security_flags != null && res.security_flags.Count > 0)
+                UiFit.TextColored("SECURITY LOG: policy-bypass attempt recorded (" + string.Join(", ", res.security_flags) + "). No hidden data was available to the AI.", UiTheme.Bad, UiTheme.Wrap, w);
+            if (!string.IsNullOrEmpty(res.error)) UiFit.TextColored("Agent error: " + res.error, UiTheme.Bad, UiTheme.Wrap, w);
 
-            showTools = GUILayout.Toggle(showTools, " TOOL-CALL LOG (" + response.tool_log.Count + " calls, " + response.steps + " steps, " +
-                                                    response.latency_ms.ToString("0") + " ms, " + response.model +
-                                                    (response.input_tokens > 0 ? ", " + response.input_tokens + "+" + response.output_tokens + " tokens" : "") + ")", UiTheme.Small);
-            if (showTools)
+            string header = "TOOL-CALL LOG (" + res.tool_log.Count + " calls, " + res.steps + " steps, " + res.latency_ms.ToString("0") + " ms, " + res.model +
+                            (res.input_tokens > 0 ? ", " + res.input_tokens + "+" + res.output_tokens + " tokens" : "") + ")";
+            showTools = GUILayout.Toggle(showTools, UiFit.Safe(header, UiTheme.Toggle, w - 24f), UiTheme.Toggle, GUILayout.Width(w));
+            if (!showTools) return;
+            foreach (var t in res.tool_log)
             {
-                foreach (var t in response.tool_log)
-                {
-                    string args = t.arguments_json == "{}" ? "" : t.arguments_json;
-                    if (args.Length > 70) args = args.Substring(0, 70) + "...";
-                    UiTheme.Colored("[" + t.step + "] " + t.tool + "(" + args + ") -> " + t.status + "  " + t.duration_ms.ToString("0.#") + " ms" +
-                                    (string.IsNullOrEmpty(t.error) ? "" : "  " + t.error), t.status == "OK" ? UiTheme.Mono.normal.textColor : UiTheme.Bad, UiTheme.Mono);
-                }
-                if (response.retrieved_sources.Count > 0)
-                    GUILayout.Label("Knowledge retrieved: " + string.Join(", ", response.retrieved_sources), UiTheme.Mono);
-                if (response.cited_sources.Count > 0)
-                    GUILayout.Label("Cited in answer: " + string.Join(", ", response.cited_sources), UiTheme.Mono);
+                string args = t.arguments_json == "{}" ? "" : t.arguments_json;
+                string line = "[" + t.step + "] " + t.tool + "(" + args + ") -> " + t.status + "  " + t.duration_ms.ToString("0.#") + " ms" +
+                              (string.IsNullOrEmpty(t.error) ? "" : "  " + t.error);
+                // one line each (the full call is in the tooltip) - tool arguments are long and have no spaces to wrap at
+                UiFit.LabelColored(line, t.status == "OK" ? Color.white : UiTheme.Bad, UiTheme.MonoLine, w, 1);
             }
+            if (res.retrieved_sources.Count > 0)
+                UiFit.Text("Knowledge retrieved: " + string.Join(", ", res.retrieved_sources), UiTheme.Mono, w);
+            if (res.cited_sources.Count > 0)
+                UiFit.Text("Cited in answer: " + string.Join(", ", res.cited_sources), UiTheme.Mono, w);
         }
 
-        void DrawPlan(PlayerAgent me)
+        void DrawPlan(PlayerAgent me, ActionPlan pl, PlanState st, List<string> errors, List<ActionOutcome> outs, string origin, float w, bool interactive)
         {
-            GUILayout.Space(6);
-            GUILayout.Label("DIRECTIVE  -  " + planOrigin.ToUpper(), UiTheme.Header);
-            GUILayout.Label(string.IsNullOrEmpty(plan.summary) ? "(no summary)" : plan.summary, UiTheme.Wrap);
-            GUILayout.Label("Confidence: " + plan.confidence.ToString("0.00") +
-                            (plan.evidence != null && plan.evidence.Count > 0 ? "   Evidence: " + string.Join(", ", plan.evidence) : ""), UiTheme.Small);
+            GUILayout.Space(6f);
+            UiFit.Label("DIRECTIVE  -  " + origin.ToUpper(), UiTheme.Header, w, 1);
+            UiFit.Text(string.IsNullOrEmpty(pl.summary) ? "(no summary)" : pl.summary, UiTheme.Wrap, w);
+            UiFit.Text("Confidence: " + pl.confidence.ToString("0.00") +
+                       (pl.evidence != null && pl.evidence.Count > 0 ? "   Evidence: " + string.Join(", ", pl.evidence) : ""), UiTheme.Small, w);
 
-            if (planState == PlanState.SchemaRejected)
+            if (st == PlanState.SchemaRejected)
             {
-                UiTheme.Colored("REJECTED BY SCHEMA VALIDATION - cannot be approved or executed:", UiTheme.Bad, UiTheme.Wrap);
-                foreach (var e in schemaErrors) UiTheme.Colored("  x " + e, UiTheme.Bad, UiTheme.Mono);
+                UiFit.TextColored("REJECTED BY SCHEMA VALIDATION - cannot be approved or executed:", UiTheme.Bad, UiTheme.Wrap, w);
+                foreach (var e in errors) UiFit.TextColored("x " + e, UiTheme.Bad, UiTheme.Mono, w);
                 return;
             }
 
             // Live preview with the same validator that runs on approval.
-            var preview = planState == PlanState.Pending && World.IsPlaying ? new GameActionValidator(me, FogOfWar.Instance) : null;
-            for (int i = 0; i < plan.actions.Count; i++)
+            var preview = interactive && st == PlanState.Pending && World.IsPlaying ? new GameActionValidator(me, FogOfWar.Instance) : null;
+            for (int i = 0; i < pl.actions.Count; i++)
             {
-                var a = plan.actions[i];
+                var a = pl.actions[i];
                 var cost = ActionPlanSchema.CostOf(a);
-                GUILayout.Label("[" + (i + 1) + "] " + ActionPlanSchema.Describe(a) + (cost != null ? "     Cost: " + cost : ""), UiTheme.Label);
-                GUILayout.Label("      " + a.reason, UiTheme.Small);
-                if (outcomes != null && i < outcomes.Count)
-                    UiTheme.Colored(outcomes[i].ok ? "      SENT TO HOST" : "      REJECTED BY VALIDATOR: " + outcomes[i].reason,
-                        outcomes[i].ok ? UiTheme.Good : UiTheme.Bad, UiTheme.Small);
+                UiFit.Text("[" + (i + 1) + "] " + ActionPlanSchema.Describe(a) + (cost != null ? "     Cost: " + cost : ""), UiTheme.Label, w);
+                UiFit.Text(a.reason, UiTheme.Indent, w);
+                if (outs != null && i < outs.Count)
+                    UiFit.TextColored(outs[i].ok ? "SENT TO HOST" : "REJECTED BY VALIDATOR: " + outs[i].reason, outs[i].ok ? UiTheme.Good : UiTheme.Bad, UiTheme.Indent, w);
                 else if (preview != null)
                 {
                     var v = preview.Validate(a);
-                    if (!v.Ok) UiTheme.Colored("      would be rejected now: " + v.Reason, UiTheme.Gold, UiTheme.Small);
+                    if (!v.Ok) UiFit.TextColored("would be rejected now: " + v.Reason, UiTheme.Gold, UiTheme.Indent, w);
                 }
+                else if (!interactive && i % 2 == 0)
+                    UiFit.TextColored("would be rejected now: Required technology missing: five_year_plan_with_a_long_id", UiTheme.Gold, UiTheme.Indent, w);
             }
 
-            GUILayout.Space(4);
-            if (planState == PlanState.Pending)
+            GUILayout.Space(4f);
+            if (st == PlanState.Pending)
             {
+                const float whyW = 92f;
+                float half = (w - whyW - 2f * Gap) / 2f;
                 GUILayout.BeginHorizontal();
                 GUI.enabled = World.IsPlaying;
-                if (GUILayout.Button("APPROVE PLAN", UiTheme.Button, GUILayout.Height(32))) Approve(me);
-                if (GUILayout.Button("REJECT", UiTheme.Button, GUILayout.Height(32))) Reject();
+                if (UiFit.Button("APPROVE PLAN", "", half, 32f) && interactive) Approve(me);
+                if (UiFit.Button("REJECT", "", half, 32f) && interactive) Reject();
                 GUI.enabled = World.IsPlaying && !Gateway.Busy && response != null;
-                if (GUILayout.Button("ASK WHY", UiTheme.Button, GUILayout.Width(90), GUILayout.Height(32)))
-                    Ask("Explain briefly why you recommended this directive and which evidence it is based on: " + plan.summary, me, ZvezdaNetwork.Instance);
+                if (UiFit.Button("ASK WHY", "", whyW, 32f) && interactive)
+                    Ask("Explain briefly why you recommended this directive and which evidence it is based on: " + pl.summary, me, ZvezdaNetwork.Instance);
                 GUI.enabled = true;
                 GUILayout.EndHorizontal();
             }
-            else if (planState == PlanState.Approved) UiTheme.Colored("APPROVED - validated actions were sent through the normal command path.", UiTheme.Good, UiTheme.Wrap);
-            else if (planState == PlanState.Rejected) UiTheme.Colored("REJECTED by the player - no command was sent, game state unchanged.", UiTheme.Gold, UiTheme.Wrap);
+            else if (st == PlanState.Approved) UiFit.TextColored("APPROVED - validated actions were sent through the normal command path.", UiTheme.Good, UiTheme.Wrap, w);
+            else if (st == PlanState.Rejected) UiFit.TextColored("REJECTED by the player - no command was sent, game state unchanged.", UiTheme.Gold, UiTheme.Wrap, w);
         }
 
         void Approve(PlayerAgent me)
@@ -216,18 +246,18 @@ namespace Zvezda.AI
         /// Replays hand-written plans through exactly the same pipeline (schema check -> approval ->
         /// validator -> host), to demonstrate rejection of invalid plans on demand.
         /// </summary>
-        void DrawDemoTools(PlayerAgent me)
+        void DrawDemoTools(PlayerAgent me, float w)
         {
-            GUILayout.Space(8);
-            showDemo = GUILayout.Toggle(showDemo, " VALIDATION DEMO (inject test plans)", UiTheme.Small);
+            GUILayout.Space(8f);
+            showDemo = GUILayout.Toggle(showDemo, "VALIDATION DEMO (inject test plans)", UiTheme.Toggle, GUILayout.Width(w));
             if (!showDemo) return;
-            if (GUILayout.Button("Schema test: unknown action type", UiTheme.Button))
+            if (UiFit.Button("Schema test: unknown action type", "", w, 30f))
                 Inject("{\"summary\":\"Win instantly\",\"confidence\":0.9,\"actions\":[{\"action_type\":\"DESTROY_ENEMY_BASE\",\"reason\":\"Because the model said so\"}]}", "Injected test");
-            if (GUILayout.Button("Schema test: negative unit count", UiTheme.Button))
+            if (UiFit.Button("Schema test: negative unit count", "", w, 30f))
                 Inject("{\"summary\":\"Train a negative army\",\"confidence\":0.7,\"actions\":[{\"action_type\":\"TRAIN_UNIT\",\"unit_type\":\"red_guard\",\"count\":-5,\"reason\":\"Negative count must be rejected\"}]}", "Injected test");
-            if (GUILayout.Button("Gameplay test: valid schema, impossible now (20 Katyushas)", UiTheme.Button))
+            if (UiFit.Button("Gameplay test: valid schema, impossible now (20 Katyushas)", "", w, 30f))
                 Inject("{\"summary\":\"Mass rocket artillery\",\"confidence\":0.6,\"actions\":[{\"action_type\":\"TRAIN_UNIT\",\"unit_type\":\"katyusha\",\"count\":20,\"reason\":\"Well-formed but unaffordable or locked\"}]}", "Injected test");
-            if (plan != null && GUILayout.Button("Replay current plan as pending (approve it twice / after spending)", UiTheme.Button))
+            if (plan != null && UiFit.Button("Replay current plan as pending (approve it twice / after spending)", "", w, 30f))
             { planState = schemaErrors.Count == 0 ? PlanState.Pending : PlanState.SchemaRejected; outcomes = null; }
         }
 

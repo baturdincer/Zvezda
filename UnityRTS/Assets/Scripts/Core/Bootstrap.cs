@@ -24,6 +24,9 @@ namespace Zvezda
             root.AddComponent<FogOfWar>();
             root.AddComponent<SelectionController>();
             root.AddComponent<GameUI>();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+            root.AddComponent<UiStress>();            // F9: UI stress test (editor and development builds only)
+#endif
             root.AddComponent<AI.GatewayLauncher>();
             root.AddComponent<AI.AiCommanderPanel>();
 
