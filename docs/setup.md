@@ -161,6 +161,7 @@ To test alone, host and press **START ALONE (TEST)**.
 | Q / X / Esc | Select all military units / stop / clear selection |
 | W A S D, arrows, screen edge | Pan camera; mouse wheel zooms; click the minimap to jump |
 | F1 | Show or hide the AI commander |
+| F9 | UI stress test (editor and development builds): worst-case text and resolution presets; F9 next, Shift+F9 previous |
 | Ctrl + Enter (in the question box) | Ask |
 
 ## 5. Evaluation

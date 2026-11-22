@@ -36,3 +36,6 @@ tools/typecheck/bin/
 tools/typecheck/obj/
 
 .DS_Store
+tools/uitests/bin/
+tools/uitests/obj/
+tools/uitests/TestResults/
