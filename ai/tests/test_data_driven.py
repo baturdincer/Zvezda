@@ -42,7 +42,7 @@ def snapshot_with_uranium(uranium: int = 40) -> dict:
 def test_the_data_really_grew(grown):
     gd = gamedata.load()
     assert gd.resource_ids == ("steel", "coal", "oil", "grain", "rare_metals", "currency", "uranium")
-    assert len(gd.units) == 40 and len(gd.technologies) == 54
+    assert len(gd.units) == 42 and len(gd.technologies) == 54
     assert gd.starting_resources["uranium"] == 75
 
 

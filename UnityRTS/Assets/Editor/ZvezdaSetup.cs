@@ -28,6 +28,7 @@ public static class ZvezdaSetup
         CreatePrefab<MatchState>("MatchState");
         CreatePrefab<Village>("Village");
         CreatePrefab<TradeColony>("TradeColony");
+        CreatePrefab<MarketState>("Market");
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 

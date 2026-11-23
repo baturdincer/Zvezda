@@ -168,7 +168,7 @@ namespace Zvezda
             int slot = kind == null ? -1 : TradeBook.DemandSlot(kind, tradable);
             if (kind == null || r == null || slot < 0) { q.Error = "That colony does not buy this good"; return q; }
             if (home == null) { q.Error = "Your bloc has no market"; return q; }
-            if (units < Book.LotSize || units % Book.LotSize != 0) { q.Error = "A cargo is a whole number of lots (" + Book.LotSize + " units)"; return q; }
+            if (units < 1) { q.Error = "Nothing to deliver"; return q; }           // an attacked caravan may arrive with a part of a lot
             float used = Math.Min(Math.Max(0f, demandLeft), units);
             q.StockFactor = StockFactor(kind, demandLeft - used * 0.5f);
             q.DistanceBonus = DistanceBonus(Book.Route, distance);

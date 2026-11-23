@@ -161,6 +161,13 @@ namespace Zvezda
             if (error != null) RPC_Notify("COMMAND_REJECTED|" + command.Kind + ": " + error);
         }
 
+        /// <summary>Host: tells the player about a trade (market, finished route, lost caravan). The computer opponent has nobody to tell.</summary>
+        public void NotifyTrade(string type, string text)
+        {
+            if (IsBot != 0 || !HasStateAuthority) return;
+            RPC_Notify(type + "|" + text);
+        }
+
         [Rpc(RpcSources.StateAuthority, RpcTargets.InputAuthority)]
         public void RPC_Notify(string message)
         {

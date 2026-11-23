@@ -11,7 +11,7 @@ namespace Zvezda
     {
         // Prefabs are created by the editor menu "Zvezda > Setup Project" (see Assets/Editor).
         const string Folder = "Net/";
-        static NetworkObject unitPrefab, buildingPrefab, nodePrefab, playerPrefab, matchPrefab, villagePrefab, colonyPrefab;
+        static NetworkObject unitPrefab, buildingPrefab, nodePrefab, playerPrefab, matchPrefab, villagePrefab, colonyPrefab, marketPrefab;
 
         static NetworkObject Load(ref NetworkObject cache, string name)
         {
@@ -24,7 +24,7 @@ namespace Zvezda
         {
             return Load(ref unitPrefab, "Unit") != null && Load(ref buildingPrefab, "Building") != null &&
                    Load(ref nodePrefab, "ResourceNode") != null && Load(ref playerPrefab, "PlayerAgent") != null &&
-                   Load(ref matchPrefab, "MatchState") != null && Load(ref villagePrefab, "Village") != null && Load(ref colonyPrefab, "TradeColony") != null;
+                   Load(ref matchPrefab, "MatchState") != null && Load(ref villagePrefab, "Village") != null && Load(ref colonyPrefab, "TradeColony") != null && Load(ref marketPrefab, "Market") != null;
         }
 
         /// <summary>
@@ -45,6 +45,7 @@ namespace Zvezda
                 m.Phase = MatchState.PhaseWaiting; m.WinnerIndex = -1; m.GameTime = 0f;
                 m.MapPreset = preset; m.MapSeed = seed; m.MapPlayers = players;       // the clients generate the same map from these
             });
+            if (GameDatabase.Catalog.Trade != null) runner.Spawn(Load(ref marketPrefab, "Market"), Vector3.zero, Quaternion.identity, null);       // prices, quotas
             foreach (var n in GameDatabase.Map.resourceNodes)
             {
                 int type = GameDatabase.ResourceIndex(n.type);
