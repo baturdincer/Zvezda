@@ -8,6 +8,10 @@ namespace Zvezda
     public struct CommandItem
     {
         public string title, cost, blockedBy;
+        /// <summary>Shown under the title instead of the cost when something is missing ("Short: 40 steel, 20 grain"); null = cost.</summary>
+        public string subtitle;
+        /// <summary>The tooltip: price, what the player has of it, what is missing.</summary>
+        public string tip;
         public int kind;
         public string id;
     }
@@ -226,7 +230,7 @@ namespace Zvezda
         /// title are cut with an ellipsis; a cut button shows its full text as a tooltip. `subtitle` goes on
         /// a second line (cost, or the reason the button is disabled).
         /// </summary>
-        public static bool Button(string title, string subtitle, float width, float height, GUIStyle baseStyle = null)
+        public static bool Button(string title, string subtitle, float width, float height, GUIStyle baseStyle = null, string tooltip = null)
         {
             baseStyle = baseStyle ?? UiTheme.Button;
             title = title ?? ""; subtitle = subtitle ?? "";
@@ -236,7 +240,8 @@ namespace Zvezda
                 fit = Fit(title, subtitle, width, height, baseStyle);
                 Cap(buttons); buttons[key] = fit;
             }
-            bool clicked = GUILayout.Button(new GUIContent(fit.text, fit.cut ? fit.tip : null), fit.style,
+            string tip = !string.IsNullOrEmpty(tooltip) ? tooltip : fit.cut ? fit.tip : null;
+            bool clicked = GUILayout.Button(new GUIContent(fit.text, tip), fit.style,
                 GUILayout.Width(width), GUILayout.Height(height));
             if (fit.cut) UiOverflow.Truncated(fit.tip);
             return clicked;

@@ -438,6 +438,7 @@ namespace Zvezda
             else if (p != null)
             {
                 chips.Add((Visuals.TeamName(p.PlayerIndex).ToUpper(), Visuals.TeamColor(p.PlayerIndex) * 1.6f));
+                chipTips.Add("");                                     // keep chipTips in step with chips: the bloc chip has no tooltip
                 var income = IncomeEstimator.For(p);
                 var bloc = p.Faction;
                 foreach (var r in GameDatabase.ResourceDefs)           // one chip per resource in resources.json
@@ -675,7 +676,7 @@ namespace Zvezda
                 var unit = GameDatabase.Unit(id);
                 string why = GameRules.CheckTrain(local, GameRules.BudgetOf(local), unit, 1);
                 if (why == null && b.QueueCount >= GameRules.MaxQueue) why = "Production queue is full";
-                commands.Add(new CommandItem { title = unit.name, cost = GameDatabase.Catalog.Describe(unit.CostSet, local.Faction), blockedBy = why, kind = KindTrain, id = id });
+                commands.Add(Item(local, unit.name, unit.CostSet, why, KindTrain, id));
             }
             foreach (string id in b.Def.researches)
             {
@@ -683,7 +684,7 @@ namespace Zvezda
                 if (GameRules.HasTech(local, tech.id)) continue;
                 string why = GameRules.CheckResearch(local, GameRules.BudgetOf(local), tech);
                 if (why == null && b.ResearchTech >= 0) why = "This bureau is already researching";
-                commands.Add(new CommandItem { title = tech.name, cost = GameDatabase.Catalog.Describe(tech.CostSet, local.Faction), blockedBy = why, kind = KindResearch, id = id });
+                commands.Add(Item(local, tech.name, tech.CostSet, why, KindResearch, id));
             }
             int clicked = DrawCommandGrid(commands, cw);
             if (clicked >= 0)
@@ -719,12 +720,42 @@ namespace Zvezda
             foreach (var def in GameDatabase.Buildings)
             {
                 if (!def.buildable) continue;
-                commands.Add(new CommandItem { title = def.name, cost = GameDatabase.Catalog.Describe(def.CostSet, local.Faction), blockedBy = GameRules.CheckBuild(local, GameRules.BudgetOf(local), def), kind = KindBuild, id = def.id });
+                commands.Add(Item(local, def.name, def.CostSet, GameRules.CheckBuild(local, GameRules.BudgetOf(local), def), KindBuild, def.id));
             }
             int clicked = DrawCommandGrid(commands, cw);
             if (clicked >= 0) sel.BeginPlacement(GameDatabase.Building(commands[clicked].id));
             if (sel.PendingBuild != null)
                 UiFit.TextColored("Click the map to place the " + sel.PendingBuild.name + " (right click cancels).", UiTheme.Gold, UiTheme.Small, cw);
+        }
+
+        /// <summary>
+        /// A command button's texts: the price, what the player has of the resources it needs, and - when the player cannot afford it -
+        /// exactly how much of each is missing ("Short: 40 steel, 20 grain" on the button, the full account in the tooltip).
+        /// </summary>
+        static CommandItem Item(PlayerAgent local, string title, ResourceSet price, string why, int kind, string id)
+        {
+            var catalog = GameDatabase.Catalog;
+            var faction = local.Faction;
+            var stock = local.StockSet();
+            var missing = catalog.NewResourceSet();
+            var haveParts = new List<string>();
+            for (int r = 0; r < price.Count; r++)
+            {
+                if (price[r] <= 0) continue;
+                haveParts.Add(stock[r] + " " + (catalog.Resources[r].IsTradeOnly ? catalog.ResourceName(r, faction) : catalog.Resources[r].id.Replace('_', ' ')));
+                if (price[r] > stock[r]) missing[r] = price[r] - stock[r];
+            }
+            string cost = catalog.Describe(price, faction);
+            string tip = title + "\nCost: " + cost + "\nYou have: " + (haveParts.Count == 0 ? "-" : string.Join(", ", haveParts));
+            string subtitle = null;
+            if (!missing.IsFree)
+            {
+                string shortBy = catalog.Describe(missing, faction);
+                tip += "\nMissing: " + shortBy;
+                if (why != null && why.StartsWith("Insufficient resources")) subtitle = "Short: " + shortBy;
+            }
+            if (why != null && !why.StartsWith("Insufficient resources")) tip += "\nBlocked: " + why;
+            return new CommandItem { title = title, cost = cost, blockedBy = why, subtitle = subtitle, tip = tip, kind = kind, id = id };
         }
 
         /// <summary>
@@ -742,10 +773,14 @@ namespace Zvezda
             for (int i = 0; i < items.Count; i++)
             {
                 flow.Next(bw);
-                bool was = GUI.enabled;
-                GUI.enabled = was && items[i].blockedBy == null;
-                if (UiFit.Button(items[i].title, items[i].blockedBy ?? items[i].cost, bw, buttonH)) clicked = i;
-                GUI.enabled = was;
+                // A blocked button is dimmed, not disabled: IMGUI shows no tooltip over a disabled control, and the tooltip is where the
+                // player reads what is missing. Its click is ignored.
+                bool blocked = items[i].blockedBy != null;
+                var oldColor = GUI.color;
+                if (blocked) GUI.color = new Color(1f, 1f, 1f, 0.5f);
+                bool pressed = UiFit.Button(items[i].title, items[i].subtitle ?? items[i].blockedBy ?? items[i].cost, bw, buttonH, null, items[i].tip);
+                GUI.color = oldColor;
+                if (pressed && !blocked && GUI.enabled) clicked = i;
             }
             flow.End();
             return clicked;
