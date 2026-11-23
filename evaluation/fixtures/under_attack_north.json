@@ -209,5 +209,6 @@
       "id": "currency",
       "amount": 0
     }
-  ]
+  ],
+  "visible_neutrals": []
 }

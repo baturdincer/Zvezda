@@ -23,6 +23,8 @@ namespace Zvezda.AI
     }
     [Serializable] public class AiVisibleEnemy { public string kind, type; public int count; public string zone; public int avg_hp_pct; }
     [Serializable] public class AiVisibleResource { public string type, zone; public int remaining; }
+    /// <summary>Neutral villages and trade colonies the player has found: how many, of which kind, in which zone, in whose hands (see NeutralReport).</summary>
+    [Serializable] public class AiVisibleNeutral { public string kind, zone, owner; public int count; }
     [Serializable] public class AiResearch { public string tech; public int progress_pct; }
     [Serializable] public class AiRecentEvent { public string type, zone; public float seconds_ago; public string detail; }
 
@@ -48,6 +50,8 @@ namespace Zvezda.AI
         public List<AiOwnBuilding> own_buildings = new List<AiOwnBuilding>();
         public List<AiVisibleEnemy> visible_enemies = new List<AiVisibleEnemy>();
         public List<AiVisibleResource> visible_resources = new List<AiVisibleResource>();
+        /// <summary>Only settlements the player has seen (never the ones in the fog); owners only while in sight.</summary>
+        public List<AiVisibleNeutral> visible_neutrals = new List<AiVisibleNeutral>();
         public List<string> researched_tech = new List<string>();
         public List<AiResearch> researching = new List<AiResearch>();
         public List<AiRecentEvent> recent_events = new List<AiRecentEvent>();

@@ -419,3 +419,89 @@ namespace Zvezda.SimTests
         }
     }
 }
+
+namespace Zvezda.SimTests
+{
+    /// <summary>Phase 9 security: what the AI may be told about neutral settlements, and the village tribute rules.</summary>
+    public class NeutralTests
+    {
+        static NeutralSighting S(string kind, string zone, int owner = -1, bool explored = true, bool visible = false, bool mine = false) =>
+            new NeutralSighting { Kind = kind, Zone = zone, Owner = owner, Explored = explored, Visible = visible, Mine = mine };
+
+        [Fact]
+        public void A_settlement_the_player_has_never_seen_is_not_mentioned_at_all()
+        {
+            var lines = NeutralReport.Build(new[] { S("village", "east_mine", explored: false), S("trade_colony", "north_rail", explored: false), S("village", "west_mine", explored: true) });
+            Assert.Single(lines);
+            Assert.Equal("west_mine", lines[0].Zone);
+            Assert.DoesNotContain(lines, l => l.Zone == "east_mine" || l.Zone == "north_rail");
+        }
+
+        [Fact]
+        public void The_owner_is_only_told_while_the_settlement_is_in_sight_and_an_enemy_is_never_named()
+        {
+            Assert.Equal("neutral", NeutralReport.OwnerLabel(S("village", "z", -1, visible: true)));
+            Assert.Equal("enemy", NeutralReport.OwnerLabel(S("village", "z", 1, visible: true)));
+            Assert.Equal("unknown", NeutralReport.OwnerLabel(S("village", "z", 1, visible: false)));             // seen earlier, out of sight now
+            Assert.Equal("unknown", NeutralReport.OwnerLabel(S("village", "z", -1, visible: false)));            // it may have been bought since
+            Assert.Equal("yours", NeutralReport.OwnerLabel(S("village", "z", 0, visible: false, mine: true)));
+            // whichever enemy it is and whichever bloc, the label is the same word
+            Assert.Equal(NeutralReport.OwnerLabel(S("village", "z", 1, visible: true)), NeutralReport.OwnerLabel(S("village", "z", 5, visible: true)));
+        }
+
+        [Fact]
+        public void Settlements_are_grouped_by_kind_zone_and_owner_in_a_stable_order()
+        {
+            var lines = NeutralReport.Build(new[] { S("village", "b", visible: true), S("village", "a", visible: true), S("village", "a", visible: true), S("trade_colony", "c") });
+            Assert.Equal(new[] { "trade_colony c unknown 1", "village a neutral 2", "village b neutral 1" }, lines.Select(l => $"{l.Kind} {l.Zone} {l.Owner} {l.Count}").ToArray());
+        }
+
+        [Fact]
+        public void The_report_never_carries_coordinates()
+        {
+            var props = typeof(NeutralLine).GetFields().Select(f => f.Name.ToLowerInvariant()).ToArray();
+            Assert.DoesNotContain(props, p => p == "x" || p == "z" || p.Contains("pos") || p.Contains("coord"));
+        }
+
+        // ---- tribute --------------------------------------------------------------------------------------
+        static Budget Rich(GameCatalog c, int currency)
+        {
+            var s = c.NewResourceSet(); s[c.ResourceIndex("currency")] = currency; return new Budget(s, 10);
+        }
+
+        [Fact]
+        public void The_tribute_needs_a_unit_next_to_the_village_the_money_and_no_defending_owner()
+        {
+            var c = Data.Build(Data.ReadAll());
+            var cost = VillageRules.TributeCost(c.Map.village, c);
+            Assert.Equal(60, cost[c.ResourceIndex("currency")]);
+            Assert.Null(VillageRules.CheckTribute(0, -1, true, false, cost, Rich(c, 100)));                    // a neutral village
+            Assert.Null(VillageRules.CheckTribute(0, 1, true, false, cost, Rich(c, 100)));                     // from an owner who has nobody there
+            Assert.NotNull(VillageRules.CheckTribute(0, 1, true, true, cost, Rich(c, 100)));                   // defended
+            Assert.NotNull(VillageRules.CheckTribute(0, -1, false, false, cost, Rich(c, 100)));                // nobody next to it
+            Assert.Equal("Insufficient resources", VillageRules.CheckTribute(0, -1, true, false, cost, Rich(c, 59)));
+            Assert.NotNull(VillageRules.CheckTribute(0, 0, true, false, cost, Rich(c, 100)));                  // already yours
+            Assert.NotNull(VillageRules.CheckTribute(-1, -1, true, false, cost, Rich(c, 100)));
+        }
+
+        [Fact]
+        public void A_village_yields_grain_and_currency_that_pay_the_tribute_back_in_a_few_minutes()
+        {
+            var c = Data.Build(Data.ReadAll());
+            var give = VillageRules.Yield(c.Map.village, c);
+            float perMinute = 60f / c.Map.village.interval;
+            Assert.Equal(6, give[c.ResourceIndex("grain")]); Assert.Equal(2, give[c.ResourceIndex("currency")]);
+            float payback = 60f / (give[c.ResourceIndex("currency")] * perMinute);
+            Assert.InRange(payback, 3f, 8f);
+        }
+
+        [Fact]
+        public void The_tribute_command_survives_the_wire()
+        {
+            var cmd = new GameCommand { Kind = CommandKind.Tribute, A = 77, Ids = new[] { 5, 6 } };
+            Assert.True(GameCommand.TryDecode(cmd.Encode(), out var back));
+            Assert.Equal(CommandKind.Tribute, back.Kind); Assert.Equal(77, back.A);
+            Assert.False(GameCommand.TryDecode("15|1|0|0|0.0|0.0|", out _));
+        }
+    }
+}

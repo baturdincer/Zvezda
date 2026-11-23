@@ -20,6 +20,7 @@ Common rules:
 | `get_base_status` | read | — | `items[{type,zone,hp_pct,under_construction,queue[],researching}]` |
 | `get_visible_enemies` | read | `zone?` (enum of 9 zones) | `groups[{kind,type,count,zone,avg_hp_pct}]`, `total_visible_enemy_units`, `explored_zones` |
 | `get_technology_status` | read | — | `researched[]`, `in_progress[]`, `available[{tech_id,name,cost,prerequisite_tech_met}]`, `has_tech_building` |
+| `get_known_locations` | read | `kind?` (`village`\|`trade_colony`) | `locations[{kind,zone,owner,count}]` (only places the player has FOUND; owner `neutral`/`yours`/`enemy`/`unknown`, never a position or a player), `explored_zones`, `village_terms{tribute,yield,every_seconds,how}` |
 | `get_recent_events` | read | `seconds` 5–300 (default 60) | `events[{type,zone,seconds_ago,detail}]` |
 | `estimate_plan_cost` | read | `items[1–10]` of `{kind: unit\|building\|technology, id, count 1–50}` | `total`, `available`, `affordable`, `shortage`, `population_needed`, `population_free`, `population_ok` |
 | `search_game_knowledge` | read | `query` (2–200 chars), `top_k` 1–5 (default 3) | `results[{source_id,type,title,score,text}]`, `index_hash` |

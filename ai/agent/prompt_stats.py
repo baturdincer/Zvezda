@@ -21,7 +21,7 @@ from common.store import Store
 
 FIXTURES = Path(__file__).resolve().parent.parent.parent / "evaluation" / "fixtures"
 SAMPLE_CALLS = [("get_player_resources", {}), ("get_army_status", {}), ("get_base_status", {}), ("get_visible_enemies", {}),
-                ("get_technology_status", {}), ("get_recent_events", {}),
+                ("get_technology_status", {}), ("get_recent_events", {}), ("get_known_locations", {}),
                 ("estimate_plan_cost", {"items": [{"kind": "unit", "id": "at_rifleman", "count": 4}]}),
                 ("search_game_knowledge", {"query": "counter tanks", "top_k": 3})]
 

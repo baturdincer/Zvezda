@@ -2510,7 +2510,9 @@
     "south_rail",
     "west_mine",
     "central_junction",
-    "southeast_oilfield"
+    "southeast_oilfield",
+    "west_junction",
+    "south_central"
    ],
    "faction": "east",
    "game_time": 780.0,
@@ -2680,6 +2682,26 @@
      "kind": "unit",
      "type": "red_guard",
      "zone": "central_junction"
+    }
+   ],
+   "visible_neutrals": [
+    {
+     "count": 1,
+     "kind": "village",
+     "owner": "neutral",
+     "zone": "west_junction"
+    },
+    {
+     "count": 1,
+     "kind": "village",
+     "owner": "unknown",
+     "zone": "south_central"
+    },
+    {
+     "count": 1,
+     "kind": "trade_colony",
+     "owner": "unknown",
+     "zone": "west_mine"
     }
    ],
    "visible_resources": [
@@ -2900,6 +2922,7 @@
      "zone": "west_mine"
     }
    ],
+   "visible_neutrals": [],
    "visible_resources": [
     {
      "remaining": 2100,
