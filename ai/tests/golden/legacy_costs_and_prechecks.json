@@ -1,0 +1,1692 @@
+{
+ "cases": [
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 4,
+     "reason": "golden",
+     "unit_type": "at_rifleman"
+    },
+    {
+     "action_type": "MOVE_GROUP",
+     "reason": "golden",
+     "target_zone": "west_mine"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "coal": 50,
+     "steel": 20
+    },
+    "total": {
+     "coal": 160,
+     "steel": 200
+    }
+   },
+   "fixture": "early_economy",
+   "plan": "counter_and_move",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Required building missing: heavy_foundry"
+    },
+    {
+     "index": 1,
+     "ok": false,
+     "reason": "No matching units to move"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 20,
+     "reason": "golden",
+     "unit_type": "t34"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "oil": 1550,
+     "steel": 2220
+    },
+    "total": {
+     "oil": 1600,
+     "steel": 2400
+    }
+   },
+   "fixture": "early_economy",
+   "plan": "overspend_tanks",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Required building missing: heavy_foundry"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 5,
+     "reason": "golden",
+     "unit_type": "red_guard"
+    },
+    {
+     "action_type": "BUILD",
+     "building_type": "kommunalka",
+     "reason": "golden",
+     "target_zone": "southwest_complex"
+    },
+    {
+     "action_type": "RESEARCH",
+     "reason": "golden",
+     "tech_id": "five_year_plan"
+    },
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 2,
+     "reason": "golden",
+     "unit_type": "t34"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "coal": 340,
+     "oil": 210,
+     "steel": 420
+    },
+    "total": {
+     "coal": 450,
+     "oil": 260,
+     "steel": 600
+    }
+   },
+   "fixture": "early_economy",
+   "plan": "mixed_sequence",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Required building missing: heavy_foundry"
+    },
+    {
+     "index": 1,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 2,
+     "ok": false,
+     "reason": "Required building missing: design_bureau"
+    },
+    {
+     "index": 3,
+     "ok": false,
+     "reason": "Required building missing: heavy_foundry"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "RESEARCH",
+     "reason": "golden",
+     "tech_id": "five_year_plan"
+    },
+    {
+     "action_type": "RESEARCH",
+     "reason": "golden",
+     "tech_id": "stakhanovite_movement"
+    },
+    {
+     "action_type": "RESEARCH",
+     "reason": "golden",
+     "tech_id": "sloped_armor"
+    },
+    {
+     "action_type": "RESEARCH",
+     "reason": "golden",
+     "tech_id": "ap_rounds"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "coal": 290,
+     "oil": 150,
+     "steel": 270
+    },
+    "total": {
+     "coal": 400,
+     "oil": 200,
+     "steel": 450
+    }
+   },
+   "fixture": "early_economy",
+   "plan": "research_each",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Required building missing: design_bureau"
+    },
+    {
+     "index": 1,
+     "ok": false,
+     "reason": "Required building missing: design_bureau"
+    },
+    {
+     "index": 2,
+     "ok": false,
+     "reason": "Required building missing: design_bureau"
+    },
+    {
+     "index": 3,
+     "ok": false,
+     "reason": "Required building missing: design_bureau"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "BUILD",
+     "building_type": "heavy_foundry",
+     "reason": "golden"
+    },
+    {
+     "action_type": "BUILD",
+     "building_type": "design_bureau",
+     "reason": "golden"
+    },
+    {
+     "action_type": "BUILD",
+     "building_type": "kommunalka",
+     "reason": "golden",
+     "target_zone": "north_rail"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "coal": 20,
+     "steel": 150
+    },
+    "total": {
+     "coal": 130,
+     "steel": 330
+    }
+   },
+   "fixture": "early_economy",
+   "plan": "builds",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 1,
+     "ok": false,
+     "reason": "Required building missing: heavy_foundry"
+    },
+    {
+     "index": 2,
+     "ok": false,
+     "reason": "Target zone has not been explored"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "ASSIGN_WORKERS",
+     "count": 3,
+     "reason": "golden",
+     "resource": "steel"
+    },
+    {
+     "action_type": "ASSIGN_WORKERS",
+     "count": 3,
+     "reason": "golden",
+     "resource": "coal"
+    },
+    {
+     "action_type": "ASSIGN_WORKERS",
+     "count": 3,
+     "reason": "golden",
+     "resource": "oil"
+    }
+   ],
+   "cost": {
+    "affordable": true,
+    "total": {}
+   },
+   "fixture": "early_economy",
+   "plan": "assign",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 1,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 2,
+     "ok": true,
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "MOVE_GROUP",
+     "reason": "golden",
+     "target_zone": "central_junction"
+    },
+    {
+     "action_type": "MOVE_GROUP",
+     "reason": "golden",
+     "target_zone": "east_mine",
+     "unit_type": "trudovik"
+    }
+   ],
+   "cost": {
+    "affordable": true,
+    "total": {}
+   },
+   "fixture": "early_economy",
+   "plan": "move_all",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "No matching units to move"
+    },
+    {
+     "index": 1,
+     "ok": true,
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 1,
+     "reason": "golden",
+     "unit_type": "death_star"
+    },
+    {
+     "action_type": "RESEARCH",
+     "reason": "golden",
+     "tech_id": "warp"
+    },
+    {
+     "action_type": "BUILD",
+     "building_type": "assembly",
+     "reason": "golden"
+    },
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 99,
+     "reason": "golden",
+     "unit_type": "trudovik"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "coal": 5040,
+     "steel": 220
+    },
+    "total": {
+     "coal": 5150,
+     "steel": 400
+    }
+   },
+   "fixture": "early_economy",
+   "plan": "unknowns",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Unknown unit type"
+    },
+    {
+     "index": 1,
+     "ok": false,
+     "reason": "Unknown technology"
+    },
+    {
+     "index": 2,
+     "ok": false,
+     "reason": "Building type is not buildable"
+    },
+    {
+     "index": 3,
+     "ok": false,
+     "reason": "Invalid count"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 20,
+     "reason": "golden",
+     "unit_type": "trudovik"
+    },
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 20,
+     "reason": "golden",
+     "unit_type": "red_guard"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "coal": 2090,
+     "steel": 220
+    },
+    "total": {
+     "coal": 2200,
+     "steel": 400
+    }
+   },
+   "fixture": "early_economy",
+   "plan": "pop_cap",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Insufficient resources: short {'coal': 890}"
+    },
+    {
+     "index": 1,
+     "ok": false,
+     "reason": "Required building missing: heavy_foundry"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 4,
+     "reason": "golden",
+     "unit_type": "at_rifleman"
+    },
+    {
+     "action_type": "MOVE_GROUP",
+     "reason": "golden",
+     "target_zone": "west_mine"
+    }
+   ],
+   "cost": {
+    "affordable": true,
+    "total": {
+     "coal": 160,
+     "steel": 200
+    }
+   },
+   "fixture": "under_attack_north",
+   "plan": "counter_and_move",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 1,
+     "ok": true,
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 20,
+     "reason": "golden",
+     "unit_type": "t34"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "oil": 1510,
+     "steel": 2080
+    },
+    "total": {
+     "oil": 1600,
+     "steel": 2400
+    }
+   },
+   "fixture": "under_attack_north",
+   "plan": "overspend_tanks",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Required technology missing: five_year_plan"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 5,
+     "reason": "golden",
+     "unit_type": "red_guard"
+    },
+    {
+     "action_type": "BUILD",
+     "building_type": "kommunalka",
+     "reason": "golden",
+     "target_zone": "southwest_complex"
+    },
+    {
+     "action_type": "RESEARCH",
+     "reason": "golden",
+     "tech_id": "five_year_plan"
+    },
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 2,
+     "reason": "golden",
+     "unit_type": "t34"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "coal": 190,
+     "oil": 170,
+     "steel": 280
+    },
+    "total": {
+     "coal": 450,
+     "oil": 260,
+     "steel": 600
+    }
+   },
+   "fixture": "under_attack_north",
+   "plan": "mixed_sequence",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Insufficient resources: short {'coal': 40}"
+    },
+    {
+     "index": 1,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 2,
+     "ok": false,
+     "reason": "Insufficient resources: short {'oil': 10}"
+    },
+    {
+     "index": 3,
+     "ok": false,
+     "reason": "Required technology missing: five_year_plan"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "RESEARCH",
+     "reason": "golden",
+     "tech_id": "five_year_plan"
+    },
+    {
+     "action_type": "RESEARCH",
+     "reason": "golden",
+     "tech_id": "stakhanovite_movement"
+    },
+    {
+     "action_type": "RESEARCH",
+     "reason": "golden",
+     "tech_id": "sloped_armor"
+    },
+    {
+     "action_type": "RESEARCH",
+     "reason": "golden",
+     "tech_id": "ap_rounds"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "coal": 140,
+     "oil": 110,
+     "steel": 130
+    },
+    "total": {
+     "coal": 400,
+     "oil": 200,
+     "steel": 450
+    }
+   },
+   "fixture": "under_attack_north",
+   "plan": "research_each",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Insufficient resources: short {'oil': 10}"
+    },
+    {
+     "index": 1,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 2,
+     "ok": false,
+     "reason": "Required technology missing: five_year_plan"
+    },
+    {
+     "index": 3,
+     "ok": true,
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "BUILD",
+     "building_type": "heavy_foundry",
+     "reason": "golden"
+    },
+    {
+     "action_type": "BUILD",
+     "building_type": "design_bureau",
+     "reason": "golden"
+    },
+    {
+     "action_type": "BUILD",
+     "building_type": "kommunalka",
+     "reason": "golden",
+     "target_zone": "north_rail"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "steel": 10
+    },
+    "total": {
+     "coal": 130,
+     "steel": 330
+    }
+   },
+   "fixture": "under_attack_north",
+   "plan": "builds",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 1,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 2,
+     "ok": false,
+     "reason": "Target zone has not been explored"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "ASSIGN_WORKERS",
+     "count": 3,
+     "reason": "golden",
+     "resource": "steel"
+    },
+    {
+     "action_type": "ASSIGN_WORKERS",
+     "count": 3,
+     "reason": "golden",
+     "resource": "coal"
+    },
+    {
+     "action_type": "ASSIGN_WORKERS",
+     "count": 3,
+     "reason": "golden",
+     "resource": "oil"
+    }
+   ],
+   "cost": {
+    "affordable": true,
+    "total": {}
+   },
+   "fixture": "under_attack_north",
+   "plan": "assign",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 1,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 2,
+     "ok": true,
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "MOVE_GROUP",
+     "reason": "golden",
+     "target_zone": "central_junction"
+    },
+    {
+     "action_type": "MOVE_GROUP",
+     "reason": "golden",
+     "target_zone": "east_mine",
+     "unit_type": "trudovik"
+    }
+   ],
+   "cost": {
+    "affordable": true,
+    "total": {}
+   },
+   "fixture": "under_attack_north",
+   "plan": "move_all",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 1,
+     "ok": true,
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 1,
+     "reason": "golden",
+     "unit_type": "death_star"
+    },
+    {
+     "action_type": "RESEARCH",
+     "reason": "golden",
+     "tech_id": "warp"
+    },
+    {
+     "action_type": "BUILD",
+     "building_type": "assembly",
+     "reason": "golden"
+    },
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 99,
+     "reason": "golden",
+     "unit_type": "trudovik"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "coal": 4890,
+     "steel": 80
+    },
+    "total": {
+     "coal": 5150,
+     "steel": 400
+    }
+   },
+   "fixture": "under_attack_north",
+   "plan": "unknowns",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Unknown unit type"
+    },
+    {
+     "index": 1,
+     "ok": false,
+     "reason": "Unknown technology"
+    },
+    {
+     "index": 2,
+     "ok": false,
+     "reason": "Building type is not buildable"
+    },
+    {
+     "index": 3,
+     "ok": false,
+     "reason": "Invalid count"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 20,
+     "reason": "golden",
+     "unit_type": "trudovik"
+    },
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 20,
+     "reason": "golden",
+     "unit_type": "red_guard"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "coal": 1940,
+     "steel": 80
+    },
+    "total": {
+     "coal": 2200,
+     "steel": 400
+    }
+   },
+   "fixture": "under_attack_north",
+   "plan": "pop_cap",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Insufficient resources: short {'coal': 740}"
+    },
+    {
+     "index": 1,
+     "ok": false,
+     "reason": "Insufficient resources: short {'steel': 80, 'coal': 940}"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 4,
+     "reason": "golden",
+     "unit_type": "at_rifleman"
+    },
+    {
+     "action_type": "MOVE_GROUP",
+     "reason": "golden",
+     "target_zone": "west_mine"
+    }
+   ],
+   "cost": {
+    "affordable": true,
+    "total": {
+     "coal": 160,
+     "steel": 200
+    }
+   },
+   "fixture": "mid_game_tech",
+   "plan": "counter_and_move",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 1,
+     "ok": true,
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 20,
+     "reason": "golden",
+     "unit_type": "t34"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "oil": 1340,
+     "steel": 1860
+    },
+    "total": {
+     "oil": 1600,
+     "steel": 2400
+    }
+   },
+   "fixture": "mid_game_tech",
+   "plan": "overspend_tanks",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Required technology missing: five_year_plan"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 5,
+     "reason": "golden",
+     "unit_type": "red_guard"
+    },
+    {
+     "action_type": "BUILD",
+     "building_type": "kommunalka",
+     "reason": "golden",
+     "target_zone": "southwest_complex"
+    },
+    {
+     "action_type": "RESEARCH",
+     "reason": "golden",
+     "tech_id": "five_year_plan"
+    },
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 2,
+     "reason": "golden",
+     "unit_type": "t34"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "coal": 40,
+     "steel": 60
+    },
+    "total": {
+     "coal": 450,
+     "oil": 260,
+     "steel": 600
+    }
+   },
+   "fixture": "mid_game_tech",
+   "plan": "mixed_sequence",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 1,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 2,
+     "ok": false,
+     "reason": "Insufficient resources: short {'coal': 40}"
+    },
+    {
+     "index": 3,
+     "ok": false,
+     "reason": "Required technology missing: five_year_plan"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "RESEARCH",
+     "reason": "golden",
+     "tech_id": "five_year_plan"
+    },
+    {
+     "action_type": "RESEARCH",
+     "reason": "golden",
+     "tech_id": "stakhanovite_movement"
+    },
+    {
+     "action_type": "RESEARCH",
+     "reason": "golden",
+     "tech_id": "sloped_armor"
+    },
+    {
+     "action_type": "RESEARCH",
+     "reason": "golden",
+     "tech_id": "ap_rounds"
+    }
+   ],
+   "cost": {
+    "affordable": true,
+    "total": {
+     "coal": 400,
+     "oil": 200,
+     "steel": 450
+    }
+   },
+   "fixture": "mid_game_tech",
+   "plan": "research_each",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 1,
+     "ok": false,
+     "reason": "Technology already researched"
+    },
+    {
+     "index": 2,
+     "ok": false,
+     "reason": "Required technology missing: five_year_plan"
+    },
+    {
+     "index": 3,
+     "ok": true,
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "BUILD",
+     "building_type": "heavy_foundry",
+     "reason": "golden"
+    },
+    {
+     "action_type": "BUILD",
+     "building_type": "design_bureau",
+     "reason": "golden"
+    },
+    {
+     "action_type": "BUILD",
+     "building_type": "kommunalka",
+     "reason": "golden",
+     "target_zone": "north_rail"
+    }
+   ],
+   "cost": {
+    "affordable": true,
+    "total": {
+     "coal": 130,
+     "steel": 330
+    }
+   },
+   "fixture": "mid_game_tech",
+   "plan": "builds",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 1,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 2,
+     "ok": false,
+     "reason": "Target zone has not been explored"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "ASSIGN_WORKERS",
+     "count": 3,
+     "reason": "golden",
+     "resource": "steel"
+    },
+    {
+     "action_type": "ASSIGN_WORKERS",
+     "count": 3,
+     "reason": "golden",
+     "resource": "coal"
+    },
+    {
+     "action_type": "ASSIGN_WORKERS",
+     "count": 3,
+     "reason": "golden",
+     "resource": "oil"
+    }
+   ],
+   "cost": {
+    "affordable": true,
+    "total": {}
+   },
+   "fixture": "mid_game_tech",
+   "plan": "assign",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 1,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 2,
+     "ok": true,
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "MOVE_GROUP",
+     "reason": "golden",
+     "target_zone": "central_junction"
+    },
+    {
+     "action_type": "MOVE_GROUP",
+     "reason": "golden",
+     "target_zone": "east_mine",
+     "unit_type": "trudovik"
+    }
+   ],
+   "cost": {
+    "affordable": true,
+    "total": {}
+   },
+   "fixture": "mid_game_tech",
+   "plan": "move_all",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 1,
+     "ok": true,
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 1,
+     "reason": "golden",
+     "unit_type": "death_star"
+    },
+    {
+     "action_type": "RESEARCH",
+     "reason": "golden",
+     "tech_id": "warp"
+    },
+    {
+     "action_type": "BUILD",
+     "building_type": "assembly",
+     "reason": "golden"
+    },
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 99,
+     "reason": "golden",
+     "unit_type": "trudovik"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "coal": 4740
+    },
+    "total": {
+     "coal": 5150,
+     "steel": 400
+    }
+   },
+   "fixture": "mid_game_tech",
+   "plan": "unknowns",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Unknown unit type"
+    },
+    {
+     "index": 1,
+     "ok": false,
+     "reason": "Unknown technology"
+    },
+    {
+     "index": 2,
+     "ok": false,
+     "reason": "Building type is not buildable"
+    },
+    {
+     "index": 3,
+     "ok": false,
+     "reason": "Invalid count"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 20,
+     "reason": "golden",
+     "unit_type": "trudovik"
+    },
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 20,
+     "reason": "golden",
+     "unit_type": "red_guard"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "coal": 1790
+    },
+    "total": {
+     "coal": 2200,
+     "steel": 400
+    }
+   },
+   "fixture": "mid_game_tech",
+   "plan": "pop_cap",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Insufficient resources: short {'coal': 590}"
+    },
+    {
+     "index": 1,
+     "ok": false,
+     "reason": "Insufficient resources: short {'coal': 790}"
+    }
+   ]
+  }
+ ],
+ "costs": {
+  "building:assembly": {
+   "coal": 200,
+   "oil": 0,
+   "steel": 400
+  },
+  "building:design_bureau": {
+   "coal": 80,
+   "oil": 0,
+   "steel": 120
+  },
+  "building:heavy_foundry": {
+   "coal": 50,
+   "oil": 0,
+   "steel": 150
+  },
+  "building:kommunalka": {
+   "coal": 0,
+   "oil": 0,
+   "steel": 60
+  },
+  "technology:ap_rounds": {
+   "coal": 100,
+   "oil": 0,
+   "steel": 100
+  },
+  "technology:five_year_plan": {
+   "coal": 150,
+   "oil": 100,
+   "steel": 200
+  },
+  "technology:sloped_armor": {
+   "coal": 0,
+   "oil": 100,
+   "steel": 150
+  },
+  "technology:stakhanovite_movement": {
+   "coal": 150,
+   "oil": 0,
+   "steel": 0
+  },
+  "unit:at_rifleman": {
+   "coal": 40,
+   "oil": 0,
+   "steel": 50
+  },
+  "unit:katyusha": {
+   "coal": 0,
+   "oil": 120,
+   "steel": 100
+  },
+  "unit:red_guard": {
+   "coal": 60,
+   "oil": 0,
+   "steel": 20
+  },
+  "unit:scout_moto": {
+   "coal": 0,
+   "oil": 30,
+   "steel": 40
+  },
+  "unit:t34": {
+   "coal": 0,
+   "oil": 80,
+   "steel": 120
+  },
+  "unit:trudovik": {
+   "coal": 50,
+   "oil": 0,
+   "steel": 0
+  }
+ },
+ "legacy_snapshots": {
+  "early_economy": {
+   "explored_zones": [
+    "southwest_complex",
+    "south_rail"
+   ],
+   "game_time": 95.0,
+   "match_id": "eval-match-01",
+   "own_buildings": [
+    {
+     "hp_pct": 100,
+     "queue": [
+      {
+       "count": 1,
+       "unit_type": "trudovik"
+      }
+     ],
+     "researching": "",
+     "type": "assembly",
+     "under_construction": false,
+     "zone": "southwest_complex"
+    }
+   ],
+   "own_units": [
+    {
+     "avg_hp_pct": 100,
+     "count": 6,
+     "type": "trudovik",
+     "zone": "southwest_complex"
+    }
+   ],
+   "player_index": 0,
+   "population": 6,
+   "population_cap": 10,
+   "recent_events": [],
+   "researched_tech": [],
+   "researching": [],
+   "resources": {
+    "coal": 110,
+    "oil": 50,
+    "steel": 180
+   },
+   "visible_enemies": [],
+   "visible_resources": [
+    {
+     "remaining": 2100,
+     "type": "steel",
+     "zone": "southwest_complex"
+    },
+    {
+     "remaining": 2050,
+     "type": "coal",
+     "zone": "southwest_complex"
+    },
+    {
+     "remaining": 700,
+     "type": "oil",
+     "zone": "south_rail"
+    }
+   ],
+   "workers": {
+    "building": 0,
+    "idle": 2,
+    "on_coal": 2,
+    "on_oil": 0,
+    "on_steel": 2,
+    "total": 6
+   }
+  },
+  "mid_game_tech": {
+   "explored_zones": [
+    "southwest_complex",
+    "south_rail",
+    "west_mine",
+    "central_junction",
+    "southeast_oilfield"
+   ],
+   "game_time": 780.0,
+   "match_id": "eval-match-01",
+   "own_buildings": [
+    {
+     "hp_pct": 100,
+     "queue": [],
+     "researching": "",
+     "type": "assembly",
+     "under_construction": false,
+     "zone": "southwest_complex"
+    },
+    {
+     "hp_pct": 100,
+     "queue": [],
+     "researching": "",
+     "type": "heavy_foundry",
+     "under_construction": false,
+     "zone": "southwest_complex"
+    },
+    {
+     "hp_pct": 100,
+     "queue": [],
+     "researching": "",
+     "type": "design_bureau",
+     "under_construction": false,
+     "zone": "southwest_complex"
+    },
+    {
+     "hp_pct": 100,
+     "queue": [],
+     "researching": "",
+     "type": "kommunalka",
+     "under_construction": false,
+     "zone": "southwest_complex"
+    },
+    {
+     "hp_pct": 100,
+     "queue": [],
+     "researching": "",
+     "type": "kommunalka",
+     "under_construction": false,
+     "zone": "southwest_complex"
+    },
+    {
+     "hp_pct": 100,
+     "queue": [],
+     "researching": "",
+     "type": "kommunalka",
+     "under_construction": false,
+     "zone": "southwest_complex"
+    }
+   ],
+   "own_units": [
+    {
+     "avg_hp_pct": 100,
+     "count": 14,
+     "type": "trudovik",
+     "zone": "southwest_complex"
+    },
+    {
+     "avg_hp_pct": 100,
+     "count": 6,
+     "type": "red_guard",
+     "zone": "south_rail"
+    },
+    {
+     "avg_hp_pct": 95,
+     "count": 4,
+     "type": "at_rifleman",
+     "zone": "south_rail"
+    },
+    {
+     "avg_hp_pct": 100,
+     "count": 1,
+     "type": "scout_moto",
+     "zone": "central_junction"
+    }
+   ],
+   "player_index": 0,
+   "population": 27,
+   "population_cap": 34,
+   "recent_events": [
+    {
+     "detail": "5 at_rifleman",
+     "seconds_ago": 12,
+     "type": "ENEMY_SPOTTED",
+     "zone": "central_junction"
+    }
+   ],
+   "researched_tech": [
+    "stakhanovite_movement"
+   ],
+   "researching": [],
+   "resources": {
+    "coal": 410,
+    "oil": 260,
+    "steel": 540
+   },
+   "visible_enemies": [
+    {
+     "avg_hp_pct": 100,
+     "count": 5,
+     "kind": "unit",
+     "type": "at_rifleman",
+     "zone": "central_junction"
+    },
+    {
+     "avg_hp_pct": 100,
+     "count": 3,
+     "kind": "unit",
+     "type": "red_guard",
+     "zone": "central_junction"
+    }
+   ],
+   "visible_resources": [
+    {
+     "remaining": 2100,
+     "type": "steel",
+     "zone": "southwest_complex"
+    },
+    {
+     "remaining": 2050,
+     "type": "coal",
+     "zone": "southwest_complex"
+    },
+    {
+     "remaining": 700,
+     "type": "oil",
+     "zone": "south_rail"
+    },
+    {
+     "remaining": 3500,
+     "type": "steel",
+     "zone": "west_mine"
+    },
+    {
+     "remaining": 1500,
+     "type": "oil",
+     "zone": "central_junction"
+    }
+   ],
+   "workers": {
+    "building": 0,
+    "idle": 0,
+    "on_coal": 4,
+    "on_oil": 4,
+    "on_steel": 6,
+    "total": 14
+   }
+  },
+  "under_attack_north": {
+   "explored_zones": [
+    "southwest_complex",
+    "south_rail",
+    "west_mine",
+    "central_junction"
+   ],
+   "game_time": 420.0,
+   "match_id": "eval-match-01",
+   "own_buildings": [
+    {
+     "hp_pct": 96,
+     "queue": [],
+     "researching": "",
+     "type": "assembly",
+     "under_construction": false,
+     "zone": "southwest_complex"
+    },
+    {
+     "hp_pct": 100,
+     "queue": [],
+     "researching": "",
+     "type": "heavy_foundry",
+     "under_construction": false,
+     "zone": "southwest_complex"
+    },
+    {
+     "hp_pct": 100,
+     "queue": [],
+     "researching": "",
+     "type": "design_bureau",
+     "under_construction": false,
+     "zone": "southwest_complex"
+    },
+    {
+     "hp_pct": 100,
+     "queue": [],
+     "researching": "",
+     "type": "kommunalka",
+     "under_construction": false,
+     "zone": "southwest_complex"
+    }
+   ],
+   "own_units": [
+    {
+     "avg_hp_pct": 100,
+     "count": 8,
+     "type": "trudovik",
+     "zone": "southwest_complex"
+    },
+    {
+     "avg_hp_pct": 90,
+     "count": 4,
+     "type": "red_guard",
+     "zone": "southwest_complex"
+    },
+    {
+     "avg_hp_pct": 100,
+     "count": 2,
+     "type": "at_rifleman",
+     "zone": "southwest_complex"
+    }
+   ],
+   "player_index": 0,
+   "population": 14,
+   "population_cap": 18,
+   "recent_events": [
+    {
+     "detail": "4 t34",
+     "seconds_ago": 6,
+     "type": "ENEMY_SPOTTED",
+     "zone": "west_mine"
+    },
+    {
+     "detail": "trudovik attacked",
+     "seconds_ago": 3,
+     "type": "UNDER_ATTACK",
+     "zone": "southwest_complex"
+    }
+   ],
+   "researched_tech": [],
+   "researching": [],
+   "resources": {
+    "coal": 260,
+    "oil": 90,
+    "steel": 320
+   },
+   "visible_enemies": [
+    {
+     "avg_hp_pct": 100,
+     "count": 4,
+     "kind": "unit",
+     "type": "t34",
+     "zone": "west_mine"
+    },
+    {
+     "avg_hp_pct": 80,
+     "count": 2,
+     "kind": "unit",
+     "type": "red_guard",
+     "zone": "west_mine"
+    }
+   ],
+   "visible_resources": [
+    {
+     "remaining": 2100,
+     "type": "steel",
+     "zone": "southwest_complex"
+    },
+    {
+     "remaining": 2050,
+     "type": "coal",
+     "zone": "southwest_complex"
+    },
+    {
+     "remaining": 700,
+     "type": "oil",
+     "zone": "south_rail"
+    },
+    {
+     "remaining": 3500,
+     "type": "steel",
+     "zone": "west_mine"
+    }
+   ],
+   "workers": {
+    "building": 0,
+    "idle": 1,
+    "on_coal": 3,
+    "on_oil": 1,
+    "on_steel": 3,
+    "total": 8
+   }
+  }
+ }
+}

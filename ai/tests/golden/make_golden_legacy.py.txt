@@ -1,0 +1,32 @@
+"""Run ONCE against the pre-phase-3 code (legacy snapshot and cost formats) to record what it computes."""
+import json, sys
+sys.path.insert(0, "/home/user/zvezda/ai")
+from common import gamedata, rules
+gd = gamedata.load()
+FIX = "/home/user/zvezda/evaluation/fixtures"
+names = ["early_economy", "under_attack_north", "mid_game_tech"]
+A = lambda t, **k: {"action_type": t, "reason": "golden", **k}
+plans = {
+ "counter_and_move": [A("TRAIN_UNIT", unit_type="at_rifleman", count=4), A("MOVE_GROUP", target_zone="west_mine")],
+ "overspend_tanks": [A("TRAIN_UNIT", unit_type="t34", count=20)],
+ "mixed_sequence": [A("TRAIN_UNIT", unit_type="red_guard", count=5), A("BUILD", building_type="kommunalka", target_zone="southwest_complex"),
+                    A("RESEARCH", tech_id="five_year_plan"), A("TRAIN_UNIT", unit_type="t34", count=2)],
+ "research_each": [A("RESEARCH", tech_id=t) for t in ("five_year_plan", "stakhanovite_movement", "sloped_armor", "ap_rounds")],
+ "builds": [A("BUILD", building_type="heavy_foundry"), A("BUILD", building_type="design_bureau"), A("BUILD", building_type="kommunalka", target_zone="north_rail")],
+ "assign": [A("ASSIGN_WORKERS", resource=r, count=3) for r in ("steel", "coal", "oil")],
+ "move_all": [A("MOVE_GROUP", target_zone="central_junction"), A("MOVE_GROUP", unit_type="trudovik", target_zone="east_mine")],
+ "unknowns": [A("TRAIN_UNIT", unit_type="death_star", count=1), A("RESEARCH", tech_id="warp"), A("BUILD", building_type="assembly"), A("TRAIN_UNIT", unit_type="trudovik", count=99)],
+ "pop_cap": [A("TRAIN_UNIT", unit_type="trudovik", count=20), A("TRAIN_UNIT", unit_type="red_guard", count=20)],
+}
+out = {"costs": {}, "cases": [], "legacy_snapshots": {}}
+for kind, table in (("unit", gd.units), ("building", gd.buildings), ("technology", gd.technologies)):
+    for i in table:
+        out["costs"][f"{kind}:{i}"] = gd.cost_of(kind, i)
+for n in names:
+    snap = json.load(open(f"{FIX}/{n}.json"))
+    out["legacy_snapshots"][n] = snap
+    for pname, actions in plans.items():
+        plan = {"summary": "golden", "confidence": 0.5, "actions": actions}
+        out["cases"].append({"fixture": n, "plan": pname, "actions": actions, "cost": rules.plan_cost(plan, snap), "precheck": rules.validate_actions(plan, snap)})
+json.dump(out, open("/home/user/zvezda/ai/tests/golden/legacy_costs_and_prechecks.json", "w"), indent=1, sort_keys=True)
+print(len(out["costs"]), "costs,", len(out["cases"]), "cases;", sum(1 for c in out["cases"] if any(not r["ok"] for r in c["precheck"])), "cases with a rejection")
