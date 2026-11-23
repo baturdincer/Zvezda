@@ -25,6 +25,7 @@ namespace Zvezda
         void OnGUI()
         {
             GUI.depth = 0;
+            UiFit.BeginTooltipFrame();
             UiTheme.Ensure();
             var net = ZvezdaNetwork.Instance;
             if (net == null) return;

@@ -310,6 +310,16 @@ namespace Zvezda
         public static void EndScroll() { GUILayout.EndScrollView(); }
 
         // ------------------------------------------------------------------ tooltip -----------
+        /// <summary>
+        /// Call first in every OnGUI that draws tooltips. GUI.tooltip only changes while a control with a tooltip is
+        /// drawn under the mouse; when that control disappears (the panel was rebuilt, the list scrolled) the old text
+        /// would stay on screen. Clearing it at the start of each repaint lets only a control that is hovered NOW set it.
+        /// </summary>
+        public static void BeginTooltipFrame()
+        {
+            if (Event.current.type == EventType.Repaint) GUI.tooltip = "";
+        }
+
         /// <summary>Draws GUI.tooltip (the full text of cut labels and buttons) near the mouse. Call last in OnGUI, inside UiScale.Begin().</summary>
         public static void DrawTooltip()
         {

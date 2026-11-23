@@ -55,6 +55,7 @@ namespace Zvezda.AI
             var me = PlayerAgent.Local;
             if (net == null || !net.InSession || me == null) return;
             GUI.depth = -1;                    // in front of the HUD (depth 0), so its tooltips are not covered
+            UiFit.BeginTooltipFrame();
             UiTheme.Ensure();
             using (UiScale.Begin())
             {
