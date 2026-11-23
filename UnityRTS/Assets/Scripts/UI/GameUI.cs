@@ -14,6 +14,7 @@ namespace Zvezda
     {
         string sessionName = "zvezda-demo";
         Vector2 lobbyScroll, selectionScroll, setupScroll;
+        float surrenderArmedUntil;
         readonly List<CommandItem> commands = new List<CommandItem>();
         readonly List<(string text, Color color)> chips = new List<(string, Color)>();
 
@@ -50,13 +51,18 @@ namespace Zvezda
 
         void DrawInGame(ZvezdaNetwork net)
         {
+            wasInSession = true;
             DrawWorldOverlays();
             DrawTopBar(net);
             var local = PlayerAgent.Local;
             if (local == null) { CenterBox("Synchronising with the host..."); return; }
 
             var match = World.Match;
-            if (match != null && match.IsSpawned && match.Phase == MatchState.PhaseWaiting) DrawMatchSetup(net, local, match);
+            if (match != null && match.IsSpawned && match.Phase == MatchState.PhaseWaiting)
+            {
+                if (net.IsSingle) CenterBox("Preparing the match...");       // nobody to wait for: both sides are ready at once
+                else DrawMatchSetup(net, local, match);
+            }
             DrawMinimap();
             DrawSelectionPanel(local);
             DrawToast();
@@ -69,14 +75,22 @@ namespace Zvezda
                 UiState.TextFocused = GUIUtility.keyboardControl != 0 && GUI.GetNameOfFocusedControl().StartsWith("txt");
         }
 
-        // ------------------------------------------------------------------ lobby -------------
+        // ------------------------------------------------------------------ menus -------------
+        enum MenuScreen { Main, Single, Multi }
+        MenuScreen screen = MenuScreen.Main;
+        bool wasInSession;
+        int singleBot = 1, singleDifficulty = 1;
+        string seedText = "";
+
         void DrawLobby(ZvezdaNetwork net)
         {
+            if (wasInSession) screen = MenuScreen.Main;      // back from a match: start at the main menu
+            wasInSession = false;
             float W = UiScale.W, H = UiScale.H;
             UiTheme.Fill(new Rect(0, 0, W, H), new Color(0.07f, 0.07f, 0.08f));
             float bandY = Mathf.Max(8f, H * 0.08f);
             UiTheme.Fill(new Rect(0, bandY, W, 96f), UiTheme.Band);
-            string title = "★  Z V E Z D A  ★", subtitle = "RED DIRECTIVE  -  AGENTIC MULTIPLAYER RTS";
+            string title = "\u2605  Z V E Z D A  \u2605", subtitle = "RED DIRECTIVE  -  AGENTIC MULTIPLAYER RTS";
             GUI.Label(new Rect(0, bandY, W, 70f), title, UiFit.ShrinkToFit(title, UiTheme.Title, W - 40f));
             GUI.Label(new Rect(0, bandY + 62f, W, 26f), subtitle, UiFit.ShrinkToFit(subtitle, UiTheme.Center, W - 40f));
 
@@ -86,11 +100,87 @@ namespace Zvezda
 
             float boxW = Mathf.Min(W - 40f, 480f);
             float boxY = bandY + 96f + 12f;
-            float boxH = Mathf.Min(460f, Mathf.Max(180f, H - boxY - hintH - 16f));
+            float boxH = Mathf.Min(screen == MenuScreen.Main ? 330f : 560f, Mathf.Max(180f, H - boxY - hintH - 16f));
             var panel = UiPanel.Begin("lobby", new Rect((W - boxW) / 2f, boxY, boxW, boxH));
             float w = panel.InnerWidth - UiFit.ScrollBarWidth - 4f;
             lobbyScroll = UiFit.BeginScroll(lobbyScroll, panel.InnerHeight);
 
+            switch (screen)
+            {
+                case MenuScreen.Main: DrawMainMenu(net, w); break;
+                case MenuScreen.Single: DrawSingleMenu(net, w); break;
+                default: DrawMultiMenu(net, w); break;
+            }
+
+            UiFit.EndScroll();
+            panel.End();
+
+            GUI.Label(new Rect(20f, H - hintH - 8f, hintW, hintH), hint, UiTheme.Hint);
+        }
+
+        void DrawMainMenu(ZvezdaNetwork net, float w)
+        {
+            UiFit.Label("MAIN MENU", UiTheme.Header, w, 1);
+            GUILayout.Space(10f);
+            if (UiFit.Button("SINGLE PLAYER", "play against the computer", w, 56f)) { screen = MenuScreen.Single; }
+            GUILayout.Space(6f);
+            if (UiFit.Button("MULTIPLAYER", "host or join a match over the network", w, 56f)) { screen = MenuScreen.Multi; }
+            GUILayout.Space(6f);
+            if (UiFit.Button("QUIT", "close the game (in the editor use the Stop button)", w, 40f)) Application.Quit();
+            GUILayout.Space(10f);
+            UiFit.Text(UiStress.Text(net.Status, UiStress.LongStatus), UiTheme.Wrap, w);
+        }
+
+        void DrawSingleMenu(ZvezdaNetwork net, float w)
+        {
+            UiFit.Label("SINGLE PLAYER", UiTheme.Header, w, 1);
+            GUILayout.Space(4f);
+            UiFit.Label("YOUR BLOC", UiTheme.Small, w, 1);
+            DrawBlocPicker(w, net.PreferredFaction, i => net.PreferredFaction = i);
+            GUILayout.Space(6f);
+            UiFit.Label("OPPONENT'S BLOC", UiTheme.Small, w, 1);
+            DrawBlocPicker(w, singleBot, i => singleBot = i, showPitch: false);
+            GUILayout.Space(6f);
+            UiFit.Label("DIFFICULTY", UiTheme.Small, w, 1);
+            float bw = (w - Gap * 2f) / 3f;
+            GUILayout.BeginHorizontal();
+            for (int i = 0; i < Bot.Difficulty.Ids.Length; i++)
+            {
+                bool clicked = UiFit.Button(Bot.Difficulty.Names[i], "", bw - 1f, 34f);
+                var rect = GUILayoutUtility.GetLastRect();
+                if (i == singleDifficulty) UiTheme.Frame(rect, UiTheme.Gold, 3f);
+                if (clicked) singleDifficulty = i;
+            }
+            GUILayout.EndHorizontal();
+            UiFit.Text(singleDifficulty == 0 ? "Easy: slow to react, small economy, attacks late and in few numbers."
+                     : singleDifficulty == 1 ? "Normal: a steady economy, answers what it sees, attacks in waves."
+                     : "Hard: fast opening, picks counters, attacks early and keeps the pressure on.", UiTheme.Small, w);
+            GUILayout.Space(6f);
+            UiFit.Label("SEED (the computer's random choices; the map is fixed)", UiTheme.Small, w, 2);
+            GUILayout.BeginHorizontal();
+            GUI.SetNextControlName("txtSeed");
+            seedText = GUILayout.TextField(seedText, 9, UiTheme.Field, GUILayout.Width(w - 90f - Gap), GUILayout.Height(26f));
+            if (UiFit.Button("RANDOM", "", 90f, 26f)) seedText = Random.Range(1, 999999).ToString();
+            GUILayout.EndHorizontal();
+            GUILayout.Space(8f);
+            GUI.enabled = !net.Busy;
+            if (UiFit.Button("START MATCH", "you against the " + GameDatabase.FactionAt(singleBot).name, w, 50f))
+            {
+                int seed = int.TryParse(seedText.Trim(), out int parsed) ? parsed : Random.Range(1, 999999);
+                net.StartSingle(net.PreferredFaction, singleBot, Bot.Difficulty.Ids[singleDifficulty], seed);
+            }
+            GUI.enabled = true;
+            GUILayout.Space(4f);
+            if (UiFit.Button("BACK", "", w, 28f)) screen = MenuScreen.Main;
+            DrawAiBlock(w);
+            GUILayout.Space(6f);
+            UiFit.Text(UiStress.Text(net.Status, UiStress.LongStatus), UiTheme.Wrap, w);
+        }
+
+        void DrawMultiMenu(ZvezdaNetwork net, float w)
+        {
+            UiFit.Label("MULTIPLAYER", UiTheme.Header, w, 1);
+            GUILayout.Space(4f);
             UiFit.Label("SESSION NAME (both players must type the same name)", UiTheme.Small, w, 2);
             GUI.SetNextControlName("txtSession");
             sessionName = GUILayout.TextField(sessionName, 32, UiTheme.Field, GUILayout.Width(w), GUILayout.Height(28f));
@@ -105,6 +195,15 @@ namespace Zvezda
             if (UiFit.Button("JOIN MATCH", "join a session", half, 46f)) net.StartSession(false, sessionName.Trim());
             GUILayout.EndHorizontal();
             GUI.enabled = true;
+            GUILayout.Space(4f);
+            if (UiFit.Button("BACK", "", w, 28f)) screen = MenuScreen.Main;
+            DrawAiBlock(w);
+            GUILayout.Space(6f);
+            UiFit.Text(UiStress.Text(net.Status, UiStress.LongStatus), UiTheme.Wrap, w);
+        }
+
+        void DrawAiBlock(float w)
+        {
             GUILayout.Space(8f);
             UiFit.Label("AI GATEWAY URL", UiTheme.Small, w, 1);
             var gateway = AI.AiCommanderPanel.Instance != null ? AI.AiCommanderPanel.Instance.Gateway : null;
@@ -114,17 +213,10 @@ namespace Zvezda
                 gateway.SetBaseUrl(GUILayout.TextField(gateway.BaseUrl, 80, UiTheme.Field, GUILayout.Width(w), GUILayout.Height(26f)));
             }
             DrawGatewayStatus(w);
-            GUILayout.Space(6f);
-            UiFit.Text(UiStress.Text(net.Status, UiStress.LongStatus), UiTheme.Wrap, w);
-
-            UiFit.EndScroll();
-            panel.End();
-
-            GUI.Label(new Rect(20f, H - hintH - 8f, hintW, hintH), hint, UiTheme.Hint);
         }
 
         /// <summary>One button per bloc in factions.json, the chosen one framed in its own colour, with its pitch underneath.</summary>
-        void DrawBlocPicker(float w, int selected, System.Action<int> choose)
+        void DrawBlocPicker(float w, int selected, System.Action<int> choose, bool showPitch = true)
         {
             var factions = GameDatabase.Factions;
             float bw = (w - Gap * (factions.Length - 1)) / factions.Length;
@@ -142,7 +234,7 @@ namespace Zvezda
             }
             GUILayout.EndHorizontal();
             var sel = GameDatabase.FactionAt(selected);
-            if (sel != null)
+            if (sel != null && showPitch)
             {
                 UiFit.TextColored(sel.tagline, UiTheme.Cream, UiTheme.Small, w);
                 UiFit.Text(sel.playstyle, UiTheme.Small, w);
@@ -173,7 +265,7 @@ namespace Zvezda
                 GUILayout.Space(2f);
                 var slot = GUILayoutUtility.GetRect(22f, 22f, GUILayout.Width(22f), GUILayout.Height(22f));
                 if (f != null) UiEmblem.Draw(slot, f.emblem, Visuals.Hex(FactionRules.PaletteOf(f, Visuals.PaletteVariantOf(p.PlayerIndex)).primary));
-                string who = "Player " + (p.PlayerIndex + 1) + (p == local ? " (you)" : "") + "  -  " + (f != null ? f.name : "?");
+                string who = "Player " + (p.PlayerIndex + 1) + (p == local ? " (you)" : p.IsBot != 0 ? " (computer)" : "") + "  -  " + (f != null ? f.name : "?");
                 UiFit.LabelColored(who + (p.Ready != 0 ? "   READY" : "   choosing..."), p.Ready != 0 ? UiTheme.Good : UiTheme.Cream, UiTheme.Label, w - 30f, 1);
                 GUILayout.EndHorizontal();
             }
@@ -243,12 +335,17 @@ namespace Zvezda
 
             float t = World.Match != null && World.Match.IsSpawned ? World.Match.GameTime : 0f;
             string timer = string.Format("{0:00}:{1:00}", (int)t / 60, (int)t % 60);
-            string where = (net.IsHost ? "HOST" : "CLIENT") + " - " + UiStress.Text(net.SessionName, UiStress.LongStatus);
+            string where = net.IsSingle ? "SINGLE PLAYER - " + net.SingleDifficulty.ToUpper()
+                                        : (net.IsHost ? "HOST" : "CLIENT") + " - " + UiStress.Text(net.SessionName, UiStress.LongStatus);
+            bool canSurrender = net.IsSingle && World.IsPlaying;
+            bool armed = surrenderArmedUntil > Time.unscaledTime;
+            string surrenderLabel = armed ? "CLICK AGAIN TO SURRENDER" : "SURRENDER";
+            float surrenderW = canSurrender ? UiFit.ButtonWidth(surrenderLabel, 100f) + 8f : 0f;
             float whereMax = Mathf.Min(260f, W * 0.22f);
             string whereShown = UiFit.Ellipsize(where, UiTheme.ChipSmall, whereMax, 1, out bool whereCut);
             float whereW = Mathf.Min(whereMax, UiFit.TextWidth(whereShown, UiTheme.ChipSmall) + 8f);
             float timerW = UiFit.TextWidth(timer, UiTheme.Chip) + 8f;
-            float rightW = leaveW + 8f + timerW + 8f + whereW;
+            float rightW = leaveW + 8f + surrenderW + timerW + 8f + whereW;
 
             var chipStyle = UiTheme.Chip;
             float[] widths = MeasureChips(chipStyle);
@@ -282,6 +379,16 @@ namespace Zvezda
 
             float rx = W - pad - leaveW;
             if (GUI.Button(new Rect(rx, 6f, leaveW, 22f), "LEAVE", UiTheme.Button)) net.LeaveSession();
+            if (canSurrender)
+            {
+                rx -= 8f + surrenderW - 8f;
+                if (GUI.Button(new Rect(rx, 6f, surrenderW - 8f, 22f), surrenderLabel, UiTheme.Button))
+                {
+                    if (armed) { net.SurrenderedLocally = true; p.Surrender(); surrenderArmedUntil = 0f; }
+                    else surrenderArmedUntil = Time.unscaledTime + 4f;      // a second click within four seconds confirms
+                }
+                rx -= 8f;
+            }
             rx -= 8f + whereW;
             var old = GUI.contentColor; GUI.contentColor = UiTheme.Dim;
             GUI.Label(new Rect(rx, 6f, whereW, rowH), new GUIContent(whereShown, whereCut ? where : null), UiTheme.ChipSmall);
@@ -562,7 +669,8 @@ namespace Zvezda
             foreach (var other in World.Players)
                 if (other != null && other.IsSpawned && other != local && other.Faction != null) { theirs = other.Faction.name; break; }
             string capital = GameDatabase.Catalog.StartingBuilding().name;
-            string msg = match.WinnerIndex < 0 ? "Nobody is left standing."
+            string msg = net.SurrenderedLocally && !won ? "You surrendered. The " + theirs + " wins the match."
+                       : match.WinnerIndex < 0 ? "Nobody is left standing."
                        : won ? "The " + mine + " is victorious: the " + theirs + " " + capital + " has fallen."
                              : "The " + mine + " " + capital + " was destroyed. The " + theirs + " prevails.";
             float w = Mathf.Min(UiScale.W - 40f, 520f);
@@ -575,8 +683,9 @@ namespace Zvezda
             UiTheme.Fill(r, won ? new Color(0.5f, 0.07f, 0.05f, 0.95f) : new Color(0.1f, 0.1f, 0.11f, 0.95f));
             GUI.Label(new Rect(r.x, r.y + 8f, r.width, 60f), word, UiFit.ShrinkToFit(word, UiTheme.Title, w - 20f));
             GUI.Label(new Rect(r.x + 12f, r.y + 74f, r.width - 24f, msgH), safe, style);
-            float leaveW = UiFit.ButtonWidth("LEAVE MATCH", 160f);
-            if (GUI.Button(new Rect(r.center.x - leaveW / 2f, r.yMax - 44f, leaveW, 30f), "LEAVE MATCH", UiTheme.Button)) net.LeaveSession();
+            string leaveLabel = net.IsSingle ? "BACK TO MENU" : "LEAVE MATCH";
+            float leaveW = UiFit.ButtonWidth(leaveLabel, 160f);
+            if (GUI.Button(new Rect(r.center.x - leaveW / 2f, r.yMax - 44f, leaveW, 30f), leaveLabel, UiTheme.Button)) net.LeaveSession();
         }
     }
 }

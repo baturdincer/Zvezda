@@ -11,6 +11,7 @@ plan schema, knowledge index) and the tests read them too. No code names a resou
 | `units.json` | units: `role`, `roleLabel`, `tags`, `armorClass`, `cost`, stats, `trainedAt`, `requiresTech`, `bonuses` … |
 | `buildings.json` | buildings: `category` (hq, housing, production, tech, economy, defense …), `cost`, `trains`, `researches`, `requiresBuilding`, `buildable` … |
 | `technologies.json` | technologies: `cost`, `researchedAt`, `requiresTech`, `effectType`, `effectTarget`, `effectValue` |
+| `bots/{bloc}_{difficulty}.json` | how the computer opponent plays (easy, normal, hard for every bloc): pace, worker targets per resource, build steps by building category, army shares by unit role, attack threshold and time, retreat rules, scouting |
 | `map.json` | zones, resource deposits, one `spawns` entry per player slot (2 today, up to 8), population cap |
 
 ## Format decisions
@@ -53,3 +54,20 @@ refactor (recorded in `ai/tests/golden/`).
   would only ever be added to an enemy entry after that enemy is seen. The system prompt is built for the player's bloc.
 * Models: `python tools/modelgen/build_models.py` also writes `{model}_{bloc}.bytes` (a re-toned copy; placeholder art). The
   game loads that file first and falls back to `{model}.bytes`.
+
+## The computer opponent (phase 5)
+
+* `Sim/Bot` is Unity-free and role-based: it names resources, unit **roles**, building **categories** and technology **effect
+  types**, never a particular unit - new content does not break it. `bots/*.json` is validated like the rest of the data.
+* **Fair play by construction.** The decision core only sees an `IWorldView`; the Unity view (`UnityBotView`) puts an enemy
+  unit, enemy building or deposit in it only when one of the bot's own units or buildings can see it (the same sight rule the
+  host enforces). It remembers buildings and deposits it has seen (until it looks at the spot again and they are gone), never
+  units. There are no resource or speed bonuses. `tools/simtests` proves that two worlds differing only in a hidden enemy base
+  produce identical bot commands.
+* **It plays through the same door as a human**: its commands are `GameCommand`s executed by `CommandProcessor.Execute` on the
+  host, with the same validation. Its player object has no input authority, so no RPC can speak for it. It never uses the AI
+  gateway or any language model.
+* **Human pace:** a decision every `decisionInterval` seconds and an action allowance (`commandsPerSecond`, `commandBurst`; a
+  group order is one action). Defending and retreating are never held up by the allowance, but they use it up.
+* **Tuning:** edit the personality files; run `cd tools/simtests && dotnet test` (a ten-minute simulated game per difficulty
+  checks that every command is legal). The simulation's economy is simplified, so real timings need a playtest.

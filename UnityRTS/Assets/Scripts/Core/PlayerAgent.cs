@@ -24,6 +24,8 @@ namespace Zvezda
         [Networked] public int FactionIndex { get; set; }
         /// <summary>1 once the player has confirmed the bloc and is ready for the match to start.</summary>
         [Networked] public int Ready { get; set; }
+        /// <summary>1 for the computer opponent: it has no input authority and its commands come from the BotController on the host.</summary>
+        [Networked] public int IsBot { get; set; }
 
         // Stockpile per resource (index = position in resources.json) and researched-technology bits (32 per word).
         // Fixed-capacity Fusion arrays: the capacities are GameLimits, checked against the data when it loads.
@@ -103,12 +105,27 @@ namespace Zvezda
             choiceSent = true;
             var net = ZvezdaNetwork.Instance;
             RPC_ChooseFaction(net != null ? net.PreferredFaction : 0);
+            if (net != null && net.IsSingle) RPC_SetReady(1);          // against the computer there is nobody to wait for
         }
 
         /// <summary>Local player only: picks a bloc (and un-readies, so the other side sees the change before the match starts).</summary>
         public void ChooseFaction(int index) { if (HasInputAuthority) RPC_ChooseFaction(index); }
 
         public void SetReady(bool ready) { if (HasInputAuthority) RPC_SetReady(ready ? 1 : 0); }
+
+        /// <summary>Gives up the match. Where this machine is the authority (single player, host) it acts at once; otherwise it asks the host.</summary>
+        public void Surrender()
+        {
+            if (!HasInputAuthority) return;
+            if (HasStateAuthority) { if (World.Match != null) World.Match.OnSurrender(PlayerIndex); }
+            else RPC_Surrender();
+        }
+
+        [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
+        public void RPC_Surrender()
+        {
+            if (World.Match != null) World.Match.OnSurrender(PlayerIndex);
+        }
 
         [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
         public void RPC_ChooseFaction(int index)

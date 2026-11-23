@@ -61,6 +61,23 @@ namespace Zvezda
         }
 
         /// <summary>
+        /// Host (or single player): the computer opponent's player object. It has no input authority, so no RPC can ever
+        /// speak for it; its commands are executed by the BotController through CommandProcessor, like any player's.
+        /// </summary>
+        public static PlayerAgent SpawnBot(NetworkRunner runner, int index, int factionIndex)
+        {
+            var start = GameDatabase.Catalog.StartingResources();
+            var obj = runner.Spawn(Load(ref playerPrefab, "PlayerAgent"), Vector3.zero, Quaternion.identity, (PlayerRef?)null, (r, o) =>
+            {
+                var p = o.GetComponent<PlayerAgent>();
+                p.PlayerIndex = index; p.SetStock(start);
+                p.Defeated = 0; p.Pop = 0; p.PopCap = 0;
+                p.FactionIndex = factionIndex; p.Ready = 1; p.IsBot = 1;
+            });
+            return obj.GetComponent<PlayerAgent>();
+        }
+
+        /// <summary>
         /// Host: places what the player's bloc starts with (factions.json: start.buildings and start.units) at the
         /// player's spawn point. Called when the match begins, after every player has chosen a bloc.
         /// </summary>

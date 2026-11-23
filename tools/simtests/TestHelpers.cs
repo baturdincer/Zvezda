@@ -63,6 +63,9 @@ namespace Zvezda.SimTests
 
         public static GameCatalog Real() => Build(ReadAll());
 
+        public static Zvezda.Bot.BotPersonality Bot(string id) =>
+            JsonSerializer.Deserialize<Zvezda.Bot.BotPersonality>(File.ReadAllText(Path.Combine(Dir, "bots", id + ".json")), Options);
+
         // ---- modified copies ------------------------------------------------------------------
         public static void AddResource(Docs d, string id, int start)
         {

@@ -1,0 +1,78 @@
+{
+  "id": "east_normal",
+  "faction": "east",
+  "difficulty": "normal",
+  "decisionInterval": 0.75,
+  "commandsPerSecond": 1.0,
+  "commandBurst": 3,
+  "workerCap": 16,
+  "workerTargets": [
+    {
+      "resource": "coal",
+      "workers": 5
+    },
+    {
+      "resource": "steel",
+      "workers": 5
+    },
+    {
+      "resource": "oil",
+      "workers": 2
+    }
+  ],
+  "maxQueuePerBuilding": 2,
+  "housingPopMargin": 2,
+  "maxConcurrentBuilds": 2,
+  "structures": [
+    {
+      "category": "production",
+      "count": 1,
+      "minWorkers": 8
+    },
+    {
+      "category": "tech",
+      "count": 1,
+      "minWorkers": 12
+    },
+    {
+      "category": "production",
+      "count": 2,
+      "minWorkers": 16
+    }
+  ],
+  "counterShare": 0.6,
+  "scoutCount": 1,
+  "researchEffects": [
+    "unlock_units",
+    "gather_rate",
+    "damage_bonus",
+    "hp_bonus"
+  ],
+  "researchMinWorkers": 10,
+  "attackArmySize": 15,
+  "attackNotBefore": 400,
+  "retreatLossRatio": 0.5,
+  "retreatOutnumbered": 2.0,
+  "retreatCooldown": 60,
+  "waveGrowth": 4,
+  "defenseRadius": 24,
+  "rallyDistance": 14,
+  "army": [
+    {
+      "role": "line_infantry",
+      "share": 0.35
+    },
+    {
+      "role": "anti_armor",
+      "share": 0.25
+    },
+    {
+      "role": "armor",
+      "share": 0.3
+    },
+    {
+      "role": "siege",
+      "share": 0.1
+    }
+  ]
+}

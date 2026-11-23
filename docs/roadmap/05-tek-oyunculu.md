@@ -1,5 +1,7 @@
 # Faz 5 — Tek oyunculu mod ve bot (istek 2)
 
+> **Durum: uygulandı** (dal `phase-05-tek-oyunculu`, Unity'de denenmedi; `GameMode.Single` SDK'da doğrulanmadı). Ayrıntı: docs/game-data.md (bot), kullanıcı kontrol listesi: docs/playtest/05-tek-oyunculu.md.
+
 ## Amaç
 İnternet ve ikinci pencere olmadan, bilgisayara karşı oynanabilir bir maç: ana menü, blok ve zorluk seçimi, adil oynayan bir bot, zafer/yenilgi ve menüye dönüş. AI komutan tek oyunculuda da çalışır.
 
