@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Fusion;
+using Fusion.Sockets;      // NetAddress, NetConnectFailedReason, NetDisconnectReason, ReliableKey live here in the real SDK
 using UnityEngine;
 
 namespace Zvezda

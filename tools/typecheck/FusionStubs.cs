@@ -7,8 +7,19 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+namespace Fusion.Sockets
+{
+    // In the real SDK these live in Fusion.Sockets (confirmed by the Unity compiler: ReliableKey is not in the Fusion namespace).
+    public enum NetDisconnectReason { Unknown = 0 }
+    public enum NetConnectFailedReason { Timeout = 0 }
+    public struct NetAddress { }
+    public struct ReliableKey { }
+}
+
 namespace Fusion
 {
+    using Fusion.Sockets;
+
     public struct PlayerRef : IEquatable<PlayerRef>
     {
         public int PlayerId;
@@ -24,12 +35,8 @@ namespace Fusion
     // ---- phase 6: session lobby API. EVERYTHING in this block is written from the Fusion 2 documentation and memory, NOT checked
     // against the SDK. Run the Unity menu "Zvezda > Report Fusion API" and send FusionApi.txt: the real signatures replace these.
     public enum SessionLobby { Invalid = 0, Shared = 1, ClientServer = 2, Custom = 3 }
-    public enum NetDisconnectReason { Unknown = 0 }
-    public enum NetConnectFailedReason { Timeout = 0 }
     public struct NetworkInput { }
-    public struct NetAddress { }
     public struct SimulationMessagePtr { }
-    public struct ReliableKey { }
     public class HostMigrationToken { }
     public static class NetworkRunnerCallbackArgs { public class ConnectRequest { } }
 
