@@ -15,6 +15,8 @@ namespace Zvezda
         [Networked] public float QueueProgress { get; set; }    // 0..1 of the unit in slot 0
         [Networked] public int ResearchTech { get; set; }       // -1 = idle
         [Networked] public float ResearchProgress { get; set; }
+        /// <summary>Workers working here (set by the host about twice a second); only meaningful for a producing building.</summary>
+        [Networked] public int Workers { get; set; }
 
         public BuildingDef Def => GameDatabase.BuildingAt(TypeIndex);
         public override string ArmorClass => "building";
@@ -73,11 +75,67 @@ namespace Zvezda
             Hp = Mathf.Min(MaxHp, Hp + MaxHp * 0.9f * delta);
         }
 
+        // ---- production (farms, tax office) ---------------------------------------------------------
+        ProductionAccumulator[] accumulators;
+        float workerScan;
+
+        /// <summary>The resource workers produce here (the first produced resource with room for workers), or -1.</summary>
+        public int WorkerResource
+        {
+            get
+            {
+                if (Def.produces == null) return -1;
+                foreach (var p in Def.produces)
+                    if (p.maxWorkers > 0 && p.perWorker > 0f) { int r = GameDatabase.ResourceIndex(p.resource); if (GameDatabase.Catalog.IsWorkable(r)) return r; }
+                return -1;
+            }
+        }
+
+        public int WorkerSlots
+        {
+            get { int n = 0; if (Def.produces != null) foreach (var p in Def.produces) n = Mathf.Max(n, p.maxWorkers); return n; }
+        }
+
+        /// <summary>Workers ordered to work here, whether or not they have arrived yet.</summary>
+        public int AssignedWorkers()
+        {
+            int n = 0;
+            foreach (var u in World.Units) if (u.Alive && u.OwnerIndex == OwnerIndex && u.WorkSiteId == EntityId) n++;
+            return n;
+        }
+
+        void ProduceTick(float dt, PlayerAgent owner)
+        {
+            workerScan -= dt;
+            if (workerScan <= 0f)
+            {
+                workerScan = 0.5f;
+                int n = 0;
+                foreach (var u in World.Units)
+                    if (u.Alive && u.OwnerIndex == OwnerIndex && u.WorkSiteId == EntityId && u.UnitState == UnitState.Gathering) n++;
+                Workers = n;
+            }
+            if (owner == null) return;
+            var list = Def.produces;
+            if (accumulators == null || accumulators.Length != list.Length)
+            {
+                accumulators = new ProductionAccumulator[list.Length];
+                for (int i = 0; i < accumulators.Length; i++) accumulators[i] = new ProductionAccumulator();
+            }
+            for (int i = 0; i < list.Length; i++)
+            {
+                int resource = GameDatabase.ResourceIndex(list[i].resource);
+                int whole = accumulators[i].Add(EconomyMath.ProductionPerSecond(list[i], Workers), dt);
+                if (whole > 0 && resource >= 0) owner.AddResource(resource, whole);
+            }
+        }
+
         public override void FixedUpdateNetwork()
         {
             if (!HasStateAuthority || !Alive || !World.IsPlaying || !Completed) return;
             float dt = Runner.DeltaTime;
             var owner = World.Player(OwnerIndex);
+            if (Def.Produces) ProduceTick(dt, owner);
 
             int current = QueueAt(0);
             if (current >= 0)

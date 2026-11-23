@@ -26,20 +26,24 @@ ground. Team colour appears on headgear, shoulder boards, turret roofs, banners 
 | Steel | Construction and armour. Every building, most units. | Mines near each base and at the west/east mines |
 | Coal | Feeds the workforce: Trudoviks and infantry. | Pits near each base |
 | Oil | Vehicles and advanced research. | One small field near each base; large fields in two corners and the centre |
+| Grain | Workers and infantry (their food). | **Produced**, not mined: a Collective Farm makes it, workers on the farm make more |
+| Rare metals | Second-tier vehicles and the top technologies. | A few veins far from the bases (two contested corners, one far vein per side) |
+| Currency (Ruble / Dollar) | Some technologies; later trade. | **Cannot be gathered**: starting stock, a Tax Office, later trade and tribute |
 
-Trudoviks carry 10 units per trip to the Comrades' Assembly (the only drop-off). Deposits are finite.
-Start: 250 steel, 250 coal, 50 oil, 4 Trudoviks, one Assembly.
+Trudoviks carry 10 units per trip to the nearest drop-off (the Assembly or a Supply Depot). Deposits are finite; farms are not.
+Start: 250 steel, 250 coal, 50 oil, 150 grain, 100 currency, 4 Trudoviks, one Assembly.
+The exact costs of everything are generated into `docs/design/economy.md` from the game data; the tables below are a summary of intent.
 
 ## Units
 
 | Unit | Cost | HP | Damage | Range | Speed | Pop | Role and counters |
 |---|---|---|---|---|---|---|---|
-| Trudovik | 50 coal | 40 | 3 | 1.5 | 3.5 | 1 | Worker: gathers, builds |
-| Red Guard | 20 steel, 60 coal | 70 | 8 | 5 | 3.2 | 1 | Line infantry. ×2 vs anti-tank infantry, ×0.4 vs vehicles |
-| Bronebóyshchik | 50 steel, 40 coal | 55 | 7 | 6 | 3.0 | 1 | Anti-tank rifle. ×3 vs vehicles, ×0.6 vs infantry |
-| T-34 Diesel Tank | 120 steel, 80 oil | 220 | 16 | 6.5 | 5.0 | 2 | Fast armour. ×1.5 vs infantry. Needs Five-Year Plan |
+| Trudovik | 50 grain | 40 | 3 | 1.5 | 3.5 | 1 | Worker: gathers, builds |
+| Red Guard | 20 steel, 30 coal, 30 grain | 70 | 8 | 5 | 3.2 | 1 | Line infantry. ×2 vs anti-tank infantry, ×0.4 vs vehicles |
+| Bronebóyshchik | 40 steel, 20 coal, 30 grain | 55 | 7 | 6 | 3.0 | 1 | Anti-tank rifle. ×3 vs vehicles, ×0.6 vs infantry |
+| T-34 Diesel Tank | 120 steel, 80 oil, 15 rare metals | 220 | 16 | 6.5 | 5.0 | 2 | Fast armour. ×1.5 vs infantry. Needs Five-Year Plan |
 | Scout Motorcycle | 40 steel, 30 oil | 45 | 4 | 4 | 7.0 | 1 | Sight 14, loses every fight |
-| Katyusha | 100 steel, 120 oil | 80 | 30 | 11 | 2.6 | 2 | Siege. ×3 vs buildings. Needs Five-Year Plan |
+| Katyusha | 100 steel, 120 oil, 20 rare metals | 80 | 30 | 11 | 2.6 | 2 | Siege. ×3 vs buildings. Needs Five-Year Plan |
 
 Counter triangle: **Bronebóyshchik beats T-34, T-34 beats Red Guard, Red Guard beats Bronebóyshchik.**
 
@@ -51,15 +55,18 @@ Counter triangle: **Bronebóyshchik beats T-34, T-34 beats Red Guard, Red Guard 
 | Heavy Foundry | 150 steel, 50 coal | 800 | Trains all military units | Assembly |
 | Design Bureau | 120 steel, 80 coal | 600 | All research | Heavy Foundry |
 | Kommunalka | 60 steel | 400 | +8 population (cap 60) | — |
+| Collective Farm | 60 steel, 30 coal | 350 | Produces grain; up to four workers raise the output | — |
+| Supply Depot | 80 steel, 30 coal | 450 | Second drop-off point: shortens workers' trips | — |
+| Tax Office | 120 steel, 60 coal, 40 grain | 500 | Produces currency without workers | Heavy Foundry |
 
 ## Technologies
 
 | Technology | Cost | Time | Effect | Requires |
 |---|---|---|---|---|
-| Five-Year Plan | 200 steel, 150 coal, 100 oil | 40 s | Unlocks T-34 and Katyusha (age advance) | — |
-| Stakhanovite Movement | 150 coal | 25 s | Trudoviks gather 25% faster | — |
-| Sloped Armor | 150 steel, 100 oil | 30 s | Vehicles +20% health | Five-Year Plan |
-| Armor-Piercing Rounds | 100 steel, 100 coal | 25 s | Bronebóyshchik +25% damage | — |
+| Five-Year Plan | 200 steel, 150 coal, 100 oil, 50 currency | 40 s | Unlocks T-34 and Katyusha (age advance) | — |
+| Stakhanovite Movement | 100 coal, 80 grain | 25 s | Trudoviks gather 25% faster | — |
+| Sloped Armor | 150 steel, 100 oil, 30 rare metals | 30 s | Vehicles +20% health | Five-Year Plan |
+| Armor-Piercing Rounds | 100 steel, 100 coal, 20 rare metals | 25 s | Bronebóyshchik +25% damage | — |
 
 ## Map
 

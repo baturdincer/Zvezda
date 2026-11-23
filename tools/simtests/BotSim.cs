@@ -23,7 +23,6 @@ namespace Zvezda.SimTests
         public readonly HashSet<int> Techs = new HashSet<int>();
         public readonly List<string> Rejections = new List<string>();
         public readonly List<GameCommand> Log = new List<GameCommand>();
-        public float IncomePerWorker = 1.0f;
         public int NextId = 100;
 
         readonly Dictionary<int, (float x, float z)> goals = new Dictionary<int, (float, float)>();
@@ -31,11 +30,16 @@ namespace Zvezda.SimTests
         readonly Dictionary<int, int> builderOf = new Dictionary<int, int>();          // building id -> worker id
         readonly Dictionary<int, float> trainLeft = new Dictionary<int, float>();
         readonly Dictionary<int, float> researchLeft = new Dictionary<int, float>();
+        readonly Dictionary<int, BotNode> workerNode = new Dictionary<int, BotNode>();         // gathering worker -> its deposit
+        readonly Dictionary<int, int> workSite = new Dictionary<int, int>();                  // farm worker -> the building
+        readonly Dictionary<(int building, int index), ProductionAccumulator> producers = new Dictionary<(int, int), ProductionAccumulator>();
+        readonly float[] gatherCarry;
 
         public BotSim(GameCatalog catalog, int me = 0)
         {
             Catalog = catalog; Me = me;
             Stock = catalog.StartingResources();
+            gatherCarry = new float[catalog.ResourceCount];
         }
 
         // ---- IRulesWorld (for the bot's own player) ---------------------------------------------------------
@@ -48,6 +52,7 @@ namespace Zvezda.SimTests
         public int PopCap => Math.Min(Buildings.Where(b => b.Completed).Sum(b => Catalog.BuildingAt(b.Type).populationProvided), Catalog.Map.maxPopulation);
         public IReadOnlyList<BotUnit> OwnUnits => Units;
         public IReadOnlyList<BotBuilding> OwnBuildings => Buildings;
+        public int WorkersAt(BotBuilding b) => workSite.Count(kv => kv.Value == b.Id && Units.Any(u => u.Id == kv.Key));
         public IReadOnlyList<BotUnit> VisibleEnemyUnits => Enemies.Where(e => IsVisible(e.X, e.Z)).ToList();
         public IReadOnlyList<BotBuilding> VisibleEnemyBuildings => EnemyBuildings.Where(e => IsVisible(e.X, e.Z)).ToList();
         public IReadOnlyList<BotNode> VisibleNodes => AllNodes.Where(n => IsVisible(n.X, n.Z)).ToList();
@@ -60,10 +65,19 @@ namespace Zvezda.SimTests
 
         public bool FindBuildSpot(BuildingDef def, float nearX, float nearZ, out float x, out float z)
         {
-            // a free spot: slide along a line so that two buildings never share one
-            int n = Buildings.Count;
-            x = nearX + 4f * (n % 4); z = nearZ + 4f * (n / 4);
-            return true;
+            // like the game: a free place (clear of every building) near the point that the bot can see, searched in rings
+            foreach (float radius in new[] { 0f, 4f, 8f, 12f, 16f })
+                for (int k = 0; k < (radius == 0f ? 1 : 12); k++)
+                {
+                    double a = k * Math.PI / 6.0;
+                    float cx = nearX + (float)Math.Cos(a) * radius, cz = nearZ + (float)Math.Sin(a) * radius;
+                    if (!IsVisible(cx, cz)) continue;
+                    if (Buildings.Concat(EnemyBuildings).Any(b => BotMath.Dist(b.X, b.Z, cx, cz) < 4.5f)) continue;
+                    if (AllNodes.Any(n => BotMath.Dist(n.X, n.Z, cx, cz) < 3f)) continue;
+                    x = cx; z = cz; return true;
+                }
+            x = z = 0f;
+            return false;
         }
 
         // ---- building the scene -------------------------------------------------------------------------------
@@ -147,7 +161,7 @@ namespace Zvezda.SimTests
                     Stock.Spend(def.CostSet);
                     var site = AddBuilding(def.id, cmd.X, cmd.Z, false);
                     buildLeft[site.Id] = def.buildTime; builderOf[site.Id] = worker.Id;
-                    worker.State = (int)UnitState.Building; worker.Resource = -1;
+                    worker.State = (int)UnitState.Building; worker.Resource = -1; workerNode.Remove(worker.Id); workSite.Remove(worker.Id);
                     break;
                 }
                 case CommandKind.Research:
@@ -165,12 +179,30 @@ namespace Zvezda.SimTests
                 case CommandKind.Gather:
                 {
                     var node = AllNodes.FirstOrDefault(n => n.Id == cmd.A);
-                    if (node == null) { error = "Resource deposit not found"; break; }
+                    var site = Buildings.FirstOrDefault(b => b.Id == cmd.A);
+                    if (node == null && site == null) { error = "Resource deposit not found"; break; }
+                    if (site != null)
+                    {
+                        // a farm: fill its free workplaces
+                        var def = Catalog.BuildingAt(site.Type);
+                        int resource = def.produces == null ? -1 : def.produces.Where(p => p.maxWorkers > 0 && p.perWorker > 0f).Select(p => Catalog.ResourceIndex(p.resource)).DefaultIfEmpty(-1).First();
+                        if (!site.Completed || resource < 0) { error = "Nobody can work at this building"; break; }
+                        int slots = def.produces.Max(p => p.maxWorkers);
+                        int free = slots - WorkersAt(site);
+                        if (free <= 0) { error = "This building has no free workplace"; break; }
+                        foreach (int id in (cmd.Ids ?? new int[0]).Take(free))
+                        {
+                            var u = Units.FirstOrDefault(x => x.Id == id);
+                            if (u == null || !Catalog.UnitAt(u.Type).IsWorker) continue;
+                            u.Resource = resource; u.State = (int)UnitState.Gathering; workSite[u.Id] = site.Id; workerNode.Remove(u.Id);
+                        }
+                        break;
+                    }
                     foreach (int id in cmd.Ids ?? new int[0])
                     {
                         var u = Units.FirstOrDefault(x => x.Id == id);
                         if (u == null || !Catalog.UnitAt(u.Type).IsWorker) continue;
-                        u.Resource = node.Resource; u.State = (int)UnitState.Gathering;
+                        u.Resource = node.Resource; u.State = (int)UnitState.Gathering; workerNode[u.Id] = node; workSite.Remove(u.Id);
                     }
                     break;
                 }
@@ -180,7 +212,7 @@ namespace Zvezda.SimTests
                     {
                         var u = Units.FirstOrDefault(x => x.Id == id);
                         if (u == null) { error = "No valid units"; continue; }
-                        u.State = (int)UnitState.Moving; u.Resource = -1; goals[u.Id] = (cmd.X, cmd.Z);
+                        u.State = (int)UnitState.Moving; u.Resource = -1; goals[u.Id] = (cmd.X, cmd.Z); workerNode.Remove(u.Id); workSite.Remove(u.Id);
                     }
                     break;
                 default: error = "command kind not used by the bot: " + cmd.Kind; break;
@@ -192,13 +224,31 @@ namespace Zvezda.SimTests
         public void Step(float dt)
         {
             Time += dt;
-            gatherCarry += Units.Count(u => u.Resource >= 0 && u.State == (int)UnitState.Gathering) * IncomePerWorker * dt;
-            // spread whole units of income over the gathered resources in proportion
-            while (gatherCarry >= 1f)
+            foreach (var b in Buildings) b.Workers = WorkersAt(b);
+            // gathering: every worker brings in what the real trip arithmetic says (the distance from its deposit to the nearest drop-off)
+            var dropOffs = Buildings.Where(b => b.Completed && Catalog.BuildingAt(b.Type).isDropOff).Select(b => (b.X, b.Z)).ToList();
+            foreach (var u in Units.Where(u => u.Resource >= 0 && workerNode.ContainsKey(u.Id)))
             {
-                var gatherers = Units.Where(u => u.Resource >= 0 && u.State == (int)UnitState.Gathering).ToList();
-                if (gatherers.Count == 0) break;
-                Stock[gatherers[(int)(Time * 7 + gatherCarry) % gatherers.Count].Resource] += 1; gatherCarry -= 1f;
+                var node = workerNode[u.Id];
+                float perMinute = EconomyMath.GatherPerMinute(Catalog.Map.gatherAmount, Catalog.Map.gatherTime, EconomyMath.NearestDistance(node.X, node.Z, dropOffs), Catalog.UnitAt(u.Type).speed);
+                gatherCarry[u.Resource] += perMinute / 60f * dt;
+            }
+            for (int r = 0; r < gatherCarry.Length; r++)
+            {
+                int whole = (int)gatherCarry[r];
+                if (whole > 0) { Stock[r] += whole; gatherCarry[r] -= whole; }
+            }
+            // production: farms and the tax office
+            foreach (var b in Buildings.Where(b => b.Completed))
+            {
+                var def = Catalog.BuildingAt(b.Type);
+                if (def.produces == null) continue;
+                int workers = WorkersAt(b);
+                for (int i = 0; i < def.produces.Length; i++)
+                {
+                    if (!producers.TryGetValue((b.Id, i), out var acc)) producers[(b.Id, i)] = acc = new ProductionAccumulator();
+                    Stock[Catalog.ResourceIndex(def.produces[i].resource)] += acc.Add(EconomyMath.ProductionPerSecond(def.produces[i], workers), dt);
+                }
             }
 
             foreach (var site in Buildings.Where(b => !b.Completed).ToList())
@@ -238,6 +288,5 @@ namespace Zvezda.SimTests
             }
         }
 
-        float gatherCarry;
     }
 }

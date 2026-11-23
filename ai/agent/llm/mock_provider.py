@@ -171,10 +171,22 @@ class MockProvider:
             w = res["workers"]
             stock = res["resources"]
             if w["idle"] > 0:
-                workable = [r for r in stock if r in gd.workable_resource_ids] or list(stock)
-                lowest = min(workable, key=lambda r: (stock[r], r))
-                actions.append({"action_type": "ASSIGN_WORKERS", "resource": lowest, "count": min(w["idle"], 20),
-                                "reason": f"{w['idle']} worker(s) are idle and {lowest} is the lowest stockpile."})
+                known = {d["type"] for d in res.get("known_deposits", [])}       # only a deposit the player has seen can be worked
+                workable = [r for r in stock if gd.collect_of(r) == "gather" and r in known]
+                lowest = min(workable, key=lambda r: (stock[r], r)) if workable else None
+                if lowest:
+                    actions.append({"action_type": "ASSIGN_WORKERS", "resource": lowest, "count": min(w["idle"], 20),
+                                    "reason": f"{w['idle']} worker(s) are idle and {lowest} is the lowest stockpile."})
+            bn = res.get("bottleneck")
+            if bn and gd.collect_of(bn["resource"]) == "produce":
+                # a produced resource (grain) runs short: build what makes it, or put the idle workers on it
+                makers = [b["id"] for b in gd.producers_of(bn["resource"]) if b.get("buildable")]
+                if makers and " you have no " in bn["advice"]:
+                    actions.append({"action_type": "BUILD", "building_type": makers[0],
+                                    "reason": f"{gd.resource_name(bn['resource'])} is the bottleneck and nothing produces it yet."})
+                elif w["idle"] > 0:
+                    actions.append({"action_type": "ASSIGN_WORKERS", "resource": bn["resource"], "count": min(w["idle"], 20),
+                                    "reason": f"{gd.resource_name(bn['resource'])} is the bottleneck: staff what produces it."})
             housing = next((b["id"] for b in gd.buildings_in_category("housing") if b.get("buildable")), None)
             worker = next(iter(sorted(gd.worker_ids)), None)
             if housing and res["population_cap"] - res["population"] <= 2 and res["population_cap"] < gd.max_population:

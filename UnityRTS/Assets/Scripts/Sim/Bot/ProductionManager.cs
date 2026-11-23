@@ -63,7 +63,8 @@ namespace Zvezda.Bot
             var army = trainable.FindAll(u => !u.IsWorker && u.role != "scout");
             if (army.Count == 0) return null;
 
-            // answer what the enemy has been seen to field
+            // the units in the order the bot would like them: the counter to what it has seen, then the roles furthest below their share
+            var ranking = new List<UnitDef>();
             if (c.Memory.RecentEnemyClass != null && c.V.Time - c.Memory.RecentEnemyClassAt < 120f && c.Rng.NextDouble() < c.P.counterShare)
             {
                 UnitDef counter = null; float bestMult = 1f;
@@ -72,24 +73,35 @@ namespace Zvezda.Bot
                     float m = Rules.ArmorBonus(u, c.Memory.RecentEnemyClass);
                     if (m > bestMult || (m == bestMult && counter != null && BotContext.Sum(u.CostSet) < BotContext.Sum(counter.CostSet))) { bestMult = m; counter = u; }
                 }
-                if (counter != null) return counter;
+                if (counter != null) ranking.Add(counter);
             }
-
-            // otherwise keep the army near the personality's role shares
             if (c.P.army != null && c.P.army.Length > 0)
             {
-                string bestRole = null; float bestDeficit = float.MinValue;
+                var roles = new List<(string role, float deficit)>();
                 foreach (var share in c.P.army)
                 {
                     if (!army.Exists(u => u.role == share.role)) continue;
                     roleCount.TryGetValue(share.role, out int have);
-                    float deficit = share.share * (military + 1) - have;
-                    if (deficit > bestDeficit) { bestDeficit = deficit; bestRole = share.role; }
+                    roles.Add((share.role, share.share * (military + 1) - have));
                 }
-                if (bestRole != null) return Cheapest(army, u => u.role == bestRole);
+                roles.Sort((x, y) => y.deficit.CompareTo(x.deficit));
+                foreach (var r in roles) { var u = Cheapest(army, x => x.role == r.role); if (u != null && !ranking.Contains(u)) ranking.Add(u); }
             }
-            return Cheapest(army, u => true);
+            var rest = Cheapest(army, u => true);
+            if (rest != null && !ranking.Contains(rest)) ranking.Add(rest);
+
+            // buy the first choice if it is affordable; if not, save for it for a while (a tank is worth waiting for) and then buy
+            // what can be afforded instead, so a missing resource (rare metals nobody has found yet) never stalls the whole army
+            var top = ranking[0];
+            if (Rules.CheckTrain(c.C, c.V, c.V.Me, c.Budget, top, 1) == null) { c.BlockedUnit = -1; return top; }
+            if (c.BlockedUnit != top.index) { c.BlockedUnit = top.index; c.BlockedSince = c.V.Time; }
+            if (c.V.Time - c.BlockedSince < SaveSeconds) return top;
+            foreach (var u in ranking) if (Rules.CheckTrain(c.C, c.V, c.V.Me, c.Budget, u, 1) == null) return u;
+            return top;
         }
+
+        /// <summary>How long the bot saves for its first choice before it buys something it can afford now.</summary>
+        const float SaveSeconds = 25f;
 
         static UnitDef Cheapest(List<UnitDef> list, System.Predicate<UnitDef> match)
         {

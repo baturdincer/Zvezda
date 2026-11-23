@@ -1890,6 +1890,126 @@
    "steel": 0
   }
  },
+ "gather_samples": [
+  {
+   "amount": 10,
+   "distance": 0,
+   "multiplier": 1.0,
+   "per_minute": 300.0,
+   "speed": 3.5,
+   "time": 2.0
+  },
+  {
+   "amount": 10,
+   "distance": 5,
+   "multiplier": 1.0,
+   "per_minute": 123.5294,
+   "speed": 3.5,
+   "time": 2.0
+  },
+  {
+   "amount": 10,
+   "distance": 10,
+   "multiplier": 1.0,
+   "per_minute": 77.7778,
+   "speed": 3.5,
+   "time": 2.0
+  },
+  {
+   "amount": 10,
+   "distance": 30,
+   "multiplier": 1.0,
+   "per_minute": 31.3433,
+   "speed": 3.5,
+   "time": 2.0
+  },
+  {
+   "amount": 10,
+   "distance": 60,
+   "multiplier": 1.0,
+   "per_minute": 16.5354,
+   "speed": 3.5,
+   "time": 2.0
+  },
+  {
+   "amount": 10,
+   "distance": 10,
+   "multiplier": 1.5,
+   "per_minute": 85.1351,
+   "speed": 3.5,
+   "time": 2.0
+  },
+  {
+   "amount": 10,
+   "distance": 30,
+   "multiplier": 1.5,
+   "per_minute": 32.4742,
+   "speed": 3.5,
+   "time": 2.0
+  }
+ ],
+ "production_samples": [
+  {
+   "building": "farm",
+   "per_second": 0.4,
+   "resource": "grain",
+   "workers": 0
+  },
+  {
+   "building": "farm",
+   "per_second": 1.2,
+   "resource": "grain",
+   "workers": 1
+  },
+  {
+   "building": "farm",
+   "per_second": 2.0,
+   "resource": "grain",
+   "workers": 2
+  },
+  {
+   "building": "farm",
+   "per_second": 3.6,
+   "resource": "grain",
+   "workers": 4
+  },
+  {
+   "building": "farm",
+   "per_second": 3.6,
+   "resource": "grain",
+   "workers": 9
+  },
+  {
+   "building": "tax_office",
+   "per_second": 0.35,
+   "resource": "currency",
+   "workers": 0
+  },
+  {
+   "building": "tax_office",
+   "per_second": 0.35,
+   "resource": "currency",
+   "workers": 1
+  },
+  {
+   "building": "tax_office",
+   "per_second": 0.35,
+   "resource": "currency",
+   "workers": 2
+  },
+  {
+   "building": "tax_office",
+   "per_second": 0.35,
+   "resource": "currency",
+   "workers": 4
+  },
+  {
+   "building": "tax_office",
+   "per_second": 0.35,
+   "resource": "currency",
+   "workers": 9
+  }
+ ],
  "snapshots": {
   "early_economy": {
    "explored_zones": [

@@ -17,6 +17,7 @@ namespace Zvezda
         float surrenderArmedUntil;
         readonly List<CommandItem> commands = new List<CommandItem>();
         readonly List<(string text, Color color)> chips = new List<(string, Color)>();
+        readonly List<string> chipTips = new List<string>();      // same order as chips: the tooltip of each (income per minute)
 
         const float Gap = 4f, HeaderH = 30f;
         const int KindTrain = 0, KindResearch = 1, KindBuild = 2;
@@ -432,13 +433,20 @@ namespace Zvezda
             float leaveW = UiFit.ButtonWidth("LEAVE", 64f);
             var p = PlayerAgent.Local;
 
-            chips.Clear();
+            chips.Clear(); chipTips.Clear();
             if (UiStress.Active) UiStress.FillChips(chips);
             else if (p != null)
             {
                 chips.Add((Visuals.TeamName(p.PlayerIndex).ToUpper(), Visuals.TeamColor(p.PlayerIndex) * 1.6f));
+                var income = IncomeEstimator.For(p);
+                var bloc = p.Faction;
                 foreach (var r in GameDatabase.ResourceDefs)           // one chip per resource in resources.json
-                    chips.Add((r.shortName + " " + p.Stock(r.index), UiTheme.Cream));
+                {
+                    chips.Add((GameDatabase.Catalog.ResourceShortName(r.index, bloc) + " " + p.Stock(r.index), UiTheme.Cream));
+                    chipTips.Add(GameDatabase.Catalog.ResourceName(r.index, bloc) + " - " + (r.IsTradeOnly
+                        ? "cannot be gathered; it comes from taxes, trade and your starting stock"
+                        : "income about " + Mathf.RoundToInt(income[r.index]) + " per minute" + (r.IsProduced ? " (farms)" : "")));
+                }
                 chips.Add(("POPULATION " + p.Pop + " / " + p.PopCap, p.Pop >= p.PopCap ? UiTheme.Bad : UiTheme.Cream));
             }
 
@@ -482,7 +490,7 @@ namespace Zvezda
             for (int i = 0; i < chips.Count; i++)
             {
                 if (rows[i] != row) { row = rows[i]; x = pad; }
-                DrawChip(new Rect(x, 6f + row * rowH, widths[i], rowH), chips[i].text, chips[i].color, chipStyle);
+                DrawChip(new Rect(x, 6f + row * rowH, widths[i], rowH), chips[i].text, chips[i].color, chipStyle, i < chipTips.Count ? chipTips[i] : null);
                 x += widths[i] + gap;
             }
 
@@ -513,10 +521,10 @@ namespace Zvezda
             return widths;
         }
 
-        static void DrawChip(Rect r, string text, Color color, GUIStyle style)
+        static void DrawChip(Rect r, string text, Color color, GUIStyle style, string tip = null)
         {
             var old = GUI.contentColor; GUI.contentColor = color;
-            GUI.Label(r, text, style);
+            GUI.Label(r, new GUIContent(text, tip), style);
             GUI.contentColor = old;
         }
 
@@ -667,7 +675,7 @@ namespace Zvezda
                 var unit = GameDatabase.Unit(id);
                 string why = GameRules.CheckTrain(local, GameRules.BudgetOf(local), unit, 1);
                 if (why == null && b.QueueCount >= GameRules.MaxQueue) why = "Production queue is full";
-                commands.Add(new CommandItem { title = unit.name, cost = GameDatabase.Catalog.Describe(unit.CostSet), blockedBy = why, kind = KindTrain, id = id });
+                commands.Add(new CommandItem { title = unit.name, cost = GameDatabase.Catalog.Describe(unit.CostSet, local.Faction), blockedBy = why, kind = KindTrain, id = id });
             }
             foreach (string id in b.Def.researches)
             {
@@ -675,7 +683,7 @@ namespace Zvezda
                 if (GameRules.HasTech(local, tech.id)) continue;
                 string why = GameRules.CheckResearch(local, GameRules.BudgetOf(local), tech);
                 if (why == null && b.ResearchTech >= 0) why = "This bureau is already researching";
-                commands.Add(new CommandItem { title = tech.name, cost = GameDatabase.Catalog.Describe(tech.CostSet), blockedBy = why, kind = KindResearch, id = id });
+                commands.Add(new CommandItem { title = tech.name, cost = GameDatabase.Catalog.Describe(tech.CostSet, local.Faction), blockedBy = why, kind = KindResearch, id = id });
             }
             int clicked = DrawCommandGrid(commands, cw);
             if (clicked >= 0)
@@ -711,7 +719,7 @@ namespace Zvezda
             foreach (var def in GameDatabase.Buildings)
             {
                 if (!def.buildable) continue;
-                commands.Add(new CommandItem { title = def.name, cost = GameDatabase.Catalog.Describe(def.CostSet), blockedBy = GameRules.CheckBuild(local, GameRules.BudgetOf(local), def), kind = KindBuild, id = def.id });
+                commands.Add(new CommandItem { title = def.name, cost = GameDatabase.Catalog.Describe(def.CostSet, local.Faction), blockedBy = GameRules.CheckBuild(local, GameRules.BudgetOf(local), def), kind = KindBuild, id = def.id });
             }
             int clicked = DrawCommandGrid(commands, cw);
             if (clicked >= 0) sel.BeginPlacement(GameDatabase.Building(commands[clicked].id));

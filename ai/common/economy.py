@@ -11,6 +11,21 @@ from . import gamedata
 from .snapshot import stock
 
 
+def trip_seconds(gather_time: float, distance: float, speed: float, harvest_multiplier: float = 1.0) -> float:
+    """One gathering trip: the harvest, then a walk to the drop-off and back. Mirrors EconomyMath.TripSeconds in Sim/Economy.cs."""
+    return gather_time / max(0.1, harvest_multiplier) + 2.0 * max(0.0, distance) / max(0.1, speed)
+
+
+def gather_per_minute(amount: float, gather_time: float, distance: float, speed: float, harvest_multiplier: float = 1.0) -> float:
+    """Units per minute one worker brings in. Mirrors EconomyMath.GatherPerMinute (checked against the same samples in tools/simtests)."""
+    return 60.0 * amount / trip_seconds(gather_time, distance, speed, harvest_multiplier)
+
+
+def production_per_second(production: dict, workers: int) -> float:
+    """What a building makes per second of one resource with this many workers. Mirrors EconomyMath.ProductionPerSecond."""
+    return production["perSecond"] + production["perWorker"] * max(0, min(workers, production["maxWorkers"]))
+
+
 def income(snapshot: dict) -> dict[str, int]:
     """{resource_id: estimated income per minute} for every resource (0 when the game did not report one)."""
     gd = gamedata.load()

@@ -80,9 +80,14 @@ namespace Zvezda.AI
                 {
                     int res = GameDatabase.ResourceIndex(action.resource);
                     if (res < 0) return ValidationResult.Fail("Unknown resource");
+                    if (!GameDatabase.Catalog.IsWorkable(res)) return ValidationResult.Fail("Workers cannot work on " + action.resource);
                     if (action.count < 1 || action.count > GameRules.MaxTrainCount) return ValidationResult.Fail("Invalid count");
                     if (AiPlanExecutor.WorkerIds(player, res, action.count).Count < action.count) return ValidationResult.Fail("Not enough Trudoviks");
-                    if (AiPlanExecutor.FindNode(player, fog, res) == null) return ValidationResult.Fail("No known " + action.resource + " deposit");
+                    if (GameDatabase.Catalog.Resources[res].IsProduced)
+                    {
+                        if (AiPlanExecutor.FindWorkplace(player, res) == null) return ValidationResult.Fail("No finished building with a free workplace produces " + action.resource);
+                    }
+                    else if (AiPlanExecutor.FindNode(player, fog, res) == null) return ValidationResult.Fail("No known " + action.resource + " deposit");
                     return ValidationResult.Pass();
                 }
             }

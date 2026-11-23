@@ -11,9 +11,11 @@ namespace Zvezda.SimTests
     {
         static readonly GameCatalog Catalog = Data.Real();
 
+        /// <summary>A budget with the given steel, coal and oil; grain, rare metals and currency are plentiful so the tests below are about what they name.</summary>
         static Budget Stock(int steel, int coal, int oil, int popFree)
         {
             var s = Catalog.NewResourceSet(); s[0] = steel; s[1] = coal; s[2] = oil;
+            for (int i = 3; i < s.Count; i++) s[i] = 999;
             return new Budget(s, popFree);
         }
 
@@ -68,37 +70,37 @@ namespace Zvezda.SimTests
         }
 
         [Fact]
-        public void A_unit_that_costs_a_fourth_resource_is_blocked_until_the_player_has_it()
+        public void A_unit_that_costs_a_new_resource_is_blocked_until_the_player_has_it()
         {
-            var d = Data.ReadAll(); Data.AddResource(d, "grain", 0);
-            var id = Data.AddUnits(d, 1, "grain")[0];
+            var d = Data.ReadAll(); Data.AddResource(d, "uranium", 0);
+            var id = Data.AddUnits(d, 1, "uranium")[0];
             var c = Data.Build(d);
-            var unit = c.Unit(id);                                      // 10 grain + 5 coal
+            var unit = c.Unit(id);                                      // 10 uranium + 5 coal
             var world = WorldWith("assembly", "heavy_foundry");
             var poor = new Budget(c.NewResourceSet(), 9); poor.stock[1] = 500;
             Assert.Equal("Insufficient resources", Rules.CheckTrain(c, world, 0, poor, unit, 1));
-            var rich = new Budget(c.NewResourceSet(), 9); rich.stock[1] = 500; rich.stock[c.ResourceIndex("grain")] = 10;
+            var rich = new Budget(c.NewResourceSet(), 9); rich.stock[1] = 500; rich.stock[c.ResourceIndex("uranium")] = 10;
             Assert.Null(Rules.CheckTrain(c, world, 0, rich, unit, 1));
             Assert.Equal("Insufficient resources", Rules.CheckTrain(c, world, 0, rich, unit, 2));
         }
 
         [Fact]
-        public void Rules_agree_with_the_recorded_results_of_the_old_python_precheck()
+        public void Rules_agree_with_the_recorded_results_of_the_python_precheck()
         {
-            // 27 recorded (snapshot, plan) cases. The Python pre-check also covers things outside Rules (zones, workers,
-            // movement); for the purchases that Rules covers, its ok/not-ok must be the same as the C# rules say.
-            var golden = JsonNode.Parse(File.ReadAllText(Path.Combine(Data.Dir, "../../../../ai/tests/golden/legacy_costs_and_prechecks.json")));
+            // 36 recorded (snapshot, plan) cases (ai/tests/golden/balance_snapshot.json). The Python pre-check also covers things outside
+            // Rules (zones, workers, movement); for the purchases that Rules covers, its ok/not-ok must be what the C# rules say.
+            var golden = JsonNode.Parse(File.ReadAllText(Path.Combine(Data.Dir, "../../../../ai/tests/golden/balance_snapshot.json")));
             var outsideRules = new[] { "No Trudovik available to build", "Target zone has not been explored" };
             int compared = 0;
             foreach (var cs in golden["cases"].AsArray())
             {
-                var snap = golden["legacy_snapshots"][(string)cs["fixture"]];
+                var snap = golden["snapshots"][(string)cs["fixture"]];
                 var world = new FakeWorld();
                 foreach (var b in snap["own_buildings"].AsArray()) if (!(bool)b["under_construction"]) world.Buildings.Add((0, (string)b["type"]));
                 foreach (var t in snap["researched_tech"].AsArray()) world.Techs.Add((0, Catalog.Tech((string)t).index));
                 foreach (var r in snap["researching"].AsArray()) world.Researching.Add((0, Catalog.Tech((string)r["tech"]).index));
                 var stock = Catalog.NewResourceSet();
-                foreach (var r in Catalog.Resources) stock[r.index] = (int)snap["resources"][r.id];
+                foreach (var e in snap["resources"].AsArray()) stock[Catalog.ResourceIndex((string)e["id"])] = (int)e["amount"];
                 var budget = new Budget(stock, (int)snap["population_cap"] - (int)snap["population"]);
 
                 var actions = cs["actions"].AsArray();
@@ -134,7 +136,7 @@ namespace Zvezda.SimTests
                     compared++;
                 }
             }
-            Assert.True(compared >= 40, "compared only " + compared);
+            Assert.True(compared >= 50, "compared only " + compared);
         }
     }
 

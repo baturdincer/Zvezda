@@ -15,6 +15,8 @@ namespace Zvezda
         [Networked] public int State { get; set; }
         [Networked] public int AssignedResource { get; set; }   // -1 none; which resource a worker is gathering
         [Networked] public int CarryAmount { get; set; }
+        /// <summary>Entity id of the producing building (a farm) this worker works at; 0 = none.</summary>
+        [Networked] public int WorkSiteId { get; set; }
         [Networked] public int ShotCount { get; set; }          // incremented per shot; clients draw a tracer
         [Networked] public int ShotTargetId { get; set; }
 
@@ -27,7 +29,7 @@ namespace Zvezda
         public UnitState UnitState => (UnitState)State;
         public bool IsMilitary => !Def.IsWorker;
 
-        enum Order { None, Move, AttackMove, Attack, Gather, Build }
+        enum Order { None, Move, AttackMove, Attack, Gather, Build, Work }
         enum GatherPhase { ToNode, Harvest, Return }
 
         // ---- host-only simulation state ----
@@ -73,7 +75,7 @@ namespace Zvezda
         string registeredType = "";
 
         // =================================================================== orders (host) =====
-        public void OrderStop() { order = Order.None; path = null; engagedId = 0; AssignedResource = -1; }
+        public void OrderStop() { order = Order.None; path = null; engagedId = 0; AssignedResource = -1; WorkSiteId = 0; }
 
         public void OrderMove(Vector3 goal) { OrderStop(); order = Order.Move; moveGoal = goal; SetPath(goal); }
 
@@ -89,6 +91,19 @@ namespace Zvezda
             order = Order.Gather; nodeId = resourceNodeId; gatherType = node.Resource; lastNodePos = node.transform.position;
             AssignedResource = gatherType;
             if (CarryAmount > 0) BeginReturn(); else BeginApproachNode(node);
+        }
+
+        /// <summary>
+        /// Work at a building that produces a resource (a farm): walk there and stay. The building counts the workers around it
+        /// (BuildingEntity) and makes more of the resource for each one, up to its limit.
+        /// </summary>
+        public void OrderWork(int buildingId)
+        {
+            var site = World.Get(buildingId) as BuildingEntity;
+            int resource = site != null ? site.WorkerResource : -1;
+            if (resource < 0 || !Def.IsWorker) return;
+            OrderStop();
+            order = Order.Work; WorkSiteId = buildingId; AssignedResource = resource; repathTimer = 0f;
         }
 
         public void OrderBuild(int buildingId) { OrderStop(); order = Order.Build; siteId = buildingId; repathTimer = 0f; buildGrace = 1f; }
@@ -127,6 +142,7 @@ namespace Zvezda
                 }
                 case Order.Gather: TickGather(dt); break;
                 case Order.Build: TickBuild(dt); break;
+                case Order.Work: TickWork(dt); break;
             }
 
             Separate(dt);
@@ -281,6 +297,22 @@ namespace Zvezda
                     else if (FollowPath(dt) && repathTimer <= 0f) { repathTimer = 1f; SetPath(Approach(drop.transform.position, drop.Radius)); }
                     break;
             }
+        }
+
+        // ---- working at a producing building ----------------------------------------------------
+        void TickWork(float dt)
+        {
+            var site = World.Get(WorkSiteId) as BuildingEntity;
+            if (site == null || site.OwnerIndex != OwnerIndex) { OrderStop(); return; }
+            if (World.FlatDistance(transform.position, site.transform.position) <= site.Radius + 1.9f)
+            {
+                State = (int)UnitState.Gathering;            // counted by the building as one of its workers
+                Face(site.transform.position);
+                return;
+            }
+            State = (int)UnitState.Moving;
+            if (repathTimer <= 0f || path == null) { repathTimer = 1.5f; SetPath(Approach(site.transform.position, site.Radius)); }
+            FollowPath(dt);
         }
 
         // ---- construction -----------------------------------------------------------------------

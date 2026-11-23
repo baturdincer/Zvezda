@@ -44,20 +44,20 @@ namespace Zvezda.SimTests
         public void The_real_data_loads_with_the_shipped_content()
         {
             var c = Data.Real();
-            Assert.Equal(new[] { "steel", "coal", "oil" }, c.ResourceIds);
-            Assert.Equal(6, c.Units.Length); Assert.Equal(4, c.Buildings.Length); Assert.Equal(4, c.Techs.Length);
+            Assert.Equal(new[] { "steel", "coal", "oil", "grain", "rare_metals", "currency" }, c.ResourceIds);
+            Assert.Equal(6, c.Units.Length); Assert.Equal(7, c.Buildings.Length); Assert.Equal(4, c.Techs.Length);
             Assert.Equal("assembly", c.StartingBuilding().id);
             Assert.Equal("trudovik", c.StartingWorker().id);
-            Assert.Equal("250/250/50", c.StartingResources().ToString());
+            Assert.Equal("250/250/50/150/0/100", c.StartingResources().ToString());
         }
 
         [Fact]
-        public void Every_cost_equals_what_the_old_code_computed()
+        public void Every_cost_equals_the_recorded_balance_snapshot()
         {
-            // golden file recorded from the pre-phase-3 Python code ({steel, coal, oil} per item)
-            var golden = JsonNode.Parse(File.ReadAllText(Path.Combine(Data.Dir, "../../../../ai/tests/golden/legacy_costs_and_prechecks.json")))["costs"].AsObject();
+            // tests/golden/balance_snapshot.json: recorded from the data by `python tests/golden/make_balance_snapshot.py`; a balance change is deliberate
+            var golden = JsonNode.Parse(File.ReadAllText(Path.Combine(Data.Dir, "../../../../ai/tests/golden/balance_snapshot.json")))["costs"].AsObject();
             var c = Data.Real();
-            Assert.Equal(14, golden.Count);
+            Assert.Equal(17, golden.Count);
             foreach (var kv in golden)
             {
                 var parts = kv.Key.Split(':');
@@ -72,25 +72,25 @@ namespace Zvezda.SimTests
         {
             var c = Data.Real();
             Assert.Equal(new[] { "worker", "line_infantry", "anti_armor", "armor", "scout", "siege" }, c.Units.Select(u => u.role).ToArray());
-            Assert.Equal(new[] { "hq", "production", "tech", "housing" }, c.Buildings.Select(b => b.category).ToArray());
+            Assert.Equal(new[] { "hq", "production", "tech", "housing", "farming", "storage", "treasury" }, c.Buildings.Select(b => b.category).ToArray());
             Assert.True(c.Unit("trudovik").IsWorker && !c.Unit("t34").IsWorker);
             Assert.True(c.Unit("t34").HasTag("tank"));
         }
 
         [Fact]
-        public void A_fourth_resource_and_eighteen_new_units_need_no_code()
+        public void A_seventh_resource_and_eighteen_new_units_need_no_code()
         {
             var d = Data.ReadAll();
-            Data.AddResource(d, "grain", 75);
-            var ids = Data.AddUnits(d, 18, "grain");
+            Data.AddResource(d, "uranium", 75);
+            var ids = Data.AddUnits(d, 18, "uranium");
             var c = Data.Build(d);
-            Assert.Equal(4, c.ResourceCount);
+            Assert.Equal(7, c.ResourceCount);
             Assert.Equal(24, c.Units.Length);
-            Assert.Equal("250/250/50/75", c.StartingResources().ToString());
+            Assert.Equal("250/250/50/150/0/100/75", c.StartingResources().ToString());
             var unit = c.Unit(ids[17]);
-            Assert.Equal(27, unit.CostSet[c.ResourceIndex("grain")]);
+            Assert.Equal(27, unit.CostSet[c.ResourceIndex("uranium")]);
             Assert.Equal(5, unit.CostSet[c.ResourceIndex("coal")]);
-            Assert.Equal("5 coal, 27 grain", c.Describe(unit.CostSet));
+            Assert.Equal("5 coal, 27 uranium", c.Describe(unit.CostSet));
             Assert.Equal(23, unit.index);                                  // beyond the old limit of 15 unit types
         }
 
@@ -98,7 +98,7 @@ namespace Zvezda.SimTests
         public void Data_that_outgrows_the_network_state_is_refused_loudly()
         {
             var d = Data.ReadAll();
-            for (int i = 0; i < GameLimits.MaxResources; i++) Data.AddResource(d, "extra" + i, 1);   // 3 + 8 > MaxResources
+            for (int i = 0; i < GameLimits.MaxResources; i++) Data.AddResource(d, "extra" + i, 1);   // 6 + 8 > MaxResources
             Assert.Contains("resources", Assert.Throws<InvalidOperationException>(() => Data.Build(d)).Message);
 
             d = Data.ReadAll();

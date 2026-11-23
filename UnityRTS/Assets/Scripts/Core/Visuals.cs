@@ -197,6 +197,10 @@ namespace Zvezda
                     Part(root, PrimitiveType.Cube, new Vector3(-0.3f, 0.5f, 0.1f), new Vector3(1.1f, 1.0f, 1.0f), new Color(0.42f, 0.33f, 0.3f), new Vector3(12, 30, 8));
                     Part(root, PrimitiveType.Cube, new Vector3(0.5f, 0.35f, -0.4f), new Vector3(0.8f, 0.7f, 0.8f), new Color(0.55f, 0.56f, 0.6f), new Vector3(-10, 55, 14));
                     break;
+                case "rare_metals":
+                    Part(root, PrimitiveType.Cube, new Vector3(-0.2f, 0.4f, 0.0f), new Vector3(0.9f, 0.8f, 0.9f), new Color(0.2f, 0.2f, 0.25f), new Vector3(8, 25, 5));
+                    Part(root, PrimitiveType.Cube, new Vector3(0.3f, 0.6f, 0.2f), new Vector3(0.35f, 1.2f, 0.35f), new Color(0.6f, 0.75f, 0.9f), new Vector3(0, 40, 10));
+                    break;
                 case "coal":
                     Part(root, PrimitiveType.Sphere, new Vector3(-0.3f, 0.4f, 0), new Vector3(1.2f, 0.9f, 1.2f), Soot);
                     Part(root, PrimitiveType.Sphere, new Vector3(0.5f, 0.3f, 0.3f), new Vector3(0.9f, 0.6f, 0.9f), Soot);

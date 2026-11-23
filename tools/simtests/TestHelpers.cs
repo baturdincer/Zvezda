@@ -69,7 +69,7 @@ namespace Zvezda.SimTests
         // ---- modified copies ------------------------------------------------------------------
         public static void AddResource(Docs d, string id, int start)
         {
-            d.Resources["resources"].AsArray().Add(new JsonObject { ["id"] = id, ["name"] = id, ["shortName"] = id.ToUpper(), ["color"] = "#c9a227", ["startingAmount"] = start });
+            d.Resources["resources"].AsArray().Add(new JsonObject { ["id"] = id, ["name"] = id, ["shortName"] = id.ToUpper(), ["color"] = "#c9a227", ["startingAmount"] = start, ["collect"] = "gather" });
         }
 
         static JsonObject Clone(JsonNode n) => JsonNode.Parse(n.ToJsonString()).AsObject();

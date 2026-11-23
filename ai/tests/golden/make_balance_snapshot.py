@@ -14,7 +14,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent.parent))
-from common import gamedata, rules  # noqa: E402
+from common import economy, gamedata, rules  # noqa: E402
 
 FIXTURES = HERE.parent.parent.parent / "evaluation" / "fixtures"
 NAMES = ["early_economy", "under_attack_north", "mid_game_tech"]
@@ -43,10 +43,20 @@ PLANS = {
 
 def build() -> dict:
     gd = gamedata.load()
-    out = {"costs": {}, "cases": [], "snapshots": {}}
+    out = {"costs": {}, "cases": [], "snapshots": {}, "gather_samples": [], "production_samples": []}
     for kind, table in (("unit", gd.units), ("building", gd.buildings), ("technology", gd.technologies)):
         for i in table:
             out["costs"][f"{kind}:{i}"] = gd.cost_of(kind, i)
+    # the income arithmetic, evaluated by the Python mirror: tools/simtests checks EconomyMath against these numbers
+    m, worker = gd.map, next(u for u in gd.units.values() if u["role"] == "worker")
+    for distance, multiplier in ((0, 1.0), (5, 1.0), (10, 1.0), (30, 1.0), (60, 1.0), (10, 1.5), (30, 1.5)):
+        out["gather_samples"].append({"distance": distance, "speed": worker["speed"], "multiplier": multiplier, "amount": m["gatherAmount"], "time": m["gatherTime"],
+                                      "per_minute": round(economy.gather_per_minute(m["gatherAmount"], m["gatherTime"], distance, worker["speed"], multiplier), 4)})
+    for b in gd.buildings.values():
+        for p in b.get("produces", []):
+            for workers in (0, 1, 2, 4, 9):
+                out["production_samples"].append({"building": b["id"], "resource": p["resource"], "workers": workers,
+                                                  "per_second": round(economy.production_per_second(p, workers), 6)})
     for n in NAMES:
         snap = json.loads((FIXTURES / f"{n}.json").read_text())
         out["snapshots"][n] = snap
