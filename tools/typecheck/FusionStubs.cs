@@ -32,19 +32,21 @@ namespace Fusion
         public static bool operator !=(PlayerRef a, PlayerRef b) => a.PlayerId != b.PlayerId;
     }
 
-    // ---- phase 6: session lobby API. EVERYTHING in this block is written from the Fusion 2 documentation and memory, NOT checked
-    // against the SDK. Run the Unity menu "Zvezda > Report Fusion API" and send FusionApi.txt: the real signatures replace these.
-    public enum SessionLobby { Invalid = 0, Shared = 1, ClientServer = 2, Custom = 3 }
+    // ---- phase 6: session lobby API. Checked against the real SDK (Fusion 2.0.13) with the Unity menu "Zvezda > Report Fusion API":
+    // see docs/fusion-api-2.0.13.txt. Where this block differs from that file, the file is right.
+    public enum SessionLobby { Invalid = 0, ClientServer = 1, Shared = 2, Custom = 3 }
     public struct NetworkInput { }
     public struct SimulationMessagePtr { }
     public class HostMigrationToken { }
     public static class NetworkRunnerCallbackArgs { public class ConnectRequest { } }
 
-    public struct SessionProperty
+    public class SessionProperty
     {
         public object PropertyValue => null;
-        public static implicit operator SessionProperty(string value) => default;
-        public static implicit operator SessionProperty(int value) => default;
+        public static implicit operator SessionProperty(string value) => null;
+        public static implicit operator SessionProperty(int value) => null;
+        public static implicit operator string(SessionProperty value) => null;
+        public static implicit operator int(SessionProperty value) => 0;
     }
 
     public class SessionInfo
@@ -55,7 +57,7 @@ namespace Fusion
         public int MaxPlayers => 0;
         public bool IsOpen { get; set; }
         public bool IsVisible { get; set; }
-        public IReadOnlyDictionary<string, SessionProperty> Properties => null;
+        public System.Collections.ObjectModel.ReadOnlyDictionary<string, SessionProperty> Properties => null;
     }
 
     public interface INetworkRunnerCallbacks
@@ -82,7 +84,13 @@ namespace Fusion
     }
 
     public enum GameMode { Single = 1, Shared = 2, Server = 3, Host = 4, Client = 5, AutoHostOrClient = 6 }
-    public enum ShutdownReason { Ok, Error, GameNotFound, GameIsFull, DisconnectedByPluginLogic }
+    public enum ShutdownReason
+    {
+        Ok = 0, Error = 1, IncompatibleConfiguration = 2, ServerInRoom = 3, DisconnectedByPluginLogic = 4, GameClosed = 5, GameNotFound = 6,
+        MaxCcuReached = 7, InvalidRegion = 8, GameIdAlreadyExists = 9, GameIsFull = 10, InvalidAuthentication = 11, CustomAuthenticationFailed = 12,
+        AuthenticationTicketExpired = 13, PhotonCloudTimeout = 14, AlreadyRunning = 15, InvalidArguments = 16, HostMigration = 17,
+        ConnectionTimeout = 18, ConnectionRefused = 19, OperationTimeout = 20, OperationCanceled = 21
+    }
 
     public struct SceneRef
     {
@@ -106,10 +114,10 @@ namespace Fusion
         public NetworkSceneInfo? Scene;
         public INetworkSceneManager SceneManager;
         public int? PlayerCount;
-        public string CustomLobbyName;                                   // unverified (phase 6)
-        public Dictionary<string, SessionProperty> SessionProperties;     // unverified (phase 6)
-        public bool? IsVisible;                                           // unverified (phase 6)
-        public bool? IsOpen;                                              // unverified (phase 6)
+        public string CustomLobbyName;                                
+        public Dictionary<string, SessionProperty> SessionProperties;  
+        public bool? IsVisible;                                        
+        public bool? IsOpen;                                           
     }
 
     public class StartGameResult
@@ -130,9 +138,10 @@ namespace Fusion
         public float DeltaTime => 0f;
         public IEnumerable<PlayerRef> ActivePlayers => Array.Empty<PlayerRef>();
         public Task<StartGameResult> StartGame(StartGameArgs args) => Task.FromResult(new StartGameResult());
-        public Task<StartGameResult> JoinSessionLobby(SessionLobby lobby, string lobbyId = null) => Task.FromResult(new StartGameResult());   // unverified (phase 6)
-        public void AddCallbacks(params object[] callbacks) { }                                                                           // unverified (phase 6)
-        public SessionInfo SessionInfo => null;                                                                                           // unverified (phase 6)
+        public Task<StartGameResult> JoinSessionLobby(SessionLobby lobby, string lobbyId = null) => Task.FromResult(new StartGameResult());
+        public void AddCallbacks(params INetworkRunnerCallbacks[] callbacks) { }
+        public SessionInfo SessionInfo => null;
+        public bool IsSinglePlayer => false;
         public Task Shutdown(bool destroyGameObject = true) => Task.CompletedTask;
         public NetworkObject Spawn(NetworkObject prefab, Vector3? position = null, Quaternion? rotation = null,
             PlayerRef? inputAuthority = null, OnBeforeSpawned onBeforeSpawned = null) => null;
@@ -176,7 +185,7 @@ namespace Fusion
     {
         public int Length => 0;
         public T Get(int index) => default;
-        public void Set(int index, T value) { }
+        public T Set(int index, T value) => default;
     }
 
     [Flags] public enum RpcSources { StateAuthority = 1, InputAuthority = 2, Proxies = 4, All = 7 }

@@ -45,6 +45,32 @@ namespace Zvezda
         /// <summary>Shown in the menu after a room ended or a connection failed.</summary>
         public string Notice { get; set; } = "";
         public LobbyService Lobby { get; private set; }
+
+        /// <summary>A sentence for a player instead of a raw Fusion shutdown reason (the reason names are from the SDK's ShutdownReason, see docs/fusion-api-2.0.13.txt).</summary>
+        public static string Explain(ShutdownReason reason, string detail = "")
+        {
+            string text;
+            switch (reason)
+            {
+                case ShutdownReason.MaxCcuReached: text = "The Photon plan is full (its concurrent-user limit is reached). Try again later."; break;
+                case ShutdownReason.GameNotFound: text = "That room no longer exists (the host may have left)."; break;
+                case ShutdownReason.GameIsFull: text = "That room is full."; break;
+                case ShutdownReason.GameClosed: text = "That room is closed: its match has already started."; break;
+                case ShutdownReason.GameIdAlreadyExists: text = "A room with that id already exists. Try again."; break;
+                case ShutdownReason.InvalidAuthentication:
+                case ShutdownReason.CustomAuthenticationFailed:
+                case ShutdownReason.AuthenticationTicketExpired: text = "Photon refused the connection: check the App Id (Fusion Hub)."; break;
+                case ShutdownReason.PhotonCloudTimeout:
+                case ShutdownReason.ConnectionTimeout:
+                case ShutdownReason.OperationTimeout: text = "Could not reach Photon in time: check the internet connection."; break;
+                case ShutdownReason.ConnectionRefused: text = "The connection was refused."; break;
+                case ShutdownReason.IncompatibleConfiguration: text = "The other side runs a different build of the game."; break;
+                case ShutdownReason.InvalidRegion: text = "The Photon region is not valid."; break;
+                case ShutdownReason.AlreadyRunning: text = "A session is already running."; break;
+                default: text = reason.ToString(); break;
+            }
+            return string.IsNullOrEmpty(detail) ? text : text + " (" + detail + ")";
+        }
         bool wasHostedRoom;
 
         /// <summary>Host: the match has started - close the room to newcomers so the browser lists it as "in game".</summary>
@@ -150,7 +176,7 @@ namespace Zvezda
                 return true;
             }
             if (result.Ok) return true;
-            Status = result.ShutdownReason + " " + result.ErrorMessage;
+            Status = Explain(result.ShutdownReason, result.ErrorMessage);
             if (Runner != null) Destroy(Runner.gameObject);
             Runner = null;
             return false;

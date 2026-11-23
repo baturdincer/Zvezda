@@ -10,9 +10,8 @@ namespace Zvezda
     /// Receives Fusion's runner callbacks. Only three matter to the game - the session list, the runner shutting down and the
     /// connection to the server dropping - and they are forwarded as plain C# events; every other callback is empty.
     ///
-    /// !! The signatures below were written from the Fusion 2 documentation, NOT checked against the SDK in this project. If Unity
-    /// reports a compile error here, run the menu "Zvezda > Report Fusion API" and send the generated FusionApi.txt: this file
-    /// and tools/typecheck/FusionStubs.cs are the only places that need to change.
+    /// The signatures below match the installed SDK (Fusion 2.0.13), as listed by the menu "Zvezda > Report Fusion API" - the report
+    /// is kept in docs/fusion-api-2.0.13.txt. After a Fusion update run the menu again and compare.
     ///
     /// It lives on its own GameObject (not on the runner's), and is registered with runner.AddCallbacks, so it is registered once.
     /// </summary>

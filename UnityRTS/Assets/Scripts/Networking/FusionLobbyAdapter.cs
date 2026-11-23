@@ -6,8 +6,8 @@ namespace Zvezda
 {
     /// <summary>
     /// The only place that reads or writes Fusion's session objects (SessionInfo, SessionProperty). Everything else works with the
-    /// plain RoomListing of Sim/Lobby. NOT verified against the SDK (see RunnerCallbacks): if Unity complains about
-    /// SessionProperty or SessionInfo here, this file is the one to fix.
+    /// plain RoomListing of Sim/Lobby. Matches the SDK report in docs/fusion-api-2.0.13.txt (SessionProperty is a class with implicit
+    /// conversions from string and int; SessionInfo.Properties is a ReadOnlyDictionary).
     /// </summary>
     public static class FusionLobbyAdapter
     {

@@ -10,7 +10,7 @@ namespace Zvezda
     /// <summary>
     /// The room browser's connection: a NetworkRunner that has joined the game's own session lobby and only listens to the list
     /// of rooms. It is shut down before a room is created or joined (a room gets a runner of its own).
-    /// Uses Fusion's JoinSessionLobby, NOT verified against the SDK (see RunnerCallbacks).
+    /// Uses Fusion's JoinSessionLobby(SessionLobby.Custom, lobbyId), as listed in docs/fusion-api-2.0.13.txt.
     /// </summary>
     public class LobbyService : MonoBehaviour
     {
@@ -37,7 +37,7 @@ namespace Zvezda
             callbackObject.transform.SetParent(transform);
             var callbacks = callbackObject.AddComponent<RunnerCallbacks>();
             callbacks.SessionListUpdated += OnSessionList;
-            callbacks.RunnerShutdown += reason => { if (State == LobbyState.Ready) { State = LobbyState.Failed; Message = "The lobby connection ended (" + reason + ")."; } };
+            callbacks.RunnerShutdown += reason => { if (State == LobbyState.Ready) { State = LobbyState.Failed; Message = "The lobby connection ended: " + ZvezdaNetwork.Explain(reason); } };
             runner.AddCallbacks(callbacks);
 
             var result = await runner.JoinSessionLobby(SessionLobby.Custom, GameInfo.LobbyName);
@@ -46,7 +46,7 @@ namespace Zvezda
             else
             {
                 State = LobbyState.Failed;
-                Message = "Could not reach the lobby: " + result.ShutdownReason + " " + result.ErrorMessage;
+                Message = "Could not reach the lobby: " + ZvezdaNetwork.Explain(result.ShutdownReason, result.ErrorMessage);
                 Teardown();
             }
         }

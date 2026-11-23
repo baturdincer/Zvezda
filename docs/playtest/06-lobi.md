@@ -1,12 +1,12 @@
 # Playtest checklist: phase 6 (rooms and simultaneous matches)
 
-**The Fusion/Photon part of this phase could not be checked against the SDK.** Expect to send me compile errors or signatures. After pulling, run
+**The lobby signatures now match the real SDK (Fusion 2.0.13, from the API report), but nothing has run against Photon yet.** Expect runtime surprises, and send me the console text. After pulling, run
 **Zvezda > Setup Project** (game stopped) and make sure your Photon App Id is set (the multiplayer part needs the internet).
 
 First compile - please do this before anything else:
 
 - [ ] Unity compiles. If the Console shows errors in `RunnerCallbacks.cs`, `FusionLobbyAdapter.cs`, `LobbyService.cs` or `ZvezdaNetwork.cs`, copy them here.
-- [ ] Run the menu **Zvezda > Report Fusion API**. It writes `FusionApi.txt` next to the Assets folder (it also works when the game scripts do not compile). **Send me that file** whatever happens: the signatures of the lobby types in it are what I could not verify.
+- [ ] (done once already: `docs/fusion-api-2.0.13.txt`.) Only after a Fusion update: run **Zvezda > Report Fusion API** again and send the new `FusionApi.txt`.
 
 Rooms (two windows: Editor + built player):
 
