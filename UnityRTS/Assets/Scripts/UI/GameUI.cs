@@ -72,6 +72,7 @@ namespace Zvezda
             }
             DrawMinimap();
             DrawSelectionPanel(local);
+            TradePanel.DrawMarket(local);
             DrawToast();
             if (match != null && match.IsSpawned && match.Phase == MatchState.PhaseEnded) DrawResult(net, local, match);
         }
@@ -666,12 +667,7 @@ namespace Zvezda
         {
             if (e is ResourceNode node) { UiFit.Text("Remaining: " + node.Amount + " " + node.TypeId, UiTheme.Label, cw); return; }
             if (e is Village village) { DrawVillage(village, local, sel, cw); return; }
-            if (e is TradeColony colony)
-            {
-                UiFit.Text("A neutral trade colony in the " + GameDatabase.Zone(colony.Zone)?.name + ". It cannot be attacked or owned.", UiTheme.Wrap, cw);
-                UiFit.Text("It is a railway halt on the coast, as far from one player as from the other. In a later phase trade convoys will run to it.", UiTheme.Small, cw);
-                return;
-            }
+            if (e is TradeColony colony) { TradePanel.DrawColony(colony, local, sel, cw); return; }
             UiFit.Text("Health " + Mathf.CeilToInt(e.Hp) + " / " + Mathf.CeilToInt(e.MaxHp), UiTheme.Label, cw);
 
             if (e is UnitEntity u)
@@ -682,6 +678,7 @@ namespace Zvezda
                     foreach (var a in u.Def.abilities)
                         UiFit.Text(AbilityHelp(a), UiTheme.Small, cw);
                 if (u.IsMine && u.Def.IsWorker) DrawBuildMenu(local, sel, cw);
+                if (u.IsMine && u.IsCaravan) TradePanel.DrawCaravan(u, local, cw);
                 return;
             }
             var b = (BuildingEntity)e;
