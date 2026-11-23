@@ -127,5 +127,9 @@
       "role": "siege",
       "share": 0.1
     }
-  ]
+  ],
+  "takeVillages": true,
+  "villageNotBefore": 200,
+  "villageMinArmy": 4,
+  "villageMaxGroup": 6
 }

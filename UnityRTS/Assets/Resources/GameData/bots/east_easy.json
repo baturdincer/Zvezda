@@ -66,5 +66,9 @@
       "role": "anti_armor",
       "share": 0.2
     }
-  ]
+  ],
+  "takeVillages": false,
+  "villageNotBefore": 300,
+  "villageMinArmy": 5,
+  "villageMaxGroup": 6
 }

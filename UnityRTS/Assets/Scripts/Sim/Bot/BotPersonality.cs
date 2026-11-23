@@ -39,6 +39,11 @@ namespace Zvezda.Bot
         public string[] researchEffects;
         public int researchMinWorkers = 10;
 
+        // villages (phase 9): take the villages it has found by paying the tribute, once it has an army to bring along
+        public bool takeVillages;
+        public float villageNotBefore = 300f;
+        public int villageMinArmy = 5, villageMaxGroup = 6;
+
         // war
         public int attackArmySize = 14;
         public float attackNotBefore = 360f;

@@ -746,7 +746,7 @@ namespace Zvezda
             string who = v.OwnerIndex < 0 ? "Neutral: its militia fires at any unit that comes near." : v.IsMine ? "Yours." : "Held by " + Visuals.TeamName(v.OwnerIndex) + ".";
             UiFit.Text(who, UiTheme.Label, cw);
             UiFit.Text("Yields " + catalog.Describe(give, local.Faction) + " every " + Mathf.RoundToInt(def.interval) + " seconds to its owner and sees around itself.", UiTheme.Small, cw);
-            UiFit.Text("Tribute: " + catalog.Describe(cost, local.Faction) + " - pay it with one of your units standing next to the village. A village whose owner has units beside it cannot be bought away.", UiTheme.Small, cw);
+            UiFit.Text("Tribute: " + catalog.Describe(cost, local.Faction) + " - pay it with one of your units standing next to the village (within 5 units). A village whose owner has units beside it cannot be bought away.", UiTheme.Small, cw);
             // the units of mine that stand close enough (selected ones first)
             bool near = false, ownersNear = false;
             foreach (var u in World.Units)

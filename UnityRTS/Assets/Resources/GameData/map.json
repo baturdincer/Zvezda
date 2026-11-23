@@ -152,7 +152,7 @@
     "damage": 6,
     "range": 7,
     "cooldown": 1.2,
-    "tributeRange": 9,
+    "tributeRange": 5,
     "holdRange": 12
   },
   "colony": {

@@ -496,6 +496,16 @@ namespace Zvezda.SimTests
         }
 
         [Fact]
+        public void A_unit_that_may_pay_the_tribute_can_also_see_the_village()
+        {
+            // the host refuses an order at a place the payer cannot see, so the tribute range must lie inside the sight of every unit
+            var c = Data.Build(Data.ReadAll());
+            var v = c.Map.village;
+            float reach = v.tributeRange + v.size * 0.5f + 0.4f;
+            foreach (var u in c.Units) Assert.True(reach <= u.sight, u.id + " sees " + u.sight + " but the tribute reaches " + reach);
+        }
+
+        [Fact]
         public void The_tribute_command_survives_the_wire()
         {
             var cmd = new GameCommand { Kind = CommandKind.Tribute, A = 77, Ids = new[] { 5, 6 } };
