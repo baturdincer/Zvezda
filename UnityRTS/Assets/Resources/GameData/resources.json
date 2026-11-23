@@ -1,0 +1,25 @@
+{
+  "resources": [
+    {
+      "id": "steel",
+      "name": "Steel",
+      "shortName": "STEEL",
+      "color": "#9aa3ad",
+      "startingAmount": 250
+    },
+    {
+      "id": "coal",
+      "name": "Coal",
+      "shortName": "COAL",
+      "color": "#4a4a52",
+      "startingAmount": 250
+    },
+    {
+      "id": "oil",
+      "name": "Oil",
+      "shortName": "OIL",
+      "color": "#1d1d24",
+      "startingAmount": 50
+    }
+  ]
+}

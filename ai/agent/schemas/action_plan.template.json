@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://zvezda.local/schemas/action_plan.schema.json",
+  "title": "ZvezdaActionPlan",
+  "description": "A directive proposed by the Gosplan AI Commander. It is only a proposal: Unity shows it to the player, and after approval every action is re-validated by GameActionValidator and by the host before anything happens.",
+  "type": "object",
+  "required": [
+    "summary",
+    "confidence",
+    "actions"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "evidence": {
+      "type": "array",
+      "maxItems": 8,
+      "items": {
+        "type": "string",
+        "maxLength": 80
+      },
+      "description": "Tool names and knowledge source ids the plan is based on."
+    },
+    "actions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "$ref": "#/$defs/action"
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "unit_type": {
+      "enum": [],
+      "x-source": "unit_type"
+    },
+    "building_type": {
+      "enum": [],
+      "x-source": "building_type"
+    },
+    "tech_id": {
+      "enum": [],
+      "x-source": "tech_id"
+    },
+    "zone": {
+      "enum": [],
+      "x-source": "zone"
+    },
+    "action": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/TRAIN_UNIT"
+        },
+        {
+          "$ref": "#/$defs/BUILD"
+        },
+        {
+          "$ref": "#/$defs/MOVE_GROUP"
+        },
+        {
+          "$ref": "#/$defs/RESEARCH"
+        },
+        {
+          "$ref": "#/$defs/ASSIGN_WORKERS"
+        }
+      ]
+    },
+    "TRAIN_UNIT": {
+      "type": "object",
+      "required": [
+        "action_type",
+        "reason",
+        "unit_type",
+        "count"
+      ],
+      "properties": {
+        "action_type": {
+          "const": "TRAIN_UNIT"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "unit_type": {
+          "$ref": "#/$defs/unit_type"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "additionalProperties": false
+    },
+    "BUILD": {
+      "type": "object",
+      "required": [
+        "action_type",
+        "reason",
+        "building_type"
+      ],
+      "properties": {
+        "action_type": {
+          "const": "BUILD"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "building_type": {
+          "$ref": "#/$defs/building_type"
+        },
+        "target_zone": {
+          "$ref": "#/$defs/zone"
+        }
+      },
+      "additionalProperties": false
+    },
+    "MOVE_GROUP": {
+      "type": "object",
+      "required": [
+        "action_type",
+        "reason",
+        "target_zone"
+      ],
+      "properties": {
+        "action_type": {
+          "const": "MOVE_GROUP"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "unit_type": {
+          "$ref": "#/$defs/unit_type"
+        },
+        "target_zone": {
+          "$ref": "#/$defs/zone"
+        }
+      },
+      "additionalProperties": false
+    },
+    "RESEARCH": {
+      "type": "object",
+      "required": [
+        "action_type",
+        "reason",
+        "tech_id"
+      ],
+      "properties": {
+        "action_type": {
+          "const": "RESEARCH"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "tech_id": {
+          "$ref": "#/$defs/tech_id"
+        }
+      },
+      "additionalProperties": false
+    },
+    "ASSIGN_WORKERS": {
+      "type": "object",
+      "required": [
+        "action_type",
+        "reason",
+        "resource",
+        "count"
+      ],
+      "properties": {
+        "action_type": {
+          "const": "ASSIGN_WORKERS"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "resource": {
+          "enum": [],
+          "x-source": "resource"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -3,11 +3,20 @@
     {
       "id": "five_year_plan",
       "name": "Five-Year Plan",
-      "cost": {
-        "steel": 200,
-        "coal": 150,
-        "oil": 100
-      },
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 200
+        },
+        {
+          "id": "coal",
+          "amount": 150
+        },
+        {
+          "id": "oil",
+          "amount": 100
+        }
+      ],
       "researchTime": 40,
       "researchedAt": "design_bureau",
       "requiresTech": "",
@@ -19,11 +28,12 @@
     {
       "id": "stakhanovite_movement",
       "name": "Stakhanovite Movement",
-      "cost": {
-        "steel": 0,
-        "coal": 150,
-        "oil": 0
-      },
+      "cost": [
+        {
+          "id": "coal",
+          "amount": 150
+        }
+      ],
       "researchTime": 25,
       "researchedAt": "design_bureau",
       "requiresTech": "",
@@ -35,11 +45,16 @@
     {
       "id": "sloped_armor",
       "name": "Sloped Armor",
-      "cost": {
-        "steel": 150,
-        "coal": 0,
-        "oil": 100
-      },
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 150
+        },
+        {
+          "id": "oil",
+          "amount": 100
+        }
+      ],
       "researchTime": 30,
       "researchedAt": "design_bureau",
       "requiresTech": "five_year_plan",
@@ -51,18 +66,23 @@
     {
       "id": "ap_rounds",
       "name": "Armor-Piercing Rounds",
-      "cost": {
-        "steel": 100,
-        "coal": 100,
-        "oil": 0
-      },
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 100
+        },
+        {
+          "id": "coal",
+          "amount": 100
+        }
+      ],
       "researchTime": 25,
       "researchedAt": "design_bureau",
       "requiresTech": "",
       "effectType": "damage_bonus",
       "effectTarget": "at_rifleman",
       "effectValue": 0.25,
-      "effect": "Bronebóyshchik anti-tank riflemen deal +25% damage."
+      "effect": "Broneb\u00f3yshchik anti-tank riflemen deal +25% damage."
     }
   ]
 }

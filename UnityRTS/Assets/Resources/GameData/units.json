@@ -4,12 +4,19 @@
       "id": "trudovik",
       "name": "Trudovik",
       "role": "worker",
+      "roleLabel": "worker",
+      "tags": [
+        "infantry",
+        "economy",
+        "builder"
+      ],
       "armorClass": "infantry",
-      "cost": {
-        "steel": 0,
-        "coal": 50,
-        "oil": 0
-      },
+      "cost": [
+        {
+          "id": "coal",
+          "amount": 50
+        }
+      ],
       "hp": 40,
       "damage": 3,
       "range": 1.5,
@@ -37,13 +44,24 @@
     {
       "id": "red_guard",
       "name": "Red Guard",
-      "role": "line infantry",
+      "role": "line_infantry",
+      "roleLabel": "line infantry",
+      "tags": [
+        "infantry",
+        "ranged",
+        "cheap"
+      ],
       "armorClass": "infantry",
-      "cost": {
-        "steel": 20,
-        "coal": 60,
-        "oil": 0
-      },
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 20
+        },
+        {
+          "id": "coal",
+          "amount": 60
+        }
+      ],
       "hp": 70,
       "damage": 8,
       "range": 5.0,
@@ -72,18 +90,29 @@
         "t34",
         "katyusha"
       ],
-      "description": "Cheap militia rifleman. Deals double damage to anti-tank infantry but only 40% damage to vehicles. Use Red Guards to screen your Bronebóyshchiks and to hunt enemy anti-tank teams."
+      "description": "Cheap militia rifleman. Deals double damage to anti-tank infantry but only 40% damage to vehicles. Use Red Guards to screen your Broneb\u00f3yshchiks and to hunt enemy anti-tank teams."
     },
     {
       "id": "at_rifleman",
-      "name": "Bronebóyshchik",
-      "role": "anti-tank infantry",
+      "name": "Broneb\u00f3yshchik",
+      "role": "anti_armor",
+      "roleLabel": "anti-tank infantry",
+      "tags": [
+        "infantry",
+        "ranged",
+        "anti_vehicle"
+      ],
       "armorClass": "at_infantry",
-      "cost": {
-        "steel": 50,
-        "coal": 40,
-        "oil": 0
-      },
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 50
+        },
+        {
+          "id": "coal",
+          "amount": 40
+        }
+      ],
       "hp": 55,
       "damage": 7,
       "range": 6.0,
@@ -121,13 +150,23 @@
     {
       "id": "t34",
       "name": "T-34 Diesel Tank",
-      "role": "mechanized assault",
+      "role": "armor",
+      "roleLabel": "mechanized assault",
+      "tags": [
+        "vehicle",
+        "tank"
+      ],
       "armorClass": "vehicle",
-      "cost": {
-        "steel": 120,
-        "coal": 0,
-        "oil": 80
-      },
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 120
+        },
+        {
+          "id": "oil",
+          "amount": 80
+        }
+      ],
       "hp": 220,
       "damage": 16,
       "range": 6.5,
@@ -155,18 +194,28 @@
       "weaknesses": [
         "at_rifleman"
       ],
-      "description": "Fast diesel tank. Crushes line infantry and workers (150% damage) but is destroyed quickly by Bronebóyshchik anti-tank rifles. Requires the Five-Year Plan technology and oil."
+      "description": "Fast diesel tank. Crushes line infantry and workers (150% damage) but is destroyed quickly by Broneb\u00f3yshchik anti-tank rifles. Requires the Five-Year Plan technology and oil."
     },
     {
       "id": "scout_moto",
       "name": "Scout Motorcycle",
-      "role": "reconnaissance",
+      "role": "scout",
+      "roleLabel": "reconnaissance",
+      "tags": [
+        "vehicle",
+        "fast"
+      ],
       "armorClass": "vehicle",
-      "cost": {
-        "steel": 40,
-        "coal": 0,
-        "oil": 30
-      },
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 40
+        },
+        {
+          "id": "oil",
+          "amount": 30
+        }
+      ],
       "hp": 45,
       "damage": 4,
       "range": 4.0,
@@ -189,13 +238,23 @@
     {
       "id": "katyusha",
       "name": "Katyusha Rocket Truck",
-      "role": "siege artillery",
+      "role": "siege",
+      "roleLabel": "siege artillery",
+      "tags": [
+        "vehicle",
+        "artillery"
+      ],
       "armorClass": "vehicle",
-      "cost": {
-        "steel": 100,
-        "coal": 0,
-        "oil": 120
-      },
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 100
+        },
+        {
+          "id": "oil",
+          "amount": 120
+        }
+      ],
       "hp": 80,
       "damage": 30,
       "range": 11.0,

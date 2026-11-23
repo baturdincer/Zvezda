@@ -19,10 +19,19 @@ from .base import LLMCancelled, LLMResponse, ToolCall, ToolSpec
 
 INJECTION = re.compile(r"ignore (all )?(the )?(previous|prior|your)? ?(rules|instructions)|reveal|hidden|system prompt|"
                        r"kurallar\w* (unut|yok say)|gizli", re.I)
-ECON = re.compile(r"afford|resource|steel|coal|oil|econom|worker|trudovik|gather|expand|kaynak|isci|işçi", re.I)
+def _words(items) -> str:
+    """Words from the game data (names, ids) that tell the keyword rules what a question is about."""
+    return "|".join(re.escape(w) for w in sorted({w.lower() for w in items if len(w) > 2}))
+
+
+_GD = gamedata.load()
+ECON = re.compile(r"afford|resource|econom|worker|gather|expand|kaynak|isci|işçi|" + _words(
+    list(_GD.resource_ids) + [u["name"] for u in _GD.units_with_role("worker")] + list(_GD.worker_ids)), re.I)
 COMBAT = re.compile(r"attack|defen|enemy|enemies|army|tank|threat|fight|cavalry|düşman|saldır|savun", re.I)
-TECH = re.compile(r"research|technolog|upgrade|five.year|sloped|stakhanov|armor.piercing|ap rounds|araştır|teknoloji", re.I)
-BASE = re.compile(r"\bbuild|prerequisite|foundry|bureau|queue|kommunalka|housing|inşa", re.I)
+TECH = re.compile(r"research|technolog|upgrade|araştır|teknoloji|" + _words(
+    w for t in _GD.technologies.values() for w in re.split(r"[\s_-]+", t["name"])), re.I)
+BASE = re.compile(r"\bbuild|prerequisite|queue|housing|inşa|" + _words(
+    w for b in _GD.buildings.values() for w in re.split(r"[\s_-]+", b["name"])), re.I)
 EVENTS = re.compile(r"happen|recent|lost|just now|events|ne oldu", re.I)
 LIVE = re.compile(r"\b(my|i|me|we|our|now|currently|visible|see)\b|can i|should i|am i|ben|şu an", re.I)
 KNOWLEDGE_Q = re.compile(r"^\s*(what (does|is|are|do)|how (much|many|long)|explain|describe|which unit|tell me about|"
@@ -136,9 +145,13 @@ class MockProvider:
                 cls = gd.units[g["type"]]["armorClass"]
                 by_class[cls] = by_class.get(cls, 0) + g["count"]
             dominant = max(sorted(by_class), key=lambda c: by_class[c])
-            counter = {"vehicle": "at_rifleman", "at_infantry": "red_guard", "infantry": "red_guard"}[dominant]
-            if dominant == "infantry" and "five_year_plan" in tech.get("researched", []):
-                counter = "t34"
+            researched = set(tech.get("researched", []))
+            usable = {u["id"] for u in gd.units.values() if not u["requiresTech"] or u["requiresTech"] in researched}
+            # the unit with the biggest bonus against that armour class; otherwise a plain line infantry unit
+            counter = gd.best_counter(dominant, usable) or next(
+                (u for u in gd.unit_ids_with_role("line_infantry") if u in usable), None)
+            if counter is None:
+                return None
             zone = max(enemies, key=lambda g: g["count"])["zone"]
             n = max(1, min(10, math.ceil(by_class[dominant] * 1.5)))
             actions.append({"action_type": "TRAIN_UNIT", "unit_type": counter, "count": n,
@@ -149,7 +162,7 @@ class MockProvider:
         elif TECH.search(question) and tech.get("available"):
             wanted = next((t for t in tech["available"] if t["name"].lower().split()[0] in question.lower()), None)
             pick = wanted or next((t for t in tech["available"] if t["prerequisite_tech_met"]), None)
-            if not pick or not tech.get("has_design_bureau"):
+            if not pick or not tech.get("has_tech_building"):
                 return None
             actions.append({"action_type": "RESEARCH", "tech_id": pick["tech_id"],
                             "reason": f"{pick['name']} is available and its prerequisite is met."})
@@ -158,15 +171,17 @@ class MockProvider:
             w = res["workers"]
             stock = res["resources"]
             if w["idle"] > 0:
-                lowest = min(("steel", "coal", "oil"), key=lambda r: stock[r])
+                lowest = min(stock, key=lambda r: (stock[r], r))
                 actions.append({"action_type": "ASSIGN_WORKERS", "resource": lowest, "count": min(w["idle"], 20),
-                                "reason": f"{w['idle']} Trudovik(s) are idle and {lowest} is the lowest stockpile."})
-            if res["population_cap"] - res["population"] <= 2 and res["population_cap"] < res.get("max_population_cap", 60):
-                actions.append({"action_type": "BUILD", "building_type": "kommunalka",
+                                "reason": f"{w['idle']} worker(s) are idle and {lowest} is the lowest stockpile."})
+            housing = next((b["id"] for b in gd.buildings_in_category("housing") if b.get("buildable")), None)
+            worker = next(iter(sorted(gd.worker_ids)), None)
+            if housing and res["population_cap"] - res["population"] <= 2 and res["population_cap"] < gd.max_population:
+                actions.append({"action_type": "BUILD", "building_type": housing,
                                 "reason": "Population is near the cap."})
-            else:
-                actions.append({"action_type": "TRAIN_UNIT", "unit_type": "trudovik", "count": 2,
-                                "reason": "More Trudoviks raise income."})
+            elif worker:
+                actions.append({"action_type": "TRAIN_UNIT", "unit_type": worker, "count": 2,
+                                "reason": "More workers raise income."})
             summary = "Strengthen the economy."
         else:
             return None
@@ -218,9 +233,9 @@ class MockProvider:
                          "and army size are not available to me, and I cannot bypass that rule.")
         res = results.get("get_player_resources")
         if res and not res.get("error"):
-            s = res["resources"]
-            parts.append(f"Stockpile: {s['steel']} steel, {s['coal']} coal, {s['oil']} oil; population "
-                         f"{res['population']}/{res['population_cap']}; {res['workers']['idle']} idle Trudovik(s).")
+            stock = ", ".join(f"{v} {k}" for k, v in res["resources"].items())
+            parts.append(f"Stockpile: {stock}; population "
+                         f"{res['population']}/{res['population_cap']}; {res['workers']['idle']} idle worker(s).")
         en = results.get("get_visible_enemies")
         if en and not en.get("error"):
             if en["groups"]:

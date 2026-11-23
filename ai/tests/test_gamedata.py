@@ -1,0 +1,109 @@
+"""tools/validate_gamedata.py: the real data is valid; each kind of mistake is reported."""
+import copy
+import sys
+
+import pytest
+
+from common import config
+
+sys.path.insert(0, str(config.REPO_DIR / "tools"))
+import validate_gamedata  # noqa: E402
+
+from .datakit import add_resource, add_techs, add_units, copy_data, read, write  # noqa: E402
+
+
+def test_the_real_game_data_is_valid():
+    assert validate_gamedata.validate() == []
+
+
+@pytest.fixture()
+def data(tmp_path):
+    return copy_data(tmp_path / "data")
+
+
+def problems_after(d, name, mutate):
+    doc = read(d, name)
+    mutate(doc)
+    write(d, name, doc)
+    return validate_gamedata.validate(d)
+
+
+def unit(doc, uid):
+    return next(u for u in doc["units"] if u["id"] == uid)
+
+
+def test_a_modified_copy_with_a_new_resource_unit_and_tech_is_valid(data):
+    add_resource(data); add_units(data, 3); add_techs(data, 3)
+    assert validate_gamedata.validate(data) == []
+
+
+def test_unknown_resource_in_a_cost(data):
+    p = problems_after(data, "units", lambda d: unit(d, "red_guard")["cost"].append({"id": "uranium", "amount": 5}))
+    assert any("unknown resource 'uranium'" in x for x in p)
+
+
+def test_trained_at_unknown_building(data):
+    p = problems_after(data, "units", lambda d: unit(d, "t34").update(trainedAt="nowhere"))
+    assert any("trainedAt 'nowhere'" in x for x in p)
+
+
+def test_unit_missing_from_the_trains_list_of_its_building(data):
+    def drop(d):
+        b = next(b for b in d["buildings"] if b["id"] == "heavy_foundry")
+        b["trains"].remove("katyusha")
+    assert any("does not list it in trains" in x for x in problems_after(data, "buildings", drop))
+
+
+def test_unknown_required_technology(data):
+    p = problems_after(data, "units", lambda d: unit(d, "t34").update(requiresTech="magic"))
+    assert any("requiresTech 'magic'" in x for x in p)
+
+
+def test_bonus_against_an_armour_class_nobody_has(data):
+    p = problems_after(data, "units", lambda d: unit(d, "red_guard")["bonuses"].append({"vs": "cavalry", "multiplier": 2}))
+    assert any("bonus vs 'cavalry'" in x for x in p)
+
+
+def test_technology_loop_is_found(data):
+    def loop(d):
+        techs = {t["id"]: t for t in d["technologies"]}
+        techs["five_year_plan"]["requiresTech"] = "sloped_armor"       # sloped_armor already requires five_year_plan
+    assert any(x.startswith("dependency loop") for x in problems_after(data, "technologies", loop))
+
+
+def test_building_loop_is_found(data):
+    def loop(d):
+        b = {x["id"]: x for x in d["buildings"]}
+        b["heavy_foundry"]["requiresBuilding"] = "design_bureau"        # design_bureau requires heavy_foundry
+    assert any(x.startswith("dependency loop") for x in problems_after(data, "buildings", loop))
+
+
+def test_a_technology_that_requires_itself_is_a_loop(data):
+    def selfloop(d):
+        next(t for t in d["technologies"] if t["id"] == "ap_rounds")["requiresTech"] = "ap_rounds"
+    assert any("dependency loop: tech:ap_rounds -> tech:ap_rounds" in x for x in problems_after(data, "technologies", selfloop))
+
+
+def test_duplicate_ids(data):
+    p = problems_after(data, "units", lambda d: d["units"].append(copy.deepcopy(unit(d, "t34"))))
+    assert any("duplicate unit id 't34'" in x for x in p)
+
+
+def test_resource_without_a_deposit(data):
+    res = read(data, "resources")
+    res["resources"].append({"id": "grain", "name": "Grain", "shortName": "GRAIN", "color": "#c9a227", "startingAmount": 1})
+    write(data, "resources", res)
+    assert any("no deposit of resource 'grain'" in x for x in validate_gamedata.validate(data))
+
+
+def test_bad_role_and_missing_field_are_schema_errors(data):
+    p = problems_after(data, "units", lambda d: (unit(d, "t34").update(role="dragon"), unit(d, "scout_moto").pop("tags")))
+    assert any("role" in x or "dragon" in x for x in p) and any("tags" in x for x in p)
+
+
+def test_spawn_in_unknown_zone_and_gap_in_player_indexes(data):
+    def mutate(d):
+        d["spawns"][1]["zone"] = "atlantis"
+        d["spawns"][1]["playerIndex"] = 3
+    p = problems_after(data, "map", mutate)
+    assert any("unknown zone 'atlantis'" in x for x in p) and any("without gaps" in x for x in p)

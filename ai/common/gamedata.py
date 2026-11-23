@@ -1,8 +1,14 @@
 """Loads the game's balance data.
 
 The JSON files under UnityRTS/Assets/Resources/GameData are the single source of truth:
-Unity loads them at runtime and the AI stack (cost estimation, whitelists, RAG index) reads the
+Unity loads them at runtime and the AI stack (cost estimation, whitelists, contract, RAG index) reads the
 very same files, so the knowledge base can never drift from the real game rules.
+
+Format notes (shared with the Unity loader):
+  * resources.json lists the resources (their order is their index in the game). Nothing in the code names one.
+  * a cost is a sparse list [{"id": "<resource>", "amount": 50}] - JsonUtility cannot read dictionaries, and unlike a
+    positional array it does not change meaning when a resource is added.
+  * here a cost is normalised to {resource_id: amount} for every resource (zero-filled).
 """
 from __future__ import annotations
 
@@ -13,15 +19,18 @@ from pathlib import Path
 
 from . import config
 
-RESOURCES = ("steel", "coal", "oil")
-
 
 @dataclass(frozen=True)
 class GameData:
+    resources: tuple[dict, ...]
     units: dict[str, dict]
     buildings: dict[str, dict]
     technologies: dict[str, dict]
     map: dict
+
+    @property
+    def resource_ids(self) -> tuple[str, ...]:
+        return tuple(r["id"] for r in self.resources)
 
     @property
     def zone_ids(self) -> list[str]:
@@ -31,27 +40,83 @@ class GameData:
     def max_population(self) -> int:
         return int(self.map["maxPopulation"])
 
+    @property
+    def starting_resources(self) -> dict[str, int]:
+        return {r["id"]: int(r["startingAmount"]) for r in self.resources}
+
+    def table(self, kind: str) -> dict[str, dict]:
+        return {"unit": self.units, "building": self.buildings, "technology": self.technologies}[kind]
+
     def cost_of(self, kind: str, item_id: str) -> dict[str, int]:
-        table = {"unit": self.units, "building": self.buildings, "technology": self.technologies}[kind]
-        return {r: int(table[item_id]["cost"][r]) for r in RESOURCES}
+        return dict(self.table(kind)[item_id]["cost"])
 
     def trained_at(self, unit_id: str) -> str:
         return self.units[unit_id]["trainedAt"]
 
+    # ---- roles instead of names -------------------------------------------------------------
+    def units_with_role(self, role: str) -> list[dict]:
+        return [u for u in self.units.values() if u.get("role") == role]
 
-def _load(path: Path, key: str) -> dict[str, dict]:
+    def unit_ids_with_role(self, role: str) -> list[str]:
+        return [u["id"] for u in self.units_with_role(role)]
+
+    @property
+    def worker_ids(self) -> set[str]:
+        return {u["id"] for u in self.units.values() if u.get("role") == "worker"}
+
+    def buildings_in_category(self, category: str) -> list[dict]:
+        return [b for b in self.buildings.values() if b.get("category") == category]
+
+    def best_counter(self, armor_class: str, available: set[str] | None = None) -> str | None:
+        """The (non-worker) unit that deals the most bonus damage to an armour class, ties by lower total cost.
+        Derived from the data, so a new unit with a matching bonus is picked without touching any code."""
+        best: tuple[float, int, str] | None = None
+        for u in self.units.values():
+            if u.get("role") == "worker" or (available is not None and u["id"] not in available):
+                continue
+            mult = max((b["multiplier"] for b in u.get("bonuses", []) if b["vs"] == armor_class), default=0.0)
+            if mult <= 1.0:
+                continue
+            key = (-mult, sum(u["cost"].values()), u["id"])
+            if best is None or key < best:
+                best = key
+        return best[2] if best else None
+
+
+def normalise_cost(raw, resource_ids: tuple[str, ...], where: str) -> dict[str, int]:
+    out = {r: 0 for r in resource_ids}
+    for entry in raw or []:
+        rid = entry["id"]
+        if rid not in out:
+            raise ValueError(f"{where}: cost names unknown resource '{rid}'")
+        out[rid] += int(entry["amount"])
+    return out
+
+
+def _load(path: Path, key: str, resource_ids: tuple[str, ...]) -> dict[str, dict]:
     with open(path, encoding="utf-8") as fh:
-        return {rec["id"]: rec for rec in json.load(fh)[key]}
+        records = json.load(fh)[key]
+    out = {}
+    for rec in records:
+        rec = dict(rec)
+        rec["cost"] = normalise_cost(rec.get("cost"), resource_ids, f"{path.name}:{rec['id']}")
+        out[rec["id"]] = rec
+    return out
 
 
-@lru_cache(maxsize=4)
+@lru_cache(maxsize=8)
 def load(data_dir: str | None = None) -> GameData:
     d = Path(data_dir) if data_dir else config.GAME_DATA_DIR
+    with open(d / "resources.json", encoding="utf-8") as fh:
+        resources = tuple(json.load(fh)["resources"])
+    ids = tuple(r["id"] for r in resources)
     with open(d / "map.json", encoding="utf-8") as fh:
         game_map = json.load(fh)
     return GameData(
-        units=_load(d / "units.json", "units"),
-        buildings=_load(d / "buildings.json", "buildings"),
-        technologies=_load(d / "technologies.json", "technologies"),
+        resources=resources,
+        units=_load(d / "units.json", "units", ids),
+        buildings=_load(d / "buildings.json", "buildings", ids),
+        technologies=_load(d / "technologies.json", "technologies", ids),
         map=game_map,
     )
+

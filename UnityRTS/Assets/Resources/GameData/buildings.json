@@ -3,11 +3,17 @@
     {
       "id": "assembly",
       "name": "Comrades' Assembly",
-      "cost": {
-        "steel": 400,
-        "coal": 200,
-        "oil": 0
-      },
+      "category": "hq",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 400
+        },
+        {
+          "id": "coal",
+          "amount": 200
+        }
+      ],
       "hp": 1500,
       "buildTime": 60,
       "populationProvided": 10,
@@ -25,11 +31,17 @@
     {
       "id": "heavy_foundry",
       "name": "Heavy Foundry",
-      "cost": {
-        "steel": 150,
-        "coal": 50,
-        "oil": 0
-      },
+      "category": "production",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 150
+        },
+        {
+          "id": "coal",
+          "amount": 50
+        }
+      ],
       "hp": 800,
       "buildTime": 25,
       "populationProvided": 0,
@@ -46,16 +58,22 @@
       "size": 4,
       "sight": 8,
       "buildable": true,
-      "description": "Military production building. Required to train Red Guards, Bronebóyshchiks, Scout Motorcycles, T-34 tanks and Katyushas."
+      "description": "Military production building. Required to train Red Guards, Broneb\u00f3yshchiks, Scout Motorcycles, T-34 tanks and Katyushas."
     },
     {
       "id": "design_bureau",
       "name": "Design Bureau",
-      "cost": {
-        "steel": 120,
-        "coal": 80,
-        "oil": 0
-      },
+      "category": "tech",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 120
+        },
+        {
+          "id": "coal",
+          "amount": 80
+        }
+      ],
       "hp": 600,
       "buildTime": 25,
       "populationProvided": 0,
@@ -76,11 +94,13 @@
     {
       "id": "kommunalka",
       "name": "Kommunalka Housing Block",
-      "cost": {
-        "steel": 60,
-        "coal": 0,
-        "oil": 0
-      },
+      "category": "housing",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 60
+        }
+      ],
       "hp": 400,
       "buildTime": 12,
       "populationProvided": 8,

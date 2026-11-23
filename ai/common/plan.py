@@ -84,6 +84,12 @@ def model_schema() -> dict:
     }
 
 
+def reset() -> None:
+    """Forget the loaded schema (tests and tools that switch to another game-data directory)."""
+    schema.cache_clear()
+    _validator.cache_clear()
+
+
 def _path(err) -> str:
     return "/".join(str(p) for p in err.absolute_path) or "(root)"
 

@@ -1,0 +1,219 @@
+#!/usr/bin/env python3
+"""Validates Resources/GameData/*.json: JSON Schema, reference integrity, acyclic dependencies, producibility.
+
+    python tools/validate_gamedata.py [DATA_DIR]      # exit 1 and a list of problems if anything is wrong
+
+The same checks run in the test suite (ai/tests/test_gamedata.py), so a data edit that breaks a reference, creates a
+dependency loop, or adds a unit nobody can ever train is caught before the game or the AI contract sees it.
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+from jsonschema import Draft202012Validator
+
+HERE = Path(__file__).resolve().parent
+SCHEMAS = HERE / "gamedata_schema"
+DEFAULT_DIR = HERE.parent / "UnityRTS" / "Assets" / "Resources" / "GameData"
+FILES = {"resources": "resources", "units": "units", "buildings": "buildings", "technologies": "technologies", "map": None}
+UNLOCK_TYPES = {"unlock_units"}
+STAT_TYPES = {"hp_bonus", "damage_bonus", "gather_rate"}
+
+
+def _load(d: Path, name: str, problems: list[str]):
+    try:
+        return json.loads((d / f"{name}.json").read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        problems.append(f"{name}.json: file is missing")
+    except ValueError as exc:
+        problems.append(f"{name}.json: not valid JSON ({exc})")
+    return None
+
+
+def _schema_errors(name: str, doc) -> list[str]:
+    schema = json.loads((SCHEMAS / f"{name}.schema.json").read_text(encoding="utf-8"))
+    out = []
+    for err in sorted(Draft202012Validator(schema).iter_errors(doc), key=lambda e: list(e.absolute_path)):
+        where = "/".join(str(p) for p in err.absolute_path) or "(root)"
+        out.append(f"{name}.json {where}: {err.message[:160]}")
+    return out
+
+
+def _dupes(name: str, kind: str, ids: list[str]) -> list[str]:
+    return [f"{name}.json: duplicate {kind} id '{i}'" for i in sorted({i for i in ids if ids.count(i) > 1})]
+
+
+def _find_cycle(edges: dict[str, set[str]]) -> list[str] | None:
+    state: dict[str, int] = {}
+    stack: list[str] = []
+
+    def visit(n: str) -> list[str] | None:
+        state[n] = 1
+        stack.append(n)
+        for m in sorted(edges.get(n, ())):
+            if state.get(m) == 1:
+                return stack[stack.index(m):] + [m]
+            if state.get(m) is None:
+                found = visit(m)
+                if found:
+                    return found
+        stack.pop()
+        state[n] = 2
+        return None
+
+    for n in sorted(edges):
+        if state.get(n) is None:
+            found = visit(n)
+            if found:
+                return found
+    return None
+
+
+def validate(data_dir: Path | str | None = None) -> list[str]:
+    d = Path(data_dir) if data_dir else DEFAULT_DIR
+    problems: list[str] = []
+    docs = {name: _load(d, name, problems) for name in FILES}
+    if any(doc is None for doc in docs.values()):
+        return problems
+    for name, doc in docs.items():
+        problems += _schema_errors(name, doc)
+    if problems:                                   # references are only meaningful in well-formed files
+        return problems
+
+    resources = {r["id"] for r in docs["resources"]["resources"]}
+    units = {u["id"]: u for u in docs["units"]["units"]}
+    buildings = {b["id"]: b for b in docs["buildings"]["buildings"]}
+    techs = {t["id"]: t for t in docs["technologies"]["technologies"]}
+    game_map = docs["map"]
+    problems += _dupes("resources", "resource", [r["id"] for r in docs["resources"]["resources"]])
+    problems += _dupes("units", "unit", [u["id"] for u in docs["units"]["units"]])
+    problems += _dupes("buildings", "building", [b["id"] for b in docs["buildings"]["buildings"]])
+    problems += _dupes("technologies", "technology", [t["id"] for t in docs["technologies"]["technologies"]])
+    problems += _dupes("map", "zone", [z["id"] for z in game_map["zones"]])
+    problems += _dupes("map", "spawn player", [str(s["playerIndex"]) for s in game_map["spawns"]])
+
+    armor_classes = {u["armorClass"] for u in units.values()} | {"building"}
+    zone_ids = {z["id"] for z in game_map["zones"]}
+
+    def costs(kind: str, table: dict) -> None:
+        for i, rec in table.items():
+            seen = [c["id"] for c in rec["cost"]]
+            for rid in seen:
+                if rid not in resources:
+                    problems.append(f"{kind} '{i}': cost uses unknown resource '{rid}'")
+            if len(seen) != len(set(seen)):
+                problems.append(f"{kind} '{i}': a resource appears twice in the cost")
+
+    costs("unit", units); costs("building", buildings); costs("technology", techs)
+
+    # ---- references --------------------------------------------------------------------------
+    for i, u in units.items():
+        b = buildings.get(u["trainedAt"])
+        if b is None:
+            problems.append(f"unit '{i}': trainedAt '{u['trainedAt']}' is not a building")
+        elif i not in b["trains"]:
+            problems.append(f"unit '{i}': building '{b['id']}' does not list it in trains")
+        if u["requiresTech"] and u["requiresTech"] not in techs:
+            problems.append(f"unit '{i}': requiresTech '{u['requiresTech']}' is not a technology")
+        for bonus in u["bonuses"]:
+            if bonus["vs"] not in armor_classes:
+                problems.append(f"unit '{i}': bonus vs '{bonus['vs']}' is not an armour class of any unit")
+        for key in ("strengths", "weaknesses"):
+            for other in u[key]:
+                if other not in units and other not in armor_classes:
+                    problems.append(f"unit '{i}': {key} names '{other}', which is neither a unit nor an armour class")
+    for i, b in buildings.items():
+        if b["requiresBuilding"] and b["requiresBuilding"] not in buildings:
+            problems.append(f"building '{i}': requiresBuilding '{b['requiresBuilding']}' is not a building")
+        for t in b["trains"]:
+            if t not in units:
+                problems.append(f"building '{i}': trains unknown unit '{t}'")
+            elif units[t]["trainedAt"] != i:
+                problems.append(f"building '{i}': trains '{t}' but that unit is trainedAt '{units[t]['trainedAt']}'")
+        for t in b["researches"]:
+            if t not in techs:
+                problems.append(f"building '{i}': researches unknown technology '{t}'")
+            elif techs[t]["researchedAt"] != i:
+                problems.append(f"building '{i}': researches '{t}' but that technology is researchedAt '{techs[t]['researchedAt']}'")
+    for i, t in techs.items():
+        b = buildings.get(t["researchedAt"])
+        if b is None:
+            problems.append(f"technology '{i}': researchedAt '{t['researchedAt']}' is not a building")
+        elif i not in b["researches"]:
+            problems.append(f"technology '{i}': building '{b['id']}' does not list it in researches")
+        if t["requiresTech"] and t["requiresTech"] not in techs:
+            problems.append(f"technology '{i}': requiresTech '{t['requiresTech']}' is not a technology")
+        targets = [x for x in t["effectTarget"].split(",") if x]
+        if t["effectType"] in UNLOCK_TYPES:
+            for x in targets:
+                if x not in units:
+                    problems.append(f"technology '{i}': unlocks unknown unit '{x}'")
+        elif t["effectType"] in STAT_TYPES:
+            if not targets:
+                problems.append(f"technology '{i}': effectTarget is empty")
+            for x in targets:
+                if x not in units and x not in armor_classes:
+                    problems.append(f"technology '{i}': effectTarget '{x}' is neither a unit nor an armour class")
+    for s in game_map["spawns"]:
+        if s["zone"] not in zone_ids:
+            problems.append(f"map: spawn of player {s['playerIndex']} is in unknown zone '{s['zone']}'")
+    half = game_map["mapSize"] / 2
+    for n in game_map["resourceNodes"]:
+        if n["type"] not in resources:
+            problems.append(f"map: resource node of unknown resource '{n['type']}'")
+        if abs(n["x"]) > half or abs(n["z"]) > half:
+            problems.append(f"map: resource node '{n['type']}' at ({n['x']}, {n['z']}) is outside the map")
+    for rid in sorted(resources - {n["type"] for n in game_map["resourceNodes"]}):
+        problems.append(f"map: no deposit of resource '{rid}' - it could never be gathered")
+    indexes = sorted(s["playerIndex"] for s in game_map["spawns"])
+    if indexes != list(range(len(indexes))):
+        problems.append(f"map: spawn playerIndex values must be 0..{len(indexes) - 1} without gaps, got {indexes}")
+    if not any(not b["buildable"] for b in buildings.values()):
+        problems.append("buildings: no starting building (buildable: false): nobody could ever train or build")
+    if not any(u["role"] == "worker" for u in units.values()):
+        problems.append("units: no unit has role 'worker'")
+
+    # ---- no dependency loops -------------------------------------------------------------------
+    needs: dict[str, set[str]] = {}
+    for i, u in units.items():
+        needs[f"unit:{i}"] = {f"building:{u['trainedAt']}"} | ({f"tech:{u['requiresTech']}"} if u["requiresTech"] else set())
+    for i, b in buildings.items():
+        needs[f"building:{i}"] = {f"building:{b['requiresBuilding']}"} if b["requiresBuilding"] else set()
+    for i, t in techs.items():
+        needs[f"tech:{i}"] = {f"building:{t['researchedAt']}"} | ({f"tech:{t['requiresTech']}"} if t["requiresTech"] else set())
+    needs = {k: {x for x in v if x in needs} for k, v in needs.items()}
+    cycle = _find_cycle(needs)
+    if cycle:
+        problems.append("dependency loop: " + " -> ".join(cycle))
+
+    # ---- everything can be obtained ---------------------------------------------------------------
+    if not cycle:
+        have: set[str] = {f"building:{i}" for i, b in buildings.items() if not b["buildable"]}
+        changed = True
+        while changed:
+            changed = False
+            for node, req in needs.items():
+                if node not in have and req <= have and (not node.startswith("building:") or buildings[node[9:]]["buildable"]):
+                    have.add(node); changed = True
+        for node in sorted(needs):
+            if node not in have:
+                problems.append(f"{node.replace(':', ' ')} can never be obtained (its prerequisites are unreachable from the starting buildings)")
+    return problems
+
+
+def main(argv: list[str]) -> int:
+    d = Path(argv[1]) if len(argv) > 1 else DEFAULT_DIR
+    problems = validate(d)
+    if problems:
+        print(f"{len(problems)} problem(s) in {d}:")
+        for p in problems:
+            print("  - " + p)
+        return 1
+    print(f"game data in {d} is valid")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))
