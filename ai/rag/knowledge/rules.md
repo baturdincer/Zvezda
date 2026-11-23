@@ -172,3 +172,21 @@ range 7) holds a choke point but does nothing to tanks. The West wins by staying
 Engineer also captures enemy buildings below half health, a cheap way to take an outlying depot or exchange. The Captain gives every friend
 within 8 units +10 percent speed: use it to flank and to retreat. Keep Medics and Engineers behind the line; they are fragile.
 
+## Neutral villages and trade colonies
+<!-- id: rule_neutrals_v1 -->
+Every map holds neutral villages and trade colonies at places picked from the map seed, equally far from every player. A village is taken by
+paying its tribute (60 currency) with one of your units standing next to it; while it is neutral its militia fires at any unit that comes near,
+so pay quickly or approach with a group. An owned village yields 6 grain and 2 currency every 10 seconds and sees around itself; an enemy can
+buy it away by paying the tribute again, but only while its owner has no unit next to it. A village cannot be destroyed. A trade colony is a
+neutral railway halt on the coast: it cannot be attacked or owned, and trade convoys will run to it in a later phase. You only know the villages
+and colonies you have found: a place in the fog is not on the list, and a village seen earlier may have changed hands since (its owner is shown as
+unknown when it is out of sight).
+
+## Taking villages
+<!-- id: strategy_villages_v1 -->
+A village is a cheap second income: the 60 currency tribute pays back in about five minutes from the currency alone and the grain is a free farm. The
+East has little currency (the Party Committee makes 24 a minute), so it buys the village nearest to its base first; the West, which also spends
+currency on units, earns it back faster with the Stock Exchange running. Scouts find villages; send a group of infantry with them, because the
+neutral militia shoots and a lone worker dies. Keep a unit next to a village you own: it cannot be bought away while you stand there. Explore the
+zones between the two bases early, because the villages lie between them and equally far from both players.
+

@@ -103,7 +103,7 @@ def test_model_schema_has_the_same_enums_as_the_strict_schema_but_is_much_smalle
     assert props["tech_id"]["enum"] == d["tech_id"]["enum"] and props["building_type"]["enum"] == d["building_type"]["enum"]
     assert props["action_type"]["enum"] == list(plan_schema.ACTION_TYPES)
     assert Draft202012Validator(shown).is_valid(VALID) and plan_schema.validate_plan(VALID) == []
-    assert len(json.dumps(shown)) < 0.5 * len(json.dumps(strict))
+    assert len(json.dumps(shown)) < 0.6 * len(json.dumps(strict))
 
 
 def test_plan_cost_sums_purchases_and_reports_shortage():

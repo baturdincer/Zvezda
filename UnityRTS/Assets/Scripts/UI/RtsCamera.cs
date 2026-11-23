@@ -10,6 +10,8 @@ namespace Zvezda
         Vector3 focus;
         float distance = 34f;
         const float Pitch = 58f;
+        /// <summary>The farthest the camera may rise: more on a bigger map (96 -> 70, 192 -> 110) so a wider part of it can be overviewed.</summary>
+        static float MaxDistance => Mathf.Clamp(GameDatabase.Map.mapSize * 0.58f, 70f, 130f);
         bool centred;
 
         void Awake() { Instance = this; }
@@ -41,11 +43,11 @@ namespace Zvezda
                         if (m.x < 6) move.x -= 1f; else if (m.x > Screen.width - 6) move.x += 1f;
                         if (m.y < 6) move.z -= 1f; else if (m.y > Screen.height - 6) move.z += 1f;
                     }
-                    distance = Mathf.Clamp(distance - Input.mouseScrollDelta.y * 3f, 14f, 70f);
+                    distance = Mathf.Clamp(distance - Input.mouseScrollDelta.y * 3f, 14f, MaxDistance);
                 }
                 focus += move.normalized * (distance * 0.9f * Time.unscaledDeltaTime);
             }
-            float lim = GameDatabase.HalfMap;
+            float lim = GameDatabase.HalfMap - 2f;                 // the camera stays over the map
             focus.x = Mathf.Clamp(focus.x, -lim, lim);
             focus.z = Mathf.Clamp(focus.z, -lim, lim);
 

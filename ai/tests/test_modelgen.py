@@ -104,7 +104,7 @@ def test_every_eastern_unit_and_building_has_a_model():
         assert r["id"] in names, f"{r['id']} has no model generator"
 
 
-@pytest.mark.parametrize("name", EAST_MODELS)
+@pytest.mark.parametrize("name", EAST_MODELS + ["village", "trade_colony"])
 def test_eastern_model_normals_point_outward_and_triangles_are_wound_to_match(built, name):
     """Every triangle's winding must agree with its vertex normals (otherwise it is culled or lit from the inside), the normals must be unit
     length, and the model must have a sensible size and polygon budget."""
@@ -128,3 +128,11 @@ def test_eastern_model_normals_point_outward_and_triangles_are_wound_to_match(bu
     for v in verts:
         assert abs(sum(x * x for x in v[3:6]) ** 0.5 - 1.0) < 0.02
     assert wrong == 0, f"{wrong} triangles wound against their normals"
+
+
+def test_the_neutral_settlements_have_models_and_the_ground_is_no_longer_a_model(built):
+    out, _ = built
+    for name in ("village", "trade_colony"):
+        assert (out / f"{name}.bytes").exists()
+        assert not (out / f"{name}_east.bytes").exists() and not (out / f"{name}_west.bytes").exists()      # neutral: no bloc version
+    assert not (out / "ground.bytes").exists() and not (out / "rail.bytes").exists()                          # drawn from the map seed at run time (Sim/Map/TerrainMesh)

@@ -11,7 +11,7 @@ namespace Zvezda
     {
         // Prefabs are created by the editor menu "Zvezda > Setup Project" (see Assets/Editor).
         const string Folder = "Net/";
-        static NetworkObject unitPrefab, buildingPrefab, nodePrefab, playerPrefab, matchPrefab;
+        static NetworkObject unitPrefab, buildingPrefab, nodePrefab, playerPrefab, matchPrefab, villagePrefab, colonyPrefab;
 
         static NetworkObject Load(ref NetworkObject cache, string name)
         {
@@ -24,26 +24,49 @@ namespace Zvezda
         {
             return Load(ref unitPrefab, "Unit") != null && Load(ref buildingPrefab, "Building") != null &&
                    Load(ref nodePrefab, "ResourceNode") != null && Load(ref playerPrefab, "PlayerAgent") != null &&
-                   Load(ref matchPrefab, "MatchState") != null;
+                   Load(ref matchPrefab, "MatchState") != null && Load(ref villagePrefab, "Village") != null && Load(ref colonyPrefab, "TradeColony") != null;
         }
 
+        /// <summary>
+        /// Host: chooses and puts in use the map of this match (preset and seed from the room, or the single-player seed), tells the clients through
+        /// MatchState, and spawns the deposits, the neutral villages and the trade colonies of that map.
+        /// </summary>
         public static void SpawnMatch(NetworkRunner runner)
         {
+            GameDatabase.EnsureLoaded();
+            var net = ZvezdaNetwork.Instance;
+            int preset = net != null ? net.ChosenMapPreset() : MapRuntime.PresetIndex(null);
+            int seed = MapRuntime.ChooseSeed(net != null ? net.ChosenMapSeed() : 0);
+            int players = Mathf.Clamp(net != null ? net.PlayersForMap() : 2, 2, GameLimits.MaxPlayers);
+            MapRuntime.Use(preset, seed, players);
             runner.Spawn(Load(ref matchPrefab, "MatchState"), Vector3.zero, Quaternion.identity, null, (r, obj) =>
             {
                 var m = obj.GetComponent<MatchState>();
                 m.Phase = MatchState.PhaseWaiting; m.WinnerIndex = -1; m.GameTime = 0f;
+                m.MapPreset = preset; m.MapSeed = seed; m.MapPlayers = players;       // the clients generate the same map from these
             });
-            GameDatabase.EnsureLoaded();
             foreach (var n in GameDatabase.Map.resourceNodes)
             {
                 int type = GameDatabase.ResourceIndex(n.type);
-                if (type < 0) { Debug.LogError("map.json: resource node of unknown resource '" + n.type + "'"); continue; }
+                if (type < 0) { Debug.LogError("map: resource node of unknown resource '" + n.type + "'"); continue; }
                 int id = World.NextEntityId++;
                 int amount = n.amount;
                 var nodePos = new Vector3(n.x, 0f, n.z);
                 runner.Spawn(Load(ref nodePrefab, "ResourceNode"), nodePos, Quaternion.identity, null,
                     (r, obj) => obj.GetComponent<ResourceNode>().Init(id, type, amount, nodePos));
+            }
+            var generated = GameDatabase.Catalog.Generated;
+            for (int i = 0; i < generated.Villages.Length; i++)
+            {
+                int id = World.NextEntityId++, spot = i;
+                var pos = new Vector3(generated.Villages[i].X, 0f, generated.Villages[i].Z);
+                runner.Spawn(Load(ref villagePrefab, "Village"), pos, Quaternion.identity, null, (r, obj) => obj.GetComponent<Village>().Init(id, spot, pos));
+            }
+            for (int i = 0; i < generated.Colonies.Length; i++)
+            {
+                int id = World.NextEntityId++, spot = i;
+                var pos = new Vector3(generated.Colonies[i].X, 0f, generated.Colonies[i].Z);
+                runner.Spawn(Load(ref colonyPrefab, "TradeColony"), pos, Quaternion.identity, null, (r, obj) => obj.GetComponent<TradeColony>().Init(id, spot, pos));
             }
         }
 

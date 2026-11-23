@@ -17,6 +17,7 @@ namespace Zvezda
         readonly List<BotUnit> ownUnits = new List<BotUnit>(), enemyUnits = new List<BotUnit>();
         readonly List<BotBuilding> ownBuildings = new List<BotBuilding>(), enemyBuildings = new List<BotBuilding>();
         readonly List<BotNode> nodes = new List<BotNode>();
+        readonly List<BotNeutral> neutrals = new List<BotNeutral>();
 
         public GameCatalog Catalog => GameDatabase.Catalog;
         public int Me => me.PlayerIndex;
@@ -29,6 +30,7 @@ namespace Zvezda
         public IReadOnlyList<BotUnit> VisibleEnemyUnits => enemyUnits;
         public IReadOnlyList<BotBuilding> VisibleEnemyBuildings => enemyBuildings;
         public IReadOnlyList<BotNode> VisibleNodes => nodes;
+        public IReadOnlyList<BotNeutral> VisibleNeutrals => neutrals;
 
         public bool HasCompletedBuilding(int owner, string buildingId) => GameRules.HasCompletedBuilding(owner, buildingId);
         public bool HasTech(int owner, int techIndex) => me.HasTech(techIndex);
@@ -51,7 +53,7 @@ namespace Zvezda
             me = agent;
             Time = World.Match != null ? World.Match.GameTime : 0f;
             Stock = agent.StockSet();
-            eyes.Clear(); ownUnits.Clear(); enemyUnits.Clear(); ownBuildings.Clear(); enemyBuildings.Clear(); nodes.Clear();
+            eyes.Clear(); ownUnits.Clear(); enemyUnits.Clear(); ownBuildings.Clear(); enemyBuildings.Clear(); nodes.Clear(); neutrals.Clear();
             int mine = agent.PlayerIndex;
 
             foreach (var u in World.Units)
@@ -79,6 +81,13 @@ namespace Zvezda
                 ownBuildings.Add(ob);
             }
 
+            foreach (var v in World.Villages)                              // a village of mine sees around itself, like a building
+            {
+                if (!v.Alive || v.OwnerIndex != mine) continue;
+                var p = v.transform.position;
+                eyes.Add(new Sight.Eye { X = p.x, Z = p.z, Radius = v.Sight });
+            }
+
             // everything below passes through the sight rule
             foreach (var u in World.Units)
             {
@@ -100,6 +109,20 @@ namespace Zvezda
                 var p = n.transform.position;
                 if (!Sight.Sees(eyes, p.x, p.z)) continue;
                 nodes.Add(new BotNode { Id = n.EntityId, Resource = n.Resource, X = p.x, Z = p.z, Amount = n.Amount });
+            }
+            foreach (var v in World.Villages)
+            {
+                if (!v.Alive) continue;
+                var p = v.transform.position;
+                if (v.OwnerIndex != mine && !Sight.Sees(eyes, p.x, p.z)) continue;
+                neutrals.Add(new BotNeutral { Id = v.EntityId, Kind = "village", X = p.x, Z = p.z, Owner = v.OwnerIndex });
+            }
+            foreach (var cn in World.Colonies)
+            {
+                if (!cn.Alive) continue;
+                var p = cn.transform.position;
+                if (!Sight.Sees(eyes, p.x, p.z)) continue;
+                neutrals.Add(new BotNeutral { Id = cn.EntityId, Kind = "trade_colony", X = p.x, Z = p.z, Owner = -1 });
             }
         }
     }

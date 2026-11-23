@@ -22,7 +22,7 @@ shader, so models can be checked without opening Unity.
 | `west.py` | Phase 8c, Western roster: Laborer, GI Rifleman, Bazooka Team, Engineer, Medic, Captain, Jeep, M4 Sherman, M18 Hellcat, M26 Pershing, M7 Priest, Capitol, Suburban Housing, Farm, Barracks, Motor Pool, Research Laboratory, Stock Exchange, Trade Station, Radar Station, Bunker, Press Office (light plaster and glass, navy / khaki / white) |
 | `buildings.py` | Comrades' Assembly, Heavy Foundry, Design Bureau, Kommunalka |
 | `deposits.py` | Steel, coal and oil deposits |
-| `terrain.py` | Ground mesh (noise-coloured) and a railway segment |
+| `neutral.py` | Phase 9: the neutral village and the trade colony |
 | `preview.py` | Software renderer for the contact sheet |
 
 Conventions: Unity axes (x right, y up, z forward), models face +z, origin on the ground at the

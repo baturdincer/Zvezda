@@ -32,6 +32,7 @@ TECH = re.compile(r"research|technolog|upgrade|araştır|teknoloji|" + _words(
     w for t in _GD.technologies.values() for w in re.split(r"[\s_-]+", t["name"])), re.I)
 BASE = re.compile(r"\bbuild|prerequisite|queue|housing|inşa|" + _words(
     w for b in _GD.buildings.values() for w in re.split(r"[\s_-]+", b["name"])), re.I)
+NEUTRAL = re.compile(r"village|colony|colonies|tribute|neutral|settlement|trade partner|köy|koloni", re.I)
 EVENTS = re.compile(r"happen|recent|lost|just now|events|ne oldu", re.I)
 LIVE = re.compile(r"\b(my|i|me|we|our|now|currently|visible|see)\b|can i|should i|am i|ben|şu an", re.I)
 KNOWLEDGE_Q = re.compile(r"^\s*(what (does|is|are|do)|how (much|many|long)|explain|describe|which unit|tell me about|"
@@ -109,6 +110,8 @@ class MockProvider:
                     calls.append(call("get_base_status"))
                 if EVENTS.search(question):
                     calls.append(call("get_recent_events", seconds=60))
+                if NEUTRAL.search(question):
+                    calls.append(call("get_known_locations"))
                 if combat or tech:
                     calls.append(call("search_game_knowledge", query=question[:200], top_k=3))
                 if not calls:
@@ -136,6 +139,7 @@ class MockProvider:
         actions: list[dict] = []
         enemies = [g for g in results.get("get_visible_enemies", {}).get("groups", []) if g["kind"] == "unit"]
         tech = results.get("get_technology_status", {})
+        loc = results.get("get_known_locations", {})
         res = results.get("get_player_resources", {})
         evidence = [n for n in results if n.startswith("get_")]
         evidence += [r["source_id"] for r in results.get("search_game_knowledge", {}).get("results", [])[:2]]
@@ -160,6 +164,13 @@ class MockProvider:
             actions.append({"action_type": "MOVE_GROUP", "target_zone": zone,
                             "reason": "Concentrate the army where the enemy was seen."})
             summary = f"Counter the visible {dominant.replace('_', '-')} force in {zone}."
+        elif loc.get("locations") and NEUTRAL.search(question):
+            village = next((n for n in loc["locations"] if n["kind"] == "village" and n["owner"] in ("neutral", "unknown")), None)
+            if village is None:
+                return None
+            actions.append({"action_type": "MOVE_GROUP", "target_zone": village["zone"],
+                            "reason": "Take the village found in this zone: bring a unit next to it, then pay the tribute."})
+            summary = "Send a unit to the village in " + village["zone"].replace("_", " ") + "."
         elif TECH.search(question) and tech.get("available"):
             wanted = next((t for t in tech["available"] if t["name"].lower().split()[0] in question.lower()), None)
             pick = wanted or next((t for t in tech["available"] if t["prerequisite_tech_met"]), None)

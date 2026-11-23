@@ -99,8 +99,8 @@ def test_production_rules(data):
 
 
 def test_deposits_only_for_gathered_resources_and_placed_symmetrically(data):
-    assert any("a deposit of 'grain' makes no sense" in p for p in problems(data, "map", lambda d: d["resourceNodes"].append({"type": "grain", "x": 1, "z": 1, "amount": 100})))
-    assert any("has no mirrored twin" in p for p in problems(data, "map", lambda d: d["resourceNodes"].append({"type": "rare_metals", "x": 10, "z": 11, "amount": 500})))
+    assert any("a deposit of 'grain' makes no sense" in p for p in problems(data, "map", lambda d: d["resourcePlan"].append(
+        {"type": "grain", "home": [{"count": 1, "minDist": 10, "maxDist": 20, "amount": 100}]})))
 
 
 def test_a_bot_may_not_send_workers_to_the_currency(data):

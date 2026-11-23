@@ -206,7 +206,9 @@
     "south_rail",
     "west_mine",
     "central_junction",
-    "southeast_oilfield"
+    "southeast_oilfield",
+    "west_junction",
+    "south_central"
   ],
   "income_per_min": [
     {
@@ -232,6 +234,26 @@
     {
       "id": "currency",
       "amount": 21
+    }
+  ],
+  "visible_neutrals": [
+    {
+      "kind": "village",
+      "zone": "west_junction",
+      "owner": "neutral",
+      "count": 1
+    },
+    {
+      "kind": "village",
+      "zone": "south_central",
+      "owner": "unknown",
+      "count": 1
+    },
+    {
+      "kind": "trade_colony",
+      "zone": "west_mine",
+      "owner": "unknown",
+      "count": 1
     }
   ]
 }

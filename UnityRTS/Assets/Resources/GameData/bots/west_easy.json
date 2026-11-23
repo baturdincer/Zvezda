@@ -66,5 +66,9 @@
       "role": "healer",
       "share": 0.15
     }
-  ]
+  ],
+  "takeVillages": false,
+  "villageNotBefore": 300,
+  "villageMinArmy": 5,
+  "villageMaxGroup": 6
 }

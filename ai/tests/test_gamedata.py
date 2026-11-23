@@ -101,12 +101,22 @@ def test_bad_role_and_missing_field_are_schema_errors(data):
     assert any("role" in x or "dragon" in x for x in p) and any("tags" in x for x in p)
 
 
-def test_spawn_in_unknown_zone_and_gap_in_player_indexes(data):
-    def mutate(d):
-        d["spawns"][1]["zone"] = "atlantis"
-        d["spawns"][1]["playerIndex"] = 3
-    p = problems_after(data, "map", mutate)
-    assert any("unknown zone 'atlantis'" in x for x in p) and any("without gaps" in x for x in p)
+def test_the_zone_grid_must_be_complete_and_the_default_preset_must_exist(data):
+    def drop_a_zone(d):
+        d["zones"][3]["col"], d["zones"][3]["row"] = d["zones"][4]["col"], d["zones"][4]["row"]
+    p = problems_after(data, "zones", drop_a_zone)
+    assert any("exactly once" in x for x in p)
+    assert any("defaultPreset" in x for x in problems_after(data, "map", lambda d: d.update(defaultPreset="huge")))
+    assert any("duplicate preset" in x for x in problems_after(data, "map", lambda d: d["presets"].append(dict(d["presets"][0]))))
+
+
+def test_the_deposit_plan_must_name_gathered_resources_and_cover_every_one(data):
+    assert any("makes no sense" in x for x in problems_after(data, "map", lambda d: d["resourcePlan"].append(
+        {"type": "grain", "home": [{"count": 1, "minDist": 10, "maxDist": 20, "amount": 100}]})))
+    assert any("unknown resource 'unobtainium'" in x for x in problems_after(data, "map", lambda d: d["resourcePlan"].append(
+        {"type": "unobtainium", "home": [{"count": 1, "minDist": 10, "maxDist": 20, "amount": 100}]})))
+    assert any("minDist 30 above maxDist 20" in x for x in problems_after(data, "map", lambda d: d["resourcePlan"][0]["home"][0].update(minDist=30, maxDist=20)))
+    assert any("no deposit of resource 'steel' in the resourcePlan" in x for x in problems_after(data, "map", lambda d: d.update(resourcePlan=[p for p in d["resourcePlan"] if p["type"] != "steel"])))
 
 
 # ---- bot personalities (phase 5) ----------------------------------------------------------------------
@@ -133,3 +143,13 @@ def test_a_personality_may_only_name_things_that_exist(data):
     assert any("must equal the file name" in p for p in bot_problems(data, "east_normal", lambda b: b.update(id="east_hard")))
     assert bot_problems(data, "east_normal", lambda b: b.update(commandsPerSecond=0))                  # an upper and lower pace limit exist
     assert bot_problems(data, "east_normal", lambda b: b.update(cheat_multiplier=2))                   # no hidden extra knobs: unknown keys are errors
+
+
+def test_a_personality_may_set_the_village_behaviour_and_nothing_unknown(data):
+    import json as _json
+    path = data / "bots" / "east_normal.json"
+    bot = _json.loads(path.read_text())
+    assert bot["takeVillages"] is True and bot["villageMinArmy"] >= 1
+    bot["villageMinArmy"] = 0
+    path.write_text(_json.dumps(bot))
+    assert any("villageMinArmy" in x for x in validate_gamedata.validate(data))

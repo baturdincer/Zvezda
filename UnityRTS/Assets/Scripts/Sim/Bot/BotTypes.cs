@@ -32,6 +32,14 @@ namespace Zvezda.Bot
         public float X, Z;
     }
 
+    /// <summary>A neutral village or trade colony in the bot's sight (kind "village" or "trade_colony"); `Owner` is -1 while nobody holds it.</summary>
+    public sealed class BotNeutral
+    {
+        public int Id, Owner = -1;
+        public string Kind;
+        public float X, Z;
+    }
+
     /// <summary>
     /// Everything the bot may know about the match, from ITS OWN point of view. There is deliberately no way to ask for an
     /// entity that is not visible: enemies, deposits and the like arrive here only when one of the bot's own units or
@@ -50,6 +58,8 @@ namespace Zvezda.Bot
         IReadOnlyList<BotUnit> VisibleEnemyUnits { get; }
         IReadOnlyList<BotBuilding> VisibleEnemyBuildings { get; }
         IReadOnlyList<BotNode> VisibleNodes { get; }
+        /// <summary>Villages and trade colonies in sight right now (the bot remembers the ones it has seen, like a player does).</summary>
+        IReadOnlyList<BotNeutral> VisibleNeutrals { get; }
         /// <summary>True when a point is inside the sight of one of the bot's own units or buildings.</summary>
         bool IsVisible(float x, float z);
         /// <summary>A free, buildable place near a point that the bot can see; false when there is none.</summary>

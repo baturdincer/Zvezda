@@ -220,6 +220,26 @@ def get_visible_enemies(
 
 
 @tool("read")
+def get_known_locations(
+    kind: Annotated[Literal["village", "trade_colony"] | None, Field(description="Optional: only villages or only trade colonies.")] = None,
+) -> dict:
+    """Neutral villages and trade colonies the player has FOUND, by zone and owner, with what a village costs and yields. Places in the fog
+    are never listed: an empty list means none found yet, not none present. Owner 'unknown' = seen earlier, out of sight now."""
+    snap, meta = _snapshot()
+    if snap is None:
+        return meta
+    gd = gamedata.load()
+    village = gd.map["village"]
+    names = {r["id"]: r["name"] for r in gd.resources}
+    found = [n for n in snap.get("visible_neutrals", []) if kind is None or n["kind"] == kind]
+    return {"locations": found, "explored_zones": snap.get("explored_zones", []),
+            "village_terms": {"tribute": {names[e["id"]]: e["amount"] for e in village["tributeCost"]},
+                              "yield": {names[e["id"]]: e["amount"] for e in village["yield"]}, "every_seconds": village["interval"],
+                              "how": "a unit of yours must stand next to the village; its owner must have no unit next to it"},
+            "note": "Only found places are listed; unexplored zones may hold more.", **meta}
+
+
+@tool("read")
 def get_technology_status() -> dict:
     """Researched, in-progress and available technologies, with costs and whether prerequisites are met."""
     snap, meta = _snapshot()

@@ -113,7 +113,7 @@ offline. It is useful as a fallback if the LLM API is unreachable during a demo,
    (`Assets > Import Package > Custom Package`). If Unity asks to enter Safe Mode because of the
    compile errors, choose *Ignore*, then import.
 3. Open **Tools > Fusion > Fusion Hub** and paste your Fusion App Id.
-4. Run **Zvezda > Setup Project**. It creates the five network prefabs under
+4. Run **Zvezda > Setup Project**. It creates the seven network prefabs (the neutral Village and TradeColony included) under
    `Assets/Resources/Net/`, the scene `Assets/Scenes/Main.unity`, the build settings and the player
    settings (run in background, windowed 1280×720, HTTP to localhost allowed).
 5. Press **Play**. You should see the ZVEZDA lobby.

@@ -99,6 +99,10 @@ namespace Zvezda
     [Serializable] public class ResourceNodeDef { public string type; public float x, z; public int amount; }
     [Serializable] public class SpawnDef { public int playerIndex; public float x, z; public string zone; }
 
+    /// <summary>
+    /// The map: rules that never change (population cap, gathering) and the generator's settings come from map.json; `zones`,
+    /// `resourceNodes` and `spawns` are FILLED IN by <see cref="MapGenerator"/> for the chosen preset and seed (and are absent from the file).
+    /// </summary>
     [Serializable]
     public class MapDef
     {
@@ -109,6 +113,12 @@ namespace Zvezda
         public SpawnDef[] spawns;
         public int maxPopulation, gatherAmount;
         public float gatherTime;
+        // generator settings (map.json)
+        public string defaultPreset;
+        public MapPresetDef[] presets;
+        public ResourcePlanDef[] resourcePlan;
+        public VillageDef village;
+        public ColonyDef colony;
     }
 
     [Serializable] public class FactionPalette { public string primary, secondary, accent; }

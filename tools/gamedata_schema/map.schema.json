@@ -5,120 +5,25 @@
   "required": [
     "mapSize",
     "cellSize",
-    "zones",
-    "resourceNodes",
-    "spawns",
     "maxPopulation",
     "gatherAmount",
-    "gatherTime"
+    "gatherTime",
+    "defaultPreset",
+    "presets",
+    "resourcePlan",
+    "village",
+    "colony"
   ],
   "additionalProperties": false,
   "properties": {
     "mapSize": {
       "type": "integer",
-      "minimum": 8
+      "minimum": 8,
+      "description": "the size of the default preset (informative)"
     },
     "cellSize": {
       "type": "number",
       "exclusiveMinimum": 0
-    },
-    "zones": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "required": [
-          "id",
-          "name",
-          "centerX",
-          "centerZ",
-          "halfSize"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "maxLength": 40
-          },
-          "name": {
-            "type": "string"
-          },
-          "centerX": {
-            "type": "number"
-          },
-          "centerZ": {
-            "type": "number"
-          },
-          "halfSize": {
-            "type": "number",
-            "exclusiveMinimum": 0
-          }
-        }
-      }
-    },
-    "resourceNodes": {
-      "type": "array",
-      "items": {
-        "type": "object",
-        "required": [
-          "type",
-          "x",
-          "z",
-          "amount"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "type": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "maxLength": 40
-          },
-          "x": {
-            "type": "number"
-          },
-          "z": {
-            "type": "number"
-          },
-          "amount": {
-            "type": "integer",
-            "minimum": 1
-          }
-        }
-      }
-    },
-    "spawns": {
-      "type": "array",
-      "minItems": 2,
-      "maxItems": 8,
-      "items": {
-        "type": "object",
-        "required": [
-          "playerIndex",
-          "x",
-          "z",
-          "zone"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "playerIndex": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 7
-          },
-          "x": {
-            "type": "number"
-          },
-          "z": {
-            "type": "number"
-          },
-          "zone": {
-            "type": "string",
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "maxLength": 40
-          }
-        }
-      }
     },
     "maxPopulation": {
       "type": "integer",
@@ -131,6 +36,278 @@
     "gatherTime": {
       "type": "number",
       "exclusiveMinimum": 0
+    },
+    "defaultPreset": {
+      "type": "string",
+      "minLength": 1
+    },
+    "presets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "size",
+          "villages",
+          "colonies",
+          "lakes",
+          "rocks",
+          "forests"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 64,
+            "maximum": 256
+          },
+          "villages": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 24
+          },
+          "colonies": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16
+          },
+          "lakes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 12
+          },
+          "rocks": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16
+          },
+          "forests": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 16
+          }
+        }
+      }
+    },
+    "resourcePlan": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "home"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "minLength": 1
+          },
+          "home": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count",
+                "minDist",
+                "maxDist",
+                "amount"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
+                },
+                "minDist": {
+                  "type": "number",
+                  "minimum": 8
+                },
+                "maxDist": {
+                  "type": "number",
+                  "minimum": 8
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "scales": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "shared": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "count",
+                "minRing",
+                "maxRing",
+                "amount"
+              ],
+              "properties": {
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 6
+                },
+                "minRing": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.5
+                },
+                "maxRing": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 0.5
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "village": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tributeCost",
+        "yield",
+        "interval",
+        "hp",
+        "sight",
+        "size",
+        "damage",
+        "range",
+        "cooldown",
+        "tributeRange",
+        "holdRange"
+      ],
+      "properties": {
+        "tributeCost": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "amount"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "amount": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "yield": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "amount"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "amount": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "interval": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "hp": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sight": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "size": {
+          "type": "number",
+          "minimum": 1
+        },
+        "damage": {
+          "type": "number",
+          "minimum": 0
+        },
+        "range": {
+          "type": "number",
+          "minimum": 0
+        },
+        "cooldown": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "tributeRange": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "holdRange": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "colony": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hp",
+        "sight",
+        "size"
+      ],
+      "properties": {
+        "hp": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "sight": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "size": {
+          "type": "number",
+          "minimum": 1
+        }
+      }
     }
   }
 }

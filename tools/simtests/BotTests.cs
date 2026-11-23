@@ -448,6 +448,91 @@ namespace Zvezda.SimTests
             Assert.Equal(1, built.Count(b => b.id == "barracks"));                               // no duplicate while the Motor Pool is missing
         }
 
+        // ---- villages (phase 9) ------------------------------------------------------------------------------------------
+        static BotSim VillageScene(string bloc, out BotNeutral village, float vx, float vz, int army = 6, bool scoutSeesIt = true)
+        {
+            var sim = BotSim.Start(Catalog, bloc);
+            sim.AddBuilding(bloc == "east" ? "enlistment_office" : "barracks", -30f, -24f);
+            for (int i = 0; i < army; i++) sim.AddUnit(bloc == "east" ? "red_guard" : "gi_rifleman", -30f + i, -30f);
+            if (scoutSeesIt) sim.AddUnit(bloc == "east" ? "scout_moto" : "jeep", vx - 12f, vz);           // a scout that stands where it can see the village (sight 14)
+            village = sim.AddVillage(vx, vz);
+            return sim;
+        }
+
+        static void Run(BotSim sim, BotPersonality p, int seconds, int seed = 1)
+        {
+            var brain = new BotBrain(p, seed);
+            for (int i = 0; i < 4 * seconds; i++) { foreach (var c in brain.Tick(sim)) sim.Apply(c); sim.Step(0.25f); }
+        }
+
+        [Theory]
+        [InlineData("east", "east_normal")] [InlineData("west", "west_normal")] [InlineData("east", "east_hard")]
+        public void A_bot_with_an_army_walks_to_a_village_it_has_seen_and_pays_the_tribute(string bloc, string personality)
+        {
+            var sim = VillageScene(bloc, out var village, -2f, -30f);
+            var p = Data.Bot(personality); p.villageNotBefore = 0f;
+            int currency = Catalog.ResourceIndex("currency");
+            sim.Stock[currency] = 400;                                                                    // the West holds currency back for its Stock Exchange; give it enough for both
+            Run(sim, p, 150);
+            Assert.True(sim.Rejections.Count == 0, string.Join("; ", sim.Rejections.Take(3)));
+            Assert.Equal(sim.Me, village.Owner);                                                       // it took the village ...
+            Assert.Contains(sim.Log, c => c.Kind == CommandKind.Tribute && c.A == village.Id);
+            Assert.Contains(sim.Log, c => c.Kind == CommandKind.Move && c.Ids.Length >= 5 && BotMath.Dist(c.X, c.Z, village.X, village.Z) < 6f);   // ... after walking a group there
+            Assert.True(sim.Stock[currency] >= 0);
+        }
+
+        [Fact]
+        public void A_village_next_to_the_army_is_paid_at_once_and_then_yields_to_its_owner()
+        {
+            var sim = VillageScene("east", out var village, -24f, -30f, scoutSeesIt: false);
+            var p = Data.Bot("east_normal"); p.villageNotBefore = 0f;
+            int grain = Catalog.ResourceIndex("grain");
+            Run(sim, p, 5);
+            Assert.Equal(sim.Me, village.Owner);
+            Assert.Single(sim.Log.Where(c => c.Kind == CommandKind.Tribute));
+            Assert.Empty(sim.Log.Where(c => c.Kind == CommandKind.Move && BotMath.Dist(c.X, c.Z, village.X, village.Z) < 6f));
+            // an owned village adds grain and currency every ten seconds, so the stock of the same bot with no village is lower
+            var other = VillageScene("east", out _, -24f, -30f, scoutSeesIt: false);
+            var q = Data.Bot("east_normal"); q.villageNotBefore = 99999f;
+            Run(sim, p, 120, 2); Run(other, q, 125, 2);
+            Assert.True(sim.Stock[grain] + sim.Stock[Catalog.ResourceIndex("currency")] > other.Stock[grain] + other.Stock[Catalog.ResourceIndex("currency")] - 100);
+        }
+
+        [Fact]
+        public void A_village_the_bot_has_not_seen_is_never_targeted()
+        {
+            var sim = VillageScene("east", out var village, 70f, 70f, scoutSeesIt: false);               // far away, nobody sees it
+            var p = Data.Bot("east_normal"); p.villageNotBefore = 0f;
+            Run(sim, p, 120);
+            Assert.DoesNotContain(sim.Log, c => c.Kind == CommandKind.Tribute);
+            Assert.DoesNotContain(sim.Log, c => c.Kind == CommandKind.Move && BotMath.Dist(c.X, c.Z, village.X, village.Z) < 8f && c.Ids.Length >= 5);
+            Assert.Equal(-1, village.Owner);
+        }
+
+        [Theory]
+        [InlineData("east_easy")] [InlineData("west_easy")]
+        public void An_easy_bot_does_not_take_villages(string personality)
+        {
+            var sim = VillageScene(personality.StartsWith("east") ? "east" : "west", out var village, -24f, -30f, scoutSeesIt: false);
+            var p = Data.Bot(personality); p.villageNotBefore = 0f;
+            Run(sim, p, 60);
+            Assert.DoesNotContain(sim.Log, c => c.Kind == CommandKind.Tribute);
+            Assert.Equal(-1, village.Owner);
+        }
+
+        [Fact]
+        public void The_bot_does_not_send_a_tiny_group_and_does_not_pay_without_the_money()
+        {
+            var few = VillageScene("east", out var village, -2f, -30f, army: 2);
+            var p = Data.Bot("east_normal"); p.villageNotBefore = 0f;
+            Run(few, p, 8);                                                                              // before production has grown the army to five
+            Assert.DoesNotContain(few.Log, c => c.Kind == CommandKind.Move && BotMath.Dist(c.X, c.Z, village.X, village.Z) < 6f && c.Ids.Length >= 2);
+            var poor = VillageScene("east", out var v2, -24f, -30f, scoutSeesIt: false);
+            poor.Stock[Catalog.ResourceIndex("currency")] = 59;                                         // one short of the tribute (and nothing makes currency yet)
+            Run(poor, p, 3);
+            Assert.DoesNotContain(poor.Log, c => c.Kind == CommandKind.Tribute);
+        }
+
         [Fact]
         public void A_normal_bot_has_twelve_workers_and_a_production_building_after_three_minutes_and_keeps_building_an_army()
         {

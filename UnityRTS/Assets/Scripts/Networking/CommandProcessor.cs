@@ -152,6 +152,26 @@ namespace Zvezda
                     foreach (var u in able) u.OrderSupport(kind, target.EntityId);
                     return null;
                 }
+                case CommandKind.Tribute:
+                {
+                    var village = World.Get(cmd.A) as Village;
+                    if (village == null) return "Invalid village";
+                    if (!World.IsVisibleTo(player.PlayerIndex, village.transform.position)) return "Village is not visible";
+                    var def = Village.Def;
+                    bool near = false;
+                    foreach (var u in OwnedUnits(player, cmd.Ids))
+                        if (World.FlatDistance(u.transform.position, village.transform.position) <= def.tributeRange + village.Radius) { near = true; break; }
+                    bool ownersUnitNear = false;
+                    if (village.OwnerIndex >= 0)
+                        foreach (var u in World.Units)
+                            if (u.Alive && u.OwnerIndex == village.OwnerIndex && World.FlatDistance(u.transform.position, village.transform.position) <= def.holdRange + village.Radius) { ownersUnitNear = true; break; }
+                    var cost = VillageRules.TributeCost(def, GameDatabase.Catalog);
+                    string error = VillageRules.CheckTribute(player.PlayerIndex, village.OwnerIndex, near, ownersUnitNear, cost, GameRules.BudgetOf(player));
+                    if (error != null) return error;
+                    player.Spend(cost);
+                    village.SetOwner(player.PlayerIndex);
+                    return null;
+                }
                 case CommandKind.Demolish:
                 {
                     var building = World.Get(cmd.A) as BuildingEntity;

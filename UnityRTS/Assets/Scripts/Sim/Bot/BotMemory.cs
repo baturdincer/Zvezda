@@ -14,6 +14,10 @@ namespace Zvezda.Bot
         public readonly Dictionary<int, Seen> EnemyBuildings = new Dictionary<int, Seen>();
         public readonly Dictionary<int, BotNode> Nodes = new Dictionary<int, BotNode>();
         public readonly HashSet<int> VisitedZones = new HashSet<int>();
+        /// <summary>Villages and colonies seen at some time, with the owner as last seen (a player remembers them too).</summary>
+        public readonly Dictionary<int, BotNeutral> Neutrals = new Dictionary<int, BotNeutral>();
+        /// <summary>The village the bot is on its way to (0 = none) and when it last gave the order (it is not repeated every round).</summary>
+        public int VillageTarget; public float VillageOrderAt = -1000f;
         /// <summary>Armour class of the most numerous enemy units seen lately, with the time it was seen.</summary>
         public string RecentEnemyClass; public float RecentEnemyClassAt = -1000f;
         /// <summary>Currency (a resource nobody gathers) that the next building step needs; units and research leave it alone, so the
@@ -34,6 +38,9 @@ namespace Zvezda.Bot
             foreach (var kv in EnemyBuildings)
                 if (kv.Value.At < v.Time && v.IsVisible(kv.Value.X, kv.Value.Z)) scratch.Add(kv.Key);   // we can see the place and it is not in the list
             foreach (int id in scratch) EnemyBuildings.Remove(id);
+
+            // villages and colonies: refresh the visible ones (their owner may have changed), remember all
+            foreach (var n in v.VisibleNeutrals) Neutrals[n.Id] = new BotNeutral { Id = n.Id, Kind = n.Kind, X = n.X, Z = n.Z, Owner = n.Owner };
 
             // deposits
             scratch.Clear();

@@ -12,7 +12,7 @@ from mcp.client.stdio import StdioServerParameters
 from .conftest import AI_DIR, load_fixture
 
 EXPECTED_TOOLS = {"get_player_resources", "get_army_status", "get_base_status", "get_visible_enemies",
-                  "get_technology_status", "get_recent_events", "estimate_plan_cost", "search_game_knowledge",
+                  "get_technology_status", "get_recent_events", "get_known_locations", "estimate_plan_cost", "search_game_knowledge",
                   "submit_action_plan"}
 
 

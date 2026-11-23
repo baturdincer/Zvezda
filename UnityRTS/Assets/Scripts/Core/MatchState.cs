@@ -14,6 +14,10 @@ namespace Zvezda
         [Networked] public int Phase { get; set; }
         [Networked] public int WinnerIndex { get; set; }
         [Networked] public float GameTime { get; set; }
+        /// <summary>The map of the match: a preset (index in map.json) and a seed; every client generates the same map from them.</summary>
+        [Networked] public int MapPreset { get; set; }
+        [Networked] public int MapSeed { get; set; }
+        [Networked] public int MapPlayers { get; set; }
 
         public bool IsSpawned { get; private set; }
 
@@ -24,6 +28,8 @@ namespace Zvezda
         {
             IsSpawned = true;
             World.Match = this;
+            // a client builds the map the host chose (the host already did, in WorldSpawner.SpawnMatch); no-op when it is the same one
+            if (MapSeed > 0) MapRuntime.Use(MapPreset, MapSeed, Mathf.Max(2, MapPlayers));
         }
 
         public override void Despawned(NetworkRunner runner, bool hasState)

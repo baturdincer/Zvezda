@@ -117,6 +117,15 @@ namespace Zvezda.AI
                 s.visible_resources.Add(new AiVisibleResource { type = k[0], zone = k[1], remaining = kv.Value });
             }
 
+            // ---- neutral villages and trade colonies the player has found (the filter is the pure NeutralReport, tested in tools/simtests) ----
+            var sightings = new List<NeutralSighting>();
+            foreach (var v in World.Villages)
+                if (v != null && v.Alive) sightings.Add(new NeutralSighting { Kind = "village", Zone = v.Zone, Owner = v.OwnerIndex, Explored = fog.IsExplored(v.transform.position), Visible = fog.CanSee(v) && fog.IsVisible(v.transform.position), Mine = v.IsMine });
+            foreach (var c in World.Colonies)
+                if (c != null && c.Alive) sightings.Add(new NeutralSighting { Kind = "trade_colony", Zone = c.Zone, Owner = -1, Explored = fog.IsExplored(c.transform.position), Visible = fog.IsVisible(c.transform.position), Mine = false });
+            foreach (var line in NeutralReport.Build(sightings))
+                s.visible_neutrals.Add(new AiVisibleNeutral { kind = line.Kind, zone = line.Zone, owner = line.Owner, count = line.Count });
+
             // ---- technology (own) ----
             foreach (var t in GameDatabase.Techs)
                 if (me.HasTech(t.index)) s.researched_tech.Add(t.id);

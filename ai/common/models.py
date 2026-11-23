@@ -69,6 +69,15 @@ class VisibleResource(_Strict):
     remaining: int = Field(ge=0)
 
 
+class VisibleNeutral(_Strict):
+    """A neutral village or trade colony the player has FOUND (never one in the fog): how many in a zone and in whose hands, as far as can be told.
+    There is deliberately no position and no player index: a zone is all the AI ever learns, and an enemy owner is just 'enemy'."""
+    kind: Literal["village", "trade_colony"]
+    zone: str
+    owner: Literal["neutral", "yours", "enemy", "unknown"]
+    count: int = Field(ge=1, le=24)
+
+
 class ResearchInProgress(_Strict):
     tech: str
     progress_pct: int = Field(ge=0, le=100)
@@ -99,6 +108,7 @@ class AiSafeSnapshot(_Strict):
     own_buildings: list[OwnBuilding] = Field(default_factory=list, max_length=100)
     visible_enemies: list[VisibleEnemy] = Field(default_factory=list, max_length=200)
     visible_resources: list[VisibleResource] = Field(default_factory=list, max_length=100)
+    visible_neutrals: list[VisibleNeutral] = Field(default_factory=list, max_length=64)
     researched_tech: list[str] = Field(default_factory=list, max_length=256)
     researching: list[ResearchInProgress] = Field(default_factory=list, max_length=8)
     recent_events: list[RecentEvent] = Field(default_factory=list, max_length=60)
@@ -150,6 +160,10 @@ class AiSafeSnapshot(_Strict):
             zone_ok(e.zone)
         for r in self.visible_resources:
             zone_ok(r.zone)
+        for n in self.visible_neutrals:
+            zone_ok(n.zone)
+            if n.zone not in self.explored_zones:      # defence in depth: Unity only reports places it has seen, which makes their zone explored
+                raise ValueError(f"neutral settlement reported in zone '{n.zone}', which the player has not explored")
         for t in self.researched_tech:
             if t not in gd.technologies:
                 raise ValueError(f"unknown technology '{t}'")

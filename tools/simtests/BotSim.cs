@@ -58,10 +58,14 @@ namespace Zvezda.SimTests
         public IReadOnlyList<BotUnit> VisibleEnemyUnits => Enemies.Where(e => IsVisible(e.X, e.Z)).ToList();
         public IReadOnlyList<BotBuilding> VisibleEnemyBuildings => EnemyBuildings.Where(e => IsVisible(e.X, e.Z)).ToList();
         public IReadOnlyList<BotNode> VisibleNodes => AllNodes.Where(n => IsVisible(n.X, n.Z)).ToList();
+        public readonly List<BotNeutral> Neutrals = new List<BotNeutral>();               // every village and colony of the world (hidden until seen)
+        readonly Dictionary<int, float> villageTimer = new Dictionary<int, float>();
+        public IReadOnlyList<BotNeutral> VisibleNeutrals => Neutrals.Where(n => n.Owner == Me || IsVisible(n.X, n.Z)).ToList();
 
         public IReadOnlyList<Sight.Eye> Eyes() =>
             Units.Select(u => new Sight.Eye { X = u.X, Z = u.Z, Radius = Catalog.UnitAt(u.Type).sight })
-                 .Concat(Buildings.Select(b => new Sight.Eye { X = b.X, Z = b.Z, Radius = b.Completed ? Catalog.BuildingAt(b.Type).sight : 3f })).ToList();
+                 .Concat(Buildings.Select(b => new Sight.Eye { X = b.X, Z = b.Z, Radius = b.Completed ? Catalog.BuildingAt(b.Type).sight : 3f }))
+                 .Concat(Neutrals.Where(n => n.Kind == "village" && n.Owner == Me).Select(n => new Sight.Eye { X = n.X, Z = n.Z, Radius = Catalog.Map.village.sight })).ToList();
 
         public bool IsVisible(float x, float z) => Sight.Sees(Eyes(), x, z);
 
@@ -99,6 +103,12 @@ namespace Zvezda.SimTests
         {
             var n = new BotNode { Id = NextId++, Resource = Catalog.ResourceIndex(resource), X = x, Z = z, Amount = amount };
             AllNodes.Add(n); return n;
+        }
+
+        public BotNeutral AddVillage(float x, float z, int owner = -1)
+        {
+            var n = new BotNeutral { Id = NextId++, Kind = "village", X = x, Z = z, Owner = owner };
+            Neutrals.Add(n); return n;
         }
 
         public BotUnit AddEnemy(string id, float x, float z)
@@ -218,6 +228,20 @@ namespace Zvezda.SimTests
                         u.State = (int)UnitState.Moving; u.Resource = -1; goals[u.Id] = (cmd.X, cmd.Z); workerNode.Remove(u.Id); workSite.Remove(u.Id);
                     }
                     break;
+                case CommandKind.Tribute:
+                {
+                    var village = Neutrals.FirstOrDefault(n => n.Id == cmd.A && n.Kind == "village");
+                    if (village == null) { error = "Invalid village"; break; }
+                    if (!IsVisible(village.X, village.Z)) { error = "Village is not visible"; break; }
+                    var def = Catalog.Map.village;
+                    float reach = def.tributeRange + def.size * 0.5f + 0.4f;
+                    bool near = (cmd.Ids ?? new int[0]).Any(id => Units.Any(u => u.Id == id && BotMath.Dist(u.X, u.Z, village.X, village.Z) <= reach));
+                    bool ownersNear = village.Owner >= 0 && Enemies.Any(e => BotMath.Dist(e.X, e.Z, village.X, village.Z) <= def.holdRange + def.size * 0.5f + 0.4f);
+                    var cost = VillageRules.TributeCost(def, Catalog);
+                    error = VillageRules.CheckTribute(Me, village.Owner, near, ownersNear, cost, new Budget(Stock.Clone(), PopCap - Pop));
+                    if (error == null) { Stock.Spend(cost); village.Owner = Me; villageTimer[village.Id] = 0f; }
+                    break;
+                }
                 default: error = "command kind not used by the bot: " + cmd.Kind; break;
             }
             if (error != null) Rejections.Add(cmd.Kind + ": " + error);
@@ -252,6 +276,15 @@ namespace Zvezda.SimTests
                     if (!producers.TryGetValue((b.Id, i), out var acc)) producers[(b.Id, i)] = acc = new ProductionAccumulator();
                     Stock[Catalog.ResourceIndex(def.produces[i].resource)] += acc.Add(EconomyMath.ProductionPerSecond(def.produces[i], workers), dt);
                 }
+            }
+
+            // villages of ours yield their grain and currency every interval
+            var vdef = Catalog.Map.village;
+            foreach (var v in Neutrals.Where(n => n.Kind == "village" && n.Owner == Me))
+            {
+                villageTimer.TryGetValue(v.Id, out float t); t += dt;
+                if (t >= vdef.interval) { t -= vdef.interval; var give = VillageRules.Yield(vdef, Catalog); for (int r = 0; r < give.Count; r++) Stock[r] += give[r]; }
+                villageTimer[v.Id] = t;
             }
 
             foreach (var site in Buildings.Where(b => !b.Completed).ToList())

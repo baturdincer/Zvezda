@@ -31,7 +31,7 @@ PER_BLOC = list(BLOC_OF)
 
 
 def all_models():
-    import buildings, deposits, east, infantry, terrain, vehicles, west
+    import buildings, deposits, east, infantry, neutral, vehicles, west
     return [
         ("trudovik", infantry.trudovik()), ("red_guard", infantry.red_guard()),
         ("t34", vehicles.t34()), ("scout_moto", vehicles.scout_moto()), ("katyusha", vehicles.katyusha()),
@@ -51,7 +51,8 @@ def all_models():
         ("trade_station", west.trade_station()), ("radar_station", west.radar_station()), ("bunker", west.bunker()), ("press_office", west.press_office()),
         ("deposit_steel", deposits.steel()), ("deposit_coal", deposits.coal()), ("deposit_oil", deposits.oil()),
         ("deposit_rare_metals", deposits.rare_metals()),
-        ("rail", terrain.rail()),
+        # phase 9: neutral settlements (the ground, lakes, rocks, trees and railway are no longer models: TerrainMesh draws them from the map seed)
+        ("village", neutral.village()), ("trade_colony", neutral.trade_colony()),
     ]
 
 
@@ -71,8 +72,7 @@ def tone_of(faction: dict) -> dict:
 
 def write_all(models, out: Path, verbose=True):
     out.mkdir(parents=True, exist_ok=True)
-    import terrain
-    for name, mesh in models + [("ground", terrain.ground())]:
+    for name, mesh in models:
         mesh.save(out / f"{name}.bytes")
         if verbose:
             print(f"{name:16} {mesh.stats()[0]:6} verts {mesh.stats()[1]:6} tris")
