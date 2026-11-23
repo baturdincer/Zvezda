@@ -21,6 +21,59 @@ namespace Fusion
         public static bool operator !=(PlayerRef a, PlayerRef b) => a.PlayerId != b.PlayerId;
     }
 
+    // ---- phase 6: session lobby API. EVERYTHING in this block is written from the Fusion 2 documentation and memory, NOT checked
+    // against the SDK. Run the Unity menu "Zvezda > Report Fusion API" and send FusionApi.txt: the real signatures replace these.
+    public enum SessionLobby { Invalid = 0, Shared = 1, ClientServer = 2, Custom = 3 }
+    public enum NetDisconnectReason { Unknown = 0 }
+    public enum NetConnectFailedReason { Timeout = 0 }
+    public struct NetworkInput { }
+    public struct NetAddress { }
+    public struct SimulationMessagePtr { }
+    public struct ReliableKey { }
+    public class HostMigrationToken { }
+    public static class NetworkRunnerCallbackArgs { public class ConnectRequest { } }
+
+    public struct SessionProperty
+    {
+        public object PropertyValue => null;
+        public static implicit operator SessionProperty(string value) => default;
+        public static implicit operator SessionProperty(int value) => default;
+    }
+
+    public class SessionInfo
+    {
+        public string Name => "";
+        public string Region => "";
+        public int PlayerCount => 0;
+        public int MaxPlayers => 0;
+        public bool IsOpen { get; set; }
+        public bool IsVisible { get; set; }
+        public IReadOnlyDictionary<string, SessionProperty> Properties => null;
+    }
+
+    public interface INetworkRunnerCallbacks
+    {
+        void OnPlayerJoined(NetworkRunner runner, PlayerRef player);
+        void OnPlayerLeft(NetworkRunner runner, PlayerRef player);
+        void OnInput(NetworkRunner runner, NetworkInput input);
+        void OnInputMissing(NetworkRunner runner, PlayerRef player, NetworkInput input);
+        void OnShutdown(NetworkRunner runner, ShutdownReason shutdownReason);
+        void OnConnectedToServer(NetworkRunner runner);
+        void OnDisconnectedFromServer(NetworkRunner runner, NetDisconnectReason reason);
+        void OnConnectRequest(NetworkRunner runner, NetworkRunnerCallbackArgs.ConnectRequest request, byte[] token);
+        void OnConnectFailed(NetworkRunner runner, NetAddress remoteAddress, NetConnectFailedReason reason);
+        void OnUserSimulationMessage(NetworkRunner runner, SimulationMessagePtr message);
+        void OnSessionListUpdated(NetworkRunner runner, List<SessionInfo> sessionList);
+        void OnCustomAuthenticationResponse(NetworkRunner runner, Dictionary<string, object> data);
+        void OnHostMigration(NetworkRunner runner, HostMigrationToken hostMigrationToken);
+        void OnReliableDataReceived(NetworkRunner runner, PlayerRef player, ReliableKey key, ArraySegment<byte> data);
+        void OnReliableDataProgress(NetworkRunner runner, PlayerRef player, ReliableKey key, float progress);
+        void OnSceneLoadDone(NetworkRunner runner);
+        void OnSceneLoadStart(NetworkRunner runner);
+        void OnObjectExitAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player);
+        void OnObjectEnterAOI(NetworkRunner runner, NetworkObject obj, PlayerRef player);
+    }
+
     public enum GameMode { Single = 1, Shared = 2, Server = 3, Host = 4, Client = 5, AutoHostOrClient = 6 }
     public enum ShutdownReason { Ok, Error, GameNotFound, GameIsFull, DisconnectedByPluginLogic }
 
@@ -46,6 +99,10 @@ namespace Fusion
         public NetworkSceneInfo? Scene;
         public INetworkSceneManager SceneManager;
         public int? PlayerCount;
+        public string CustomLobbyName;                                   // unverified (phase 6)
+        public Dictionary<string, SessionProperty> SessionProperties;     // unverified (phase 6)
+        public bool? IsVisible;                                           // unverified (phase 6)
+        public bool? IsOpen;                                              // unverified (phase 6)
     }
 
     public class StartGameResult
@@ -66,6 +123,9 @@ namespace Fusion
         public float DeltaTime => 0f;
         public IEnumerable<PlayerRef> ActivePlayers => Array.Empty<PlayerRef>();
         public Task<StartGameResult> StartGame(StartGameArgs args) => Task.FromResult(new StartGameResult());
+        public Task<StartGameResult> JoinSessionLobby(SessionLobby lobby, string lobbyId = null) => Task.FromResult(new StartGameResult());   // unverified (phase 6)
+        public void AddCallbacks(params object[] callbacks) { }                                                                           // unverified (phase 6)
+        public SessionInfo SessionInfo => null;                                                                                           // unverified (phase 6)
         public Task Shutdown(bool destroyGameObject = true) => Task.CompletedTask;
         public NetworkObject Spawn(NetworkObject prefab, Vector3? position = null, Quaternion? rotation = null,
             PlayerRef? inputAuthority = null, OnBeforeSpawned onBeforeSpawned = null) => null;

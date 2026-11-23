@@ -1,5 +1,7 @@
 # Faz 6 — Lobi sistemi ve eşzamanlı lobiler (istek 9)
 
+> **Durum: uygulandı, Fusion/Photon kısmı doğrulanmadı** (dal `phase-06-lobi`). Lobi/Photon imzaları SDK'dan doğrulanamadı: `Zvezda > Report Fusion API` ile `FusionApi.txt` üretilip gönderilmeli. Ayrıntı: docs/setup.md bölüm 3, kullanıcı kontrol listesi: docs/playtest/06-lobi.md.
+
 ## Amaç
 Elle oturum adı yazmak yerine: oyun listesi (lobi tarayıcısı), oda kurma, odaya katılma, oda içi hazırlık (blok seçimi, hazır, başlat). Aynı anda birçok oda ve birçok ayrı maç, birbirine karışmadan.
 

@@ -194,7 +194,7 @@ def test_least_recently_used_idle_server_is_evicted_and_a_full_busy_pool_says_so
     s1, s2, s3, s4 = (new_session(store, player=i) for i in range(4))
 
     async def go():
-        pool = SessionServerPool(store, max_servers=2, idle_ttl_s=0)
+        pool = SessionServerPool(store, max_servers=2, idle_ttl_s=0, slot_wait_s=0)
         try:
             await pool.warm(s1["session_id"])
             await pool.warm(s2["session_id"])

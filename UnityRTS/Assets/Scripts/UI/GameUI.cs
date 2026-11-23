@@ -84,7 +84,7 @@ namespace Zvezda
 
         void DrawLobby(ZvezdaNetwork net)
         {
-            if (wasInSession) screen = MenuScreen.Main;      // back from a match: start at the main menu
+            if (wasInSession) { screen = MenuScreen.Main; multiView = MultiView.Browser; }      // back from a match: start at the main menu
             wasInSession = false;
             float W = UiScale.W, H = UiScale.H;
             UiTheme.Fill(new Rect(0, 0, W, H), new Color(0.07f, 0.07f, 0.08f));
@@ -121,10 +121,11 @@ namespace Zvezda
         void DrawMainMenu(ZvezdaNetwork net, float w)
         {
             UiFit.Label("MAIN MENU", UiTheme.Header, w, 1);
+            if (!string.IsNullOrEmpty(net.Notice)) UiFit.TextColored(net.Notice, UiTheme.Gold, UiTheme.Wrap, w);
             GUILayout.Space(10f);
             if (UiFit.Button("SINGLE PLAYER", "play against the computer", w, 56f)) { screen = MenuScreen.Single; }
             GUILayout.Space(6f);
-            if (UiFit.Button("MULTIPLAYER", "host or join a match over the network", w, 56f)) { screen = MenuScreen.Multi; }
+            if (UiFit.Button("MULTIPLAYER", "rooms: create one or join one", w, 56f)) EnterMulti(net);
             GUILayout.Space(6f);
             if (UiFit.Button("QUIT", "close the game (in the editor use the Stop button)", w, 40f)) Application.Quit();
             GUILayout.Space(10f);
@@ -177,27 +178,129 @@ namespace Zvezda
             UiFit.Text(UiStress.Text(net.Status, UiStress.LongStatus), UiTheme.Wrap, w);
         }
 
+        // ---- multiplayer: room browser and room creation ---------------------------------------------------------------
+        enum MultiView { Browser, Create }
+        MultiView multiView = MultiView.Browser;
+        Zvezda.Lobby.RoomListing selectedRoom;
+        string joinPassword = "", newRoomName = "", newRoomPassword = "", newRoomSeed = "";
+        int newRoomMap = 1;
+        static readonly string[] MapNames = { "Small", "Standard", "Large" };
+
+        void EnterMulti(ZvezdaNetwork net)
+        {
+            screen = MenuScreen.Multi; multiView = MultiView.Browser; selectedRoom = null;
+            net.Lobby.Connect();
+        }
+
+        void LeaveMulti(ZvezdaNetwork net)
+        {
+            net.Lobby.Disconnect();
+            screen = MenuScreen.Main;
+        }
+
         void DrawMultiMenu(ZvezdaNetwork net, float w)
         {
-            UiFit.Label("MULTIPLAYER", UiTheme.Header, w, 1);
-            GUILayout.Space(4f);
-            UiFit.Label("SESSION NAME (both players must type the same name)", UiTheme.Small, w, 2);
-            GUI.SetNextControlName("txtSession");
-            sessionName = GUILayout.TextField(sessionName, 32, UiTheme.Field, GUILayout.Width(w), GUILayout.Height(28f));
-            GUILayout.Space(8f);
-            UiFit.Label("CHOOSE YOUR BLOC (you can change it until the match starts)", UiTheme.Small, w, 2);
-            DrawBlocPicker(w, net.PreferredFaction, i => net.PreferredFaction = i);
-            GUILayout.Space(8f);
-            GUI.enabled = !net.Busy && sessionName.Trim().Length > 0;
-            float half = (w - Gap) / 2f;
+            if (multiView == MultiView.Create) { DrawCreateRoom(net, w); return; }
+            var lobby = net.Lobby;
+            if (lobby.State == LobbyState.Idle) lobby.Connect();          // e.g. back from a room
+
+            UiFit.Label("MULTIPLAYER  -  ROOMS", UiTheme.Header, w, 1);
+            if (!string.IsNullOrEmpty(net.Notice)) UiFit.TextColored(net.Notice, UiTheme.Gold, UiTheme.Wrap, w);
+            Color c = lobby.State == LobbyState.Ready ? UiTheme.Good : lobby.State == LobbyState.Failed ? UiTheme.Bad : UiTheme.Gold;
+            UiFit.TextColored(UiStress.Text(lobby.Message, UiStress.LongStatus), c, UiTheme.Small, w);
+
+            float third = (w - Gap * 2f) / 3f;
             GUILayout.BeginHorizontal();
-            if (UiFit.Button("HOST MATCH", "create the session", half, 46f)) net.StartSession(true, sessionName.Trim());
-            if (UiFit.Button("JOIN MATCH", "join a session", half, 46f)) net.StartSession(false, sessionName.Trim());
+            GUI.enabled = !net.Busy;
+            if (UiFit.Button("CREATE ROOM", "", third - 1f, 34f)) { multiView = MultiView.Create; newRoomName = Zvezda.Lobby.RoomRules.SuggestName(new System.Random()); newRoomSeed = Random.Range(1, 999999).ToString(); }
+            if (UiFit.Button("REFRESH", "", third - 1f, 34f)) { lobby.Refresh(); selectedRoom = null; }
+            GUI.enabled = true;
+            if (UiFit.Button("BACK", "", third - 1f, 34f)) { LeaveMulti(net); return; }
             GUILayout.EndHorizontal();
+            GUILayout.Space(4f);
+
+            UiFit.Label("YOUR BLOC (used when you join)", UiTheme.Small, w, 1);
+            DrawBlocPicker(w, net.PreferredFaction, i => net.PreferredFaction = i, showPitch: false);
+            GUILayout.Space(6f);
+
+            UiFit.Label("ROOMS", UiTheme.Small, w, 1);
+            if (lobby.Rooms.Count == 0) UiFit.Text(lobby.State == LobbyState.Ready ? "No rooms yet." : "...", UiTheme.Hint, w);
+            foreach (var room in lobby.Rooms)
+            {
+                var status = Zvezda.Lobby.RoomRules.StatusOf(room);
+                string title = (room.HasPassword ? "[locked] " : "") + room.Name;
+                string subtitle = (string.IsNullOrEmpty(room.Region) ? "?" : room.Region.ToUpper()) + "   " + room.Players + "/" + room.MaxPlayers + "   " + Zvezda.Lobby.RoomRules.Label(status);
+                bool clicked = UiFit.Button(title, subtitle, w - 2f, 44f);
+                var rect = GUILayoutUtility.GetLastRect();
+                Color tag = status == Zvezda.Lobby.RoomStatus.Waiting ? UiTheme.Good : status == Zvezda.Lobby.RoomStatus.InGame ? UiTheme.Gold : UiTheme.Dim;
+                UiTheme.Fill(new Rect(rect.x, rect.y, 4f, rect.height), tag);
+                if (selectedRoom != null && selectedRoom.Id == room.Id) UiTheme.Frame(rect, UiTheme.Gold, 3f);
+                if (clicked) { selectedRoom = room; joinPassword = ""; }
+            }
+
+            // the chosen room (look it up again: the list refreshes under us)
+            Zvezda.Lobby.RoomListing chosen = null;
+            if (selectedRoom != null) foreach (var r in lobby.Rooms) if (r.Id == selectedRoom.Id) chosen = r;
+            if (chosen != null)
+            {
+                GUILayout.Space(6f);
+                if (chosen.HasPassword)
+                {
+                    UiFit.Label("PASSWORD (a polite door, not security)", UiTheme.Small, w, 1);
+                    GUI.SetNextControlName("txtPassword");
+                    joinPassword = GUILayout.PasswordField(joinPassword, '*', 32, UiTheme.Field, GUILayout.Width(w), GUILayout.Height(26f));
+                }
+                GUI.enabled = !net.Busy && Zvezda.Lobby.RoomRules.Joinable(chosen);
+                if (UiFit.Button("JOIN  '" + chosen.Name + "'", Zvezda.Lobby.RoomRules.Joinable(chosen) ? "" : "this room is " + Zvezda.Lobby.RoomRules.Label(Zvezda.Lobby.RoomRules.StatusOf(chosen)), w, 46f))
+                    net.JoinRoom(chosen, joinPassword);
+                GUI.enabled = true;
+            }
+            DrawAiBlock(w);
+            GUILayout.Space(6f);
+            UiFit.Text(UiStress.Text(net.Status, UiStress.LongStatus), UiTheme.Wrap, w);
+        }
+
+        void DrawCreateRoom(ZvezdaNetwork net, float w)
+        {
+            UiFit.Label("CREATE A ROOM", UiTheme.Header, w, 1);
+            GUILayout.Space(4f);
+            UiFit.Label("ROOM NAME", UiTheme.Small, w, 1);
+            GUI.SetNextControlName("txtRoomName");
+            newRoomName = GUILayout.TextField(newRoomName, Zvezda.Lobby.GameInfo.MaxRoomNameLength, UiTheme.Field, GUILayout.Width(w), GUILayout.Height(26f));
+            GUILayout.Space(4f);
+            UiFit.Label("MAP SIZE (placeholder: the map is fixed until the map phase)", UiTheme.Small, w, 2);
+            float bw = (w - Gap * 2f) / 3f;
+            GUILayout.BeginHorizontal();
+            for (int i = 0; i < MapNames.Length; i++)
+            {
+                bool clicked = UiFit.Button(MapNames[i], "", bw - 1f, 30f);
+                var rect = GUILayoutUtility.GetLastRect();
+                if (i == newRoomMap) UiTheme.Frame(rect, UiTheme.Gold, 3f);
+                if (clicked) newRoomMap = i;
+            }
+            GUILayout.EndHorizontal();
+            GUILayout.Space(4f);
+            UiFit.Label("SEED (placeholder)", UiTheme.Small, w, 1);
+            GUI.SetNextControlName("txtRoomSeed");
+            newRoomSeed = GUILayout.TextField(newRoomSeed, 9, UiTheme.Field, GUILayout.Width(w), GUILayout.Height(26f));
+            GUILayout.Space(4f);
+            UiFit.Label("PASSWORD (optional; a polite door only - it is visible to anyone who reads the room list)", UiTheme.Small, w, 3);
+            GUI.SetNextControlName("txtRoomPassword");
+            newRoomPassword = GUILayout.PasswordField(newRoomPassword, '*', 32, UiTheme.Field, GUILayout.Width(w), GUILayout.Height(26f));
+            GUILayout.Space(4f);
+            UiFit.Label("YOUR BLOC", UiTheme.Small, w, 1);
+            DrawBlocPicker(w, net.PreferredFaction, i => net.PreferredFaction = i, showPitch: false);
+            GUILayout.Space(8f);
+            GUI.enabled = !net.Busy;
+            if (UiFit.Button("CREATE ROOM", "you are the host", w, 46f))
+            {
+                int seed = int.TryParse(newRoomSeed.Trim(), out int parsed) ? parsed : 0;
+                net.HostRoom(newRoomName, newRoomMap, seed, newRoomPassword);
+                newRoomPassword = "";
+            }
             GUI.enabled = true;
             GUILayout.Space(4f);
-            if (UiFit.Button("BACK", "", w, 28f)) screen = MenuScreen.Main;
-            DrawAiBlock(w);
+            if (UiFit.Button("BACK TO THE ROOM LIST", "", w, 28f)) multiView = MultiView.Browser;
             GUILayout.Space(6f);
             UiFit.Text(UiStress.Text(net.Status, UiStress.LongStatus), UiTheme.Wrap, w);
         }
@@ -252,7 +355,7 @@ namespace Zvezda
             float w = panel.InnerWidth - UiFit.ScrollBarWidth - 4f;
             setupScroll = UiFit.BeginScroll(setupScroll, panel.InnerHeight);
 
-            UiFit.Label("MATCH SETUP  -  SESSION '" + net.SessionName + "'", UiTheme.Header, w, 1);
+            UiFit.Label("ROOM  -  " + UiStress.Text(net.RoomName, UiStress.LongStatus), UiTheme.Header, w, 1);
             GUILayout.Space(4f);
             UiFit.Label("PLAYERS", UiTheme.Small, w, 1);
             var players = new List<PlayerAgent>(World.Players);
@@ -280,12 +383,18 @@ namespace Zvezda
             if (UiFit.Button(ready ? "READY  (click to change your mind)" : "READY", ready ? "waiting for the others" : "confirm your bloc", w, 40f))
                 local.SetReady(!ready);
             GUILayout.Space(6f);
-            UiFit.Text(net.IsHost ? "The match starts when every player is ready." : "Waiting for the host to start once everyone is ready.", UiTheme.Small, w);
             if (net.IsHost)
             {
                 GUILayout.Space(4f);
+                GUI.enabled = match.CanStartNow;
+                if (UiFit.Button("START MATCH", match.CanStartNow ? "every player is ready" : "both players must be in the room and ready", w, 46f)) match.HostStart();
+                GUI.enabled = true;
+                GUILayout.Space(4f);
                 if (UiFit.Button("START ALONE (TEST)", "start now with the players present", w, 30f)) match.ForceStart();
             }
+            else UiFit.Text("Waiting for the host to start once everyone is ready.", UiTheme.Small, w);
+            GUILayout.Space(4f);
+            UiFit.Text(net.IsHost ? "If you leave, the room closes." : "You can leave with LEAVE (top right); your slot is then free again.", UiTheme.Hint, w);
             UiFit.EndScroll();
             panel.End();
         }
@@ -336,7 +445,7 @@ namespace Zvezda
             float t = World.Match != null && World.Match.IsSpawned ? World.Match.GameTime : 0f;
             string timer = string.Format("{0:00}:{1:00}", (int)t / 60, (int)t % 60);
             string where = net.IsSingle ? "SINGLE PLAYER - " + net.SingleDifficulty.ToUpper()
-                                        : (net.IsHost ? "HOST" : "CLIENT") + " - " + UiStress.Text(net.SessionName, UiStress.LongStatus);
+                                        : (net.IsHost ? "HOST" : "CLIENT") + " - " + UiStress.Text(net.RoomName, UiStress.LongStatus);
             bool canSurrender = net.IsSingle && World.IsPlaying;
             bool armed = surrenderArmedUntil > Time.unscaledTime;
             string surrenderLabel = armed ? "CLICK AGAIN TO SURRENDER" : "SURRENDER";

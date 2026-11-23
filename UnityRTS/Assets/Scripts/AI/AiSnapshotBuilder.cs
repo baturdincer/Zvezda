@@ -20,14 +20,8 @@ namespace Zvezda.AI
             "BUILDING_COMPLETED", "RESEARCH_COMPLETED", "RESOURCE_DEPLETED", "COMMAND_REJECTED"
         };
 
-        public static string MatchId(string sessionName)
-        {
-            var sb = new StringBuilder();
-            foreach (char c in sessionName ?? "")
-                if (char.IsLetterOrDigit(c) && c < 128 || c == '_' || c == '-') sb.Append(c);
-            if (sb.Length == 0) sb.Append("match");
-            return sb.Length > 64 ? sb.ToString(0, 64) : sb.ToString();
-        }
+        /// <summary>The gateway's match id: the room's unique id (the session name), cleaned. See RoomRules.MatchId.</summary>
+        public static string MatchId(string sessionName) => Zvezda.Lobby.RoomRules.MatchId(sessionName);
 
         public static AiSafeSnapshot Build(PlayerAgent me, FogOfWar fog, string sessionName)
         {
