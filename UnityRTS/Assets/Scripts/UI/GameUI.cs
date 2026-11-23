@@ -13,7 +13,7 @@ namespace Zvezda
     public class GameUI : MonoBehaviour
     {
         string sessionName = "zvezda-demo";
-        Vector2 lobbyScroll, selectionScroll;
+        Vector2 lobbyScroll, selectionScroll, setupScroll;
         readonly List<CommandItem> commands = new List<CommandItem>();
         readonly List<(string text, Color color)> chips = new List<(string, Color)>();
 
@@ -28,12 +28,23 @@ namespace Zvezda
             UiTheme.Ensure();
             var net = ZvezdaNetwork.Instance;
             if (net == null) return;
+            ApplyBlocTheme(net);
             using (UiScale.Begin())
             {
                 if (!net.InSession) DrawLobby(net); else DrawInGame(net);
                 UiFit.DrawTooltip();
             }
             TrackFocus();
+        }
+
+        /// <summary>Header bands, rules and frames take the colour of the player's bloc (the one picked in the menu until a match begins).</summary>
+        static void ApplyBlocTheme(ZvezdaNetwork net)
+        {
+            var local = net.InSession ? PlayerAgent.Local : null;
+            FactionDef f = local != null ? local.Faction : GameDatabase.FactionAt(net.PreferredFaction);
+            if (f == null) return;
+            int variant = local != null ? Visuals.PaletteVariantOf(local.PlayerIndex) : 0;
+            UiTheme.SetBand(Visuals.Hex(FactionRules.PaletteOf(f, variant).primary));
         }
 
         void DrawInGame(ZvezdaNetwork net)
@@ -44,18 +55,7 @@ namespace Zvezda
             if (local == null) { CenterBox("Synchronising with the host..."); return; }
 
             var match = World.Match;
-            if (match != null && match.IsSpawned && match.Phase == MatchState.PhaseWaiting)
-            {
-                var r = CenterBox(net.IsHost ? "Waiting for the second player to join session '" + net.SessionName + "'" : "Waiting for the match to start");
-                if (net.IsHost)
-                {
-                    const string label = "START ALONE (TEST)";
-                    float bw = UiFit.ButtonWidth(label, 220f);
-                    var button = new Rect(r.center.x - bw / 2f, r.yMax + 6f, bw, 30f);
-                    UiState.Block(button);
-                    if (GUI.Button(button, label, UiTheme.Button)) match.ForceStart();
-                }
-            }
+            if (match != null && match.IsSpawned && match.Phase == MatchState.PhaseWaiting) DrawMatchSetup(net, local, match);
             DrawMinimap();
             DrawSelectionPanel(local);
             DrawToast();
@@ -74,7 +74,7 @@ namespace Zvezda
             float W = UiScale.W, H = UiScale.H;
             UiTheme.Fill(new Rect(0, 0, W, H), new Color(0.07f, 0.07f, 0.08f));
             float bandY = Mathf.Max(8f, H * 0.08f);
-            UiTheme.Fill(new Rect(0, bandY, W, 96f), UiTheme.Red);
+            UiTheme.Fill(new Rect(0, bandY, W, 96f), UiTheme.Band);
             string title = "★  Z V E Z D A  ★", subtitle = "RED DIRECTIVE  -  AGENTIC MULTIPLAYER RTS";
             GUI.Label(new Rect(0, bandY, W, 70f), title, UiFit.ShrinkToFit(title, UiTheme.Title, W - 40f));
             GUI.Label(new Rect(0, bandY + 62f, W, 26f), subtitle, UiFit.ShrinkToFit(subtitle, UiTheme.Center, W - 40f));
@@ -94,11 +94,14 @@ namespace Zvezda
             GUI.SetNextControlName("txtSession");
             sessionName = GUILayout.TextField(sessionName, 32, UiTheme.Field, GUILayout.Width(w), GUILayout.Height(28f));
             GUILayout.Space(8f);
+            UiFit.Label("CHOOSE YOUR BLOC (you can change it until the match starts)", UiTheme.Small, w, 2);
+            DrawBlocPicker(w, net.PreferredFaction, i => net.PreferredFaction = i);
+            GUILayout.Space(8f);
             GUI.enabled = !net.Busy && sessionName.Trim().Length > 0;
             float half = (w - Gap) / 2f;
             GUILayout.BeginHorizontal();
-            if (UiFit.Button("HOST MATCH", "(player 1 - Red)", half, 46f)) net.StartSession(true, sessionName.Trim());
-            if (UiFit.Button("JOIN MATCH", "(player 2 - Blue)", half, 46f)) net.StartSession(false, sessionName.Trim());
+            if (UiFit.Button("HOST MATCH", "create the session", half, 46f)) net.StartSession(true, sessionName.Trim());
+            if (UiFit.Button("JOIN MATCH", "join a session", half, 46f)) net.StartSession(false, sessionName.Trim());
             GUILayout.EndHorizontal();
             GUI.enabled = true;
             GUILayout.Space(8f);
@@ -117,6 +120,81 @@ namespace Zvezda
             panel.End();
 
             GUI.Label(new Rect(20f, H - hintH - 8f, hintW, hintH), hint, UiTheme.Hint);
+        }
+
+        /// <summary>One button per bloc in factions.json, the chosen one framed in its own colour, with its pitch underneath.</summary>
+        void DrawBlocPicker(float w, int selected, System.Action<int> choose)
+        {
+            var factions = GameDatabase.Factions;
+            float bw = (w - Gap * (factions.Length - 1)) / factions.Length;
+            const float h = 44f;
+            GUILayout.BeginHorizontal();
+            for (int i = 0; i < factions.Length; i++)
+            {
+                var f = factions[i];
+                bool clicked = UiFit.Button(f.name, f.shortName, bw - 2f - h * 0.0f, h);
+                var rect = GUILayoutUtility.GetLastRect();
+                Color c = Visuals.Hex(f.palette.primary);
+                UiEmblem.Draw(new Rect(rect.x + 4f, rect.y + 4f, 18f, 18f), f.emblem, c);
+                if (i == selected) UiTheme.Frame(rect, c * 1.5f, 3f);
+                if (clicked) choose(i);
+            }
+            GUILayout.EndHorizontal();
+            var sel = GameDatabase.FactionAt(selected);
+            if (sel != null)
+            {
+                UiFit.TextColored(sel.tagline, UiTheme.Cream, UiTheme.Small, w);
+                UiFit.Text(sel.playstyle, UiTheme.Small, w);
+            }
+        }
+
+        /// <summary>Before the match: every player picks a bloc and presses READY; the host sees both choices and the match starts when both are ready.</summary>
+        void DrawMatchSetup(ZvezdaNetwork net, PlayerAgent local, MatchState match)
+        {
+            float W = UiScale.W, H = UiScale.H;
+            float boxW = Mathf.Min(W - 40f, 520f);
+            float boxH = Mathf.Min(H - UiLayout.TopBarH - 40f, 460f);
+            var rect = new Rect((W - boxW) / 2f, Mathf.Max(UiLayout.TopBarH + 12f, (H - boxH) / 2f), boxW, boxH);
+            var panel = UiPanel.Begin("setup", rect);
+            float w = panel.InnerWidth - UiFit.ScrollBarWidth - 4f;
+            setupScroll = UiFit.BeginScroll(setupScroll, panel.InnerHeight);
+
+            UiFit.Label("MATCH SETUP  -  SESSION '" + net.SessionName + "'", UiTheme.Header, w, 1);
+            GUILayout.Space(4f);
+            UiFit.Label("PLAYERS", UiTheme.Small, w, 1);
+            var players = new List<PlayerAgent>(World.Players);
+            players.Sort((a, b) => a.PlayerIndex.CompareTo(b.PlayerIndex));
+            foreach (var p in players)
+            {
+                if (p == null || !p.IsSpawned) continue;
+                var f = p.Faction;
+                GUILayout.BeginHorizontal();
+                GUILayout.Space(2f);
+                var slot = GUILayoutUtility.GetRect(22f, 22f, GUILayout.Width(22f), GUILayout.Height(22f));
+                if (f != null) UiEmblem.Draw(slot, f.emblem, Visuals.Hex(FactionRules.PaletteOf(f, Visuals.PaletteVariantOf(p.PlayerIndex)).primary));
+                string who = "Player " + (p.PlayerIndex + 1) + (p == local ? " (you)" : "") + "  -  " + (f != null ? f.name : "?");
+                UiFit.LabelColored(who + (p.Ready != 0 ? "   READY" : "   choosing..."), p.Ready != 0 ? UiTheme.Good : UiTheme.Cream, UiTheme.Label, w - 30f, 1);
+                GUILayout.EndHorizontal();
+            }
+            int missing = MatchState.PlayersNeeded - players.Count;
+            if (missing > 0) UiFit.TextColored("Waiting for " + missing + " more player(s) to join.", UiTheme.Gold, UiTheme.Small, w);
+
+            GUILayout.Space(8f);
+            UiFit.Label("YOUR BLOC", UiTheme.Small, w, 1);
+            DrawBlocPicker(w, local.FactionIndex, i => local.ChooseFaction(i));
+            GUILayout.Space(8f);
+            bool ready = local.Ready != 0;
+            if (UiFit.Button(ready ? "READY  (click to change your mind)" : "READY", ready ? "waiting for the others" : "confirm your bloc", w, 40f))
+                local.SetReady(!ready);
+            GUILayout.Space(6f);
+            UiFit.Text(net.IsHost ? "The match starts when every player is ready." : "Waiting for the host to start once everyone is ready.", UiTheme.Small, w);
+            if (net.IsHost)
+            {
+                GUILayout.Space(4f);
+                if (UiFit.Button("START ALONE (TEST)", "start now with the players present", w, 30f)) match.ForceStart();
+            }
+            UiFit.EndScroll();
+            panel.End();
         }
 
         static void DrawGatewayStatus(float w)
@@ -156,7 +234,7 @@ namespace Zvezda
             if (UiStress.Active) UiStress.FillChips(chips);
             else if (p != null)
             {
-                chips.Add(("★ " + Visuals.TeamName(p.PlayerIndex).ToUpper(), Visuals.TeamColor(p.PlayerIndex) * 1.6f));
+                chips.Add((Visuals.TeamName(p.PlayerIndex).ToUpper(), Visuals.TeamColor(p.PlayerIndex) * 1.6f));
                 foreach (var r in GameDatabase.ResourceDefs)           // one chip per resource in resources.json
                     chips.Add((r.shortName + " " + p.Stock(r.index), UiTheme.Cream));
                 chips.Add(("POPULATION " + p.Pop + " / " + p.PopCap, p.Pop >= p.PopCap ? UiTheme.Bad : UiTheme.Cream));
@@ -173,7 +251,9 @@ namespace Zvezda
 
             var chipStyle = UiTheme.Chip;
             float[] widths = MeasureChips(chipStyle);
-            float firstCap = W - 2f * pad - rightW - gap, otherCap = W - 2f * pad;
+            var myBloc = p != null ? p.Faction : null;
+            float emblemW = myBloc != null ? 28f : 0f;                  // the bloc's emblem sits before the first chip
+            float firstCap = W - 2f * pad - rightW - gap - emblemW, otherCap = W - 2f * pad;
             int[] rows = UiMath.AssignRows(widths, gap, firstCap, otherCap);
             if (UiMath.RowCount(rows) > 1)
             {
@@ -187,9 +267,11 @@ namespace Zvezda
             var bar = new Rect(0, 0, W, barH);
             UiState.Block(new Rect(0, 0, W, barH + 3f));
             UiTheme.Fill(bar, new Color(0.09f, 0.09f, 0.10f, 0.95f));
-            UiTheme.Fill(new Rect(0, barH, W, 3f), UiTheme.Red);
+            UiTheme.Fill(new Rect(0, barH, W, 3f), UiTheme.Band);
 
-            float x = pad; int row = 0;
+            float x = pad + emblemW; int row = 0;
+            if (myBloc != null)
+                UiEmblem.Draw(new Rect(pad, 6f, 22f, 22f), myBloc.emblem, Visuals.TeamColor(p.PlayerIndex) * 1.3f);
             for (int i = 0; i < chips.Count; i++)
             {
                 if (rows[i] != row) { row = rows[i]; x = pad; }
@@ -265,7 +347,7 @@ namespace Zvezda
             float mini = MiniSize, m = UiLayout.Margin;
             var r = new Rect(m, UiScale.H - m - mini, mini, mini);
             UiState.Block(r);
-            UiTheme.Fill(new Rect(r.x - 2f, r.y - 2f, r.width + 4f, r.height + 4f), UiTheme.Red);
+            UiTheme.Fill(new Rect(r.x - 2f, r.y - 2f, r.width + 4f, r.height + 4f), UiTheme.Band);
             UiTheme.Fill(r, new Color(0.22f, 0.24f, 0.2f));
             float half = GameDatabase.HalfMap, k = mini / (half * 2f);
             foreach (var kv in World.ById)
@@ -474,7 +556,14 @@ namespace Zvezda
         {
             bool won = match.WinnerIndex == local.PlayerIndex;
             string word = won ? "VICTORY" : "DEFEAT";
-            string msg = won ? "The enemy Comrades' Assembly has fallen." : "Your Comrades' Assembly was destroyed.";
+            string mine = local.Faction != null ? local.Faction.name : "your bloc";
+            string theirs = "enemy";
+            foreach (var other in World.Players)
+                if (other != null && other.IsSpawned && other != local && other.Faction != null) { theirs = other.Faction.name; break; }
+            string capital = GameDatabase.Catalog.StartingBuilding().name;
+            string msg = match.WinnerIndex < 0 ? "Nobody is left standing."
+                       : won ? "The " + mine + " is victorious: the " + theirs + " " + capital + " has fallen."
+                             : "The " + mine + " " + capital + " was destroyed. The " + theirs + " prevails.";
             float w = Mathf.Min(UiScale.W - 40f, 520f);
             var style = UiTheme.CenterWrap;
             string safe = UiFit.Safe(msg, style, w - 24f);

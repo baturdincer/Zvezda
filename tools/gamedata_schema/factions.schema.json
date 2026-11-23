@@ -169,6 +169,31 @@
           },
           "playstyle": {
             "type": "string"
+          },
+          "modelTone": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "saturation": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "value": {
+                "type": "number",
+                "minimum": 0.3,
+                "maximum": 2
+              },
+              "mix": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "mixColor": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              }
+            }
           }
         }
       }

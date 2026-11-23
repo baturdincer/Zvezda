@@ -4,6 +4,7 @@ using UnityEngine;
 namespace Zvezda
 {
     [Serializable] class ResourceFile { public ResourceDef[] resources; }
+    [Serializable] class FactionFile { public FactionDef[] factions; }
     [Serializable] class UnitFile { public UnitDef[] units; }
     [Serializable] class BuildingFile { public BuildingDef[] buildings; }
     [Serializable] class TechFile { public TechDef[] technologies; }
@@ -18,6 +19,7 @@ namespace Zvezda
         public static GameCatalog Catalog { get; private set; }
 
         public static ResourceDef[] ResourceDefs { get { EnsureLoaded(); return Catalog.Resources; } }
+        public static FactionDef[] Factions { get { EnsureLoaded(); return Catalog.Factions; } }
         public static UnitDef[] Units { get { EnsureLoaded(); return Catalog.Units; } }
         public static BuildingDef[] Buildings { get { EnsureLoaded(); return Catalog.Buildings; } }
         public static TechDef[] Techs { get { EnsureLoaded(); return Catalog.Techs; } }
@@ -30,6 +32,7 @@ namespace Zvezda
             if (Catalog != null) return;
             Catalog = new GameCatalog(
                 JsonUtility.FromJson<ResourceFile>(Text("resources")).resources,
+                JsonUtility.FromJson<FactionFile>(Text("factions")).factions,
                 JsonUtility.FromJson<UnitFile>(Text("units")).units,
                 JsonUtility.FromJson<BuildingFile>(Text("buildings")).buildings,
                 JsonUtility.FromJson<TechFile>(Text("technologies")).technologies,
@@ -43,6 +46,7 @@ namespace Zvezda
             return asset.text;
         }
 
+        public static FactionDef FactionAt(int index) { EnsureLoaded(); return Catalog.FactionAt(index); }
         public static UnitDef Unit(string id) { EnsureLoaded(); return Catalog.Unit(id); }
         public static BuildingDef Building(string id) { EnsureLoaded(); return Catalog.Building(id); }
         public static TechDef Tech(string id) { EnsureLoaded(); return Catalog.Tech(id); }

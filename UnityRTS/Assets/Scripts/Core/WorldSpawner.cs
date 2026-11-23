@@ -57,15 +57,42 @@ namespace Zvezda
                 p.Defeated = 0; p.Pop = 0; p.PopCap = 0;   // researched-technology bits start cleared (networked arrays start zeroed)
             });
 
+            return obj.GetComponent<PlayerAgent>();
+        }
+
+        /// <summary>
+        /// Host: places what the player's bloc starts with (factions.json: start.buildings and start.units) at the
+        /// player's spawn point. Called when the match begins, after every player has chosen a bloc.
+        /// </summary>
+        public static void SpawnStartingForces(NetworkRunner runner, PlayerAgent agent)
+        {
+            var faction = agent.Faction ?? GameDatabase.FactionAt(0);
+            int index = agent.PlayerIndex;
             SpawnDef spawn = GameDatabase.Map.spawns[index % GameDatabase.Map.spawns.Length];
             Vector3 basePos = GridMap.ToWorldSnap(new Vector3(spawn.x, 0f, spawn.z));
-            SpawnBuilding(runner, GameDatabase.Catalog.StartingBuilding(), index, basePos, true);
-            var worker = GameDatabase.Catalog.StartingWorker();
             Vector3 toCenter = (-basePos).normalized;
             Vector3 side = Vector3.Cross(Vector3.up, toCenter);
-            for (int i = 0; i < GameDatabase.Map.startingWorkers; i++)
-                SpawnUnit(runner, worker, index, basePos + toCenter * 4.5f + side * ((i - 1.5f) * 1.4f));
-            return obj.GetComponent<PlayerAgent>();
+
+            // the capital stands on the spawn point; further starting buildings beside it
+            var buildings = new System.Collections.Generic.List<string>(faction.start.buildings);
+            buildings.Remove(faction.capitalBuilding);
+            buildings.Insert(0, faction.capitalBuilding);
+            for (int i = 0; i < buildings.Count; i++)
+            {
+                var def = GameDatabase.Building(buildings[i]);
+                Vector3 pos = i == 0 ? basePos : GridMap.NearestFree(basePos + side * (8f * i));
+                SpawnBuilding(runner, def, index, pos, true);
+            }
+
+            int total = 0;
+            foreach (var u in faction.start.units) total += u.count;
+            int n = 0;
+            foreach (var u in faction.start.units)
+            {
+                var def = GameDatabase.Unit(u.id);
+                for (int k = 0; k < u.count; k++, n++)
+                    SpawnUnit(runner, def, index, basePos + toCenter * 4.5f + side * ((n - (total - 1) * 0.5f) * 1.4f));
+            }
         }
 
         public static UnitEntity SpawnUnit(NetworkRunner runner, UnitDef def, int owner, Vector3 pos)

@@ -140,18 +140,20 @@ touched in only a few places, so any signature difference is quick to fix:
 | `Core/MatchState.cs` | `Runner.Despawn`, `Runner.DeltaTime` |
 | `Core/PlayerAgent.cs` | `[Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]` with a `string` parameter |
 | `Core/Entity.cs` and subclasses | `[Networked]` properties, `Spawned`, `Despawned`, `FixedUpdateNetwork`, `Render` |
+| `Core/PlayerAgent.cs` (phase 4) | two more `[Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]` methods with an `int` parameter (`RPC_ChooseFaction`, `RPC_SetReady`), the same pattern as `RPC_Command`. The bloc choice is sent by this RPC once the player object exists; **no `ConnectionToken` is used** (that route would have to be checked against the SDK). Not verified at runtime. |
 | `Core/PlayerAgent.cs`, `Buildings/BuildingEntity.cs` (phase 3) | **not verified against the SDK:** `[Networked, Capacity(n)] public NetworkArray<int> Name => default;` with `Length`, `Get(i)` and `Set(i, v)` only (no indexer - assigning through a property that returns a struct does not compile). Used for the stockpile (`Stocks`, `GameLimits.MaxResources`), researched technologies (`TechBits`, `GameLimits.TechWords`) and the production queue (`Queue`, `GameLimits.MaxQueue`). `Networking/NetSlots.cs` wraps one. |
 
 ## 3. Two players on one PC
 
 1. Nothing to do: each game starts the gateway if it is not running (see section 1). Starting it by hand with `python -m gateway.app` also works.
 2. **Zvezda > Build Windows Player** → `UnityRTS/Builds/Zvezda/Zvezda.exe`.
-3. Unity Editor: Play → session name `zvezda-demo` → **HOST MATCH** (player 1, Red).
-4. Start `Zvezda.exe` → same session name → **JOIN MATCH** (player 2, Blue).
-5. The match starts when both are in. Each window has its own Gosplan panel (F1) and its own AI
-   session; both may use the same gateway URL.
+3. Unity Editor: Play → session name `zvezda-demo` → pick a **bloc** (Eastern or Western) → **HOST MATCH** (player 1).
+4. Start `Zvezda.exe` → same session name → pick a bloc (the same one is allowed: the second player then gets the
+   alternative palette) → **JOIN MATCH** (player 2).
+5. In the **MATCH SETUP** panel each player can still change the bloc and presses **READY**; the match starts when both are
+   ready. Each window has its own adviser panel (F1) and its own AI session; both may use the same gateway URL.
 
-To test alone, host and press **START ALONE (TEST)**.
+To test alone, host and press **START ALONE (TEST)** in the setup panel.
 
 ## 4. Controls
 

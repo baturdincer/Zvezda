@@ -78,7 +78,23 @@ namespace Zvezda
         public ZoneDef[] zones;
         public ResourceNodeDef[] resourceNodes;
         public SpawnDef[] spawns;
-        public int startingWorkers, maxPopulation, gatherAmount;
+        public int maxPopulation, gatherAmount;
         public float gatherTime;
+    }
+
+    [Serializable] public class FactionPalette { public string primary, secondary, accent; }
+    [Serializable] public class FactionUnitStart { public string id; public int count; }
+    [Serializable] public class FactionStart { public string[] buildings; public FactionUnitStart[] units; }
+
+    /// <summary>A bloc: its identity (names, colours, emblem, advisor) and how its players start. Content stays shared until phase 8.</summary>
+    [Serializable]
+    public class FactionDef
+    {
+        public string id, name, shortName, adjective, advisor, advisorShort, emblem;
+        public FactionPalette palette, altPalette;
+        public string capitalBuilding, workerUnit;
+        public FactionStart start;
+        public string tagline, playstyle;
+        [NonSerialized] public int index;
     }
 }

@@ -20,6 +20,10 @@ namespace Zvezda
         [Networked] public int Pop { get; set; }
         [Networked] public int PopCap { get; set; }
         [Networked] public int Defeated { get; set; }
+        /// <summary>Index of the player's bloc in factions.json; chosen before the match starts (RPC_ChooseFaction).</summary>
+        [Networked] public int FactionIndex { get; set; }
+        /// <summary>1 once the player has confirmed the bloc and is ready for the match to start.</summary>
+        [Networked] public int Ready { get; set; }
 
         // Stockpile per resource (index = position in resources.json) and researched-technology bits (32 per word).
         // Fixed-capacity Fusion arrays: the capacities are GameLimits, checked against the data when it loads.
@@ -27,6 +31,9 @@ namespace Zvezda
         [Networked, Capacity(GameLimits.TechWords)] public NetworkArray<int> TechBits => default;
 
         public bool IsSpawned { get; private set; }
+        bool choiceSent;
+
+        public FactionDef Faction => GameDatabase.FactionAt(FactionIndex);
 
         public override void Spawned()
         {
@@ -84,6 +91,40 @@ namespace Zvezda
                 }
             }
             RPC_Notify("RESEARCH_COMPLETED|" + tech.name);
+        }
+
+        // ---- bloc selection (before the match) --------------------------------------------------------
+        // The choice travels as an RPC after the player object exists, not as a connection token: it needs nothing from
+        // the Fusion connection handshake. The player object is born with the default bloc (index 0); the bloc picked in
+        // the menu is sent once the object is ready, and can be changed until both players are ready.
+        void Update()
+        {
+            if (choiceSent || !IsSpawned || !HasInputAuthority) return;
+            choiceSent = true;
+            var net = ZvezdaNetwork.Instance;
+            RPC_ChooseFaction(net != null ? net.PreferredFaction : 0);
+        }
+
+        /// <summary>Local player only: picks a bloc (and un-readies, so the other side sees the change before the match starts).</summary>
+        public void ChooseFaction(int index) { if (HasInputAuthority) RPC_ChooseFaction(index); }
+
+        public void SetReady(bool ready) { if (HasInputAuthority) RPC_SetReady(ready ? 1 : 0); }
+
+        [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
+        public void RPC_ChooseFaction(int index)
+        {
+            // Host: only before the match starts, and only a bloc that exists.
+            if (World.Match == null || World.Match.Phase != MatchState.PhaseWaiting) return;
+            if (!FactionRules.IsValidChoice(index, GameDatabase.Factions.Length)) { RPC_Notify("COMMAND_REJECTED|Unknown bloc"); return; }
+            FactionIndex = index;
+            Ready = 0;
+        }
+
+        [Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]
+        public void RPC_SetReady(int ready)
+        {
+            if (World.Match == null || World.Match.Phase != MatchState.PhaseWaiting) return;
+            Ready = ready != 0 ? 1 : 0;
         }
 
         // ---- commands -------------------------------------------------------------------------

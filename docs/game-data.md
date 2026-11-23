@@ -7,6 +7,7 @@ plan schema, knowledge index) and the tests read them too. No code names a resou
 | File | Holds |
 |---|---|
 | `resources.json` | the resources, in index order: `id`, `name`, `shortName` (top bar), `color`, `startingAmount` |
+| `factions.json` | the blocs: names, `palette` and `altPalette` (primary, secondary, accent), `emblem`, `advisor`, `capitalBuilding`, `workerUnit`, `start` (buildings and units a player begins with), `tagline`, `playstyle`, optional `modelTone` (tools/modelgen only) |
 | `units.json` | units: `role`, `roleLabel`, `tags`, `armorClass`, `cost`, stats, `trainedAt`, `requiresTech`, `bonuses` … |
 | `buildings.json` | buildings: `category` (hq, housing, production, tech, economy, defense …), `cost`, `trains`, `researches`, `requiresBuilding`, `buildable` … |
 | `technologies.json` | technologies: `cost`, `researchedAt`, `requiresTech`, `effectType`, `effectTarget`, `effectValue` |
@@ -38,3 +39,17 @@ contract, the strict snapshot model, cost/pre-check, a live MCP server and the k
 `tools/simtests` does the same for the C# logic (queue, technology flags, rules, command encoding, plan validation).
 `ai/tests/test_golden.py` and `RulesTests` check that costs and pre-check results equal what the code computed before this
 refactor (recorded in `ai/tests/golden/`).
+
+## Blocs (phase 4)
+
+* A player picks a bloc before the match (`PlayerAgent.FactionIndex`, set through `RPC_ChooseFaction`); the host places the
+  bloc's `start` buildings and units when every player is ready. Nothing in the code names a bloc.
+* Colours, names, emblem and the UI band come from the bloc. Two players of one bloc: the higher-numbered one uses
+  `altPalette` (`FactionRules.PaletteVariant`).
+* Until phase 8 both blocs share the same units, buildings and technologies; `faction` on a unit/building/technology record
+  (optional, default `any`) marks bloc-specific content, and the knowledge search only returns shared records and the
+  player's own bloc's.
+* **AI rule:** the snapshot carries only the player's OWN bloc id (`faction`). The opponent's bloc has no field anywhere; it
+  would only ever be added to an enemy entry after that enemy is seen. The system prompt is built for the player's bloc.
+* Models: `python tools/modelgen/build_models.py` also writes `{model}_{bloc}.bytes` (a re-toned copy; placeholder art). The
+  game loads that file first and falls back to `{model}.bytes`.

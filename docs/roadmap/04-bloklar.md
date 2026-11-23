@@ -1,5 +1,7 @@
 # Faz 4 — Doğu ve Batı blokları (istek 3)
 
+> **Durum: uygulandı** (dal `phase-04-bloklar`, Unity'de denenmedi). Ayrıntı: docs/game-data.md (Bloklar), kullanıcı kontrol listesi: docs/playtest/04-bloklar.md.
+
 ## Amaç
 Takımlar "Kırmızı / Mavi" değil **Doğu Bloğu / Batı Bloğu**. Her oyuncu maça başlarken bir blok seçer; blok kimliği (ad, renkler, amblem, başlangıç, arayüz teması) veriden gelir. Bu faz bloğa özgü *içeriği* (birim, bina) getirmez; onu faz 8 yapar. Burada çerçeve ve görsel kimlik kuruluyor.
 

@@ -13,9 +13,9 @@
         "accent": "#F2C53D"
       },
       "altPalette": {
-        "primary": "#E0701A",
-        "secondary": "#8A3F0B",
-        "accent": "#FFE08A"
+        "primary": "#F0B400",
+        "secondary": "#8A6500",
+        "accent": "#FFF0B0"
       },
       "emblem": "star",
       "capitalBuilding": "assembly",
@@ -32,7 +32,13 @@
         ]
       },
       "tagline": "Planned industry and the mass of the collective.",
-      "playstyle": "Mass production and heavy armour: out-build the enemy, then roll over it. Today the Eastern Bloc plays the original Soviet roster."
+      "playstyle": "Mass production and heavy armour: out-build the enemy, then roll over it. Today the Eastern Bloc plays the original Soviet roster.",
+      "modelTone": {
+        "saturation": 1.0,
+        "value": 1.0,
+        "mix": 0.0,
+        "mixColor": "#000000"
+      }
     },
     {
       "id": "west",
@@ -47,9 +53,9 @@
         "accent": "#DADCE3"
       },
       "altPalette": {
-        "primary": "#23A0A0",
-        "secondary": "#126060",
-        "accent": "#E8F5F5"
+        "primary": "#1FA85A",
+        "secondary": "#0F6030",
+        "accent": "#E4F7EC"
       },
       "emblem": "stripes",
       "capitalBuilding": "assembly",
@@ -66,7 +72,13 @@
         ]
       },
       "tagline": "Free enterprise and a flexible, well-supplied army.",
-      "playstyle": "A placeholder mirror of the Eastern roster with its own colours and names until the Western content arrives."
+      "playstyle": "A placeholder mirror of the Eastern roster with its own colours and names until the Western content arrives.",
+      "modelTone": {
+        "saturation": 0.55,
+        "value": 1.12,
+        "mix": 0.2,
+        "mixColor": "#3A4F6B"
+      }
     }
   ]
 }

@@ -10,20 +10,64 @@ namespace Zvezda
         public static readonly Color Soot = new Color(0.08f, 0.08f, 0.08f);
         public static readonly Color Brass = new Color(0.85f, 0.68f, 0.2f);
         public static readonly Color SovietRed = new Color(0.72f, 0.09f, 0.07f);
-        // One entry per player slot (GameLimits.MaxPlayers). Phase 4 replaces the colour and name by the faction's own.
-        static readonly Color[] Teams =
-        {
-            new Color(0.78f, 0.10f, 0.08f), new Color(0.16f, 0.36f, 0.62f), new Color(0.20f, 0.55f, 0.25f), new Color(0.85f, 0.65f, 0.12f),
-            new Color(0.50f, 0.25f, 0.60f), new Color(0.15f, 0.60f, 0.62f), new Color(0.85f, 0.42f, 0.10f), new Color(0.80f, 0.80f, 0.78f)
-        };
-        static readonly string[] TeamNames =
-        {
-            "Red Collective", "Blue Collective", "Green Collective", "Gold Collective",
-            "Violet Collective", "Teal Collective", "Orange Collective", "White Collective"
-        };
+        // A player's colour and name come from the bloc they chose (factions.json). Two players of one bloc: the one with the
+        // higher index gets the bloc's alternative palette (FactionRules.PaletteVariant). Refreshed once per frame.
+        static readonly Color[] teamColors = new Color[GameLimits.MaxPlayers];
+        static readonly FactionDef[] teamFactions = new FactionDef[GameLimits.MaxPlayers];
+        static readonly int[] teamVariants = new int[GameLimits.MaxPlayers];
+        static readonly int[] factionOfPlayer = new int[GameLimits.MaxPlayers];
+        static int teamFrame = -1;
 
-        public static Color TeamColor(int owner) => owner >= 0 && owner < Teams.Length ? Teams[owner] : Color.gray;
-        public static string TeamName(int owner) => owner >= 0 && owner < TeamNames.Length ? TeamNames[owner] : "Neutral";
+        static void RefreshTeams()
+        {
+            if (teamFrame == Time.frameCount) return;
+            teamFrame = Time.frameCount;
+            for (int i = 0; i < factionOfPlayer.Length; i++) { factionOfPlayer[i] = -1; teamFactions[i] = null; }
+            foreach (var p in World.Players)
+            {
+                if (p == null || !p.IsSpawned || p.PlayerIndex < 0 || p.PlayerIndex >= factionOfPlayer.Length) continue;
+                var f = p.Faction;
+                if (f == null) continue;
+                factionOfPlayer[p.PlayerIndex] = f.index; teamFactions[p.PlayerIndex] = f;
+            }
+            for (int i = 0; i < teamColors.Length; i++)
+            {
+                if (teamFactions[i] == null) { teamColors[i] = Color.gray; teamVariants[i] = 0; continue; }
+                teamVariants[i] = FactionRules.PaletteVariant(factionOfPlayer, i);
+                teamColors[i] = Hex(FactionRules.PaletteOf(teamFactions[i], teamVariants[i]).primary);
+            }
+        }
+
+        public static Color Hex(string hex)
+        {
+            var c = Rgb.FromHex(hex);
+            return new Color(c.r, c.g, c.b);
+        }
+
+        /// <summary>The bloc of a player slot, or null (neutral, or the bloc is not known yet).</summary>
+        public static FactionDef FactionOf(int owner)
+        {
+            RefreshTeams();
+            return owner >= 0 && owner < teamFactions.Length ? teamFactions[owner] : null;
+        }
+
+        public static int PaletteVariantOf(int owner)
+        {
+            RefreshTeams();
+            return owner >= 0 && owner < teamVariants.Length ? teamVariants[owner] : 0;
+        }
+
+        public static Color TeamColor(int owner)
+        {
+            RefreshTeams();
+            return owner >= 0 && owner < teamColors.Length ? teamColors[owner] : Color.gray;
+        }
+
+        public static string TeamName(int owner)
+        {
+            var f = FactionOf(owner);
+            return f != null ? f.name : "Neutral";
+        }
 
         static Shader litShader;
 
@@ -74,9 +118,9 @@ namespace Zvezda
             return ring;
         }
 
-        public static void BuildUnit(Transform root, UnitDef def, Color team)
+        public static void BuildUnit(Transform root, UnitDef def, Color team, int owner = -1)
         {
-            if (ModelLibrary.Spawn(root, def.id, team) != null) return;
+            if (ModelLibrary.Spawn(root, def.id, team, FactionOf(owner)?.id) != null) return;
             switch (def.id)      // fallback when Resources/Models is missing: plain primitives
             {
                 case "trudovik":
@@ -112,9 +156,9 @@ namespace Zvezda
             }
         }
 
-        public static void BuildBuilding(Transform root, BuildingDef def, Color team)
+        public static void BuildBuilding(Transform root, BuildingDef def, Color team, int owner = -1)
         {
-            if (ModelLibrary.Spawn(root, def.id, team) != null) return;
+            if (ModelLibrary.Spawn(root, def.id, team, FactionOf(owner)?.id) != null) return;
             float s = def.size - 0.6f;
             switch (def.id)
             {

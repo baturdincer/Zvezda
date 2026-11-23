@@ -234,6 +234,23 @@ class Mesh:
             k = strength * (1.0 - p[1] / height)
             self.col[i] = tuple(int(round(c[q] * (1 - k) + dust[q] * 255 * k)) for q in range(3)) + (c[3],)
 
+    def recolored(self, saturation=1.0, value=1.0, mix=0.0, mix_color=(0.0, 0.0, 0.0)):
+        """A copy whose NON-team vertices are re-toned (team-flagged vertices keep their flag and rgb, the shader tints them).
+        Placeholder for the blocs: the same shapes in another tone until each bloc gets its own models (phase 8)."""
+        import colorsys
+        out = Mesh.__new__(Mesh)
+        out.pos, out.nrm, out.tri, out.rng = list(self.pos), list(self.nrm), list(self.tri), self.rng
+        out.col = []
+        for c in self.col:
+            if c[3] == 255:
+                out.col.append(c)
+                continue
+            h, sat, val = colorsys.rgb_to_hsv(c[0] / 255.0, c[1] / 255.0, c[2] / 255.0)
+            r, g, b = colorsys.hsv_to_rgb(h, min(1.0, sat * saturation), min(1.0, val * value))
+            r, g, b = (ch * (1 - mix) + mc * mix for ch, mc in zip((r, g, b), mix_color))
+            out.col.append(tuple(max(0, min(255, int(round(ch * 255)))) for ch in (r, g, b)) + (0,))
+        return out
+
     def stats(self):
         return len(self.pos), len(self.tri)
 

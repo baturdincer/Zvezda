@@ -35,6 +35,7 @@ namespace Zvezda.AI
             {
                 match_id = MatchId(sessionName),
                 player_index = me.PlayerIndex,
+                faction = (me.Faction ?? GameDatabase.FactionAt(0)).id,
                 game_time = World.Match != null ? World.Match.GameTime : 0f,
                 population = me.Pop,
                 population_cap = me.PopCap

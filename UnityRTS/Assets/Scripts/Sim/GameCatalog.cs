@@ -11,6 +11,7 @@ namespace Zvezda
     public sealed class GameCatalog
     {
         public readonly ResourceDef[] Resources;
+        public readonly FactionDef[] Factions;
         public readonly UnitDef[] Units;
         public readonly BuildingDef[] Buildings;
         public readonly TechDef[] Techs;
@@ -18,18 +19,20 @@ namespace Zvezda
         public readonly string[] ResourceIds;
 
         readonly Dictionary<string, int> resourceIndex = new Dictionary<string, int>();
+        readonly Dictionary<string, FactionDef> factionById = new Dictionary<string, FactionDef>();
         readonly Dictionary<string, UnitDef> unitById = new Dictionary<string, UnitDef>();
         readonly Dictionary<string, BuildingDef> buildingById = new Dictionary<string, BuildingDef>();
         readonly Dictionary<string, TechDef> techById = new Dictionary<string, TechDef>();
 
-        public GameCatalog(ResourceDef[] resources, UnitDef[] units, BuildingDef[] buildings, TechDef[] techs, MapDef map)
+        public GameCatalog(ResourceDef[] resources, FactionDef[] factions, UnitDef[] units, BuildingDef[] buildings, TechDef[] techs, MapDef map)
         {
+            if (factions == null || factions.Length < 1) throw new InvalidOperationException("factions.json lists no faction");
             if (resources == null || resources.Length < 1) throw new InvalidOperationException("resources.json lists no resource");
             if (resources.Length > GameLimits.MaxResources)
                 throw new InvalidOperationException("resources.json lists " + resources.Length + " resources; the network state holds " + GameLimits.MaxResources + " (GameLimits.MaxResources)");
             if (techs.Length > GameLimits.MaxTechnologies)
                 throw new InvalidOperationException(techs.Length + " technologies; the network state holds " + GameLimits.MaxTechnologies + " (GameLimits.TechWords)");
-            Resources = resources; Units = units; Buildings = buildings; Techs = techs; Map = map;
+            Resources = resources; Factions = factions; Units = units; Buildings = buildings; Techs = techs; Map = map;
             ResourceIds = new string[resources.Length];
             for (int i = 0; i < resources.Length; i++)
             {
@@ -45,6 +48,15 @@ namespace Zvezda
                 buildings[i].index = i; buildingById[buildings[i].id] = buildings[i];
                 buildings[i].CostSet = ResourceSet.From(buildings[i].cost, resources.Length, ResourceIndex, "building " + buildings[i].id);
             }
+            for (int i = 0; i < factions.Length; i++)
+            {
+                var f = factions[i];
+                f.index = i; factionById[f.id] = f;
+                if (Building(f.capitalBuilding) == null) throw new InvalidOperationException("faction " + f.id + ": capital building '" + f.capitalBuilding + "' does not exist");
+                if (Unit(f.workerUnit) == null) throw new InvalidOperationException("faction " + f.id + ": worker unit '" + f.workerUnit + "' does not exist");
+                foreach (var b in f.start.buildings) if (Building(b) == null) throw new InvalidOperationException("faction " + f.id + ": starting building '" + b + "' does not exist");
+                foreach (var u in f.start.units) if (Unit(u.id) == null) throw new InvalidOperationException("faction " + f.id + ": starting unit '" + u.id + "' does not exist");
+            }
             for (int i = 0; i < techs.Length; i++)
             {
                 techs[i].index = i; techById[techs[i].id] = techs[i];
@@ -54,6 +66,10 @@ namespace Zvezda
 
         public int ResourceCount => Resources.Length;
         public int ResourceIndex(string id) => id != null && resourceIndex.TryGetValue(id, out int i) ? i : -1;
+
+        public FactionDef Faction(string id) => id != null && factionById.TryGetValue(id, out var d) ? d : null;
+        public FactionDef FactionAt(int index) => index >= 0 && index < Factions.Length ? Factions[index] : null;
+        public int FactionIndex(string id) => Faction(id)?.index ?? -1;
 
         public UnitDef Unit(string id) => id != null && unitById.TryGetValue(id, out var d) ? d : null;
         public BuildingDef Building(string id) => id != null && buildingById.TryGetValue(id, out var d) ? d : null;

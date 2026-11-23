@@ -55,7 +55,7 @@ namespace Zvezda
             NetPos = pos; AssignedResource = -1; ShotTargetId = 0;
         }
 
-        protected override void BuildVisual() => Visuals.BuildUnit(visualRoot.transform, Def, TeamColor);
+        protected override void BuildVisual() => Visuals.BuildUnit(visualRoot.transform, Def, TeamColor, OwnerIndex);
 
         protected override void OnSpawned()
         {
