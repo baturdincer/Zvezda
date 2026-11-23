@@ -225,6 +225,24 @@
       "type": "number",
       "minimum": 4,
       "maximum": 40
+    },
+    "takeVillages": {
+      "type": "boolean",
+      "description": "Buy the neutral villages it has found (phase 9)"
+    },
+    "villageNotBefore": {
+      "type": "number",
+      "minimum": 0
+    },
+    "villageMinArmy": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 40
+    },
+    "villageMaxGroup": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
     }
   }
 }

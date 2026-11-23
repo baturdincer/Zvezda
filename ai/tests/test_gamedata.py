@@ -143,3 +143,13 @@ def test_a_personality_may_only_name_things_that_exist(data):
     assert any("must equal the file name" in p for p in bot_problems(data, "east_normal", lambda b: b.update(id="east_hard")))
     assert bot_problems(data, "east_normal", lambda b: b.update(commandsPerSecond=0))                  # an upper and lower pace limit exist
     assert bot_problems(data, "east_normal", lambda b: b.update(cheat_multiplier=2))                   # no hidden extra knobs: unknown keys are errors
+
+
+def test_a_personality_may_set_the_village_behaviour_and_nothing_unknown(data):
+    import json as _json
+    path = data / "bots" / "east_normal.json"
+    bot = _json.loads(path.read_text())
+    assert bot["takeVillages"] is True and bot["villageMinArmy"] >= 1
+    bot["villageMinArmy"] = 0
+    path.write_text(_json.dumps(bot))
+    assert any("villageMinArmy" in x for x in validate_gamedata.validate(data))
