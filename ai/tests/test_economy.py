@@ -213,3 +213,24 @@ def test_the_resource_report_tells_about_the_resource_the_player_asked_about(sto
 def test_the_prompt_tells_the_model_to_answer_about_the_resource_asked():
     from agent.prompts import SYSTEM_PROMPT
     assert "asks about one resource" in SYSTEM_PROMPT and "income_per_min" in SYSTEM_PROMPT
+
+
+def test_a_plan_where_nothing_can_be_done_for_a_structural_reason_is_sent_back_for_repair(store):
+    from .test_mcp_server import run_tools
+    session = store.create_session("m", 0, "t")
+    store.put_snapshot(session["session_id"], load_fixture("under_attack_north"))              # no farm in this base
+    grain_only = {"summary": "s", "confidence": 0.5, "actions": [{"action_type": "ASSIGN_WORKERS", "resource": "grain", "count": 4, "reason": "r"}]}
+    fixed = {"summary": "s", "confidence": 0.5, "actions": [{"action_type": "BUILD", "building_type": "farm", "reason": "r"},
+                                                          {"action_type": "ASSIGN_WORKERS", "resource": "grain", "count": 4, "reason": "r"}]}
+    locked = {"summary": "s", "confidence": 0.5, "actions": [{"action_type": "TRAIN_UNIT", "unit_type": "t34", "count": 1, "reason": "r"}]}        # needs a technology
+    broke = {"summary": "s", "confidence": 0.5, "actions": [{"action_type": "TRAIN_UNIT", "unit_type": "red_guard", "count": 20, "reason": "r"}]}   # too expensive
+    _, out = run_tools(session["session_id"], [("submit_action_plan", {"plan": grain_only, "message": "m"}),
+                                               ("submit_action_plan", {"plan": fixed, "message": "m"}),
+                                               ("submit_action_plan", {"plan": locked, "message": "m"}),
+                                               ("submit_action_plan", {"plan": broke, "message": "m"})], request_id="req-repair")
+    rejected, repaired, still_locked, unaffordable = (p for _, p in out)
+    assert rejected["accepted"] is False and "build a Collective Farm first" in rejected["not_legal_now"][0]["why_not"] and "Fix the plan" in rejected["hint"]
+    assert repaired["accepted"] is True                                                         # building the farm makes the plan worth sending
+    assert [c["ok"] for c in repaired["legal_now"]] == [True, False]
+    assert still_locked["accepted"] is False and "Required technology missing" in still_locked["not_legal_now"][0]["why_not"]
+    assert unaffordable["accepted"] is True                                                     # merely too expensive: a fair proposal, the player can save up

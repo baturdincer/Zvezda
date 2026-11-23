@@ -361,7 +361,7 @@
     {
      "index": 3,
      "ok": false,
-     "reason": "No finished building produces grain"
+     "reason": "No finished building produces grain: build a Collective Farm first"
     },
     {
      "index": 4,
@@ -948,7 +948,7 @@
     {
      "index": 3,
      "ok": false,
-     "reason": "No finished building produces grain"
+     "reason": "No finished building produces grain: build a Collective Farm first"
     },
     {
      "index": 4,
@@ -1522,7 +1522,7 @@
     {
      "index": 3,
      "ok": false,
-     "reason": "No finished building produces grain"
+     "reason": "No finished building produces grain: build a Collective Farm first"
     },
     {
      "index": 4,
