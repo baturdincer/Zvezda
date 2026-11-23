@@ -171,7 +171,8 @@ class MockProvider:
             w = res["workers"]
             stock = res["resources"]
             if w["idle"] > 0:
-                lowest = min(stock, key=lambda r: (stock[r], r))
+                workable = [r for r in stock if r in gd.workable_resource_ids] or list(stock)
+                lowest = min(workable, key=lambda r: (stock[r], r))
                 actions.append({"action_type": "ASSIGN_WORKERS", "resource": lowest, "count": min(w["idle"], 20),
                                 "reason": f"{w['idle']} worker(s) are idle and {lowest} is the lowest stockpile."})
             housing = next((b["id"] for b in gd.buildings_in_category("housing") if b.get("buildable")), None)

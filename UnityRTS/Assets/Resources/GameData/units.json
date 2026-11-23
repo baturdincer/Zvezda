@@ -13,7 +13,7 @@
       "armorClass": "infantry",
       "cost": [
         {
-          "id": "coal",
+          "id": "grain",
           "amount": 50
         }
       ],
@@ -39,7 +39,7 @@
         "t34",
         "at_rifleman"
       ],
-      "description": "Worker of the collective. Gathers steel, coal and oil, constructs buildings. Almost useless in combat; pull workers away from fights."
+      "description": "Worker of the collective. Gathers steel, coal, oil and rare metals, works the farms and constructs buildings. Costs grain. Almost useless in combat; pull workers away from fights."
     },
     {
       "id": "red_guard",
@@ -59,7 +59,11 @@
         },
         {
           "id": "coal",
-          "amount": 60
+          "amount": 30
+        },
+        {
+          "id": "grain",
+          "amount": 30
         }
       ],
       "hp": 70,
@@ -106,11 +110,15 @@
       "cost": [
         {
           "id": "steel",
-          "amount": 50
+          "amount": 40
         },
         {
           "id": "coal",
-          "amount": 40
+          "amount": 20
+        },
+        {
+          "id": "grain",
+          "amount": 30
         }
       ],
       "hp": 55,
@@ -165,6 +173,10 @@
         {
           "id": "oil",
           "amount": 80
+        },
+        {
+          "id": "rare_metals",
+          "amount": 15
         }
       ],
       "hp": 220,
@@ -253,6 +265,10 @@
         {
           "id": "oil",
           "amount": 120
+        },
+        {
+          "id": "rare_metals",
+          "amount": 20
         }
       ],
       "hp": 80,

@@ -73,3 +73,19 @@ def oil():
         m.cyl(T(x, 0.02, z), 0.13, 0.34, OLIVE_DARK, seg=8)
     return m
 
+
+
+def rare_metals():
+    """A rare-metal vein: a cluster of cold blue crystals standing out of dark rock, with a small prospector's hut."""
+    m = Mesh(seed=37)
+    m.cyl(T(0, 0, 0), 1.2, 0.03, (0.10, 0.10, 0.12), seg=14, jitter=0.1)
+    rocks = [(-0.45, 0.2, 0.1, 0.5), (0.5, 0.18, 0.25, 0.42), (0.1, 0.2, -0.55, 0.46), (-0.7, 0.1, -0.4, 0.28)]
+    for i, (x, y, z, r) in enumerate(rocks):
+        m.rock(T(x, y, z) @ R(0, 61 * i, 0), r, ORE if i % 2 else COAL_SHINE, seed=400 + i, squash=0.7, jitter=0.3)
+    crystals = [(0.0, 0.0, 0.0, 1.15, 0.2), (0.38, -0.2, 0.15, 0.8, 0.14), (-0.35, 0.15, 0.2, 0.7, 0.13), (0.15, 0.3, -0.25, 0.6, 0.11),
+                (-0.15, -0.3, -0.1, 0.9, 0.15), (0.55, 0.3, -0.3, 0.45, 0.1)]
+    for i, (x, z, rot, h, r) in enumerate(crystals):
+        m.cyl(T(x, 0.2, z) @ R(8 * (i % 3) - 8, 40 * i, 6 * (i % 2)), r, h, RARE_BRIGHT if i % 2 == 0 else RARE, seg=6, r_top=r * 0.15, jitter=0.12)
+    m.box(T(-1.0, 0, 0.9), (0.55, 0.4, 0.5), WOOD_DARK)                                 # prospector's hut
+    m.box(T(-1.0, 0.4, 0.9), (0.65, 0.08, 0.6), ROOF_RUST)
+    return m

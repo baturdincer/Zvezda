@@ -18,12 +18,21 @@
     {
       "resource": "oil",
       "workers": 1
+    },
+    {
+      "resource": "grain",
+      "workers": 3
     }
   ],
   "maxQueuePerBuilding": 1,
   "housingPopMargin": 1,
   "maxConcurrentBuilds": 1,
   "structures": [
+    {
+      "category": "farming",
+      "count": 1,
+      "minWorkers": 6
+    },
     {
       "category": "production",
       "count": 1,

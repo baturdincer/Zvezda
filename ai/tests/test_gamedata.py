@@ -91,9 +91,9 @@ def test_duplicate_ids(data):
 
 def test_resource_without_a_deposit(data):
     res = read(data, "resources")
-    res["resources"].append({"id": "grain", "name": "Grain", "shortName": "GRAIN", "color": "#c9a227", "startingAmount": 1})
+    res["resources"].append({"id": "uranium", "name": "Uranium", "shortName": "URAN", "color": "#c9a227", "startingAmount": 1, "collect": "gather"})
     write(data, "resources", res)
-    assert any("no deposit of resource 'grain'" in x for x in validate_gamedata.validate(data))
+    assert any("no deposit of resource 'uranium'" in x for x in validate_gamedata.validate(data))
 
 
 def test_bad_role_and_missing_field_are_schema_errors(data):

@@ -103,6 +103,8 @@ class AiSafeSnapshot(_Strict):
     researching: list[ResearchInProgress] = Field(default_factory=list, max_length=8)
     recent_events: list[RecentEvent] = Field(default_factory=list, max_length=60)
     explored_zones: list[str] = Field(default_factory=list, max_length=64)
+    # Estimated income per minute for each resource (the game computes it from the player's own workers, farms and routes).
+    income_per_min: list[ResourceAmount] = Field(default_factory=list, max_length=16)
 
     @model_validator(mode="after")
     def _whitelist_ids(self) -> "AiSafeSnapshot":
@@ -121,6 +123,8 @@ class AiSafeSnapshot(_Strict):
         for e in self.workers.on_resource:
             if e.id not in resource_ids:
                 raise ValueError(f"unknown resource '{e.id}'")
+        if len({e.id for e in self.income_per_min}) != len(self.income_per_min) or any(e.id not in resource_ids for e in self.income_per_min):
+            raise ValueError("income_per_min must name each known resource at most once")
         if len({e.id for e in self.workers.on_resource}) != len(self.workers.on_resource):
             raise ValueError("duplicate resource in workers.on_resource")
         for r in self.visible_resources:

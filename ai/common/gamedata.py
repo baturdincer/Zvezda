@@ -33,6 +33,21 @@ class GameData:
     def resource_ids(self) -> tuple[str, ...]:
         return tuple(r["id"] for r in self.resources)
 
+    def collect_of(self, resource_id: str) -> str:
+        return next(r["collect"] for r in self.resources if r["id"] == resource_id)
+
+    @property
+    def workable_resource_ids(self) -> tuple[str, ...]:
+        """Resources workers can be put to work on: gathered from deposits or produced by a building (not trade-only)."""
+        return tuple(r["id"] for r in self.resources if r["collect"] != "trade_only")
+
+    def producers_of(self, resource_id: str) -> list[dict]:
+        """Buildings that produce a resource (farms for grain, a tax office for currency)."""
+        return [b for b in self.buildings.values() if any(p["resource"] == resource_id for p in b.get("produces", []))]
+
+    def resource_name(self, resource_id: str) -> str:
+        return next(r["name"] for r in self.resources if r["id"] == resource_id)
+
     @property
     def faction_ids(self) -> tuple[str, ...]:
         return tuple(f["id"] for f in self.factions)

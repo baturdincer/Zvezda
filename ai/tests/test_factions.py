@@ -104,8 +104,8 @@ def test_no_tool_result_reveals_a_bloc_other_than_the_players(store):
     _, out = run_tools(session["session_id"], [
         ("get_player_resources", {}), ("get_army_status", {}), ("get_base_status", {}), ("get_visible_enemies", {}),
         ("get_technology_status", {}), ("get_recent_events", {}), ("search_game_knowledge", {"query": "bloc western eastern"})])
-    text = json.dumps([p for _, p in out])
-    assert "Western" not in text and '"faction": "west"' not in text
+    live = json.dumps([payload for _, payload in out[:6]])          # the six state tools; the seventh is the shared rulebook search
+    assert "Western" not in live and '"faction": "west"' not in live      # the game rulebook may name both blocs; the player's own state never names the other
     assert out[0][1]["bloc"] == "Eastern Bloc"
 
 

@@ -82,7 +82,8 @@ def validate(data_dir: Path | str | None = None) -> list[str]:
     if problems:                                   # references are only meaningful in well-formed files
         return problems
 
-    resources = {r["id"] for r in docs["resources"]["resources"]}
+    resource_defs = {r["id"]: r for r in docs["resources"]["resources"]}
+    resources = set(resource_defs)
     units = {u["id"]: u for u in docs["units"]["units"]}
     buildings = {b["id"]: b for b in docs["buildings"]["buildings"]}
     techs = {t["id"]: t for t in docs["technologies"]["technologies"]}
@@ -109,6 +110,38 @@ def validate(data_dir: Path | str | None = None) -> list[str]:
                 problems.append(f"{kind} '{i}': a resource appears twice in the cost")
 
     costs("unit", units); costs("building", buildings); costs("technology", techs)
+
+    # ---- the economy: costs, production, deposits ------------------------------------------------------------------
+    MAX_COST_RESOURCES = 4
+    spent: set[str] = set()
+    for kind, table in (("unit", units), ("building", buildings), ("technology", techs)):
+        for i, rec in table.items():
+            used = {c["id"] for c in rec["cost"]}
+            spent |= used
+            if len(used) > MAX_COST_RESOURCES:
+                problems.append(f"{kind} '{i}': costs {len(used)} different resources; at most {MAX_COST_RESOURCES} are allowed (a six-resource price line does not fit the interface)")
+    for rid in sorted(resources - spent):
+        problems.append(f"resource '{rid}' appears in no cost: there is nothing to spend it on")
+    producers: dict[str, list[str]] = {rid: [] for rid in resources}
+    for i, b in buildings.items():
+        for p in b.get("produces", []):
+            rid = p["resource"]
+            if rid not in resources:
+                problems.append(f"building '{i}': produces unknown resource '{rid}'")
+                continue
+            kind = resource_defs[rid]["collect"]
+            if kind == "gather":
+                problems.append(f"building '{i}': produces '{rid}', which is a gathered resource (workers mine it from deposits)")
+            if kind == "trade_only" and (p["perWorker"] > 0 or p["maxWorkers"] > 0):
+                problems.append(f"building '{i}': '{rid}' cannot be produced by workers (trade_only): perWorker and maxWorkers must be 0")
+            if kind == "produce" and p["perWorker"] > 0 and p["maxWorkers"] == 0:
+                problems.append(f"building '{i}': perWorker > 0 needs maxWorkers > 0")
+            if p["perSecond"] == 0 and p["perWorker"] == 0:
+                problems.append(f"building '{i}': production of '{rid}' is zero")
+            producers[rid].append(i)
+    for rid, r in resource_defs.items():
+        if r["collect"] == "produce" and not any(buildings[b]["buildable"] for b in producers[rid]):
+            problems.append(f"resource '{rid}' is 'produce' but no buildable building produces it")
 
     # ---- references --------------------------------------------------------------------------
     for i, u in units.items():
@@ -165,10 +198,17 @@ def validate(data_dir: Path | str | None = None) -> list[str]:
     for n in game_map["resourceNodes"]:
         if n["type"] not in resources:
             problems.append(f"map: resource node of unknown resource '{n['type']}'")
+        elif resource_defs[n["type"]]["collect"] != "gather":
+            problems.append(f"map: a deposit of '{n['type']}' makes no sense: it is {resource_defs[n['type']]['collect']}, not gathered from deposits")
         if abs(n["x"]) > half or abs(n["z"]) > half:
             problems.append(f"map: resource node '{n['type']}' at ({n['x']}, {n['z']}) is outside the map")
-    for rid in sorted(resources - {n["type"] for n in game_map["resourceNodes"]}):
+    for rid in sorted(r for r in resources if resource_defs[r]["collect"] == "gather" and r not in {n["type"] for n in game_map["resourceNodes"]}):
         problems.append(f"map: no deposit of resource '{rid}' - it could never be gathered")
+    # mirrored placement: the map must be fair between the two sides (every deposit has a twin through the centre)
+    centre = {(n["type"], round(n["x"]), round(n["z"]), n["amount"]) for n in game_map["resourceNodes"]}
+    for n in game_map["resourceNodes"]:
+        if (n["type"], -round(n["x"]), -round(n["z"]), n["amount"]) not in centre:
+            problems.append(f"map: deposit of '{n['type']}' at ({n['x']}, {n['z']}) has no mirrored twin (same type and amount at ({-n['x']}, {-n['z']}))")
     indexes = sorted(s["playerIndex"] for s in game_map["spawns"])
     if indexes != list(range(len(indexes))):
         problems.append(f"map: spawn playerIndex values must be 0..{len(indexes) - 1} without gaps, got {indexes}")
@@ -232,6 +272,8 @@ def validate(data_dir: Path | str | None = None) -> list[str]:
         for t in bot["workerTargets"]:
             if t["resource"] not in resources:
                 problems.append(f"bots/{path.name}: workerTargets names unknown resource '{t['resource']}'")
+            elif resource_defs[t["resource"]]["collect"] == "trade_only":
+                problems.append(f"bots/{path.name}: workers cannot work on trade_only resource '{t['resource']}'")
         for step in bot["structures"]:
             if step["category"] not in categories:
                 problems.append(f"bots/{path.name}: structure category '{step['category']}' is not a building category")
