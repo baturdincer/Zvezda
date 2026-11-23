@@ -14,6 +14,13 @@ namespace Zvezda
         static int builtVersion = -1;
         public static Texture2D Minimap { get; private set; }
 
+        // The obstacles (trees, rocks) are taller than the fog layer, so they would show through the fog of unexplored ground. They are therefore
+        // drawn in square chunks of cells, and a chunk is only enabled once any of its cells has been explored.
+        const int ChunkCells = 8;
+        sealed class Chunk { public MeshRenderer Renderer; public int X0, Z0; public bool Shown; }
+        static Chunk[] chunks;
+        static int chunkSide;
+
         /// <summary>Where the terrain objects hang (the Bootstrap root); set once at start-up.</summary>
         public static void Attach(Transform p) { parent = p; }
 
@@ -28,9 +35,67 @@ namespace Zvezda
             if (parent != null) root.transform.SetParent(parent, false);
             var data = TerrainMesh.Build(catalog.Generated);
             Part("Ground", data.Ground, -0.002f);
-            Part("Obstacles", data.Obstacles, 0f);
+            BuildObstacleChunks(data.Obstacles, catalog.Generated.Size);
             Part("Rails", data.Rails, 0f);
             BuildMinimap(catalog.Generated);
+        }
+
+        static void BuildObstacleChunks(MeshData all, int size)
+        {
+            chunkSide = (size + ChunkCells - 1) / ChunkCells;
+            var parts = new MeshData[chunkSide * chunkSide];
+            float half = size * 0.5f;
+            for (int t = 0; t < all.Tri.Count; t += 3)
+            {
+                int a = all.Tri[t];
+                int cx = Mathf.Clamp(Mathf.FloorToInt((all.Pos[a * 3] + half) / ChunkCells), 0, chunkSide - 1);
+                int cz = Mathf.Clamp(Mathf.FloorToInt((all.Pos[a * 3 + 2] + half) / ChunkCells), 0, chunkSide - 1);
+                var m = parts[cz * chunkSide + cx] ?? (parts[cz * chunkSide + cx] = new MeshData());
+                for (int k = 0; k < 3; k++)
+                {
+                    int v = all.Tri[t + k];
+                    m.Tri.Add(m.Vertex(all.Pos[v * 3], all.Pos[v * 3 + 1], all.Pos[v * 3 + 2], all.Nrm[v * 3], all.Nrm[v * 3 + 1], all.Nrm[v * 3 + 2],
+                                       all.Rgba[v * 4] / 255f, all.Rgba[v * 4 + 1] / 255f, all.Rgba[v * 4 + 2] / 255f, all.Rgba[v * 4 + 3]));
+                }
+            }
+            var holder = new GameObject("Obstacles");
+            holder.transform.SetParent(root.transform, false);
+            chunks = new Chunk[chunkSide * chunkSide];
+            for (int i = 0; i < parts.Length; i++)
+            {
+                if (parts[i] == null) continue;
+                var go = new GameObject("chunk");
+                go.transform.SetParent(holder.transform, false);
+                go.AddComponent<MeshFilter>().sharedMesh = ToMesh(parts[i], "obstacles");
+                var r = go.AddComponent<MeshRenderer>();
+                r.sharedMaterial = Visuals.SharedMaterial(Color.white);
+                r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false;
+                r.enabled = false;                                                  // hidden until its ground has been explored
+                chunks[i] = new Chunk { Renderer = r, X0 = (i % chunkSide) * ChunkCells, Z0 = (i / chunkSide) * ChunkCells };
+            }
+        }
+
+        /// <summary>Hides every obstacle chunk again (the fog was reset: another player, another map).</summary>
+        public static void HideObstacles()
+        {
+            if (chunks == null) return;
+            foreach (var c in chunks) if (c != null) { c.Shown = false; c.Renderer.enabled = false; }
+        }
+
+        /// <summary>Shows the chunks that have an explored cell; called by the fog of war after it has updated its cells.</summary>
+        public static void RevealExplored(FogOfWar fog)
+        {
+            if (chunks == null) return;
+            int size = GameDatabase.Map.mapSize;
+            foreach (var c in chunks)
+            {
+                if (c == null || c.Shown) continue;
+                bool any = fog.RevealedAll;
+                for (int x = c.X0; x < c.X0 + ChunkCells && !any; x++)
+                    for (int z = c.Z0; z < c.Z0 + ChunkCells && !any; z++)
+                        if (x < size && z < size && fog.CellExplored(x, z)) any = true;
+                if (any) { c.Shown = true; c.Renderer.enabled = true; }
+            }
         }
 
         static void Part(string name, MeshData m, float y)

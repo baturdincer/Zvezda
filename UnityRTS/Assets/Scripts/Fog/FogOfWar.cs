@@ -56,8 +56,12 @@ namespace Zvezda
             ResetFog();
         }
 
+        public bool RevealedAll => revealAll;
+        public bool CellExplored(int x, int z) => x >= 0 && z >= 0 && x < size && z < size && cells[z * size + x] != Unexplored;
+
         public void ResetFog()
         {
+            TerrainView.HideObstacles();
             System.Array.Clear(cells, 0, cells.Length);
             ExploredZones.Clear();
             revealAll = false;
@@ -92,6 +96,7 @@ namespace Zvezda
             foreach (var n in World.Nodes) Apply(n);
             foreach (var v in World.Villages) Apply(v);
             foreach (var c in World.Colonies) Apply(c);
+            TerrainView.RevealExplored(this);               // trees and rocks only where the ground is known
             Upload();
         }
 

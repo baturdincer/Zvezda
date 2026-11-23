@@ -17,7 +17,7 @@ Obstacles and paths:
 
 - [ ] Units cannot walk through lakes, rocks or forests and go round them. Send a group from your base to the far corner of the map (right click on the minimap area is not an order: scroll there and right click): they arrive, however far (note any that stop short).
 - [ ] You cannot place a building on a lake, a rock or a forest (the ghost goes red).
-- [ ] Fog of war: the whole big map is dark except what you have explored; explored lakes stay drawn.
+- [ ] Fog of war: the whole big map is dark except what you have explored; trees, rocks and lakes appear only where the ground is explored (8 x 8 cell blocks: none may show through the black), and stay drawn once explored.
 
 Villages and colonies:
 
