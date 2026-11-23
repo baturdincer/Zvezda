@@ -28,7 +28,7 @@
       "effectTarget": "t34,katyusha",
       "effectValue": 0,
       "effect": "Advances the collective to the Heavy Industry age: unlocks the T-34 Diesel Tank and the Katyusha at the Heavy Factory and unlocks Sloped Armor and the Second Five-Year Plan.",
-      "faction": "any"
+      "faction": "east"
     },
     {
       "id": "second_five_year_plan",
@@ -80,7 +80,7 @@
       "effectTarget": "trudovik",
       "effectValue": 0.25,
       "effect": "Trudoviks gather all resources 25% faster.",
-      "faction": "any"
+      "faction": "east"
     },
     {
       "id": "sloped_armor",
@@ -105,8 +105,8 @@
       "effectType": "hp_bonus",
       "effectTarget": "medium_tank,heavy_tank",
       "effectValue": 0.2,
-      "effect": "All medium and heavy tanks (T-34, SU-100, IS-2 and Western tanks) gain +20% maximum health. Requires the Five-Year Plan.",
-      "faction": "any"
+      "effect": "All medium and heavy tanks (T-34, SU-100, IS-2) gain +20% maximum health. Requires the Five-Year Plan.",
+      "faction": "east"
     },
     {
       "id": "ap_rounds",
@@ -129,10 +129,152 @@
       "researchedAt": "design_bureau",
       "requiresTech": "",
       "effectType": "damage_bonus",
-      "effectTarget": "bronebojshchik,at_rifleman",
+      "effectTarget": "bronebojshchik",
       "effectValue": 0.25,
       "effect": "Bronebóyshchik anti-tank riflemen deal +25% damage.",
-      "faction": "any"
+      "faction": "east"
+    },
+    {
+      "id": "armored_doctrine",
+      "name": "Armored Doctrine",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 200
+        },
+        {
+          "id": "coal",
+          "amount": 150
+        },
+        {
+          "id": "oil",
+          "amount": 100
+        },
+        {
+          "id": "currency",
+          "amount": 80
+        }
+      ],
+      "researchTime": 55,
+      "researchedAt": "research_lab",
+      "requiresTech": "",
+      "effectType": "unlock_units",
+      "effectTarget": "sherman,priest",
+      "effectValue": 0,
+      "faction": "west",
+      "effect": "Opens the Western armoured arm: unlocks the M4 Sherman and the M7 Priest at the Motor Pool. Costs currency."
+    },
+    {
+      "id": "advanced_armor",
+      "name": "Advanced Armor",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 250
+        },
+        {
+          "id": "oil",
+          "amount": 150
+        },
+        {
+          "id": "rare_metals",
+          "amount": 30
+        },
+        {
+          "id": "currency",
+          "amount": 100
+        }
+      ],
+      "researchTime": 50,
+      "researchedAt": "research_lab",
+      "requiresTech": "armored_doctrine",
+      "effectType": "unlock_units",
+      "effectTarget": "hellcat,pershing",
+      "effectValue": 0,
+      "faction": "west",
+      "effect": "Unlocks the M18 Hellcat tank destroyer and the M26 Pershing heavy tank at the Motor Pool. Requires Armored Doctrine."
+    },
+    {
+      "id": "field_command",
+      "name": "Field Command",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 100
+        },
+        {
+          "id": "coal",
+          "amount": 60
+        },
+        {
+          "id": "currency",
+          "amount": 60
+        }
+      ],
+      "researchTime": 30,
+      "researchedAt": "research_lab",
+      "requiresTech": "",
+      "effectType": "unlock_units",
+      "effectTarget": "captain",
+      "effectValue": 0,
+      "faction": "west",
+      "effect": "Unlocks the Captain at the Barracks: +10% speed aura for every friend within 8."
+    },
+    {
+      "id": "free_enterprise",
+      "name": "Free Enterprise",
+      "cost": [
+        {
+          "id": "coal",
+          "amount": 80
+        },
+        {
+          "id": "grain",
+          "amount": 60
+        },
+        {
+          "id": "currency",
+          "amount": 60
+        }
+      ],
+      "researchTime": 25,
+      "researchedAt": "research_lab",
+      "requiresTech": "",
+      "effectType": "gather_rate",
+      "effectTarget": "laborer",
+      "effectValue": 0.2,
+      "faction": "west",
+      "effect": "Laborers gather all resources 20% faster."
+    },
+    {
+      "id": "shaped_charges",
+      "name": "Shaped Charges",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 100
+        },
+        {
+          "id": "coal",
+          "amount": 100
+        },
+        {
+          "id": "rare_metals",
+          "amount": 20
+        },
+        {
+          "id": "currency",
+          "amount": 40
+        }
+      ],
+      "researchTime": 25,
+      "researchedAt": "research_lab",
+      "requiresTech": "",
+      "effectType": "damage_bonus",
+      "effectTarget": "bazooka_team",
+      "effectValue": 0.25,
+      "faction": "west",
+      "effect": "Bazooka Teams deal +25% damage."
     }
   ]
 }

@@ -68,7 +68,7 @@ namespace Zvezda.SimTests
         [Fact]
         public void A_valid_plan_passes_and_every_action_type_is_known()
         {
-            var plan = Plan(Train("at_rifleman", 4),
+            var plan = Plan(Train("bronebojshchik", 4),
                 new AiAction { action_type = "BUILD", building_type = "kommunalka", target_zone = "west_mine", reason = "r" },
                 new AiAction { action_type = "MOVE_GROUP", target_zone = "west_mine", reason = "r" },
                 new AiAction { action_type = "RESEARCH", tech_id = "ap_rounds", reason = "r" },

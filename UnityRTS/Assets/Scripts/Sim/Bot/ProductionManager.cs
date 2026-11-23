@@ -123,6 +123,7 @@ namespace Zvezda.Bot
         {
             if (c.Workers.Count < c.P.researchMinWorkers) return;
             var started = new HashSet<int>();
+            TechDef waiting = null;
             foreach (var b in c.V.OwnBuildings)
             {
                 var def = c.C.BuildingAt(b.Type);
@@ -132,10 +133,17 @@ namespace Zvezda.Bot
                 {
                     var t = c.C.Tech(id);
                     if (t == null || started.Contains(t.index)) continue;
-                    if (Rules.CheckResearch(c.C, c.V, c.V.Me, c.Budget, t) != null) continue;
+                    string why = Rules.CheckResearch(c.C, c.V, c.V.Me, c.Budget, t);
+                    if (why != null && why != "Insufficient resources") continue;
                     int rank = c.P.researchEffects == null ? 0 : System.Array.IndexOf(c.P.researchEffects, t.effectType);
                     if (rank < 0) continue;                                           // an effect the personality does not care about
                     float cost = BotContext.Sum(t.CostSet);
+                    if (why != null)
+                    {
+                        // wanted but not affordable yet: remember it so the currency it needs is held back from units (unlocking units only)
+                        if (t.effectType == "unlock_units" && (waiting == null || cost < BotContext.Sum(waiting.CostSet))) waiting = t;
+                        continue;
+                    }
                     if (rank < pickRank || (rank == pickRank && cost < pickCost)) { pickRank = rank; pickCost = cost; pick = t; }
                 }
                 if (pick == null) continue;
@@ -143,6 +151,20 @@ namespace Zvezda.Bot
                 c.Budget.Spend(pick.CostSet);
                 started.Add(pick.index);
             }
+            if (waiting != null && !started.Contains(waiting.index)) HoldTradeCost(c, waiting);
+        }
+
+        static void HoldTradeCost(BotContext c, TechDef tech)
+        {
+            ResourceSet held = null;
+            for (int r = 0; r < tech.CostSet.Count; r++)
+            {
+                if (!c.C.Resources[r].IsTradeOnly || tech.CostSet[r] <= 0) continue;
+                if (held == null) held = c.C.NewResourceSet();
+                held[r] = tech.CostSet[r];
+            }
+            if (held == null) return;
+            if (c.Memory.ReservedTrade == null) c.Memory.ReservedTrade = held; else c.Memory.ReservedTrade.Add(held);
         }
     }
 }

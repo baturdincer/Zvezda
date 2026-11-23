@@ -19,6 +19,7 @@ shader, so models can be checked without opening Unity.
 | `infantry.py` | Trudovik, Red Guard, Bronebóyshchik (the legacy anti-tank rifleman) |
 | `east.py` | Phase 8b, Eastern roster: Opolchenets, Bronebóyshchik, Sapper, Commissar, SU-100, IS-2, Enlistment Office, Kolkhoz, Railway Depot, Party Committee, Radio Tower, Fortified Gun Emplacement (brutalist concrete, olive green, red team accents) |
 | `vehicles.py` | T-34, Scout Motorcycle with sidecar, BM-13 Katyusha on a ZIS-6 |
+| `west.py` | Phase 8c, Western roster: Laborer, GI Rifleman, Bazooka Team, Engineer, Medic, Captain, Jeep, M4 Sherman, M18 Hellcat, M26 Pershing, M7 Priest, Capitol, Suburban Housing, Farm, Barracks, Motor Pool, Research Laboratory, Stock Exchange, Trade Station, Radar Station, Bunker, Press Office (light plaster and glass, navy / khaki / white) |
 | `buildings.py` | Comrades' Assembly, Heavy Foundry, Design Bureau, Kommunalka |
 | `deposits.py` | Steel, coal and oil deposits |
 | `terrain.py` | Ground mesh (noise-coloured) and a railway segment |

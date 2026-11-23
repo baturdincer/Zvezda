@@ -38,7 +38,7 @@ def add_units(d: Path, n: int, cost_resource: str = "uranium") -> list[str]:
     ids = []
     for i in range(n):
         u = json.loads(json.dumps(template))
-        u.update(id=f"new_unit_{i}", name=f"New Unit {i}", role="line_infantry", roleLabel="test infantry", tags=["infantry"],
+        u.update(id=f"new_unit_{i}", name=f"New Unit {i}", role="line_infantry", roleLabel="test infantry", tags=["infantry"], faction="any",
                  cost=[{"id": cost_resource, "amount": 10 + i}, {"id": "coal", "amount": 5}], strengths=[], weaknesses=[])
         units["units"].append(u)
         foundry["trains"].append(u["id"])

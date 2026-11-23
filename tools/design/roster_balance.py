@@ -87,7 +87,7 @@ BUILDINGS = [
     B("stock_exchange", "Stock Exchange", "west", dict(steel=150, coal=80, currency=50), 500, 25, 3, 0, "trade income", extra="currency 36/min with nobody working", requires="motor_pool"),
     B("trade_station", "Trade Station", "west", dict(steel=90, coal=40), 450, 17, 3, 0, "drop-off + trade", extra="drop-off; currency 12/min with nobody working", requires="capitol"),
     B("radar_station", "Radar Station", "west", dict(steel=60, coal=30, currency=20), 300, 15, 2, 0, "vision", extra="sight 20", requires="capitol"),
-    B("bunker", "Bunker", "west", dict(steel=80, coal=40), 700, 18, 3, 0, "defence", extra="attacks (numbers decided in 8c)", requires="barracks"),
+    B("bunker", "Bunker", "west", dict(steel=80, coal=40), 700, 18, 3, 0, "defence", extra="attacks: 10 dmg every 1.0 s, range 7, machine-gun weapon (strong against infantry, harmless to tanks)", requires="barracks"),
     B("press_office", "Press Office (Congress)", "west", dict(steel=100, coal=60, currency=40), 500, 22, 3, 0, "political centre", extra="doctrine techs (open question 4)", requires="research_lab"),
 ]
 
@@ -97,7 +97,7 @@ TECHS = {
     "second_five_year_plan": ("east", "design_bureau", "five_year_plan", dict(steel=250, oil=150, rare_metals=30, currency=80), "unlock_units", "su100,is2", 0),
     "stakhanovite_movement": ("east", "design_bureau", "", dict(coal=100, grain=80), "gather_rate", "trudovik", 0.25),
     "sloped_armor": ("east", "design_bureau", "five_year_plan", dict(steel=150, oil=100, rare_metals=30), "hp_bonus", "medium_tank,heavy_tank", 0.2),
-    "ap_rounds": ("east", "design_bureau", "", dict(steel=100, coal=100, rare_metals=20), "damage_bonus", "bronebojshchik,at_rifleman", 0.25),
+    "ap_rounds": ("east", "design_bureau", "", dict(steel=100, coal=100, rare_metals=20), "damage_bonus", "bronebojshchik", 0.25),
     "armored_doctrine": ("west", "research_lab", "", dict(steel=200, coal=150, oil=100, currency=80), "unlock_units", "sherman,priest", 0),
     "advanced_armor": ("west", "research_lab", "armored_doctrine", dict(steel=250, oil=150, rare_metals=30, currency=100), "unlock_units", "hellcat,pershing", 0),
     "field_command": ("west", "research_lab", "", dict(steel=100, coal=60, currency=60), "unlock_units", "captain", 0),
@@ -106,7 +106,7 @@ TECHS = {
 }
 
 # Buildings that shoot (phase 8b): damage, cooldown, range and weapon type (a row of MATRIX)
-STATIC_ATTACK = {"gun_emplacement": dict(dmg=14, cd=1.4, rng=8.5, weapon="tank_gun")}
+STATIC_ATTACK = {"gun_emplacement": dict(dmg=14, cd=1.4, rng=8.5, weapon="tank_gun"), "bunker": dict(dmg=10, cd=1.0, rng=7.0, weapon="mg")}
 
 def value(cost): return sum(VALUE[r] * a for r, a in cost.items())
 def cost_str(cost): return " ".join(f"{SHORT[r]}{cost[r]}" if r in cost else "" for r in RES).split() and " ".join(f"{SHORT[r]}{cost[r]}" for r in RES if r in cost)

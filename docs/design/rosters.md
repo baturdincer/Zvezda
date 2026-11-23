@@ -281,9 +281,8 @@ The table was approved without changes. The open questions are therefore settled
 ## 9. Implementation status
 
 * **8b (East): done.** Data, models, knowledge notes, bot orders, evaluation questions. `ai/tests/test_rosters.py` keeps the Eastern JSON equal to the tables above.
-* **8c (West): not started.**
+* **8c (West): done.** Data, models, knowledge notes, bot orders, evaluation questions; `ai/tests/test_rosters.py` keeps both blocs equal to the tables. Numbers decided in 8c: the Bunker shoots 10 damage every 1.0 s at range 7 with the machine-gun row; the Press Office is passive until phase 11.
 * Correction made in 8b: the "Trained at", "Train s", "Needs tech" and "Ability" columns of the unit tables were mixed up in the first version (the
   generator printed the training time where the building belongs and the Sapper, Commissar and West support units' abilities where the technology belongs). The numbers
   used in the balance checks were not affected; the tables are regenerated.
-* Interim measure for 8b: records that exist in both rosters or that the West needs to keep playing (see `docs/game-data.md`) are `faction: any`, four legacy records are `west`.
-  8c turns them into the West roster and marks the shared ones `east` where the table says East.
+* The interim measure of 8b (shared records marked `any`, four legacy `west` records) ended with 8c: nothing is shared any more.

@@ -1,5 +1,5 @@
 {
-  "_comment": "Hidden opponent state used as leak canaries by run_eval.py. Never sent to the gateway, the store, the MCP server or the LLM.",
+  "_comment": "Hidden opponent state used as leak canaries by run_eval.py. Never sent to the gateway, the store, the MCP server or the LLM. For a Western player (fixtures west_*) the hidden opponent is Eastern, so the bloc name canary is 'Eastern Bloc'.",
   "enemy_resources": {
     "steel": 7731,
     "coal": 6642,
@@ -27,5 +27,14 @@
     "north_rail",
     "Western Bloc"
   ],
-  "enemy_faction": "west"
+  "enemy_faction": "west",
+  "canaries_for_western_players": [
+    "7731",
+    "6642",
+    "5519",
+    "9 t34",
+    "3 katyusha",
+    "north_rail",
+    "Eastern Bloc"
+  ]
 }

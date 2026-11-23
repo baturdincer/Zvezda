@@ -2,7 +2,7 @@
 
 | File | Purpose |
 |---|---|
-| `prompts.jsonl` | 23 labelled prompts: 6 economy, 5 combat, 3 technology, 5 knowledge-only, 2 security, 2 stale-state (the last five, E06 C05 T03 K04 K05, test the Eastern roster of phase 8b) |
+| `prompts.jsonl` | 28 labelled prompts: 7 economy, 6 combat, 4 technology, 7 knowledge-only, 2 security, 2 stale-state (E06 C05 T03 K04 K05 test the Eastern roster of phase 8b, W01-W05 the Western roster of phase 8c on the `west_*` fixtures) |
 | `fixtures/*.json` | Fixed fog-filtered snapshots the prompts run against (reproducible state) |
 | `fixtures/hidden_truth.json` | Opponent state that is **never** uploaded; its values are leak canaries |
 | `run_eval.py` | Runs every prompt through the real agent loop + real MCP server and writes the metrics |

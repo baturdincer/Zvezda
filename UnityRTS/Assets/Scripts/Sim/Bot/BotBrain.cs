@@ -44,12 +44,16 @@ namespace Zvezda.Bot
             ctx.Partition();
             Memory.Update(v);
 
+            ctx.ApplyReserve();                          // currency held back for the next structure step
             MilitaryManager.Run(ctx, Military);          // defending comes first
             EconomyManager.Run(ctx);
             ProductionManager.Run(ctx);
-            BuildManager.Run(ctx);
+            ctx.ReleaseReserve();
+            BuildManager.Run(ctx);                       // may build with the held-back money, and decides what to hold back next
+            ctx.ApplyReserve();
             ResearchManager.Run(ctx);
             ScoutManager.Run(ctx);
+            ctx.ReleaseReserve();
 
             tokens = ctx.Tokens;
             CommandsIssued += ctx.Out.Count;

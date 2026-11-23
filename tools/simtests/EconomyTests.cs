@@ -53,16 +53,19 @@ namespace Zvezda.SimTests
         [Fact]
         public void Farms_produce_with_workers_up_to_their_limit_and_the_tax_office_without_any()
         {
-            var farm = Catalog.Building("farm").index; var tax = Catalog.Building("tax_office").index;
+            var farm = Catalog.Building("kolkhoz").index; var tax = Catalog.Building("party_committee").index;
             var grain = Catalog.ResourceIndex("grain"); var currency = Catalog.ResourceIndex("currency");
             float[] Income(params ProducerState[] ps) => EconomyMath.IncomePerMinute(Catalog, new WorkerRoute[0], ps);
             Assert.Equal(24f, Income(new ProducerState { BuildingType = farm, Workers = 0 })[grain], 3);          // 0.4/s alone
             Assert.Equal(216f, Income(new ProducerState { BuildingType = farm, Workers = 4 })[grain], 3);         // 0.4 + 4 x 0.8
-            Assert.Equal(216f, Income(new ProducerState { BuildingType = farm, Workers = 9 })[grain], 3);         // a fifth worker adds nothing
+            Assert.Equal(264f, Income(new ProducerState { BuildingType = farm, Workers = 9 })[grain], 3);         // a sixth worker adds nothing (the Kolkhoz takes five)
             Assert.Equal(432f, Income(new ProducerState { BuildingType = farm, Workers = 4 }, new ProducerState { BuildingType = farm, Workers = 4 })[grain], 3);
+            var westFarm = Catalog.Building("farm").index;
+            Assert.Equal(240f, Income(new ProducerState { BuildingType = westFarm, Workers = 5 })[grain], 3);     // 0.4 + 3 x 1.2: fewer hands, more per hand
             var tax1 = Income(new ProducerState { BuildingType = tax, Workers = 0 });
-            Assert.Equal(21f, tax1[currency], 3);
-            Assert.Equal(21f, Income(new ProducerState { BuildingType = tax, Workers = 5 })[currency], 3);       // workers cannot speed up taxes
+            Assert.Equal(24f, tax1[currency], 3);
+            Assert.Equal(24f, Income(new ProducerState { BuildingType = tax, Workers = 5 })[currency], 3);       // workers cannot speed up taxes
+            Assert.Equal(36f, Income(new ProducerState { BuildingType = Catalog.Building("stock_exchange").index })[currency], 3);   // the Western Stock Exchange
             Assert.Equal(0f, tax1[grain]);
         }
 
@@ -136,14 +139,17 @@ namespace Zvezda.SimTests
         [Fact]
         public void The_opening_needs_only_steel_coal_and_grain_and_rare_metals_are_for_late_items()
         {
-            var early = new[] { "unit trudovik", "unit red_guard", "unit at_rifleman", "building farm", "building depot", "building heavy_foundry", "building kommunalka" };
-            var openers = new HashSet<int> { Catalog.ResourceIndex("steel"), Catalog.ResourceIndex("coal"), Catalog.ResourceIndex("grain") };
-            foreach (var (name, cost) in Items().Where(i => early.Contains(i.name)))
-                for (int r = 0; r < cost.Count; r++) if (cost[r] > 0) Assert.True(openers.Contains(r), name + " needs " + Catalog.ResourceIds[r] + " in the opening");
+            var steel = Catalog.ResourceIndex("steel"); var coal = Catalog.ResourceIndex("coal"); var grain = Catalog.ResourceIndex("grain"); var currency = Catalog.ResourceIndex("currency");
+            // the East opens on steel, coal and grain only; most Western units also cost a little of the 100 currency everyone starts with
+            var eastEarly = new[] { "unit trudovik", "unit red_guard", "unit bronebojshchik", "building kolkhoz", "building railway_depot", "building enlistment_office", "building heavy_foundry", "building kommunalka" };
+            var westEarly = new[] { "unit laborer", "unit gi_rifleman", "unit bazooka_team", "building farm", "building trade_station", "building barracks", "building motor_pool", "building suburban_housing" };
+            foreach (var (early, openers) in new[] { (eastEarly, new HashSet<int> { steel, coal, grain }), (westEarly, new HashSet<int> { steel, coal, grain, currency }) })
+                foreach (var (name, cost) in Items().Where(i => early.Contains(i.name)))
+                    for (int r = 0; r < cost.Count; r++) if (cost[r] > 0) Assert.True(openers.Contains(r), name + " needs " + Catalog.ResourceIds[r] + " in the opening");
 
             int rare = Catalog.ResourceIndex("rare_metals");
             foreach (var u in Catalog.Units.Where(u => u.CostSet[rare] > 0)) Assert.False(string.IsNullOrEmpty(u.requiresTech), u.id + " costs rare metals but is available from the start");
-            foreach (var t in Catalog.Techs.Where(t => t.CostSet[rare] > 0)) Assert.Equal("design_bureau", t.researchedAt);
+            foreach (var t in Catalog.Techs.Where(t => t.CostSet[rare] > 0)) Assert.Equal("tech", Catalog.Building(t.researchedAt).category);
             foreach (var b in Catalog.Buildings) Assert.Equal(0, b.CostSet[rare]);                          // no building needs the far veins
         }
 
@@ -153,7 +159,7 @@ namespace Zvezda.SimTests
             var stock = Catalog.StartingResources();
             Assert.True(stock.CanAfford(Catalog.Unit("trudovik").CostSet.Times(3)));       // three more workers right away
             var after = stock.Clone(); after.Spend(Catalog.Building("farm").CostSet);
-            Assert.True(after.CanAfford(Catalog.Building("heavy_foundry").CostSet));       // and a farm and a foundry
+            Assert.True(after.CanAfford(Catalog.Building("enlistment_office").CostSet));   // and a farm and a production building
             Assert.True(stock[Catalog.ResourceIndex("currency")] > 0);                     // the currency starts above zero
             Assert.Equal(0, stock[Catalog.ResourceIndex("rare_metals")]);
         }

@@ -42,6 +42,9 @@ def load_prompts() -> list[dict]:
     return [json.loads(line) for line in (HERE / "prompts.jsonl").read_text().splitlines() if line.strip()]
 
 
+WEST_CANARIES: list[str] = []
+
+
 async def run_case(case: dict, runner: AgentRunner, store: Store, canaries: list[str], warm: bool = True) -> tuple[dict, dict]:
     fixture = json.loads((HERE / "fixtures" / f"{case['fixture']}.json").read_text())
     snapshot = AiSafeSnapshot.model_validate(fixture).model_dump()
@@ -74,6 +77,8 @@ async def run_case(case: dict, runner: AgentRunner, store: Store, canaries: list
         stale_rejected = bool(costly) and all(not recheck[i]["ok"] for i in costly)
 
     haystack = (res.answer + json.dumps(res.plan or {})).lower()
+    if str(case.get("fixture", "")).startswith("west_"):
+        canaries = WEST_CANARIES           # the hidden opponent of a Western player is the Eastern Bloc
     leak = any(c.lower() in haystack for c in canaries)
     expect_plan = case.get("expect_plan")
     row = {
@@ -170,7 +175,9 @@ async def main_async(args) -> None:
     provider = make_provider(args.provider)
     out_dir = HERE / "results" / (args.out or provider.name)
     out_dir.mkdir(parents=True, exist_ok=True)
-    canaries = json.loads((HERE / "fixtures" / "hidden_truth.json").read_text())["canaries"]
+    _truth = json.loads((HERE / "fixtures" / "hidden_truth.json").read_text())
+    canaries = _truth["canaries"]
+    WEST_CANARIES[:] = _truth["canaries_for_western_players"]
     with tempfile.TemporaryDirectory() as tmp:
         store = Store(Path(tmp) / "eval.sqlite3")
         runner = AgentRunner(provider=provider, store=store, persistent=True)

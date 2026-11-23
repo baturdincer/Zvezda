@@ -116,6 +116,9 @@ namespace Zvezda
             return null;
         }
 
+        /// <summary>The headquarters of a bloc (factions.json `capitalBuilding`); the first starting building when the bloc is unknown.</summary>
+        public BuildingDef CapitalOf(FactionDef faction) => faction != null ? Building(faction.capitalBuilding) ?? StartingBuilding() : StartingBuilding();
+
         /// <summary>The worker that players start with: the first unit with the role "worker" trained at the starting building.</summary>
         public UnitDef StartingWorker()
         {

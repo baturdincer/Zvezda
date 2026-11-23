@@ -26,7 +26,7 @@
       "size": 5,
       "sight": 11,
       "buildable": false,
-      "faction": "any",
+      "faction": "east",
       "description": "Your headquarters: trains Trudoviks and is a drop-off point for every resource. Lose it and the match is lost. It cannot be demolished or captured."
     },
     {
@@ -49,7 +49,7 @@
       "size": 3,
       "sight": 6,
       "buildable": true,
-      "faction": "any",
+      "faction": "east",
       "description": "Housing block: +10 population for 50 steel, the cheapest housing in the game. The East builds many."
     },
     {
@@ -109,15 +109,14 @@
         "opolchenets",
         "red_guard",
         "bronebojshchik",
-        "sapper",
-        "at_rifleman"
+        "sapper"
       ],
       "researches": [],
       "requiresBuilding": "assembly",
       "size": 4,
       "sight": 8,
       "buildable": true,
-      "faction": "any",
+      "faction": "east",
       "description": "Trains the infantry of the collective: Opolchenets, Red Guards, Bronebóyshchiks and Sappers. Cheap and quick to build."
     },
     {
@@ -150,7 +149,7 @@
       "size": 4,
       "sight": 8,
       "buildable": true,
-      "faction": "any",
+      "faction": "east",
       "description": "The Heavy Factory trains every vehicle: Scout Motorcycles, T-34s, SU-100s, IS-2s and Katyushas. One building for the whole armoured force: do not lose it."
     },
     {
@@ -183,7 +182,7 @@
       "size": 4,
       "sight": 8,
       "buildable": true,
-      "faction": "any",
+      "faction": "east",
       "description": "Researches the Five-Year Plans, Stakhanovite Movement, Sloped Armor and Armor-Piercing Rounds. Armour comes in two steps here, so commit early."
     },
     {
@@ -338,8 +337,64 @@
       ]
     },
     {
+      "id": "capitol",
+      "name": "Capitol",
+      "category": "hq",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 400
+        },
+        {
+          "id": "coal",
+          "amount": 200
+        }
+      ],
+      "hp": 1500,
+      "buildTime": 60,
+      "populationProvided": 10,
+      "isDropOff": true,
+      "trains": [
+        "laborer"
+      ],
+      "researches": [],
+      "requiresBuilding": "",
+      "size": 5,
+      "sight": 11,
+      "buildable": false,
+      "faction": "west",
+      "description": "Your headquarters: trains Laborers and is a drop-off point for every resource. Lose it and the match is lost. It cannot be demolished or captured."
+    },
+    {
+      "id": "suburban_housing",
+      "name": "Suburban Housing",
+      "category": "housing",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 70
+        },
+        {
+          "id": "coal",
+          "amount": 20
+        }
+      ],
+      "hp": 450,
+      "buildTime": 14,
+      "populationProvided": 8,
+      "isDropOff": false,
+      "trains": [],
+      "researches": [],
+      "requiresBuilding": "",
+      "size": 3,
+      "sight": 6,
+      "buildable": true,
+      "faction": "west",
+      "description": "Housing: +8 population for 70 steel and 20 coal. Sturdier than Eastern housing but the West is limited by population, so build it ahead of need."
+    },
+    {
       "id": "farm",
-      "name": "Collective Farm",
+      "name": "Farm",
       "category": "farming",
       "cost": [
         {
@@ -361,48 +416,87 @@
       "size": 3,
       "sight": 6,
       "buildable": true,
-      "description": "Grows grain without being fed deposits: 0.4 grain per second by itself, plus 0.8 per second for each worker assigned to it (up to four). Workers and infantry cost grain, so an army needs a farm early.",
+      "faction": "west",
+      "description": "Grows grain: 0.4 per second by itself and 1.2 more for each worker (up to three). Fewer hands than an Eastern Kolkhoz but each worker earns 50% more.",
       "produces": [
         {
           "resource": "grain",
           "perSecond": 0.4,
-          "perWorker": 0.8,
-          "maxWorkers": 4
+          "perWorker": 1.2,
+          "maxWorkers": 3
         }
-      ],
-      "faction": "west"
+      ]
     },
     {
-      "id": "depot",
-      "name": "Supply Depot",
-      "category": "storage",
+      "id": "barracks",
+      "name": "Barracks",
+      "category": "production",
       "cost": [
         {
           "id": "steel",
-          "amount": 80
+          "amount": 100
         },
         {
           "id": "coal",
-          "amount": 30
+          "amount": 40
         }
       ],
-      "hp": 450,
-      "buildTime": 15,
+      "hp": 600,
+      "buildTime": 20,
       "populationProvided": 0,
-      "isDropOff": true,
-      "trains": [],
+      "isDropOff": false,
+      "trains": [
+        "gi_rifleman",
+        "bazooka_team",
+        "engineer",
+        "medic",
+        "captain"
+      ],
       "researches": [],
-      "requiresBuilding": "",
-      "size": 3,
-      "sight": 6,
+      "requiresBuilding": "capitol",
+      "size": 4,
+      "sight": 8,
       "buildable": true,
-      "description": "A second drop-off point for resources. Build it next to a distant deposit and workers carry their loads a much shorter way, which raises the income of every worker there.",
-      "faction": "west"
+      "faction": "west",
+      "description": "Trains the infantry of the West: GI Rifleman, Bazooka Team, Engineer, Medic and Captain (the Captain needs Field Command). Separate from the Motor Pool, so losing one does not stop all production."
     },
     {
-      "id": "tax_office",
-      "name": "Tax Office",
-      "category": "treasury",
+      "id": "motor_pool",
+      "name": "Motor Pool",
+      "category": "production",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 150
+        },
+        {
+          "id": "coal",
+          "amount": 60
+        }
+      ],
+      "hp": 800,
+      "buildTime": 25,
+      "populationProvided": 0,
+      "isDropOff": false,
+      "trains": [
+        "jeep",
+        "sherman",
+        "hellcat",
+        "pershing",
+        "priest"
+      ],
+      "researches": [],
+      "requiresBuilding": "capitol",
+      "size": 4,
+      "sight": 8,
+      "buildable": true,
+      "faction": "west",
+      "description": "Trains every vehicle: Jeep, M4 Sherman, M18 Hellcat, M26 Pershing and M7 Priest. Sherman and Priest need Armored Doctrine, Hellcat and Pershing need Advanced Armor."
+    },
+    {
+      "id": "research_lab",
+      "name": "Research Laboratory",
+      "category": "tech",
       "cost": [
         {
           "id": "steel",
@@ -410,10 +504,208 @@
         },
         {
           "id": "coal",
+          "amount": 80
+        },
+        {
+          "id": "currency",
+          "amount": 30
+        }
+      ],
+      "hp": 600,
+      "buildTime": 25,
+      "populationProvided": 0,
+      "isDropOff": false,
+      "trains": [],
+      "researches": [
+        "armored_doctrine",
+        "advanced_armor",
+        "field_command",
+        "free_enterprise",
+        "shaped_charges"
+      ],
+      "requiresBuilding": "motor_pool",
+      "size": 4,
+      "sight": 8,
+      "buildable": true,
+      "faction": "west",
+      "description": "Researches Armored Doctrine, Advanced Armor, Field Command, Free Enterprise and Shaped Charges. Costs a little currency to build."
+    },
+    {
+      "id": "stock_exchange",
+      "name": "Stock Exchange",
+      "category": "market",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 150
+        },
+        {
+          "id": "coal",
+          "amount": 80
+        },
+        {
+          "id": "currency",
+          "amount": 50
+        }
+      ],
+      "hp": 500,
+      "buildTime": 25,
+      "populationProvided": 0,
+      "isDropOff": false,
+      "trains": [],
+      "researches": [],
+      "requiresBuilding": "motor_pool",
+      "size": 3,
+      "sight": 6,
+      "buildable": true,
+      "faction": "west",
+      "description": "Makes 0.6 currency per second with nobody working: the heart of the Western economy. Most Western units cost currency, so build one early. Needs a Motor Pool.",
+      "produces": [
+        {
+          "resource": "currency",
+          "perSecond": 0.6,
+          "perWorker": 0,
+          "maxWorkers": 0
+        }
+      ]
+    },
+    {
+      "id": "trade_station",
+      "name": "Trade Station",
+      "category": "storage",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 90
+        },
+        {
+          "id": "coal",
+          "amount": 40
+        }
+      ],
+      "hp": 450,
+      "buildTime": 17,
+      "populationProvided": 0,
+      "isDropOff": true,
+      "trains": [],
+      "researches": [],
+      "requiresBuilding": "capitol",
+      "size": 3,
+      "sight": 6,
+      "buildable": true,
+      "faction": "west",
+      "description": "A drop-off point (workers return here, so build it beside far deposits) that also makes 0.2 currency per second by itself.",
+      "produces": [
+        {
+          "resource": "currency",
+          "perSecond": 0.2,
+          "perWorker": 0,
+          "maxWorkers": 0
+        }
+      ]
+    },
+    {
+      "id": "radar_station",
+      "name": "Radar Station",
+      "category": "vision",
+      "cost": [
+        {
+          "id": "steel",
           "amount": 60
         },
         {
-          "id": "grain",
+          "id": "coal",
+          "amount": 30
+        },
+        {
+          "id": "currency",
+          "amount": 20
+        }
+      ],
+      "hp": 300,
+      "buildTime": 15,
+      "populationProvided": 0,
+      "isDropOff": false,
+      "trains": [],
+      "researches": [],
+      "requiresBuilding": "capitol",
+      "size": 2,
+      "sight": 20,
+      "buildable": true,
+      "faction": "west",
+      "description": "Radar mast with the largest sight radius (20). Early warning against attacks and a way to see what the enemy is gathering."
+    },
+    {
+      "id": "bunker",
+      "name": "Bunker",
+      "category": "defense",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 80
+        },
+        {
+          "id": "coal",
+          "amount": 40
+        }
+      ],
+      "hp": 700,
+      "buildTime": 18,
+      "populationProvided": 0,
+      "isDropOff": false,
+      "trains": [],
+      "researches": [],
+      "requiresBuilding": "barracks",
+      "size": 3,
+      "sight": 9,
+      "buildable": true,
+      "faction": "west",
+      "description": "Fortified machine-gun position: 10 damage every second out to range 7, strong against infantry and light vehicles, harmless to tanks. Cannot move; hold a choke point.",
+      "damage": 10,
+      "range": 7.0,
+      "cooldown": 1.0,
+      "bonuses": [
+        {
+          "vs": "infantry",
+          "multiplier": 1.2
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 0.5
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 0.1
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 0.05
+        },
+        {
+          "vs": "artillery",
+          "multiplier": 0.8
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.2
+        }
+      ]
+    },
+    {
+      "id": "press_office",
+      "name": "Press Office",
+      "category": "political",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 100
+        },
+        {
+          "id": "coal",
+          "amount": 60
+        },
+        {
+          "id": "currency",
           "amount": 40
         }
       ],
@@ -423,20 +715,12 @@
       "isDropOff": false,
       "trains": [],
       "researches": [],
-      "requiresBuilding": "heavy_foundry",
+      "requiresBuilding": "research_lab",
       "size": 3,
       "sight": 6,
       "buildable": true,
-      "description": "Collects taxes: 0.35 currency per second with nobody working there. Currency cannot be gathered; it pays for some technologies and, later, for trade.",
-      "produces": [
-        {
-          "resource": "currency",
-          "perSecond": 0.35,
-          "perWorker": 0,
-          "maxWorkers": 0
-        }
-      ],
-      "faction": "west"
+      "faction": "west",
+      "description": "Political centre of the West: a sturdy building that doctrine research will use in a later phase. For now it only counts as a Western landmark."
     }
   ]
 }

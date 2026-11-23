@@ -158,7 +158,7 @@ namespace Zvezda.SimTests
         {
             var sim = Base();
             sim.AddBuilding("heavy_foundry", -30f, -24f);
-            for (int i = 0; i < count; i++) sim.AddUnit(i % 3 == 0 ? "at_rifleman" : "red_guard", -20f + i % 5, -20f + i / 5, (int)UnitState.Idle);
+            for (int i = 0; i < count; i++) sim.AddUnit(i % 3 == 0 ? "bronebojshchik" : "red_guard", -20f + i % 5, -20f + i / 5, (int)UnitState.Idle);
             enemyBase = sim.AddEnemyBuilding("assembly", 20f, 20f);
             sim.AddUnit("scout_moto", 15f, 15f);                     // a scout that stands where it can see the enemy headquarters
             sim.Step(time);
@@ -346,8 +346,7 @@ namespace Zvezda.SimTests
         [InlineData("east_easy")] [InlineData("east_normal")] [InlineData("east_hard")] [InlineData("west_normal")]
         public void Every_command_the_bot_sends_passes_the_game_rules_over_ten_minutes(string personality)
         {
-            var sim = BotSim.Start(Catalog);
-            sim.FactionId = personality.StartsWith("east") ? "east" : "west";                // the bloc filter is on, as in the game
+            var sim = BotSim.Start(Catalog, personality.StartsWith("east") ? "east" : "west");      // the bloc filter is on, as in the game
             var brain = new BotBrain(Data.Bot(personality), 42);
             for (int i = 0; i < 2400; i++)                                                  // 600 s in quarter seconds
             {
@@ -366,8 +365,7 @@ namespace Zvezda.SimTests
         {
             // A base that already has every Eastern production building, both Five-Year Plans researched, housing and money: what is left to
             // show is that the bot picks each role of its army list from the roster and trains it.
-            var sim = BotSim.Start(Catalog);
-            sim.FactionId = "east";
+            var sim = BotSim.Start(Catalog, "east");
             foreach (var id in new[] { "enlistment_office", "heavy_foundry", "design_bureau", "party_committee" }) sim.AddBuilding(id, -30f + sim.Buildings.Count * 4f, -24f);
             for (int i = 0; i < 4; i++) sim.AddBuilding("kommunalka", -34f + i * 4f, -16f);
             foreach (var t in new[] { "five_year_plan", "second_five_year_plan" }) sim.Techs.Add(Catalog.Tech(t).index);
@@ -390,8 +388,7 @@ namespace Zvezda.SimTests
         [InlineData("east_normal", 1500)] [InlineData("east_hard", 1200)]
         public void The_eastern_bot_starting_from_scratch_builds_both_production_buildings_and_never_a_western_building(string personality, int seconds)
         {
-            var sim = BotSim.Start(Catalog);
-            sim.FactionId = "east";
+            var sim = BotSim.Start(Catalog, "east");
             var brain = new BotBrain(Data.Bot(personality), 7);
             for (int i = 0; i < 4 * seconds; i++)
             {
@@ -406,6 +403,49 @@ namespace Zvezda.SimTests
             Assert.Contains(built, b => b.id == "heavy_foundry");                                // "two production buildings" = one of each kind
             Assert.Contains(built, b => b.id == "kolkhoz");
             Assert.Equal(1, built.Count(b => b.id == "enlistment_office"));                      // no duplicate while the other kind is missing
+        }
+
+        [Theory]
+        [InlineData("west_normal")] [InlineData("west_hard")] [InlineData("west_easy")]
+        public void The_western_bot_builds_an_army_with_every_role_of_its_roster_and_never_an_eastern_unit(string personality)
+        {
+            var sim = BotSim.Start(Catalog, "west");
+            foreach (var id in new[] { "barracks", "motor_pool", "research_lab", "stock_exchange" }) sim.AddBuilding(id, -30f + sim.Buildings.Count * 4f, -24f);
+            for (int i = 0; i < 4; i++) sim.AddBuilding("suburban_housing", -34f + i * 4f, -16f);
+            foreach (var t in new[] { "armored_doctrine", "advanced_armor", "field_command" }) sim.Techs.Add(Catalog.Tech(t).index);
+            for (int r = 0; r < Catalog.ResourceCount; r++) sim.Stock[r] = 3000;
+            var p = Data.Bot(personality);
+            var brain = new BotBrain(p, 7);
+            for (int i = 0; i < 4 * 400; i++)
+            {
+                foreach (var c in brain.Tick(sim)) sim.Apply(c);
+                sim.Step(0.25f);
+            }
+            Assert.Empty(sim.Rejections);
+            var trained = sim.Log.Where(c => c.Kind == CommandKind.Train).Select(c => Catalog.UnitAt(c.B)).ToList();
+            Assert.DoesNotContain(trained, u => u.faction == "east");
+            foreach (var share in p.army)
+                Assert.True(trained.Any(u => u.role == share.role), personality + " never trained role " + share.role + "; trained: " + string.Join(",", trained.Select(u => u.id).Distinct()));
+        }
+
+        [Theory]
+        [InlineData("west_normal", 1500)] [InlineData("west_hard", 1200)]
+        public void The_western_bot_starting_from_scratch_builds_both_production_buildings_and_an_exchange_and_never_an_eastern_building(string personality, int seconds)
+        {
+            var sim = BotSim.Start(Catalog, "west");
+            var brain = new BotBrain(Data.Bot(personality), 7);
+            for (int i = 0; i < 4 * seconds; i++)
+            {
+                foreach (var c in brain.Tick(sim)) sim.Apply(c);
+                sim.Step(0.25f);
+            }
+            Assert.Empty(sim.Rejections);
+            var built = sim.Log.Where(c => c.Kind == CommandKind.Build).Select(c => Catalog.BuildingAt(c.A)).ToList();
+            Assert.DoesNotContain(built, b => b.faction == "east");
+            Assert.DoesNotContain(sim.Log.Where(c => c.Kind == CommandKind.Train).Select(c => Catalog.UnitAt(c.B)), u => u.faction == "east");
+            foreach (var id in new[] { "barracks", "motor_pool", "farm", "stock_exchange" })
+                Assert.True(built.Any(b => b.id == id), "never built " + id + "; built " + string.Join(",", built.Select(b => b.id)) + "; stock " + sim.Stock + " workers " + sim.Units.Count(u => Catalog.UnitAt(u.Type).IsWorker));
+            Assert.Equal(1, built.Count(b => b.id == "barracks"));                               // no duplicate while the Motor Pool is missing
         }
 
         [Fact]

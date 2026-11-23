@@ -23,7 +23,7 @@ def test_six_resources_with_three_kinds_of_source():
     assert gd.resource_ids == ("steel", "coal", "oil", "grain", "rare_metals", "currency")
     assert [gd.collect_of(r) for r in gd.resource_ids] == ["gather", "gather", "gather", "produce", "gather", "trade_only"]
     assert gd.workable_resource_ids == ("steel", "coal", "oil", "grain", "rare_metals")
-    assert [b["id"] for b in gd.producers_of("grain")] == ["kolkhoz", "farm"] and [b["id"] for b in gd.producers_of("currency")] == ["party_committee", "tax_office"]
+    assert [b["id"] for b in gd.producers_of("grain")] == ["kolkhoz", "farm"] and [b["id"] for b in gd.producers_of("currency")] == ["party_committee", "stock_exchange", "trade_station"]
     assert [b["id"] for b in gd.producers_of("grain", "east")] == ["kolkhoz"] and [b["id"] for b in gd.producers_of("grain", "west")] == ["farm"]
     assert gd.producers_of("steel") == []
 
@@ -39,13 +39,13 @@ def test_the_contract_lets_workers_work_on_everything_but_the_currency():
 
 def test_new_buildings_can_be_proposed_and_their_models_exist():
     gd = gamedata.load()
-    assert {"farm", "depot", "tax_office", "kolkhoz", "railway_depot", "party_committee"} <= set(plan_schema.schema()["$defs"]["building_type"]["enum"])
+    assert {"farm", "trade_station", "stock_exchange", "kolkhoz", "railway_depot", "party_committee"} <= set(plan_schema.schema()["$defs"]["building_type"]["enum"])
     models_dir = config.REPO_DIR / "UnityRTS" / "Assets" / "Resources" / "Models"
     for name in [b for b in gd.buildings] + ["deposit_rare_metals"]:
         assert (models_dir / f"{name}.bytes").exists(), name
         if name in gd.buildings:
-            for f in gd.faction_ids:
-                assert (models_dir / f"{name}_{f}.bytes").exists(), f"{name}_{f}"
+            owner = gd.buildings[name]["faction"]
+            assert (models_dir / f"{name}_{owner}.bytes").exists(), f"{name}_{owner}"      # the model of the bloc that builds it
 
 
 # ---- validator rules ------------------------------------------------------------------------------------------------
@@ -76,10 +76,11 @@ def test_a_cost_may_not_ask_for_five_resources(data):
 
 
 def test_every_resource_must_be_spent_somewhere(data):
-    units = datakit.read(data, "units")
-    for u in units["units"]:
-        u["cost"] = [c for c in u["cost"] if c["id"] != "currency"]
-    datakit.write(data, "units", units)
+    for name, key in (("units", "units"), ("buildings", "buildings")):
+        doc = datakit.read(data, name)
+        for rec in doc[key]:
+            rec["cost"] = [c for c in rec["cost"] if c["id"] != "currency"]
+        datakit.write(data, name, doc)
 
     def drop_currency(d):
         for t in d["technologies"]:
@@ -90,7 +91,7 @@ def test_every_resource_must_be_spent_somewhere(data):
 def test_production_rules(data):
     assert any("produces '" in p and "gathered" in p for p in problems(data, "buildings", lambda d: building(d, "farm")["produces"].append(
         {"resource": "steel", "perSecond": 1, "perWorker": 0, "maxWorkers": 0})))
-    assert any("trade_only" in p and "perWorker and maxWorkers must be 0" in p for p in problems(data, "buildings", lambda d: building(d, "tax_office")["produces"][0].update(perWorker=0.5, maxWorkers=2)))
+    assert any("trade_only" in p and "perWorker and maxWorkers must be 0" in p for p in problems(data, "buildings", lambda d: building(d, "party_committee")["produces"][0].update(perWorker=0.5, maxWorkers=2)))
     assert any("produces unknown resource" in p for p in problems(data, "buildings", lambda d: building(d, "farm")["produces"].append(
         {"resource": "unobtainium", "perSecond": 1, "perWorker": 0, "maxWorkers": 0})))
     assert any("production of 'grain' is zero" in p for p in problems(data, "buildings", lambda d: building(d, "farm")["produces"][0].update(perSecond=0, perWorker=0)))
@@ -115,9 +116,10 @@ def test_the_economy_document_is_current():
 
 def test_the_reference_game_covers_every_resource_without_a_giant_surplus():
     gd = gamedata.load()
-    for r in gd.resource_ids:
-        made, used = economy_report.cumulative(gd, r) + gd.starting_resources[r], economy_report.spend(gd, r)
-        assert 1.0 <= made / used <= 5.0, f"{r}: available {made:.0f} vs spent {used}"
+    for bloc in economy_report.BLOCS:
+        for r in gd.resource_ids:
+            made, used = economy_report.cumulative(gd, r, bloc) + gd.starting_resources[r], economy_report.spend(gd, r, bloc)
+            assert 1.0 <= made / used <= 5.0, f"{bloc} {r}: available {made:.0f} vs spent {used}"
 
 
 def test_a_depot_is_worth_the_trip_in_the_reference_numbers():
@@ -188,11 +190,13 @@ def test_the_knowledge_index_explains_the_new_resources_and_buildings(tmp_path):
     grain = {r.source_id for r in index.search("where does grain come from", top_k=3)}
     assert grain & {"resource_grain_v1", "building_farm_v1", "rule_economy_v1", "rule_resources_v1"}
     farm = next(c for c in index.chunks if c["id"] == "building_farm_v1")["text"]
-    assert "Produces Grain: 0.4 per second by itself, plus 0.8 per second for each worker assigned to it (up to 4)" in farm
-    depot = {r.source_id for r in index.search("how do I shorten the walk of my workers", top_k=3)}
-    assert depot & {"building_depot_v1", "rule_economy_v1"}
-    currency = {r.source_id for r in index.search("how do I earn currency", top_k=4)}
-    assert currency & {"building_tax_office_v1", "resource_currency_v1"}
+    assert "Produces Grain: 0.4 per second by itself, plus 1.2 per second for each worker assigned to it (up to 3)" in farm
+    kolkhoz = next(c for c in index.chunks if c["id"] == "building_kolkhoz_v1")["text"]
+    assert "Produces Grain: 0.4 per second by itself, plus 0.8 per second for each worker assigned to it (up to 5)" in kolkhoz
+    depot = {r.source_id for r in index.search("how do I shorten the walk of my workers", top_k=3, faction="east")}
+    assert depot & {"building_railway_depot_v1", "rule_economy_v1", "strategy_east_economy_v1"}
+    currency = {r.source_id for r in index.search("how do I earn currency", top_k=4, faction="west")}
+    assert currency & {"building_stock_exchange_v1", "building_trade_station_v1", "resource_currency_v1"}
 
 
 def test_every_short_resource_is_listed_not_only_the_worst():

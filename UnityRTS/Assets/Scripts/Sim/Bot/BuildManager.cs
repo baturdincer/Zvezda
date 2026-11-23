@@ -19,6 +19,16 @@ namespace Zvezda.Bot
             if (c.Budget.popFree <= c.P.housingPopMargin && c.V.PopCap < c.C.Map.maxPopulation && incompleteHousing == 0)
                 if (TryBuild(c, "housing")) incomplete++;
 
+            // Hold back the currency that the structure steps still to come will cost, so that units and research cannot spend it first.
+            c.Memory.ReservedTrade = null;
+            if (c.P.structures != null)
+                foreach (var step in c.P.structures)
+                {
+                    if (Count(c, step.category) >= step.count) continue;
+                    var held = TradeOnlyCost(c, step.category);
+                    if (held == null) continue;
+                    if (c.Memory.ReservedTrade == null) c.Memory.ReservedTrade = held; else c.Memory.ReservedTrade.Add(held);
+                }
             if (c.P.structures == null || incomplete >= c.P.maxConcurrentBuilds) return;
             foreach (var step in c.P.structures)
             {
@@ -27,6 +37,27 @@ namespace Zvezda.Bot
                 TryBuild(c, step.category);
                 return;
             }
+        }
+
+        /// <summary>The currency part of the price of the building the next step of this category will build (an unowned type first, else the cheapest).</summary>
+        static ResourceSet TradeOnlyCost(BotContext c, string category)
+        {
+            string bloc = c.V.FactionOf(c.V.Me);
+            BuildingDef pick = null; bool pickOwned = true; float pickCost = float.MaxValue;
+            foreach (var def in c.C.Buildings)
+            {
+                if (def.category != category || !def.buildable || !Rules.IsAvailable(def.faction, bloc)) continue;
+                bool owned = false;
+                foreach (var b in c.V.OwnBuildings) if (b.Type == def.index) { owned = true; break; }
+                float cost = BotContext.Sum(def.CostSet);
+                if (pick == null || (pickOwned && !owned) || (owned == pickOwned && cost < pickCost)) { pick = def; pickOwned = owned; pickCost = cost; }
+            }
+            if (pick == null) return null;
+            var held = c.C.NewResourceSet();
+            bool any = false;
+            for (int r = 0; r < held.Count; r++)
+                if (c.C.Resources[r].IsTradeOnly && pick.CostSet[r] > 0) { held[r] = pick.CostSet[r]; any = true; }
+            return any ? held : null;
         }
 
         static int Count(BotContext c, string category)
