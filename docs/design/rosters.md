@@ -1,6 +1,6 @@
 # Roster design: Eastern Bloc and Western Bloc (phase 8a)
 
-**Status: PROPOSAL, waiting for approval.** Nothing in this file is game data yet. Phases 8b (East) and 8c (West) copy these tables into `Resources/GameData/*.json`, build the models and bot orders; they do not start before this table is approved.
+**Status: APPROVED by the project owner (open questions answered with the recommended defaults below, unless changed later).** Nothing in this file is game data yet. Phases 8b (East) and 8c (West) copy these tables into `Resources/GameData/*.json`, build the models and bot orders; they do not start before this table is approved.
 
 The numbers below are produced by `python tools/design/roster_balance.py` (the rosters live in that file; it also checks the design rules in "Balance" with `--check`). If you want a number changed, change it there and the tables here follow. That script is a design aid, the game never reads it.
 
@@ -264,3 +264,16 @@ Square-law strength of the row's army against the column's army when both field 
 7. **Currency in West unit prices.** M10-M40 per unit makes the Stock Exchange mandatory by minute 5 or so. Fine, or should only vehicles cost currency?
 8. **Ids.** Renaming `at_rifleman`, `depot`, `tax_office`, `farm` changes the bots, golden file and RAG; the alternative is to keep the old ids and change only display names. I recommend renaming, once, in 8b.
 9. **Auras.** Only the Commissar (damage) and the Captain (speed) have one. Enough?
+
+## 8. Decisions (approval of the table)
+
+The table was approved without changes. The open questions are therefore settled as proposed:
+1. `vehicle` is split into four classes; technology effects may target a tag (`tank`).
+2. SU-100: numbers only, no turret simulation.
+3. Static defence: a building may have `damage / range / cooldown` like a unit (built in 8b, reused in 8c).
+4. Party Committee, Press Office, Stock Exchange, Trade Station, Railway Depot stay passive until phases 10 and 11.
+5. East railway logistics = cheap drop-off + `stakhanovite_movement` for now.
+6. Capture progress bar with a networked field: added in 8b (Zvezda > Setup Project must be re-run then).
+7. West unit prices keep currency (M10-M40).
+8. Ids are renamed once, in 8b (bots, golden file and RAG regenerated).
+9. Auras: Commissar (damage) and Captain (speed) only.
