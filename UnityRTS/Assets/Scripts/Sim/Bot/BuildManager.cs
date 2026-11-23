@@ -52,6 +52,7 @@ namespace Zvezda.Bot
             float ax = c.HomeX, az = c.HomeZ;
             float dx = -ax, dz = -az, len = (float)System.Math.Sqrt(dx * dx + dz * dz);
             if (len > 1f) { ax += dx / len * 7f; az += dz / len * 7f; }       // build between the base and the middle of the map
+            ax += 7f * c.BuildsThisRound;                                     // two buildings in one round must not pick the same spot
             if (!c.V.FindBuildSpot(pick, ax, az, out float x, out float z)) return false;
 
             var worker = ChooseBuilder(c, x, z);
@@ -59,6 +60,7 @@ namespace Zvezda.Bot
             if (!c.Emit(new GameCommand { Kind = CommandKind.Build, A = pick.index, X = x, Z = z, Ids = new[] { worker.Id } })) return false;
             c.Claimed.Add(worker.Id);
             c.Budget.Spend(pick.CostSet);
+            c.BuildsThisRound++;
             return true;
         }
 

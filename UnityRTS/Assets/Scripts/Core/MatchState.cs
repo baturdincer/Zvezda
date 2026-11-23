@@ -102,6 +102,9 @@ namespace Zvezda
         /// <summary>A player left the match (disconnected): the others play on, or the last one standing wins.</summary>
         public void OnPlayerLeft(int ownerIndex) => Eliminate(ownerIndex);
 
+        /// <summary>A player gave up: they are defeated; the others play on or the last one standing wins.</summary>
+        public void OnSurrender(int ownerIndex) => Eliminate(ownerIndex);
+
         void Eliminate(int ownerIndex)
         {
             if (!HasStateAuthority || Phase != PhasePlaying) return;

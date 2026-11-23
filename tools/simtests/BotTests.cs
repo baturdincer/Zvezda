@@ -403,3 +403,31 @@ namespace Zvezda.SimTests
         }
     }
 }
+
+namespace Zvezda.SimTests
+{
+    public class BotPacingTests
+    {
+        static readonly GameCatalog Catalog = Data.Real();
+
+        static int Military(BotSim sim) => sim.Units.Count(u => !Catalog.UnitAt(u.Type).IsWorker && Catalog.UnitAt(u.Type).role != "scout");
+
+        [Fact]
+        public void A_normal_bot_reaches_its_attack_army_in_the_second_half_of_the_game_clock_it_was_given()
+        {
+            var sim = BotSim.Start(Catalog);
+            var p = Data.Bot("east_normal");
+            var brain = new BotBrain(p, 9);
+            float reached = -1f;
+            for (int i = 0; i < 4 * 900; i++)                                        // 15 minutes
+            {
+                foreach (var c in brain.Tick(sim)) sim.Apply(c);
+                sim.Step(0.25f);
+                if (reached < 0 && Military(sim) >= p.attackArmySize) reached = sim.Time;
+            }
+            Assert.True(reached > 0, "never reached " + p.attackArmySize + " soldiers; had " + Military(sim));
+            Assert.True(reached < 600f, "army of " + p.attackArmySize + " only at " + reached + " s");     // inside ten minutes in this simplified economy
+            Assert.Empty(sim.Rejections);
+        }
+    }
+}

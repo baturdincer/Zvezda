@@ -14,6 +14,7 @@ namespace Zvezda.Bot
         public readonly List<GameCommand> Out = new List<GameCommand>();
         public float Tokens;
         public readonly Dictionary<int, int> PlannedQueue = new Dictionary<int, int>();
+        public int BuildsThisRound;                                     // buildings ordered this round (their spots are not on the map yet)
         public readonly HashSet<int> Claimed = new HashSet<int>();      // units already given an order this round
 
         public readonly List<BotUnit> Workers = new List<BotUnit>();

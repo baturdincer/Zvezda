@@ -14,6 +14,8 @@ namespace Zvezda.Bot
         public readonly BotMemory Memory = new BotMemory();
         public readonly MilitaryState Military = new MilitaryState();
         public int CommandsIssued { get; private set; }
+        /// <summary>Match time at which the next decision is due: callers skip building a view before that.</summary>
+        public float NextDecisionAt => nextDecision;
 
         readonly Random rng;
         readonly BotContext ctx = new BotContext();
@@ -38,7 +40,7 @@ namespace Zvezda.Bot
 
             ctx.V = v; ctx.P = Personality; ctx.Memory = Memory; ctx.Rng = rng; ctx.Tokens = tokens;
             ctx.Budget = new Budget(v.Stock.Clone(), v.PopCap - v.Pop);
-            ctx.PlannedQueue.Clear(); ctx.Claimed.Clear();
+            ctx.PlannedQueue.Clear(); ctx.Claimed.Clear(); ctx.BuildsThisRound = 0;
             ctx.Partition();
             Memory.Update(v);
 

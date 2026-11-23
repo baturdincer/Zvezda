@@ -107,3 +107,29 @@ def test_spawn_in_unknown_zone_and_gap_in_player_indexes(data):
         d["spawns"][1]["playerIndex"] = 3
     p = problems_after(data, "map", mutate)
     assert any("unknown zone 'atlantis'" in x for x in p) and any("without gaps" in x for x in p)
+
+
+# ---- bot personalities (phase 5) ----------------------------------------------------------------------
+def bot_problems(d, name, mutate):
+    path = d / "bots" / f"{name}.json"
+    import json
+    doc = json.loads(path.read_text()); original = path.read_text(); mutate(doc)
+    path.write_text(json.dumps(doc, indent=2))
+    out = validate_gamedata.validate(d)
+    path.write_text(original)
+    return out
+
+
+def test_every_bloc_has_a_personality_for_every_difficulty(data):
+    assert validate_gamedata.validate(data) == []
+    (data / "bots" / "west_hard.json").unlink()
+    assert any("faction 'west' has no personality for difficulty 'hard'" in p for p in validate_gamedata.validate(data))
+
+
+def test_a_personality_may_only_name_things_that_exist(data):
+    assert any("unknown resource 'uranium'" in p for p in bot_problems(data, "east_normal", lambda b: b["workerTargets"].append({"resource": "uranium", "workers": 1})))
+    assert any("army role 'wizard'" in p for p in bot_problems(data, "east_normal", lambda b: b["army"].append({"role": "wizard", "share": 0.1})))
+    assert any("structure category 'castle'" in p for p in bot_problems(data, "east_normal", lambda b: b["structures"].append({"category": "castle", "count": 1, "minWorkers": 1})))
+    assert any("must equal the file name" in p for p in bot_problems(data, "east_normal", lambda b: b.update(id="east_hard")))
+    assert bot_problems(data, "east_normal", lambda b: b.update(commandsPerSecond=0))                  # an upper and lower pace limit exist
+    assert bot_problems(data, "east_normal", lambda b: b.update(cheat_multiplier=2))                   # no hidden extra knobs: unknown keys are errors
