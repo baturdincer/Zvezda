@@ -1,5 +1,7 @@
 # Faz 3 — Veri odaklı temel (3, 4, 5, 10'un ön koşulu)
 
+> **Durum: uygulandı** (dal `phase-03-veri-odakli-temel`, Unity'de denenmedi). Ayrıntı: docs/game-data.md, kullanıcı kontrol listesi: docs/playtest/03-veri.md.
+
 ## Amaç
 İçerik büyümeden önce kodun sabit sınırlarını kaldırmak ve Unity'siz çalışan bir test altyapısı kurmak. **Oyunda görünür bir değişiklik olmamalı**: aynı maç, aynı denge.
 
