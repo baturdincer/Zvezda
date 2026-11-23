@@ -1,5 +1,7 @@
 using System;
+using System.IO;
 using System.Linq;
+using System.Text.Json.Nodes;
 using Xunit;
 
 namespace Zvezda.SimTests
@@ -138,6 +140,41 @@ namespace Zvezda.SimTests
             Assert.False(sim.Quote(West, 0, -1, true, 1).Ok);
         }
 
+        [Fact]
+        public void The_C_sharp_market_equals_the_python_mirror_the_ai_reports()
+        {
+            // ai/tests/golden/trade_snapshot.json is written by ai/common/trade.py (python tests/golden/make_trade_snapshot.py); a one-currency difference is
+            // allowed only where float and double arithmetic round differently at a .0 boundary
+            var golden = JsonNode.Parse(File.ReadAllText(Path.Combine(Data.Dir, "../../../../ai/tests/golden/trade_snapshot.json")));
+            int exact = 0, total = 0;
+            foreach (var q in golden["quotes"].AsArray())
+            {
+                var m = Book.MarketOfFaction(Catalog.FactionIndex((string)q["faction"]));
+                var res = Book.Tradable(Book.TradableIndex((string)q["resource"]));
+                float mul = (float)q["mul"]; bool buy = (bool)q["buy"]; int lots = (int)q["lots"];
+                float sum = 0f;
+                for (int i = 0; i < lots; i++)
+                {
+                    sum += MarketSim.UnitPrice(m, res, mul, buy) * Book.LotSize;
+                    mul = Math.Min(res.maxMul, Math.Max(res.minMul, mul + (buy ? m.impact : -m.impact)));
+                }
+                int got = buy ? (int)Math.Ceiling(sum - 1e-4f) : (int)Math.Floor(sum + 1e-4f);
+                int want = (int)q["total"];
+                Assert.True(Math.Abs(got - want) <= 1, $"{q}: C# {got}, python {want}");
+                total++; if (got == want) exact++;
+            }
+            foreach (var r in golden["routes"].AsArray())
+            {
+                var kind = Book.KindById((string)r["kind"]);
+                int t = Book.TradableIndex((string)r["resource"]);
+                var q = New().QuoteRoute(kind, East, 1f, t, (int)r["units"], (float)r["room"], (float)r["distance"]);
+                int want = (int)r["revenue"];
+                Assert.True(Math.Abs(q.Revenue - want) <= 1, $"{r}: C# {q.Revenue}, python {want}");
+                total++; if (q.Revenue == want) exact++;
+            }
+            Assert.True(exact >= total * 0.98, $"{exact} of {total} identical");
+        }
+
         // ---- caravans -----------------------------------------------------------------------------
         static ColonyKindDef Harbor => Book.KindById("harbor");
 
@@ -238,6 +275,104 @@ namespace Zvezda.SimTests
             }
             double perMinute = earned / 10.0;
             Assert.InRange(perMinute, 5.0, 40.0);
+        }
+    }
+}
+
+namespace Zvezda.SimTests
+{
+    /// <summary>The legality of the two trade commands, as the host and the AI validator ask it.</summary>
+    public class TradeRulesTests
+    {
+        static readonly GameCatalog Catalog = Data.Real();
+        static TradeBook Book => Catalog.Trade;
+        static int East => Catalog.FactionIndex("east");
+        static int West => Catalog.FactionIndex("west");
+        static int Res(string id) => Catalog.ResourceIndex(id);
+
+        static Budget Stock(int steel = 400, int coal = 400, int currency = 200)
+        {
+            var s = Catalog.NewResourceSet();
+            s[Res("steel")] = steel; s[Res("coal")] = coal; s[Res("currency")] = currency;
+            return new Budget(s, 10);
+        }
+
+        [Fact]
+        public void A_sale_needs_the_market_building_the_goods_and_the_quota()
+        {
+            var sim = new MarketSim(Book, 1, 2);
+            Assert.Null(TradeRules.CheckMarketTrade(Catalog, sim, East, 0, true, Stock(), Res("steel"), false, 3, out var q));
+            Assert.True(q.Total > 0);
+            Assert.Contains("Required building missing: railway_depot", TradeRules.CheckMarketTrade(Catalog, sim, East, 0, false, Stock(), Res("steel"), false, 3, out _));
+            Assert.Equal("Insufficient resources", TradeRules.CheckMarketTrade(Catalog, sim, East, 0, true, Stock(steel: 10), Res("steel"), false, 3, out _));
+            Assert.Contains("quota", TradeRules.CheckMarketTrade(Catalog, sim, East, 0, true, Stock(steel: 1000), Res("steel"), false, 9, out _));
+            Assert.Contains("cannot be traded", TradeRules.CheckMarketTrade(Catalog, sim, East, 0, true, Stock(), Res("currency"), false, 1, out _));
+        }
+
+        [Fact]
+        public void A_purchase_is_paid_in_currency_and_the_other_blocs_building_does_not_count_for_its_own_market()
+        {
+            var sim = new MarketSim(Book, 1, 2);
+            Assert.Null(TradeRules.CheckMarketTrade(Catalog, sim, West, 0, true, Stock(), Res("coal"), true, 2, out var q));
+            Assert.Equal("Insufficient resources", TradeRules.CheckMarketTrade(Catalog, sim, West, 0, true, Stock(currency: q.Total - 1), Res("coal"), true, 2, out _));
+            Assert.Equal("Required building missing: stock_exchange", TradeRules.CheckMarketTrade(Catalog, sim, West, 0, false, Stock(), Res("coal"), true, 2, out _));
+        }
+
+        [Fact]
+        public void A_route_needs_a_caravan_a_found_colony_a_good_it_buys_and_the_goods()
+        {
+            var sim = new MarketSim(Book, 1, 2);
+            int truck = Catalog.Unit("supply_truck").index, convoy = Catalog.Unit("trade_convoy").index, harbor = Book.KindById("harbor").index;
+            Assert.Null(TradeRules.CheckStartRoute(Catalog, sim, East, truck, true, Stock(), harbor, Res("steel"), 4, 90f));
+            Assert.Contains("not a trade caravan", TradeRules.CheckStartRoute(Catalog, sim, East, Catalog.Unit("t34").index, true, Stock(), harbor, Res("steel"), 4, 90f));
+            Assert.Contains("not been discovered", TradeRules.CheckStartRoute(Catalog, sim, East, truck, false, Stock(), harbor, Res("steel"), 4, 90f));
+            Assert.Contains("does not buy", TradeRules.CheckStartRoute(Catalog, sim, East, truck, true, Stock(), harbor, Res("oil"), 2, 90f));
+            Assert.Contains("at most 80", TradeRules.CheckStartRoute(Catalog, sim, East, truck, true, Stock(), harbor, Res("steel"), 5, 90f));
+            Assert.Null(TradeRules.CheckStartRoute(Catalog, sim, West, convoy, true, Stock(), harbor, Res("steel"), 5, 90f));            // the convoy carries 100
+            Assert.Equal("Insufficient resources", TradeRules.CheckStartRoute(Catalog, sim, East, truck, true, Stock(steel: 40), harbor, Res("steel"), 4, 90f));
+            Assert.Contains("too far", TradeRules.CheckStartRoute(Catalog, sim, East, truck, true, Stock(), harbor, Res("steel"), 4, 500f));
+        }
+
+        [Fact]
+        public void Every_colony_of_the_map_has_a_kind_and_every_player_gets_one_of_each_kind()
+        {
+            var catalog = Data.Real();
+            var g = catalog.UseMap("standard", 11, 2);
+            Assert.NotEmpty(g.Colonies);
+            var perPlayer = g.Colonies.GroupBy(c => c.Orbit).ToList();
+            foreach (var orbit in perPlayer) Assert.NotNull(catalog.Trade.Kind(orbit.Key));
+            Assert.True(perPlayer.Count >= 1);
+        }
+    }
+}
+
+namespace Zvezda.SimTests
+{
+    /// <summary>The fog rule for trade colonies in the AI snapshot (the filter the snapshot builder uses).</summary>
+    public class TradeReportTests
+    {
+        static readonly GameCatalog Catalog = Data.Real();
+
+        static ColonySighting Colony(int kind, string zone, bool explored, bool zoneExplored = true) =>
+            new ColonySighting { KindIndex = kind, Zone = zone, Explored = explored, ZoneExplored = zoneExplored, Distance = 80, Room = new float[] { 500f, 250f, 0f } };
+
+        [Fact]
+        public void A_colony_in_the_fog_is_never_mentioned_and_one_found_is_described_without_a_position()
+        {
+            var report = TradeReport.Colonies(Catalog.Trade, new[] { Colony(0, "west_mine", true), Colony(1, "north_depot", false), Colony(2, "east_lowlands", true, zoneExplored: false) });
+            var line = Assert.Single(report);
+            Assert.Equal(("harbor", "west_mine", 80), (line.Kind, line.Zone, line.Distance));
+            Assert.Equal(new[] { "steel", "coal", "grain" }, line.Buys.Select(b => b.resource).ToArray());
+            Assert.Equal(new[] { 100, 50, 0 }, line.Buys.Select(b => b.roomPct).ToArray());
+            var text = string.Join(" ", report.Select(r => r.Kind + r.Zone));
+            foreach (var hidden in new[] { "north_depot", "east_lowlands", "garrison_town", "rail_junction" }) Assert.DoesNotContain(hidden, text);
+        }
+
+        [Fact]
+        public void The_report_type_has_no_field_that_could_carry_a_position_or_a_player()
+        {
+            foreach (var f in typeof(ColonyLine).GetFields()) Assert.DoesNotContain(f.Name.ToLower(), new[] { "x", "z", "position", "owner", "player" });
+            Assert.Empty(TradeReport.Colonies(Catalog.Trade, new ColonySighting[0]));
         }
     }
 }

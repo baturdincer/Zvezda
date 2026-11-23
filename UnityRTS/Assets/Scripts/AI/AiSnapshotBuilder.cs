@@ -17,7 +17,7 @@ namespace Zvezda.AI
         static readonly HashSet<string> AllowedEvents = new HashSet<string>
         {
             "UNDER_ATTACK", "UNIT_LOST", "BUILDING_LOST", "ENEMY_SPOTTED", "UNIT_TRAINED",
-            "BUILDING_COMPLETED", "RESEARCH_COMPLETED", "RESOURCE_DEPLETED", "COMMAND_REJECTED"
+            "BUILDING_COMPLETED", "RESEARCH_COMPLETED", "RESOURCE_DEPLETED", "COMMAND_REJECTED", "TRADE_MARKET", "TRADE_ROUTE", "CARAVAN_LOST"
         };
 
         /// <summary>The gateway's match id: the room's unique id (the session name), cleaned. See RoomRules.MatchId.</summary>
@@ -126,6 +126,9 @@ namespace Zvezda.AI
             foreach (var line in NeutralReport.Build(sightings))
                 s.visible_neutrals.Add(new AiVisibleNeutral { kind = line.Kind, zone = line.Zone, owner = line.Owner, count = line.Count });
 
+            // ---- trade: the player's own market (public prices), the colonies this player has found, the player's own caravans ----
+            BuildTrade(s, me, fog);
+
             // ---- technology (own) ----
             foreach (var t in GameDatabase.Techs)
                 if (me.HasTech(t.index)) s.researched_tech.Add(t.id);
@@ -151,6 +154,75 @@ namespace Zvezda.AI
 
             foreach (var z in GameDatabase.Map.zones) if (fog.ExploredZones.Contains(z.id)) s.explored_zones.Add(z.id);
             return s;
+        }
+
+        static void BuildTrade(AiSafeSnapshot s, PlayerAgent me, FogOfWar fog)
+        {
+            var book = GameDatabase.Catalog.Trade;
+            var market = World.Market;
+            var mdef = market != null ? market.MarketOf(me) : null;
+            if (book == null || market == null || market.Sim == null || mdef == null) return;
+            // prices are public: the same numbers the market panel shows
+            s.market.mode = mdef.mode; s.market.lot_size = book.LotSize; s.market.max_lots = book.MaxLots;
+            s.market.commission_pct = Mathf.RoundToInt(mdef.commission * 100f);
+            s.market.building_ready = MarketState.HasMarketBuilding(me);
+            for (int t = 0; t < book.TradableCount; t++)
+            {
+                int trend = market.TrendOf(me, t);
+                s.market.rows.Add(new AiMarketRow
+                {
+                    resource = book.Tradable(t).id, trend = trend > 0 ? "up" : trend < 0 ? "down" : "flat",
+                    buy_price = Mathf.Round(market.UnitPrice(me, t, true) * 100f) / 100f, sell_price = Mathf.Round(market.UnitPrice(me, t, false) * 100f) / 100f,
+                    quota_left = mdef.dailyQuotaLots > 0 ? market.Sim.QuotaLeft(mdef, me.PlayerIndex, t) : -1
+                });
+            }
+            // trade colonies: the filter is the pure TradeReport (tested in tools/simtests): only colonies this player has found, by zone and kind, never a position
+            var sightings = new List<ColonySighting>();
+            foreach (var c in World.Colonies)
+            {
+                if (c == null || !c.Alive || c.Kind == null) continue;
+                var home = NearestOwnDepot(me, c.transform.position);
+                var room = new float[c.Kind.demand.Length];
+                for (int i = 0; i < room.Length; i++) room[i] = c.DemandLeft(c.Kind.demand[i].tradable);
+                sightings.Add(new ColonySighting
+                {
+                    KindIndex = c.KindIndex, Zone = c.Zone, Explored = fog.IsExplored(c.transform.position), ZoneExplored = fog.ExploredZones.Contains(c.Zone),
+                    Distance = home != null ? Mathf.RoundToInt(World.FlatDistance(home.transform.position, c.transform.position)) : 0, Room = room
+                });
+            }
+            foreach (var line in TradeReport.Colonies(book, sightings))
+            {
+                var info = new AiKnownColony { kind = line.Kind, zone = line.Zone, distance = line.Distance };
+                foreach (var b in line.Buys) info.buys.Add(new AiColonyDemand { resource = b.resource, price_per_unit = b.price, room_pct = b.roomPct });
+                s.trade_colonies.Add(info);
+            }
+            foreach (var u in World.Units)
+            {
+                if (!u.Alive || u.OwnerIndex != me.PlayerIndex || !u.IsCaravan) continue;
+                var colony = World.Get(u.RouteColonyId) as TradeColony;
+                s.caravans.Add(new AiCaravan
+                {
+                    unit_type = u.Def.id, hp_pct = Pct(u.Hp / u.MaxHp), amount = u.CargoAmount, proceeds = u.Proceeds,
+                    state = u.RouteState == RouteStates.ToColony ? "outbound" : u.RouteState == RouteStates.Selling ? "selling" : u.RouteState == RouteStates.Returning ? "returning" : "idle",
+                    resource = u.CargoAmount > 0 ? GameDatabase.Catalog.Resources[Mathf.Clamp(u.CargoResource, 0, GameDatabase.ResourceCount - 1)].id : "",
+                    colony_zone = colony != null && u.RouteState != RouteStates.None && fog.ExploredZones.Contains(colony.Zone) ? colony.Zone : ""
+                });
+            }
+        }
+
+        static BuildingEntity NearestOwnDepot(PlayerAgent me, Vector3 from)
+        {
+            BuildingEntity best = null; float bestD = float.MaxValue;
+            foreach (var b in World.Buildings)
+            {
+                if (!b.Alive || b.OwnerIndex != me.PlayerIndex || !b.Completed) continue;
+                bool depot = b.Def.isDropOff;
+                foreach (var t in b.Def.trains) { var u = GameDatabase.Unit(t); if (u != null && u.IsCaravan) depot = true; }
+                if (!depot) continue;
+                float d = World.FlatDistance(b.transform.position, from);
+                if (d < bestD) { bestD = d; best = b; }
+            }
+            return best;
         }
 
         class Acc { public int count; public float hp; public int Pct => AiSnapshotBuilder.Pct(hp / Mathf.Max(1, count)); }

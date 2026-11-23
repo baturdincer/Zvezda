@@ -44,6 +44,13 @@ namespace Zvezda.Bot
         public float villageNotBefore = 300f;
         public int villageMinArmy = 5, villageMaxGroup = 6;
 
+        // trade (phase 10): sell what it has too much of at the market; Normal and Hard also run a caravan to a trade colony it has found
+        public int sellAbove;                    // sell a good of which it holds more than this (0 = never)
+        public int sellMaxLots = 4;
+        public bool runCaravans;
+        public float caravanNotBefore = 300f;
+        public int caravanLots = 4, caravanKeep = 200;       // lots per trip, and how much of the good it keeps
+
         // war
         public int attackArmySize = 14;
         public float attackNotBefore = 360f;

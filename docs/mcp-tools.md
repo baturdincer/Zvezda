@@ -1,7 +1,7 @@
 # MCP tool reference — "Zvezda Strategic Commander"
 
 Server: `ai/mcp_server/server.py` (official MCP Python SDK, stdio transport).
-Nine tools: six read the live match, one computes costs, one is RAG, one records a proposal.
+Eleven tools: eight read the live match, one computes costs, one is RAG, one records a proposal.
 
 Common rules:
 
@@ -21,10 +21,25 @@ Common rules:
 | `get_visible_enemies` | read | `zone?` (enum of 9 zones) | `groups[{kind,type,count,zone,avg_hp_pct}]`, `total_visible_enemy_units`, `explored_zones` |
 | `get_technology_status` | read | — | `researched[]`, `in_progress[]`, `available[{tech_id,name,cost,prerequisite_tech_met}]`, `has_tech_building` |
 | `get_known_locations` | read | `kind?` (`village`\|`trade_colony`) | `locations[{kind,zone,owner,count}]` (only places the player has FOUND; owner `neutral`/`yours`/`enemy`/`unknown`, never a position or a player), `explored_zones`, `village_terms{tribute,yield,every_seconds,how}` |
+| `get_market_prices` | read | — | `market`, `mode` (`planned`\|`floating`), `currency`, `lot_size`, `max_lots`, `commission_pct`, `building_ready`, `building`, `prices[{resource, buy, sell, trend, quota_lots_left}]` (prices are public; `quota_lots_left` is null on a free market) |
+| `get_trade_routes` | read | — | `colonies[{kind, kind_name, zone, distance, buys[{resource, price_per_unit, room_pct}]}]` (only colonies the player has FOUND; never a position or a player), `caravans[{unit_type, state, resource, amount, colony_zone, proceeds, hp_pct}]` (the player's own), `idle_caravans`, `caravan_capacity_units`, `lot_size`, `route_distance{min,max}` |
 | `get_recent_events` | read | `seconds` 5–300 (default 60) | `events[{type,zone,seconds_ago,detail}]` |
 | `estimate_plan_cost` | read | `items[1–10]` of `{kind: unit\|building\|technology, id, count 1–50}` | `total`, `available`, `affordable`, `shortage`, `population_needed`, `population_free`, `population_ok` |
 | `search_game_knowledge` | read | `query` (2–200 chars), `top_k` 1–5 (default 3) | `results[{source_id,type,title,score,text}]`, `index_hash` |
 | `submit_action_plan` | propose | `message` (the answer shown to the player), `plan` (ActionPlan) | **Terminal tool.** `accepted`, `message`, `status: PENDING_PLAYER_APPROVAL`, `legal_now[]`, `cost`; or `schema_errors[]` (the loop continues so the model can fix it) |
+
+## Plan actions of phase 10 (trade)
+
+`submit_action_plan` accepts two more actions (the contract is generated: `cd ai && python -m agent.build_contract`):
+
+| Action | Fields (plus `action_type`, `reason`) | What happens after approval |
+|---|---|---|
+| `TRADE` | `resource` (a tradable good, never the currency), `direction` (`buy`\|`sell`), `count` (lots of 20 units, 1-20) | one `MarketTrade` command at the player's own market |
+| `START_ROUTE` | `resource`, `target_zone` (the zone of a trade colony the player has found), `count` (lots for ONE idle caravan) | one `StartRoute` command for the first idle caravan to the nearest found colony of that zone that buys the good |
+
+The pre-check (`rules.py` and `GameActionValidator.cs`) refuses a purchase without currency, a sale without the goods, a planned market's used-up quota, a missing
+market building, a route without an idle caravan, a colony that was not found or does not buy the good, a cargo above the caravan's capacity and a road that is too
+short or too long; the host checks all of it again (`TradeRules`).
 
 ## Examples
 

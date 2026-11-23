@@ -113,7 +113,7 @@ offline. It is useful as a fallback if the LLM API is unreachable during a demo,
    (`Assets > Import Package > Custom Package`). If Unity asks to enter Safe Mode because of the
    compile errors, choose *Ignore*, then import.
 3. Open **Tools > Fusion > Fusion Hub** and paste your Fusion App Id.
-4. Run **Zvezda > Setup Project**. It creates the seven network prefabs (the neutral Village and TradeColony included) under
+4. Run **Zvezda > Setup Project**. It creates the eight network prefabs (the neutral Village and TradeColony and the Market of phase 10 included) under
    `Assets/Resources/Net/`, the scene `Assets/Scenes/Main.unity`, the build settings and the player
    settings (run in background, windowed 1280×720, HTTP to localhost allowed).
 5. Press **Play**. You should see the ZVEZDA lobby.
@@ -144,6 +144,7 @@ touched in only a few places, so any signature difference is quick to fix:
 | `Networking/ZvezdaNetwork.cs` (phase 5) | **`GameMode.Single` exists in the SDK (value 1; `NetworkRunner.IsSinglePlayer` exists too) but its runtime behaviour is not verified.** `StartSingle` starts the runner with `GameMode.Single` and no player limit; if that fails it tries a local `GameMode.Host` session (which needs the Photon connection). Also assumed: the local player is state AND input authority in Single mode, `PlayerJoined` fires for it, and `Runner.IsServer` may be false there, so the code asks `ZvezdaNetwork.HasAuthority` / `IsSingle` instead. |
 | `Core/WorldSpawner.cs` (phase 5) | `Runner.Spawn(prefab, pos, rot, (PlayerRef?)null, onBeforeSpawned)`: a player object with no input authority for the computer opponent. |
 | `Core/PlayerAgent.cs` (phase 4) | two more `[Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]` methods with an `int` parameter (`RPC_ChooseFaction`, `RPC_SetReady`), the same pattern as `RPC_Command`. The bloc choice is sent by this RPC once the player object exists; **no `ConnectionToken` is used** (that route would have to be checked against the SDK). Not verified at runtime. |
+| `Core/MarketState.cs`, `Units/UnitEntity.cs`, `Neutrals/TradeColony.cs` (phase 10) | **not verified against the SDK:** more of the same patterns already used elsewhere - `[Networked, Capacity(n)] NetworkArray<int>` (`Get`/`Set`) on the new `MarketState` (prices in thousandths, trend, quota used) and on `TradeColony` (room per demanded good), five new `[Networked] int` properties on `UnitEntity` (cargo, trip state, colony id, proceeds), `Runner.Spawn(prefab, pos, rot, null, callback)` for the Market. **After pulling run Zvezda > Setup Project again** (a new `Market` prefab) and, if Unity reports an unknown prefab, Tools > Fusion > Rebuild Prefab Table. |
 | `Core/PlayerAgent.cs`, `Buildings/BuildingEntity.cs` (phase 3) | **not verified against the SDK:** `[Networked, Capacity(n)] public NetworkArray<int> Name => default;` with `Length`, `Get(i)` and `Set(i, v)` only (no indexer - assigning through a property that returns a struct does not compile). Used for the stockpile (`Stocks`, `GameLimits.MaxResources`), researched technologies (`TechBits`, `GameLimits.TechWords`) and the production queue (`Queue`, `GameLimits.MaxQueue`). `Networking/NetSlots.cs` wraps one. |
 
 ## 3. Rooms: two players on one PC, or four windows and two matches

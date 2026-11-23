@@ -18,6 +18,7 @@ namespace Zvezda.Bot
                 if (def == null) return;
                 if (def.IsWorker) workersTotal++;
                 else if (def.role == "scout") scoutsTotal++;
+                else if (def.IsCaravan) { }                       // trade caravans are not army: TradeManager orders them
                 else { militaryTotal++; roleCount.TryGetValue(def.role, out int n); roleCount[def.role] = n + 1; }
             }
             foreach (var u in c.V.OwnUnits) Count(c.C.UnitAt(u.Type));
@@ -60,7 +61,7 @@ namespace Zvezda.Bot
                 var s = Cheapest(trainable, u => u.role == "scout");
                 if (s != null) return s;
             }
-            var army = trainable.FindAll(u => !u.IsWorker && u.role != "scout");
+            var army = trainable.FindAll(u => !u.IsWorker && !u.IsCaravan && u.role != "scout");
             if (army.Count == 0) return null;
 
             // the units in the order the bot would like them: the counter to what it has seen, then the roles furthest below their share

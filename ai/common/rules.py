@@ -7,12 +7,18 @@ and (b) the offline evaluation can compute the invalid-action rate without runni
 """
 from __future__ import annotations
 
-from . import gamedata
+import math
+
+from . import gamedata, trade as trade_math
 from .snapshot import stock
 
 
 def _completed(snapshot: dict, building: str) -> bool:
     return any(b["type"] == building and not b.get("under_construction") for b in snapshot["own_buildings"])
+
+
+def _currency(gd) -> str:
+    return next(r["id"] for r in gd.resources if r["collect"] == "trade_only")
 
 
 def _afford(budget: dict, cost: dict) -> dict:
@@ -32,6 +38,22 @@ def plan_cost(plan: dict, snapshot: dict) -> dict:
             cost, n = gd.buildings[a["building_type"]]["cost"], 1
         elif kind == "RESEARCH" and a.get("tech_id") in gd.technologies:
             cost, n = gd.technologies[a["tech_id"]]["cost"], 1
+        elif kind == "TRADE" and a.get("resource") in gd.tradable_ids and a.get("direction") in ("buy", "sell"):
+            # a purchase costs currency (priced at the market now); a sale costs the goods
+            market = (snapshot.get("market") or {})
+            row = next((x for x in market.get("rows", []) if x["resource"] == a["resource"]), None)
+            lots = int(a.get("count", 1)) * int(gd.trade["lotSize"])
+            if a["direction"] == "buy" and row is not None:
+                cost, n = {r: 0 for r in res}, 1
+                cost[_currency(gd)] = math.ceil(row["buy_price"] * lots)
+            elif a["direction"] == "sell":
+                cost, n = {r: 0 for r in res}, 1
+                cost[a["resource"]] = lots
+            else:
+                continue
+        elif kind == "START_ROUTE" and a.get("resource") in gd.tradable_ids:
+            cost, n = {r: 0 for r in res}, 1
+            cost[a["resource"]] = int(a.get("count", 1)) * int(gd.trade["lotSize"])      # the cargo leaves the stockpile with the caravan
         else:
             continue
         for r in res:
@@ -51,6 +73,7 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
     budget = stock(snapshot)
     pop_free = int(snapshot["population_cap"]) - int(snapshot["population"])
     queued_research = {r["tech"] for r in snapshot.get("researching", [])}
+    caravans = [dict(c) for c in snapshot.get("caravans", [])]       # a plan that sends two caravans needs two idle ones; the snapshot itself is never changed
     faction = snapshot.get("faction")
     results = []
 
@@ -104,7 +127,7 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
         elif kind == "MOVE_GROUP":
             want = a.get("unit_type")
             have = sum(g["count"] for g in snapshot["own_units"]
-                       if (g["type"] == want if want else g["type"] not in gd.worker_ids))
+                       if (g["type"] == want if want else g["type"] not in gd.worker_ids | gd.caravan_unit_ids))
             if a.get("target_zone") not in gd.zone_ids:
                 reason = "Unknown target zone"
             elif have < 1:
@@ -146,7 +169,78 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
                     reason = f"No finished building produces {res}: build a {names} first"
             elif not any(n["type"] == res and n["remaining"] > 0 for n in snapshot.get("visible_resources", [])):
                 reason = f"No known {res} deposit"
+        elif kind == "TRADE":
+            reason = _check_trade(gd, snapshot, a, budget)
+        elif kind == "START_ROUTE":
+            reason = _check_route(gd, snapshot, a, budget, caravans)
         else:
             reason = "Unknown action type"
         results.append({"index": i, "ok": reason == "", "reason": reason})
     return results
+
+
+def _check_trade(gd, snapshot: dict, a: dict, budget: dict) -> str:
+    """TRADE: buy or sell `count` lots at the player's own market (mirrors TradeRules.CheckMarketTrade)."""
+    market = snapshot.get("market")
+    res_id, direction, lots = a.get("resource"), a.get("direction"), int(a.get("count", 0))
+    trade = gd.trade
+    if res_id not in gd.tradable_ids:
+        return "That resource cannot be traded"
+    if direction not in ("buy", "sell"):
+        return "Choose buy or sell"
+    if not 1 <= lots <= trade["maxLots"]:
+        return "Invalid count"
+    mdef = gd.market_of(snapshot.get("faction"))
+    if market is None or mdef is None:
+        return "Your bloc has no market"
+    if not market["building_ready"]:
+        return f"Required building missing: {mdef['building']}"
+    row = next((x for x in market["rows"] if x["resource"] == res_id), None)
+    if row is None:
+        return "That resource cannot be traded"
+    if row["quota_left"] is not None and lots > row["quota_left"]:
+        return f"Daily quota for {res_id} is used up ({row['quota_left']} lots left today)"
+    res = next(x for x in trade["resources"] if x["id"] == res_id)
+    mul = trade_math.mul_from_row(mdef, res, row["buy_price"])
+    buy = direction == "buy"
+    total = trade_math.quote(mdef, res, mul, buy, lots, trade["lotSize"])
+    units = lots * trade["lotSize"]
+    currency = _currency(gd)
+    if buy:
+        if budget[currency] < total:
+            return f"Insufficient resources: short {{'{currency}': {total - budget[currency]}}}"
+        budget[currency] -= total
+        budget[res_id] += units
+    else:
+        if budget[res_id] < units:
+            return f"Insufficient resources: short {{'{res_id}': {units - budget[res_id]}}}"
+        budget[res_id] -= units
+        budget[currency] += total
+    return ""
+
+
+def _check_route(gd, snapshot: dict, a: dict, budget: dict, caravans: list[dict]) -> str:
+    """START_ROUTE: one idle caravan takes `count` lots of `resource` to the trade colony found in `target_zone` (mirrors TradeRules.CheckStartRoute)."""
+    trade = gd.trade
+    res_id, zone, lots = a.get("resource"), a.get("target_zone"), int(a.get("count", 0))
+    if res_id not in gd.tradable_ids:
+        return "That resource cannot be traded"
+    if not 1 <= lots <= trade["maxLots"]:
+        return "Invalid count"
+    idle = [c for c in caravans if c["state"] == "idle"]
+    if not idle:
+        return "No idle trade caravan"
+    colony = next((c for c in snapshot.get("trade_colonies", []) if c["zone"] == zone), None)
+    if colony is None:
+        return "No trade colony found in that zone"
+    kind = gd.colony_kind(colony["kind"])
+    cap = (gd.caravan_of(idle[0]["unit_type"]) or {}).get("capacity", 0)
+    units = lots * trade["lotSize"]
+    why = trade_math.route_check(gd, kind, res_id, units, cap, colony["distance"])
+    if why:
+        return why
+    if budget[res_id] < units:
+        return f"Insufficient resources: short {{'{res_id}': {units - budget[res_id]}}}"
+    budget[res_id] -= units
+    idle[0]["state"] = "outbound"           # the next START_ROUTE of this plan needs another caravan
+    return ""

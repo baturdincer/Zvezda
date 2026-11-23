@@ -7,7 +7,7 @@ namespace Zvezda.AI
     public class AiAction
     {
         public string action_type;
-        public string unit_type, building_type, tech_id, resource, target_zone;
+        public string unit_type, building_type, tech_id, resource, target_zone, direction;
         public int count;
         public string reason;
     }

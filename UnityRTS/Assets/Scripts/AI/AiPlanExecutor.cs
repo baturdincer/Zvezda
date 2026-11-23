@@ -25,13 +25,14 @@ namespace Zvezda.AI
             var outcomes = new List<ActionOutcome>();
             var validator = new GameActionValidator(player, fog);
             var planned = new Dictionary<int, int>();
+            var usedCaravans = new HashSet<int>();
             int researchStarted = 0;
             for (int i = 0; i < plan.actions.Count; i++)
             {
                 var action = plan.actions[i];
                 var check = validator.Validate(action);
                 var outcome = new ActionOutcome { index = i, ok = check.Ok, reason = check.Reason };
-                if (check.Ok && !Dispatch(action, player, fog, planned, ref researchStarted))
+                if (check.Ok && !Dispatch(action, player, fog, planned, usedCaravans, ref researchStarted))
                 {
                     outcome.ok = false; outcome.reason = "Could not be converted to a command";
                 }
@@ -40,7 +41,7 @@ namespace Zvezda.AI
             return outcomes;
         }
 
-        static bool Dispatch(AiAction a, PlayerAgent player, FogOfWar fog, Dictionary<int, int> planned, ref int researchStarted)
+        static bool Dispatch(AiAction a, PlayerAgent player, FogOfWar fog, Dictionary<int, int> planned, HashSet<int> usedCaravans, ref int researchStarted)
         {
             switch (a.action_type)
             {
@@ -80,6 +81,24 @@ namespace Zvezda.AI
                     player.Send(new GameCommand { Kind = CommandKind.Research, A = bureau.EntityId, B = tech.index });
                     return true;
                 }
+                case "TRADE":
+                {
+                    int res = GameDatabase.ResourceIndex(a.resource);
+                    if (res < 0 || (a.direction != "buy" && a.direction != "sell")) return false;
+                    player.Send(new GameCommand { Kind = CommandKind.MarketTrade, A = res, B = a.direction == "buy" ? 1 : 2, C = a.count });
+                    return true;
+                }
+                case "START_ROUTE":
+                {
+                    int res = GameDatabase.ResourceIndex(a.resource);
+                    var trade = GameDatabase.Catalog.Trade;
+                    var caravan = FindIdleCaravan(player, usedCaravans);
+                    var colony = trade != null ? FindColony(fog, a.target_zone, trade.TradableOf(res)) : null;
+                    if (res < 0 || caravan == null || colony == null) return false;
+                    usedCaravans.Add(caravan.EntityId);
+                    SelectionController.Send(new GameCommand { Kind = CommandKind.StartRoute, A = colony.EntityId, B = res, C = a.count }, new[] { caravan.EntityId });
+                    return true;
+                }
                 case "ASSIGN_WORKERS":
                 {
                     int type = GameDatabase.ResourceIndex(a.resource);
@@ -102,6 +121,27 @@ namespace Zvezda.AI
         }
 
         // ---- helpers shared with GameActionValidator ---------------------------------------------
+        /// <summary>An own caravan that is idle and empty (not one already used by this plan).</summary>
+        public static UnitEntity FindIdleCaravan(PlayerAgent player, HashSet<int> used)
+        {
+            foreach (var u in World.Units)
+                if (u.Alive && u.OwnerIndex == player.PlayerIndex && u.IsCaravan && u.RouteState == RouteStates.None && u.CargoAmount == 0 && u.Proceeds == 0 && !used.Contains(u.EntityId)) return u;
+            return null;
+        }
+
+        /// <summary>The trade colony in a zone that the player has explored and that buys the good (a colony in the fog is never found this way).</summary>
+        public static TradeColony FindColony(FogOfWar fog, string zone, int tradable)
+        {
+            if (string.IsNullOrEmpty(zone) || !fog.ExploredZones.Contains(zone)) return null;
+            foreach (var c in World.Colonies)
+            {
+                if (c == null || !c.Alive || c.Zone != zone || !fog.IsExplored(c.transform.position)) continue;
+                var kind = c.Kind;
+                if (kind != null && TradeBook.DemandSlot(kind, tradable) >= 0) return c;
+            }
+            return null;
+        }
+
         public static BuildingEntity FindProducer(PlayerAgent player, UnitDef unit, int count, Dictionary<int, int> planned)
         {
             if (unit == null) return null;
@@ -176,7 +216,7 @@ namespace Zvezda.AI
             var ids = new List<int>();
             foreach (var u in World.Units)
             {
-                if (!u.Alive || u.OwnerIndex != player.PlayerIndex || u.Def.IsWorker) continue;
+                if (!u.Alive || u.OwnerIndex != player.PlayerIndex || u.Def.IsWorker || u.Def.IsCaravan) continue;
                 if (!string.IsNullOrEmpty(unitType) && u.Def.id != unitType) continue;
                 ids.Add(u.EntityId);
             }

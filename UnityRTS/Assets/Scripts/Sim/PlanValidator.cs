@@ -12,7 +12,7 @@ namespace Zvezda.AI
     /// </summary>
     public static class PlanValidator
     {
-        public static readonly string[] ActionTypes = { "TRAIN_UNIT", "BUILD", "MOVE_GROUP", "RESEARCH", "ASSIGN_WORKERS" };
+        public static readonly string[] ActionTypes = { "TRAIN_UNIT", "BUILD", "MOVE_GROUP", "RESEARCH", "ASSIGN_WORKERS", "TRADE", "START_ROUTE" };
         public const int MaxActions = 8, MaxCount = 20, MaxReason = 250, MaxSummary = 400;
 
         public static List<string> Validate(ActionPlan plan, GameCatalog catalog)
@@ -34,7 +34,7 @@ namespace Zvezda.AI
                 if (Array.IndexOf(ActionTypes, a.action_type) < 0) { errors.Add(at + "unknown action type '" + a.action_type + "'"); continue; }
                 if (string.IsNullOrEmpty(a.reason) || a.reason.Length > MaxReason) errors.Add(at + "reason: required, at most " + MaxReason + " characters");
 
-                bool unit = false, building = false, tech = false, resource = false, zone = false, count = false;
+                bool unit = false, building = false, tech = false, resource = false, zone = false, count = false, direction = false;
                 switch (a.action_type)
                 {
                     case "TRAIN_UNIT":
@@ -65,6 +65,16 @@ namespace Zvezda.AI
                             errors.Add(at + "resource: must be one of " + string.Join(", ", workable));      // the trade-only currency cannot be worked
                         }
                         break;
+                    case "TRADE":
+                        resource = count = direction = true;
+                        if (catalog.Trade == null || catalog.Trade.TradableIndex(a.resource) < 0) errors.Add(at + "resource: must be a tradable good");
+                        if (a.direction != "buy" && a.direction != "sell") errors.Add(at + "direction: must be buy or sell");
+                        break;
+                    case "START_ROUTE":
+                        resource = count = zone = true;
+                        if (catalog.Trade == null || catalog.Trade.TradableIndex(a.resource) < 0) errors.Add(at + "resource: must be a tradable good");
+                        if (catalog.Zone(a.target_zone) == null) errors.Add(at + "target_zone: unknown zone '" + a.target_zone + "'");
+                        break;
                 }
                 if (count && (a.count < 1 || a.count > MaxCount)) errors.Add(at + "count: must be between 1 and " + MaxCount + " (got " + a.count + ")");
                 // additionalProperties: false - a field that does not belong to this action type is an error
@@ -73,6 +83,7 @@ namespace Zvezda.AI
                 if (!tech && !string.IsNullOrEmpty(a.tech_id)) errors.Add(at + "unexpected field tech_id");
                 if (!resource && !string.IsNullOrEmpty(a.resource)) errors.Add(at + "unexpected field resource");
                 if (!zone && !string.IsNullOrEmpty(a.target_zone)) errors.Add(at + "unexpected field target_zone");
+                if (!direction && !string.IsNullOrEmpty(a.direction)) errors.Add(at + "unexpected field direction");
                 if (!count && a.count != 0) errors.Add(at + "unexpected field count");
             }
             return errors;

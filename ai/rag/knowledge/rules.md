@@ -178,7 +178,7 @@ Every map holds neutral villages and trade colonies at places picked from the ma
 paying its tribute (60 currency) with one of your units standing next to it; while it is neutral its militia fires at any unit that comes near,
 so pay quickly or approach with a group. An owned village yields 6 grain and 2 currency every 10 seconds and sees around itself; an enemy can
 buy it away by paying the tribute again, but only while its owner has no unit next to it. A village cannot be destroyed. A trade colony is a
-neutral railway halt on the coast: it cannot be attacked or owned, and trade convoys will run to it in a later phase. You only know the villages
+neutral railway halt on the coast: it cannot be attacked or owned, and trade caravans run to it (see the trade rules). You only know the villages
 and colonies you have found: a place in the fog is not on the list, and a village seen earlier may have changed hands since (its owner is shown as
 unknown when it is out of sight).
 
@@ -189,4 +189,32 @@ East has little currency (the Party Committee makes 24 a minute), so it buys the
 currency on units, earns it back faster with the Stock Exchange running. Scouts find villages; send a group of infantry with them, because the
 neutral militia shoots and a lone worker dies. Keep a unit next to a village you own: it cannot be bought away while you stand there. Explore the
 zones between the two bases early, because the villages lie between them and equally far from both players.
+
+## Trade: the market
+<!-- id: rule_market_v1 -->
+Goods (steel, coal, grain, oil, rare metals) are bought and sold for the currency at your bloc's own market, in lots of 20 units, up to 20 lots a trade.
+The Eastern market is the Railway Depot's planned exchange: rates are fixed, the state buys 15 percent under and sells 15 percent over the plan price, there is
+no commission, and every good has a daily quota of 8 lots (160 units) per player; the quota resets every 240 seconds. The Western market is the Stock Exchange's
+free market: the price of each good swings around its base price (never below 60 percent or above 160 percent), moves against you with every lot you trade, drifts
+back to the average within minutes, and a 4 percent commission is taken on every trade; there is no quota. Buying and then selling the same goods always loses
+money, so the market is for turning a surplus into currency or covering a shortage, not for profit. Base prices per unit: steel 0.4, coal 0.4, grain 0.35, oil 1.0,
+rare metals 3.5 currency. Prices are public. You need the finished market building to trade.
+
+## Trade: caravans and colonies
+<!-- id: rule_caravans_v1 -->
+The Supply Truck (East, trained at the Railway Depot) carries 80 units and the Trade Convoy (West, trained at the Trade Station) carries 100 to a trade colony you
+have found. The goods leave your stockpile when it sets out; it drives to the colony, sells them there, and brings the money home (the money arrives only when it is
+back at a depot). A colony pays a multiple of the base price (about 1.2 to 1.5 for the goods it wants) that falls to 40 percent of that as it fills up with your goods
+and recovers slowly (about one unit a second), and the longer the road the better the price (0.3 percent per unit of distance, at most 40 percent). A route must be
+between 30 and 150 long. Harbour colonies want steel, coal and grain; garrison towns grain, oil and coal; rail junctions rare metals, oil and steel. The same road
+again and again pays less each trip and finally less than selling at home, so spread trips over several colonies and goods. Caravans are unarmed: an enemy that
+catches one takes its load in proportion to the damage and all of it when the caravan dies. A caravan can be set to repeat its trip.
+
+## Trade strategy
+<!-- id: strategy_trade_v1 -->
+Trade is a second, modest income (a caravan on a fresh road earns roughly as much as a Party Committee, 20 to 40 currency a minute), not a way to win without an army. Sell
+only a real surplus and keep a reserve of 150 of each good; a stockpile that sits idle is worth nothing. Sell what the free market is paying well for (trend up) and wait
+when the trend is down; at the planned market sell early in the day while the quota lasts. Send caravans on roads that do not cross the enemy's army, scout the road first,
+and prefer the colony that has the most room for the good. The Western player spends more currency on units, so trade pays back sooner there; the Eastern player buys
+the Commissar and technologies with the currency it makes.
 

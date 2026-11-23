@@ -150,6 +150,12 @@
         },
         {
           "$ref": "#/$defs/ASSIGN_WORKERS"
+        },
+        {
+          "$ref": "#/$defs/TRADE"
+        },
+        {
+          "$ref": "#/$defs/START_ROUTE"
         }
       ]
     },
@@ -283,6 +289,87 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 20
+        }
+      },
+      "additionalProperties": false
+    },
+    "tradable": {
+      "enum": [
+        "steel",
+        "coal",
+        "grain",
+        "oil",
+        "rare_metals"
+      ]
+    },
+    "direction": {
+      "enum": [
+        "buy",
+        "sell"
+      ]
+    },
+    "TRADE": {
+      "type": "object",
+      "required": [
+        "action_type",
+        "reason",
+        "resource",
+        "direction",
+        "count"
+      ],
+      "properties": {
+        "action_type": {
+          "const": "TRADE"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "resource": {
+          "$ref": "#/$defs/tradable"
+        },
+        "direction": {
+          "$ref": "#/$defs/direction"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Lots (trade.json lotSize units each)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "START_ROUTE": {
+      "type": "object",
+      "required": [
+        "action_type",
+        "reason",
+        "resource",
+        "target_zone",
+        "count"
+      ],
+      "properties": {
+        "action_type": {
+          "const": "START_ROUTE"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "resource": {
+          "$ref": "#/$defs/tradable"
+        },
+        "target_zone": {
+          "$ref": "#/$defs/zone"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20,
+          "description": "Lots of cargo for ONE idle caravan (the game sends one caravan per action)."
         }
       },
       "additionalProperties": false

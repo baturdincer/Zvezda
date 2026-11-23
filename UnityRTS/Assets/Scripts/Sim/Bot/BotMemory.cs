@@ -23,6 +23,9 @@ namespace Zvezda.Bot
         /// <summary>Currency (a resource nobody gathers) that the next building step needs; units and research leave it alone, so the
         /// Stock Exchange that would earn more of it can be built even though every Western unit costs a little.</summary>
         public ResourceSet ReservedTrade;
+        /// <summary>When each good was last sold at the market (it sells a little at a time, not everything at once) and when a caravan was last sent.</summary>
+        public readonly Dictionary<int, float> LastSale = new Dictionary<int, float>();
+        public float CaravanOrderAt = -1000f;
 
         readonly List<int> scratch = new List<int>();
 
@@ -40,7 +43,7 @@ namespace Zvezda.Bot
             foreach (int id in scratch) EnemyBuildings.Remove(id);
 
             // villages and colonies: refresh the visible ones (their owner may have changed), remember all
-            foreach (var n in v.VisibleNeutrals) Neutrals[n.Id] = new BotNeutral { Id = n.Id, Kind = n.Kind, X = n.X, Z = n.Z, Owner = n.Owner };
+            foreach (var n in v.VisibleNeutrals) Neutrals[n.Id] = new BotNeutral { Id = n.Id, Kind = n.Kind, X = n.X, Z = n.Z, Owner = n.Owner, ColonyKind = n.ColonyKind, Room = n.Room };
 
             // deposits
             scratch.Clear();
@@ -65,7 +68,7 @@ namespace Zvezda.Bot
                 foreach (var u in v.VisibleEnemyUnits)
                 {
                     var def = v.Catalog.UnitAt(u.Type);
-                    if (def == null || def.IsWorker) continue;
+                    if (def == null || def.IsWorker || def.IsCaravan) continue;
                     counts.TryGetValue(def.armorClass, out int n); counts[def.armorClass] = n + 1;
                 }
                 string best = null; int bestN = 0;

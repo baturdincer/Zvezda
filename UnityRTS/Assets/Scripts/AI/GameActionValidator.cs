@@ -18,6 +18,7 @@ namespace Zvezda.AI
         readonly Budget budget;
         readonly HashSet<int> plannedResearch = new HashSet<int>();
         readonly Dictionary<int, int> plannedQueue = new Dictionary<int, int>();
+        readonly HashSet<int> plannedCaravans = new HashSet<int>();
 
         public GameActionValidator(PlayerAgent player, FogOfWar fog)
         {
@@ -76,6 +77,8 @@ namespace Zvezda.AI
                     budget.Spend(tech.CostSet);
                     return ValidationResult.Pass();
                 }
+                case "TRADE": return ValidateTrade(action);
+                case "START_ROUTE": return ValidateRoute(action);
                 case "ASSIGN_WORKERS":
                 {
                     int res = GameDatabase.ResourceIndex(action.resource);
@@ -92,6 +95,40 @@ namespace Zvezda.AI
                 }
             }
             return ValidationResult.Fail("Unknown action type");
+        }
+
+        ValidationResult ValidateTrade(AiAction action)
+        {
+            var catalog = GameDatabase.Catalog;
+            if (World.Market == null || World.Market.Sim == null) return ValidationResult.Fail("Trading is not available");
+            int res = GameDatabase.ResourceIndex(action.resource);
+            bool buy = action.direction == "buy";
+            if (action.direction != "buy" && action.direction != "sell") return ValidationResult.Fail("Choose buy or sell");
+            string error = TradeRules.CheckMarketTrade(catalog, World.Market.Sim, player.FactionIndex, player.PlayerIndex, MarketState.HasMarketBuilding(player), budget, res, buy, action.count, out var quote);
+            if (error != null) return ValidationResult.Fail(error);
+            int currency = TradeRules.CurrencyIndex(catalog);
+            if (buy) { budget.stock[currency] -= quote.Total; budget.stock[res] += quote.Units; }
+            else { budget.stock[res] -= quote.Units; budget.stock[currency] += quote.Total; }
+            return ValidationResult.Pass();
+        }
+
+        ValidationResult ValidateRoute(AiAction action)
+        {
+            var catalog = GameDatabase.Catalog;
+            if (World.Market == null || World.Market.Sim == null) return ValidationResult.Fail("Trading is not available");
+            var caravan = AiPlanExecutor.FindIdleCaravan(player, plannedCaravans);
+            if (caravan == null) return ValidationResult.Fail("No idle trade caravan");
+            int res = GameDatabase.ResourceIndex(action.resource);
+            var colony = AiPlanExecutor.FindColony(fog, action.target_zone, catalog.Trade != null ? catalog.Trade.TradableOf(res) : -1);
+            if (colony == null) return ValidationResult.Fail("No trade colony found in that zone that buys " + action.resource);
+            var home = UnitEntity.FindHomeFor(caravan);
+            if (home == null) return ValidationResult.Fail("No depot to start from");
+            float distance = World.FlatDistance(home.transform.position, colony.transform.position);
+            string error = TradeRules.CheckStartRoute(catalog, World.Market.Sim, player.FactionIndex, caravan.Def.index, colony.DiscoveredBy(player.PlayerIndex), budget, colony.KindIndex, res, action.count, distance);
+            if (error != null) return ValidationResult.Fail(error);
+            budget.stock[res] -= action.count * catalog.Trade.LotSize;
+            plannedCaravans.Add(caravan.EntityId);
+            return ValidationResult.Pass();
         }
 
         int Planned(int buildingId) => plannedQueue.TryGetValue(buildingId, out int n) ? n : 0;

@@ -37,6 +37,8 @@ namespace Zvezda.AI
                 case "MOVE_GROUP": { var u = GameDatabase.Unit(a.unit_type); return "Move " + (u != null ? "all " + u.name + "s" : "the army") + " to " + ZoneName(a.target_zone); }
                 case "RESEARCH": { var t = GameDatabase.Tech(a.tech_id); return "Research " + (t != null ? t.name : a.tech_id); }
                 case "ASSIGN_WORKERS": return "Assign " + a.count + " Trudovik(s) to " + a.resource;
+                case "TRADE": return (a.direction == "buy" ? "Buy " : "Sell ") + a.count + " lot(s) of " + (a.resource ?? "").Replace('_', ' ') + " at the market";
+                case "START_ROUTE": return "Send a caravan with " + a.count + " lot(s) of " + (a.resource ?? "").Replace('_', ' ') + " to the trade colony in " + ZoneName(a.target_zone);
             }
             return a.action_type;
         }
@@ -48,6 +50,14 @@ namespace Zvezda.AI
                 case "TRAIN_UNIT": { var u = GameDatabase.Unit(a.unit_type); return u != null ? u.CostSet.Times(Mathf.Max(0, a.count)) : null; }
                 case "BUILD": { var b = GameDatabase.Building(a.building_type); return b != null ? b.CostSet : null; }
                 case "RESEARCH": { var t = GameDatabase.Tech(a.tech_id); return t != null ? t.CostSet : null; }
+                case "START_ROUTE":
+                {
+                    int res = GameDatabase.ResourceIndex(a.resource);
+                    var book = GameDatabase.Catalog.Trade;
+                    if (res < 0 || book == null) return null;
+                    var cargo = GameDatabase.Catalog.NewResourceSet(); cargo[res] = Mathf.Max(0, a.count) * book.LotSize;     // the cargo leaves the stockpile with the caravan
+                    return cargo;
+                }
             }
             return null;
         }

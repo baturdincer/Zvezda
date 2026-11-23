@@ -11,6 +11,8 @@ namespace Zvezda.Bot
         public int State;            // UnitState
         public int Resource = -1;    // resource a worker is assigned to (-1 none)
         public int Carry;
+        /// <summary>A trade caravan's trip (RouteStates; 0 = idle) and what it carries (units of goods, or the money it brings home).</summary>
+        public int Route, Cargo;
     }
 
     public sealed class BotBuilding
@@ -38,6 +40,9 @@ namespace Zvezda.Bot
         public int Id, Owner = -1;
         public string Kind;
         public float X, Z;
+        /// <summary>A trade colony: its kind in trade.json and how much more of each demanded good it will take (per demand slot) when last seen.</summary>
+        public int ColonyKind = -1;
+        public float[] Room;
     }
 
     /// <summary>
@@ -60,6 +65,8 @@ namespace Zvezda.Bot
         IReadOnlyList<BotNode> VisibleNodes { get; }
         /// <summary>Villages and trade colonies in sight right now (the bot remembers the ones it has seen, like a player does).</summary>
         IReadOnlyList<BotNeutral> VisibleNeutrals { get; }
+        /// <summary>The market of the match (prices, quotas); null when the view has none (a test that does not trade).</summary>
+        MarketSim Market => null;
         /// <summary>True when a point is inside the sight of one of the bot's own units or buildings.</summary>
         bool IsVisible(float x, float z);
         /// <summary>A free, buildable place near a point that the bot can see; false when there is none.</summary>

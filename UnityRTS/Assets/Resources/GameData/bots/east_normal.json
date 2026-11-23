@@ -121,5 +121,11 @@
   "takeVillages": true,
   "villageNotBefore": 300,
   "villageMinArmy": 5,
-  "villageMaxGroup": 6
+  "villageMaxGroup": 6,
+  "sellAbove": 600,
+  "sellMaxLots": 4,
+  "runCaravans": true,
+  "caravanNotBefore": 360,
+  "caravanLots": 3,
+  "caravanKeep": 250
 }

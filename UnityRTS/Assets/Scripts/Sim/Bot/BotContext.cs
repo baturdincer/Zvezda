@@ -42,6 +42,7 @@ namespace Zvezda.Bot
         public readonly List<BotUnit> Workers = new List<BotUnit>();
         public readonly List<BotUnit> Army = new List<BotUnit>();
         public readonly List<BotUnit> Scouts = new List<BotUnit>();
+        public readonly List<BotUnit> Caravans = new List<BotUnit>();
         public BotBuilding Capital;
 
         public GameCatalog C => V.Catalog;
@@ -71,13 +72,14 @@ namespace Zvezda.Bot
 
         public void Partition()
         {
-            Workers.Clear(); Army.Clear(); Scouts.Clear(); Capital = null;
+            Workers.Clear(); Army.Clear(); Scouts.Clear(); Caravans.Clear(); Capital = null;
             foreach (var u in V.OwnUnits)
             {
                 var def = C.UnitAt(u.Type);
                 if (def == null) continue;
                 if (def.IsWorker) Workers.Add(u);
                 else if (def.role == "scout") Scouts.Add(u);
+                else if (def.IsCaravan) Caravans.Add(u);
                 else Army.Add(u);
             }
             var home = C.CapitalOf(C.Faction(V.FactionOf(V.Me)));      // the bloc's own headquarters (East: Assembly, West: Capitol)

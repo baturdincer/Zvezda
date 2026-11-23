@@ -605,3 +605,116 @@ namespace Zvezda.SimTests
         }
     }
 }
+
+namespace Zvezda.SimTests
+{
+    /// <summary>Phase 10: the computer opponent trades with the same rules a player has - it sells a surplus and keeps one caravan on a road to a colony it has seen.</summary>
+    public class BotTradeTests
+    {
+        static readonly GameCatalog Catalog = Data.Real();
+
+        static BotSim Scene(string bloc, params string[] extraBuildings)
+        {
+            var sim = BotSim.Start(Catalog, bloc);
+            sim.Market = new MarketSim(Catalog.Trade, 5, 2);
+            foreach (var b in extraBuildings) sim.AddBuilding(b, -30f + sim.Buildings.Count * 4f, -24f);
+            return sim;
+        }
+
+        static void Run(BotSim sim, BotPersonality p, int seconds, int seed = 1)
+        {
+            var brain = new BotBrain(p, seed);
+            for (int i = 0; i < 4 * seconds; i++) { foreach (var c in brain.Tick(sim)) sim.Apply(c); sim.Step(0.25f); }
+        }
+
+        [Theory]
+        [InlineData("east", "east_normal", "railway_depot")]
+        [InlineData("west", "west_normal", "stock_exchange")]
+        public void It_sells_a_surplus_a_few_lots_at_a_time_and_keeps_the_rest(string bloc, string personality, string marketBuilding)
+        {
+            var sim = Scene(bloc, marketBuilding);
+            var p = Data.Bot(personality);
+            sim.Stock[Catalog.ResourceIndex("coal")] = 1500;
+            int cash = sim.Stock[Catalog.ResourceIndex("currency")];
+            Run(sim, p, 60);
+            var sales = sim.Log.Where(c => c.Kind == CommandKind.MarketTrade).ToList();
+            Assert.NotEmpty(sales);
+            Assert.All(sales, s => { Assert.Equal(2, s.B); Assert.InRange(s.C, 1, p.sellMaxLots); });
+            Assert.True(sim.Stock[Catalog.ResourceIndex("currency")] > cash);
+            Assert.True(sim.Stock[Catalog.ResourceIndex("coal")] >= p.sellAbove - Catalog.Trade.LotSize * p.sellMaxLots, "it does not sell down to nothing");
+            Assert.DoesNotContain(sim.Rejections, r => r.StartsWith("MarketTrade"));
+            Assert.True(sales.Count <= 4, "a few sales a minute (cooldown), not one every round: " + sales.Count);
+        }
+
+        [Fact]
+        public void It_sells_nothing_without_a_surplus_without_the_market_building_or_on_easy_with_a_small_stock()
+        {
+            var sim = Scene("east", "railway_depot");
+            sim.Stock[Catalog.ResourceIndex("coal")] = 500;                                              // below normal's 600
+            Run(sim, Data.Bot("east_normal"), 30);
+            Assert.DoesNotContain(sim.Log, c => c.Kind == CommandKind.MarketTrade);
+
+            var noBuilding = Scene("west");                                                              // no Stock Exchange
+            noBuilding.Stock[Catalog.ResourceIndex("coal")] = 3000;
+            Run(noBuilding, Data.Bot("west_normal"), 30);
+            Assert.DoesNotContain(noBuilding.Log, c => c.Kind == CommandKind.MarketTrade);
+
+            var easy = Scene("east", "railway_depot");
+            easy.Stock[Catalog.ResourceIndex("coal")] = 800;                                             // below easy's 900
+            Run(easy, Data.Bot("east_easy"), 30);
+            Assert.DoesNotContain(easy.Log, c => c.Kind == CommandKind.MarketTrade);
+        }
+
+        [Theory]
+        [InlineData("east", "east_normal", "railway_depot", "supply_truck")]
+        [InlineData("west", "west_hard", "trade_station", "trade_convoy")]
+        public void Normal_and_hard_train_a_caravan_and_send_it_to_a_colony_they_have_seen(string bloc, string personality, string depot, string caravan)
+        {
+            var sim = Scene(bloc, depot, bloc == "east" ? "enlistment_office" : "stock_exchange");
+            var scout = sim.AddUnit(bloc == "east" ? "scout_moto" : "jeep", -2f, -10f);
+            var colony = sim.AddColony(8f, -8f, 0);                                                      // the scout stands next to it: seen
+            var p = Data.Bot(personality); p.caravanNotBefore = 0f; p.villageNotBefore = 99999f;
+            sim.Stock[Catalog.ResourceIndex("steel")] = 900; sim.Stock[Catalog.ResourceIndex("coal")] = 300; sim.Stock[Catalog.ResourceIndex("oil")] = 300;
+            Assert.True(BotMath.Dist(sim.Buildings.First(b => Catalog.BuildingAt(b.Type).id == depot).X, sim.Buildings.First(b => Catalog.BuildingAt(b.Type).id == depot).Z, colony.X, colony.Z) > 0f);
+            Run(sim, p, 240);
+            Assert.Contains(sim.Units, u => Catalog.UnitAt(u.Type).id == caravan);                       // it trained one ...
+            var route = sim.Log.FirstOrDefault(c => c.Kind == CommandKind.StartRoute);
+            Assert.True(route.Kind == CommandKind.StartRoute, "... and sent it");
+            Assert.Equal(colony.Id, route.A);
+            Assert.True(route.X > 0.5f);                                                                 // with the repeat flag
+            Assert.InRange(route.C, 1, p.caravanLots);
+            Assert.DoesNotContain(sim.Rejections, r => r.StartsWith("StartRoute") && !r.Contains("distance") && !r.Contains("too close") && !r.Contains("too far"));
+        }
+
+        [Fact]
+        public void Easy_never_runs_a_caravan_and_nobody_sends_one_to_a_colony_in_the_fog()
+        {
+            var easy = Scene("east", "railway_depot", "enlistment_office");
+            easy.AddUnit("scout_moto", -2f, -10f); easy.AddColony(8f, -8f, 0);
+            easy.Stock[Catalog.ResourceIndex("steel")] = 900;
+            var pe = Data.Bot("east_easy"); pe.caravanNotBefore = 0f;
+            Run(easy, pe, 200);
+            Assert.DoesNotContain(easy.Units, u => Catalog.UnitAt(u.Type).IsCaravan);
+            Assert.DoesNotContain(easy.Log, c => c.Kind == CommandKind.StartRoute);
+
+            var fog = Scene("east", "railway_depot", "enlistment_office");
+            fog.AddUnit("supply_truck", -28f, -20f);
+            fog.AddColony(70f, 70f, 0);                                                                  // far away, in nobody's sight
+            fog.Stock[Catalog.ResourceIndex("steel")] = 900;
+            var pn = Data.Bot("east_normal"); pn.caravanNotBefore = 0f;
+            Run(fog, pn, 120);
+            Assert.DoesNotContain(fog.Log, c => c.Kind == CommandKind.StartRoute);
+        }
+
+        [Fact]
+        public void A_caravan_is_not_part_of_the_army_and_the_bot_does_not_march_it_to_war()
+        {
+            var sim = Scene("east", "railway_depot", "enlistment_office");
+            var truck = sim.AddUnit("supply_truck", -28f, -20f);
+            for (int i = 0; i < 12; i++) sim.AddUnit("red_guard", -30f + i, -26f);
+            var p = Data.Bot("east_hard"); p.attackNotBefore = 0f; p.attackArmySize = 4; p.caravanNotBefore = 99999f;
+            Run(sim, p, 120);
+            Assert.DoesNotContain(sim.Log, c => (c.Kind == CommandKind.Move || c.Kind == CommandKind.AttackMove) && c.Ids != null && c.Ids.Contains(truck.Id));
+        }
+    }
+}

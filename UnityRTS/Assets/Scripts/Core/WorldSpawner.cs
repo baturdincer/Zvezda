@@ -45,7 +45,7 @@ namespace Zvezda
                 m.Phase = MatchState.PhaseWaiting; m.WinnerIndex = -1; m.GameTime = 0f;
                 m.MapPreset = preset; m.MapSeed = seed; m.MapPlayers = players;       // the clients generate the same map from these
             });
-            if (GameDatabase.Catalog.Trade != null) runner.Spawn(Load(ref marketPrefab, "Market"), Vector3.zero, Quaternion.identity, null);       // prices, quotas
+            if (GameDatabase.Catalog.Trade != null) runner.Spawn(Load(ref marketPrefab, "Market"), Vector3.zero, Quaternion.identity, null, (r, obj) => { });       // prices, quotas
             foreach (var n in GameDatabase.Map.resourceNodes)
             {
                 int type = GameDatabase.ResourceIndex(n.type);

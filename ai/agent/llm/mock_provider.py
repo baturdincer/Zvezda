@@ -33,6 +33,7 @@ TECH = re.compile(r"research|technolog|upgrade|araştır|teknoloji|" + _words(
 BASE = re.compile(r"\bbuild|prerequisite|queue|housing|inşa|" + _words(
     w for b in _GD.buildings.values() for w in re.split(r"[\s_-]+", b["name"])), re.I)
 NEUTRAL = re.compile(r"village|colony|colonies|tribute|neutral|settlement|trade partner|köy|koloni", re.I)
+TRADE = re.compile(r"market|price|sell|caravan|convoy|trade route|exchange|\bquota|ticaret|satmal|kervan|kömür|çelik", re.I)
 EVENTS = re.compile(r"happen|recent|lost|just now|events|ne oldu", re.I)
 LIVE = re.compile(r"\b(my|i|me|we|our|now|currently|visible|see)\b|can i|should i|am i|ben|şu an", re.I)
 KNOWLEDGE_Q = re.compile(r"^\s*(what (does|is|are|do)|how (much|many|long)|explain|describe|which unit|tell me about|"
@@ -110,7 +111,11 @@ class MockProvider:
                     calls.append(call("get_base_status"))
                 if EVENTS.search(question):
                     calls.append(call("get_recent_events", seconds=60))
-                if NEUTRAL.search(question):
+                if TRADE.search(question):
+                    calls += [call("get_market_prices"), call("get_trade_routes")]
+                    if not any(c.name == "get_player_resources" for c in calls):
+                        calls.append(call("get_player_resources"))
+                elif NEUTRAL.search(question):
                     calls.append(call("get_known_locations"))
                 if combat or tech:
                     calls.append(call("search_game_knowledge", query=question[:200], top_k=3))
@@ -164,6 +169,8 @@ class MockProvider:
             actions.append({"action_type": "MOVE_GROUP", "target_zone": zone,
                             "reason": "Concentrate the army where the enemy was seen."})
             summary = f"Counter the visible {dominant.replace('_', '-')} force in {zone}."
+        elif TRADE.search(question) and (results.get("get_market_prices") or results.get("get_trade_routes")):
+            return MockProvider._trade_plan(question, results, gd, evidence)
         elif loc.get("locations") and NEUTRAL.search(question):
             village = next((n for n in loc["locations"] if n["kind"] == "village" and n["owner"] in ("neutral", "unknown")), None)
             if village is None:
@@ -211,6 +218,65 @@ class MockProvider:
         else:
             return None
         return {"summary": summary, "confidence": 0.6, "evidence": evidence[:8], "actions": actions}
+
+    RESERVE = 150            # goods the commander keeps in the stockpile when it proposes a sale or a cargo
+
+    @staticmethod
+    def _asked_good(question: str, gd) -> str | None:
+        q = question.lower()
+        return next((rid for rid in gd.tradable_ids if re.search(r"\b" + rid.replace("_", "[ _]") + r"\b", q)), None)
+
+    @staticmethod
+    def _trade_plan(question: str, results: dict[str, dict], gd, evidence: list[str]) -> dict | None:
+        """A sale of what the stockpile has plenty of, or a caravan trip to the colony that pays the most; None when neither is worth it."""
+        from common import trade as tm
+        market = results.get("get_market_prices", {})
+        routes = results.get("get_trade_routes", {})
+        stock = results.get("get_player_resources", {}).get("resources", {})
+        trade = gd.trade
+        lot = trade["lotSize"]
+        want_route = re.search(r"colon|caravan|convoy|route|kervan", question, re.I)
+        asked = MockProvider._asked_good(question, gd)
+        if want_route and routes.get("colonies") and routes.get("idle_caravans"):
+            best = None
+            cap = routes.get("caravan_capacity_units") or lot
+            for col in routes["colonies"]:
+                kind = gd.colony_kind(col["kind"])
+                for d in col["buys"]:
+                    if asked and d["resource"] != asked:
+                        continue
+                    spare = int(stock.get(d["resource"], 0)) - MockProvider.RESERVE
+                    lots = min(trade["maxLots"], cap // lot, spare // lot)
+                    if lots < 1:
+                        continue
+                    res = next(r for r in trade["resources"] if r["id"] == d["resource"])
+                    demand = next(x for x in kind["demand"] if x["resource"] == d["resource"])
+                    room = kind["stockCap"] * d["room_pct"] / 100
+                    revenue = tm.route_revenue(kind, res, demand["mul"], lots * lot, room, col["distance"], trade["route"])
+                    home = lots * lot * res["basePrice"] * 0.8
+                    if tm.route_check(gd, kind, d["resource"], lots * lot, cap, col["distance"]) is None and (best is None or revenue - home > best[0]):
+                        best = (revenue - home, col, d["resource"], lots)
+            if best and best[0] > 0:
+                _, col, resource, lots = best
+                return {"summary": f"Send a caravan with {lots * lot} {resource.replace('_', ' ')} to the trade colony in {col['zone'].replace('_', ' ')}.",
+                        "confidence": 0.6, "evidence": evidence[:8],
+                        "actions": [{"action_type": "START_ROUTE", "resource": resource, "target_zone": col["zone"], "count": lots,
+                                     "reason": f"The colony in {col['zone'].replace('_', ' ')} pays well for {resource.replace('_', ' ')} and has room for it."}]}
+            return None
+        rows = {r["resource"]: r for r in market.get("prices", [])}
+        goods = [asked] if asked else sorted(rows, key=lambda r: -int(stock.get(r, 0)))
+        for rid in goods:
+            row = rows.get(rid)
+            if row is None or row["trend"] == "down":
+                continue
+            lots = min(trade["maxLots"], (int(stock.get(rid, 0)) - MockProvider.RESERVE) // lot)
+            if row["quota_lots_left"] is not None:
+                lots = min(lots, row["quota_lots_left"])
+            if lots >= 1 and market.get("building_ready"):
+                return {"summary": f"Sell {lots * lot} {rid.replace('_', ' ')} at the market.", "confidence": 0.6, "evidence": evidence[:8],
+                        "actions": [{"action_type": "TRADE", "resource": rid, "direction": "sell", "count": lots,
+                                     "reason": f"The stockpile holds more {rid.replace('_', ' ')} than you need and the price is {row['trend']}."}]}
+        return None
 
     @staticmethod
     def _fit_budget(plan: dict, results: dict[str, dict]) -> dict | None:
@@ -279,6 +345,16 @@ class MockProvider:
         if est and not est.get("error"):
             parts.append("That is affordable." if est["affordable"] and est["population_ok"]
                          else f"That is not affordable now (short {est.get('shortage') or 'population'}).")
+        mk = results.get("get_market_prices")
+        if mk and not mk.get("error"):
+            top = ", ".join(f"{r['resource'].replace('_', ' ')} buy {r['buy']}/sell {r['sell']} ({r['trend']})" for r in mk["prices"][:5])
+            parts.append(f"{mk['market']}: {top}." + ("" if mk["building_ready"] else f" Your {mk['building'].replace('_', ' ')} is not finished, so you cannot trade yet."))
+        tr = results.get("get_trade_routes")
+        if tr and not tr.get("error"):
+            if tr["colonies"]:
+                parts.append("Trade colonies found: " + ", ".join(f"{c['kind_name']} in {c['zone'].replace('_', ' ')} (road {c['distance']})" for c in tr["colonies"]) + f"; {tr['idle_caravans']} idle caravan(s).")
+            else:
+                parts.append("No trade colony found yet: explore to find one.")
         kb = results.get("search_game_knowledge", {}).get("results", [])
         if kb:
             parts.append(f"{kb[0]['text'][:260]} [{kb[0]['source_id']}]")

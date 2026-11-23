@@ -57,7 +57,7 @@ namespace Zvezda.SimTests
             // tests/golden/balance_snapshot.json: recorded from the data by `python tests/golden/make_balance_snapshot.py`; a balance change is deliberate
             var golden = JsonNode.Parse(File.ReadAllText(Path.Combine(Data.Dir, "../../../../ai/tests/golden/balance_snapshot.json")))["costs"].AsObject();
             var c = Data.Real();
-            Assert.Equal(53, golden.Count);
+            Assert.Equal(55, golden.Count);
             foreach (var kv in golden)
             {
                 var parts = kv.Key.Split(':');
