@@ -157,9 +157,8 @@ namespace Zvezda
             else if (p != null)
             {
                 chips.Add(("★ " + Visuals.TeamName(p.PlayerIndex).ToUpper(), Visuals.TeamColor(p.PlayerIndex) * 1.6f));
-                chips.Add(("STEEL " + p.Steel, UiTheme.Cream));
-                chips.Add(("COAL " + p.Coal, UiTheme.Cream));
-                chips.Add(("OIL " + p.Oil, UiTheme.Cream));
+                foreach (var r in GameDatabase.ResourceDefs)           // one chip per resource in resources.json
+                    chips.Add((r.shortName + " " + p.Stock(r.index), UiTheme.Cream));
                 chips.Add(("POPULATION " + p.Pop + " / " + p.PopCap, p.Pop >= p.PopCap ? UiTheme.Bad : UiTheme.Cream));
             }
 
@@ -367,17 +366,17 @@ namespace Zvezda
             foreach (string id in b.Def.trains)
             {
                 var unit = GameDatabase.Unit(id);
-                string why = GameRules.CheckTrain(local, Budget.From(local), unit, 1);
+                string why = GameRules.CheckTrain(local, GameRules.BudgetOf(local), unit, 1);
                 if (why == null && b.QueueCount >= GameRules.MaxQueue) why = "Production queue is full";
-                commands.Add(new CommandItem { title = unit.name, cost = unit.cost.ToString(), blockedBy = why, kind = KindTrain, id = id });
+                commands.Add(new CommandItem { title = unit.name, cost = GameDatabase.Catalog.Describe(unit.CostSet), blockedBy = why, kind = KindTrain, id = id });
             }
             foreach (string id in b.Def.researches)
             {
                 var tech = GameDatabase.Tech(id);
                 if (GameRules.HasTech(local, tech.id)) continue;
-                string why = GameRules.CheckResearch(local, Budget.From(local), tech);
+                string why = GameRules.CheckResearch(local, GameRules.BudgetOf(local), tech);
                 if (why == null && b.ResearchTech >= 0) why = "This bureau is already researching";
-                commands.Add(new CommandItem { title = tech.name, cost = tech.cost.ToString(), blockedBy = why, kind = KindResearch, id = id });
+                commands.Add(new CommandItem { title = tech.name, cost = GameDatabase.Catalog.Describe(tech.CostSet), blockedBy = why, kind = KindResearch, id = id });
             }
             int clicked = DrawCommandGrid(commands, cw);
             if (clicked >= 0)
@@ -413,7 +412,7 @@ namespace Zvezda
             foreach (var def in GameDatabase.Buildings)
             {
                 if (!def.buildable) continue;
-                commands.Add(new CommandItem { title = def.name, cost = def.cost.ToString(), blockedBy = GameRules.CheckBuild(local, Budget.From(local), def), kind = KindBuild, id = def.id });
+                commands.Add(new CommandItem { title = def.name, cost = GameDatabase.Catalog.Describe(def.CostSet), blockedBy = GameRules.CheckBuild(local, GameRules.BudgetOf(local), def), kind = KindBuild, id = def.id });
             }
             int clicked = DrawCommandGrid(commands, cw);
             if (clicked >= 0) sel.BeginPlacement(GameDatabase.Building(commands[clicked].id));

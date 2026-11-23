@@ -22,7 +22,7 @@ namespace Zvezda
             if (!centred && PlayerAgent.Local != null)
             {
                 foreach (var b in World.Buildings)
-                    if (b.IsSpawned && b.IsMine && b.Def.id == "assembly") { Focus(b.transform.position); centred = true; break; }
+                    if (b.IsSpawned && b.IsMine && b.Def.IsHeadquarters && !b.Def.buildable) { Focus(b.transform.position); centred = true; break; }
             }
             if (PlayerAgent.Local == null) centred = false;
 

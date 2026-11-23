@@ -39,3 +39,8 @@ tools/typecheck/obj/
 tools/uitests/bin/
 tools/uitests/obj/
 tools/uitests/TestResults/
+
+# --- local .NET builds under tools/ (typecheck, simtests) ---
+tools/*/bin/
+tools/*/obj/
+tools/simtests/TestResults/

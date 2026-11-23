@@ -17,13 +17,14 @@ namespace Zvezda
         public static PlayerAgent Local;
 
         [Networked] public int PlayerIndex { get; set; }
-        [Networked] public int Steel { get; set; }
-        [Networked] public int Coal { get; set; }
-        [Networked] public int Oil { get; set; }
         [Networked] public int Pop { get; set; }
         [Networked] public int PopCap { get; set; }
-        [Networked] public int TechMask { get; set; }
         [Networked] public int Defeated { get; set; }
+
+        // Stockpile per resource (index = position in resources.json) and researched-technology bits (32 per word).
+        // Fixed-capacity Fusion arrays: the capacities are GameLimits, checked against the data when it loads.
+        [Networked, Capacity(GameLimits.MaxResources)] public NetworkArray<int> Stocks => default;
+        [Networked, Capacity(GameLimits.TechWords)] public NetworkArray<int> TechBits => default;
 
         public bool IsSpawned { get; private set; }
 
@@ -43,20 +44,34 @@ namespace Zvezda
         }
 
         // ---- economy (host only) --------------------------------------------------------------
-        public void Spend(Cost c) { Steel -= c.steel; Coal -= c.coal; Oil -= c.oil; }
-
-        public void AddResource(ResourceType type, int amount)
+        public void Spend(ResourceSet c)
         {
-            if (type == ResourceType.Steel) Steel += amount;
-            else if (type == ResourceType.Coal) Coal += amount;
-            else Oil += amount;
+            for (int i = 0; i < c.Count; i++) Stocks.Set(i, Stocks.Get(i) - c[i]);
         }
 
-        public int Stock(ResourceType type) => type == ResourceType.Steel ? Steel : type == ResourceType.Coal ? Coal : Oil;
+        public void AddResource(int resource, int amount) => Stocks.Set(resource, Stocks.Get(resource) + amount);
+
+        public int Stock(int resource) => Stocks.Get(resource);
+
+        /// <summary>Host only: gives the player the starting stockpile.</summary>
+        public void SetStock(ResourceSet set)
+        {
+            for (int i = 0; i < set.Count; i++) Stocks.Set(i, set[i]);
+        }
+
+        /// <summary>A copy of the stockpile as a ResourceSet.</summary>
+        public ResourceSet StockSet()
+        {
+            var set = GameDatabase.Catalog.NewResourceSet();
+            for (int i = 0; i < set.Count; i++) set[i] = Stocks.Get(i);
+            return set;
+        }
+
+        public bool HasTech(int techIndex) => TechFlags.Has(new NetSlots(TechBits), techIndex);
 
         public void CompleteTech(TechDef tech)
         {
-            TechMask |= 1 << tech.index;
+            TechFlags.Set(new NetSlots(TechBits), tech.index);
             if (tech.effectType == "hp_bonus")
             {
                 foreach (var u in World.Units)

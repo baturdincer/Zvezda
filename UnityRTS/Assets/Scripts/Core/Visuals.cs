@@ -10,10 +10,20 @@ namespace Zvezda
         public static readonly Color Soot = new Color(0.08f, 0.08f, 0.08f);
         public static readonly Color Brass = new Color(0.85f, 0.68f, 0.2f);
         public static readonly Color SovietRed = new Color(0.72f, 0.09f, 0.07f);
-        static readonly Color[] Teams = { new Color(0.78f, 0.1f, 0.08f), new Color(0.16f, 0.36f, 0.62f) };
+        // One entry per player slot (GameLimits.MaxPlayers). Phase 4 replaces the colour and name by the faction's own.
+        static readonly Color[] Teams =
+        {
+            new Color(0.78f, 0.10f, 0.08f), new Color(0.16f, 0.36f, 0.62f), new Color(0.20f, 0.55f, 0.25f), new Color(0.85f, 0.65f, 0.12f),
+            new Color(0.50f, 0.25f, 0.60f), new Color(0.15f, 0.60f, 0.62f), new Color(0.85f, 0.42f, 0.10f), new Color(0.80f, 0.80f, 0.78f)
+        };
+        static readonly string[] TeamNames =
+        {
+            "Red Collective", "Blue Collective", "Green Collective", "Gold Collective",
+            "Violet Collective", "Teal Collective", "Orange Collective", "White Collective"
+        };
 
         public static Color TeamColor(int owner) => owner >= 0 && owner < Teams.Length ? Teams[owner] : Color.gray;
-        public static string TeamName(int owner) => owner == 0 ? "Red Collective" : owner == 1 ? "Blue Collective" : "Neutral";
+        public static string TeamName(int owner) => owner >= 0 && owner < TeamNames.Length ? TeamNames[owner] : "Neutral";
 
         static Shader litShader;
 
@@ -132,16 +142,18 @@ namespace Zvezda
             }
         }
 
-        public static void BuildResourceNode(Transform root, ResourceType type)
+        public static void BuildResourceNode(Transform root, int resource)
         {
-            if (ModelLibrary.Spawn(root, "deposit_" + GameDatabase.ResourceIds[(int)type], Color.white) != null) return;
-            switch (type)
+            string id = GameDatabase.ResourceIds[resource];
+            // A deposit model is looked up by the resource id ("deposit_<id>"); a resource without one gets the placeholder below.
+            if (ModelLibrary.Spawn(root, "deposit_" + id, Color.white) != null) return;
+            switch (id)
             {
-                case ResourceType.Steel:
+                case "steel":
                     Part(root, PrimitiveType.Cube, new Vector3(-0.3f, 0.5f, 0.1f), new Vector3(1.1f, 1.0f, 1.0f), new Color(0.42f, 0.33f, 0.3f), new Vector3(12, 30, 8));
                     Part(root, PrimitiveType.Cube, new Vector3(0.5f, 0.35f, -0.4f), new Vector3(0.8f, 0.7f, 0.8f), new Color(0.55f, 0.56f, 0.6f), new Vector3(-10, 55, 14));
                     break;
-                case ResourceType.Coal:
+                case "coal":
                     Part(root, PrimitiveType.Sphere, new Vector3(-0.3f, 0.4f, 0), new Vector3(1.2f, 0.9f, 1.2f), Soot);
                     Part(root, PrimitiveType.Sphere, new Vector3(0.5f, 0.3f, 0.3f), new Vector3(0.9f, 0.6f, 0.9f), Soot);
                     Part(root, PrimitiveType.Sphere, new Vector3(0.2f, 0.3f, -0.6f), new Vector3(0.8f, 0.6f, 0.8f), new Color(0.14f, 0.14f, 0.15f));

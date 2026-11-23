@@ -23,7 +23,7 @@ namespace Zvezda.AI
         {
             this.player = player;
             this.fog = fog;
-            budget = Budget.From(player);
+            budget = GameRules.BudgetOf(player);
         }
 
         public ValidationResult Validate(AiAction action)
@@ -42,7 +42,7 @@ namespace Zvezda.AI
                     var producer = AiPlanExecutor.FindProducer(player, unit, action.count, plannedQueue);
                     if (producer == null) return ValidationResult.Fail("Production queue is full");
                     plannedQueue[producer.EntityId] = Planned(producer.EntityId) + action.count;
-                    budget.Spend(unit.cost.Times(action.count));
+                    budget.Spend(unit.CostSet.Times(action.count));
                     budget.popFree -= unit.population * action.count;
                     return ValidationResult.Pass();
                 }
@@ -56,7 +56,7 @@ namespace Zvezda.AI
                         return ValidationResult.Fail("Target zone has not been explored");
                     if (!AiPlanExecutor.FindBuildSpot(player, def, action.target_zone, out _))
                         return ValidationResult.Fail("No visible free location to build");
-                    budget.Spend(def.cost);
+                    budget.Spend(def.CostSet);
                     return ValidationResult.Pass();
                 }
                 case "MOVE_GROUP":
@@ -71,9 +71,9 @@ namespace Zvezda.AI
                     string error = GameRules.CheckResearch(player, budget, tech);
                     if (error != null) return ValidationResult.Fail(error);
                     if (plannedResearch.Contains(tech.index)) return ValidationResult.Fail("Technology already being researched");
-                    if (AiPlanExecutor.FindIdleBureau(player, tech, plannedResearch.Count) == null) return ValidationResult.Fail("No free Design Bureau");
+                    if (AiPlanExecutor.FindIdleBureau(player, tech, plannedResearch.Count) == null) return ValidationResult.Fail("No free building to research it");
                     plannedResearch.Add(tech.index);
-                    budget.Spend(tech.cost);
+                    budget.Spend(tech.CostSet);
                     return ValidationResult.Pass();
                 }
                 case "ASSIGN_WORKERS":
@@ -81,8 +81,8 @@ namespace Zvezda.AI
                     int res = GameDatabase.ResourceIndex(action.resource);
                     if (res < 0) return ValidationResult.Fail("Unknown resource");
                     if (action.count < 1 || action.count > GameRules.MaxTrainCount) return ValidationResult.Fail("Invalid count");
-                    if (AiPlanExecutor.WorkerIds(player, (ResourceType)res, action.count).Count < action.count) return ValidationResult.Fail("Not enough Trudoviks");
-                    if (AiPlanExecutor.FindNode(player, fog, (ResourceType)res) == null) return ValidationResult.Fail("No known " + action.resource + " deposit");
+                    if (AiPlanExecutor.WorkerIds(player, res, action.count).Count < action.count) return ValidationResult.Fail("Not enough Trudoviks");
+                    if (AiPlanExecutor.FindNode(player, fog, res) == null) return ValidationResult.Fail("No known " + action.resource + " deposit");
                     return ValidationResult.Pass();
                 }
             }

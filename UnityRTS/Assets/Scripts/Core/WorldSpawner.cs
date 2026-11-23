@@ -37,7 +37,8 @@ namespace Zvezda
             GameDatabase.EnsureLoaded();
             foreach (var n in GameDatabase.Map.resourceNodes)
             {
-                var type = (ResourceType)GameDatabase.ResourceIndex(n.type);
+                int type = GameDatabase.ResourceIndex(n.type);
+                if (type < 0) { Debug.LogError("map.json: resource node of unknown resource '" + n.type + "'"); continue; }
                 int id = World.NextEntityId++;
                 int amount = n.amount;
                 var nodePos = new Vector3(n.x, 0f, n.z);
@@ -48,18 +49,18 @@ namespace Zvezda
 
         public static PlayerAgent SpawnPlayer(NetworkRunner runner, PlayerRef player, int index)
         {
-            var start = GameDatabase.Map.startingResources;
+            var start = GameDatabase.Catalog.StartingResources();
             var obj = runner.Spawn(Load(ref playerPrefab, "PlayerAgent"), Vector3.zero, Quaternion.identity, player, (r, o) =>
             {
                 var p = o.GetComponent<PlayerAgent>();
-                p.PlayerIndex = index; p.Steel = start.steel; p.Coal = start.coal; p.Oil = start.oil;
-                p.TechMask = 0; p.Defeated = 0; p.Pop = 0; p.PopCap = 0;
+                p.PlayerIndex = index; p.SetStock(start);
+                p.Defeated = 0; p.Pop = 0; p.PopCap = 0;   // researched-technology bits start cleared (networked arrays start zeroed)
             });
 
             SpawnDef spawn = GameDatabase.Map.spawns[index % GameDatabase.Map.spawns.Length];
             Vector3 basePos = GridMap.ToWorldSnap(new Vector3(spawn.x, 0f, spawn.z));
-            SpawnBuilding(runner, GameDatabase.Building("assembly"), index, basePos, true);
-            var worker = GameDatabase.Unit("trudovik");
+            SpawnBuilding(runner, GameDatabase.Catalog.StartingBuilding(), index, basePos, true);
+            var worker = GameDatabase.Catalog.StartingWorker();
             Vector3 toCenter = (-basePos).normalized;
             Vector3 side = Vector3.Cross(Vector3.up, toCenter);
             for (int i = 0; i < GameDatabase.Map.startingWorkers; i++)

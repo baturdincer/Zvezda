@@ -41,7 +41,7 @@ def unit_chunks(gd: gamedata.GameData) -> list[dict]:
                 f"Armor class: {u['armorClass'].replace('_', '-')}. Trained at: {gd.buildings[u['trainedAt']]['name']} "
                 f"in {u['trainTime']}s. Requires technology: {tech}. Damage modifiers: {bonus}. "
                 f"Strong against: {_names(u['strengths'], gd)}. Weak against: {_names(u['weaknesses'], gd)}. "
-                f"{u['description']}")
+                f"Role id: {u['role']}; tags: {', '.join(u.get('tags', [])) or 'none'}. {u['description']}")
         out.append({"id": f"unit_{u['id']}_{VERSION}", "type": "unit", "title": u["name"], "text": text})
     return out
 
@@ -56,7 +56,7 @@ def building_chunks(gd: gamedata.GameData) -> list[dict]:
                 f"build time {b['buildTime']}s. Requires building: {req}. Trains: {_names(b['trains'], gd)}. "
                 f"Researches: {techs}. Population provided: {b['populationProvided']}. "
                 f"Resource drop-off: {'yes' if b['isDropOff'] else 'no'}. "
-                f"Can be built by {builders}: {'yes' if b['buildable'] else 'no'}. {b['description']}")
+                f"Can be built by {builders}: {'yes' if b['buildable'] else 'no'}. Category: {b.get('category', 'none')}. {b['description']}")
         out.append({"id": f"building_{b['id']}_{VERSION}", "type": "building", "title": b["name"], "text": text})
     return out
 

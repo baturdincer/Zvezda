@@ -48,7 +48,7 @@ namespace Zvezda
             {
                 GameMode = asHost ? GameMode.Host : GameMode.Client,
                 SessionName = sessionName,
-                PlayerCount = 2,
+                PlayerCount = MatchState.PlayersNeeded,
                 Scene = scene,
                 SceneManager = go.AddComponent<NetworkSceneManagerDefault>()
             });

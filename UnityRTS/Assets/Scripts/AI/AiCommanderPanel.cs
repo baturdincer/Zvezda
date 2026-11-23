@@ -245,7 +245,7 @@ namespace Zvezda.AI
             {
                 var a = pl.actions[i];
                 var cost = ActionPlanSchema.CostOf(a);
-                UiFit.Text("[" + (i + 1) + "] " + ActionPlanSchema.Describe(a) + (cost != null ? "     Cost: " + cost : ""), UiTheme.Label, w);
+                UiFit.Text("[" + (i + 1) + "] " + ActionPlanSchema.Describe(a) + (cost != null ? "     Cost: " + GameDatabase.Catalog.Describe(cost) : ""), UiTheme.Label, w);
                 UiFit.Text(a.reason, UiTheme.Indent, w);
                 if (outs != null && i < outs.Count)
                     UiFit.TextColored(outs[i].ok ? "SENT TO HOST" : "REJECTED BY VALIDATOR: " + outs[i].reason, outs[i].ok ? UiTheme.Good : UiTheme.Bad, UiTheme.Indent, w);
