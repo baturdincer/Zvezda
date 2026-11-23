@@ -139,6 +139,22 @@ namespace Zvezda
             return best;
         }
 
+        /// <summary>Selected own units that may do `kind` to this target right now (the pure rules decide; the host checks again).</summary>
+        List<int> SupportIds(string kind, SupportTarget info)
+        {
+            var result = new List<int>();
+            foreach (int id in SelectedOwnUnitIds())
+            {
+                var u = World.Get(id) as UnitEntity;
+                if (u == null) continue;
+                string why = kind == AbilityKinds.Repair ? SupportRules.CheckRepair(u.Def, u.OwnerIndex, info)
+                           : kind == AbilityKinds.Heal ? SupportRules.CheckHeal(u.Def, u.OwnerIndex, info)
+                           : SupportRules.CheckCapture(u.Def, u.OwnerIndex, info);
+                if (why == null) result.Add(id);
+            }
+            return result;
+        }
+
         void IssueOrder()
         {
             var ids = SelectedOwnUnitIds();
@@ -159,6 +175,25 @@ namespace Zvezda
             {
                 var workers = SelectedOwnUnitIds(true);
                 if (workers.Count > 0) { Send(new GameCommand { Kind = CommandKind.AssistBuild, A = site.EntityId }, workers); return; }
+            }
+            if (target != null && target.IsMine && (target is UnitEntity || (target is BuildingEntity done && done.Completed)))
+            {
+                // right click on a hurt friendly: whoever in the selection can repair or heal it goes to work; the others just walk on below
+                var info = SupportAdapter.Of(target);
+                var fixers = SupportIds(AbilityKinds.Repair, info);
+                var healers = SupportIds(AbilityKinds.Heal, info);
+                if (fixers.Count > 0) { Send(new GameCommand { Kind = CommandKind.Repair, A = target.EntityId }, fixers); }
+                if (healers.Count > 0) { Send(new GameCommand { Kind = CommandKind.Heal, A = target.EntityId }, healers); }
+                if (fixers.Count + healers.Count > 0) return;
+            }
+            if (target != null && !target.IsMine && target is BuildingEntity enemyBuilding)
+            {
+                var takers = SupportIds(AbilityKinds.Capture, SupportAdapter.Of(enemyBuilding));
+                if (takers.Count > 0) Send(new GameCommand { Kind = CommandKind.Capture, A = enemyBuilding.EntityId }, takers);
+                var rest = new List<int>();
+                foreach (int id in ids) if (!takers.Contains(id)) rest.Add(id);
+                if (rest.Count > 0) Send(new GameCommand { Kind = CommandKind.Attack, A = enemyBuilding.EntityId }, rest);
+                return;
             }
             if (target != null && !target.IsMine && target.OwnerIndex >= 0)
             {

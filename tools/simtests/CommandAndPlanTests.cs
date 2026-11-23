@@ -31,7 +31,7 @@ namespace Zvezda.SimTests
         }
 
         [Theory]
-        [InlineData("")] [InlineData("garbage")] [InlineData("1|2|3|4|5|6")] [InlineData("0|0|0|0|0|0|")] [InlineData("10|0|0|0|0|0|")]
+        [InlineData("")] [InlineData("garbage")] [InlineData("1|2|3|4|5|6")] [InlineData("0|0|0|0|0|0|")] [InlineData("99|0|0|0|0|0|")]
         [InlineData("1|0|0|0|NaN|0|")] [InlineData("1|0|0|0|Infinity|0|")] [InlineData("1|x|0|0|0|0|")] [InlineData("1|0|0|0|0|0|1,0")]
         [InlineData("1|0|0|0|0|0|-4")] [InlineData("1|0|0|0|0|0|1,,2")]
         public void Malformed_payloads_are_rejected(string payload)

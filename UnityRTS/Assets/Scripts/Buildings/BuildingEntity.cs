@@ -27,6 +27,10 @@ namespace Zvezda
         public bool Completed => BuildProgress >= 1f;
 
         bool wasCompleted;
+        int shownOwner = -2;
+        // host only: capture state
+        float captureProgress, capturePendingRate;
+        int captureBy = -1;
         float lastHp;
         int registeredOwner = -1;
         string registeredType = "";
@@ -46,7 +50,7 @@ namespace Zvezda
         {
             wasCompleted = Completed;
             lastHp = Hp;
-            registeredOwner = OwnerIndex; registeredType = Def.id;
+            registeredOwner = OwnerIndex; registeredType = Def.id; shownOwner = OwnerIndex;
         }
 
         protected override void OnDespawned()
@@ -130,10 +134,35 @@ namespace Zvezda
             }
         }
 
+        // ---- capture (host) -------------------------------------------------------------------------
+        /// <summary>A unit of `byPlayer` is capturing this tick with the given rate; resolved in FixedUpdateNetwork.</summary>
+        public void AddCapture(int byPlayer, float rate)
+        {
+            if (captureBy != byPlayer) { captureBy = byPlayer; captureProgress = 0f; }   // a different capturer starts from nothing
+            capturePendingRate += rate;
+        }
+
+        void TickCapture(float dt)
+        {
+            if (captureBy < 0 && capturePendingRate <= 0f) return;
+            captureProgress = SupportRules.CaptureStep(captureProgress, MaxHp, capturePendingRate, dt);
+            capturePendingRate = 0f;
+            if (captureProgress >= 1f)
+            {
+                // taken: the building and its health stay, the queue and research of the old owner are lost
+                OwnerIndex = captureBy;
+                for (int i = 0; i < GameLimits.MaxQueue; i++) Queue.Set(i, 0);
+                QueueProgress = 0f; ResearchTech = -1; ResearchProgress = 0f; Workers = 0;
+                captureProgress = 0f; captureBy = -1;
+            }
+            else if (captureProgress <= 0f) captureBy = -1;
+        }
+
         public override void FixedUpdateNetwork()
         {
             if (!HasStateAuthority || !Alive || !World.IsPlaying || !Completed) return;
             float dt = Runner.DeltaTime;
+            TickCapture(dt);
             var owner = World.Player(OwnerIndex);
             if (Def.Produces) ProduceTick(dt, owner);
 
@@ -180,6 +209,14 @@ namespace Zvezda
         {
             if (!IsSpawned) return;
             // A construction site rises out of the ground as it is built.
+            if (shownOwner != OwnerIndex && visualRoot != null)
+            {
+                // captured: redraw in the new owner's colour on every peer
+                shownOwner = OwnerIndex;
+                foreach (Transform child in visualRoot.transform) Destroy(child.gameObject);
+                BuildVisual();
+                renderers = visualRoot.GetComponentsInChildren<Renderer>();
+            }
             float k = Completed ? 1f : Mathf.Lerp(0.25f, 1f, BuildProgress);
             visualRoot.transform.localScale = new Vector3(1f, k, 1f);
             if (Completed && !wasCompleted && IsMine) GameEvents.Add("BUILDING_COMPLETED", GameDatabase.ZoneAt(transform.position).id, Def.id);

@@ -22,6 +22,7 @@ namespace Zvezda
                 return p != null && p.HasTech(techIndex);
             }
             public bool IsResearching(int owner, int techIndex) => GameRules.IsResearching(owner, techIndex);
+            public string FactionOf(int owner) => World.Player(owner)?.Faction?.id;
         }
 
         static readonly IRulesWorld live = new LiveWorld();

@@ -46,6 +46,8 @@ namespace Zvezda.SimTests
         public bool HasCompletedBuilding(int owner, string id) => Buildings.Any(b => b.Completed && Catalog.BuildingAt(b.Type).id == id);
         public bool HasTech(int owner, int tech) => Techs.Contains(tech);
         public bool IsResearching(int owner, int tech) => Buildings.Any(b => b.ResearchTech == tech);
+        public string FactionId;            // null = the bloc filter is off
+        public string FactionOf(int owner) => FactionId;
 
         // ---- IWorldView ----------------------------------------------------------------------------------------
         public int Pop => Units.Sum(u => Catalog.UnitAt(u.Type).population) + Buildings.Sum(b => b.Queue.Sum(t => Catalog.UnitAt(t).population));

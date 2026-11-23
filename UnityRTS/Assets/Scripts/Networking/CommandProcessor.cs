@@ -129,6 +129,42 @@ namespace Zvezda
                     foreach (var u in OwnedUnits(player, cmd.Ids)) u.OrderStop();
                     return null;
                 }
+                case CommandKind.Repair:
+                case CommandKind.Heal:
+                case CommandKind.Capture:
+                {
+                    string kind = cmd.Kind == CommandKind.Repair ? AbilityKinds.Repair : cmd.Kind == CommandKind.Heal ? AbilityKinds.Heal : AbilityKinds.Capture;
+                    var target = World.Get(cmd.A);
+                    var info = SupportAdapter.Of(target);
+                    // Fog of war again: you cannot order your units at an enemy building you cannot see.
+                    if (target != null && target.OwnerIndex != player.PlayerIndex && !World.IsVisibleTo(player.PlayerIndex, target.transform.position))
+                        return "Target is not visible";
+                    var able = new List<UnitEntity>();
+                    string firstError = null;
+                    foreach (var u in OwnedUnits(player, cmd.Ids))
+                    {
+                        string why = kind == AbilityKinds.Repair ? SupportRules.CheckRepair(u.Def, player.PlayerIndex, info)
+                                   : kind == AbilityKinds.Heal ? SupportRules.CheckHeal(u.Def, player.PlayerIndex, info)
+                                   : SupportRules.CheckCapture(u.Def, player.PlayerIndex, info);
+                        if (why == null) able.Add(u); else if (firstError == null) firstError = why;
+                    }
+                    if (able.Count == 0) return firstError ?? "No valid units";
+                    foreach (var u in able) u.OrderSupport(kind, target.EntityId);
+                    return null;
+                }
+                case CommandKind.Demolish:
+                {
+                    var building = World.Get(cmd.A) as BuildingEntity;
+                    string error = SupportRules.CheckDemolish(player.PlayerIndex, SupportAdapter.Of(building));
+                    if (error != null) return error;
+                    // the price comes back (less than it cost), and so does whatever was still waiting in the queue or research
+                    var refund = SupportRules.DemolishRefundFor(building.Def.CostSet, building.Completed);
+                    for (int i = 0; i < building.QueueCount; i++) refund.Add(GameDatabase.UnitAt(building.QueueAt(i)).CostSet);
+                    if (building.ResearchTech >= 0) refund.Add(GameDatabase.TechAt(building.ResearchTech).CostSet);
+                    for (int r = 0; r < refund.Count; r++) if (refund[r] > 0) player.AddResource(r, refund[r]);
+                    building.Kill();
+                    return null;
+                }
             }
             return "Unknown command";
         }

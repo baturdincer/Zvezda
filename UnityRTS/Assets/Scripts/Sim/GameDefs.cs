@@ -34,6 +34,9 @@ namespace Zvezda
         public int population;
         public float trainTime;
         public string trainedAt, requiresTech;
+        /// <summary>"any" = both blocs; otherwise the id of the one bloc that may train it (phase 8).</summary>
+        public string faction = "any";
+        public AbilityDef[] abilities;
         public DamageBonus[] bonuses;
         public string[] strengths, weaknesses;
         public string description;
@@ -54,6 +57,7 @@ namespace Zvezda
         public bool isDropOff;
         public string[] trains, researches;
         public string requiresBuilding;
+        public string faction = "any";
         public int size;
         public float sight;
         public bool buildable;
@@ -71,6 +75,7 @@ namespace Zvezda
         public ResourceAmount[] cost;
         public float researchTime;
         public string researchedAt, requiresTech, effectType, effectTarget;
+        public string faction = "any";
         public float effectValue;
         public string effect;
         [NonSerialized] public int index;

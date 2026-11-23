@@ -29,7 +29,7 @@ namespace Zvezda
         public UnitState UnitState => (UnitState)State;
         public bool IsMilitary => !Def.IsWorker;
 
-        enum Order { None, Move, AttackMove, Attack, Gather, Build, Work }
+        enum Order { None, Move, AttackMove, Attack, Gather, Build, Work, Repair, Heal, Capture }
         enum GatherPhase { ToNode, Harvest, Return }
 
         // ---- host-only simulation state ----
@@ -42,6 +42,11 @@ namespace Zvezda
         Vector3 lastNodePos;
         GatherPhase gatherPhase;
         float attackTimer, gatherTimer, repathTimer, acquireTimer, buildGrace;
+        // support abilities (host only)
+        readonly RepairBill repairBill = new RepairBill();
+        float auraTimer, auraDamage, auraSpeed, auraArmor;
+        readonly List<UnitDef> auraSources = new List<UnitDef>();
+        readonly List<float> auraDistances = new List<float>();
 
         // ---- client-side presentation state ----
         int seenShots;
@@ -106,6 +111,14 @@ namespace Zvezda
             order = Order.Work; WorkSiteId = buildingId; AssignedResource = resource; repathTimer = 0f;
         }
 
+        /// <summary>Repair, heal or capture the target (the host already checked the rules); the unit walks up and keeps at it.</summary>
+        public void OrderSupport(string kind, int entityId)
+        {
+            OrderStop();
+            order = kind == AbilityKinds.Repair ? Order.Repair : kind == AbilityKinds.Heal ? Order.Heal : Order.Capture;
+            targetId = entityId; repathTimer = 0f;
+        }
+
         public void OrderBuild(int buildingId) { OrderStop(); order = Order.Build; siteId = buildingId; repathTimer = 0f; buildGrace = 1f; }
 
         // =================================================================== simulation =========
@@ -143,7 +156,9 @@ namespace Zvezda
                 case Order.Gather: TickGather(dt); break;
                 case Order.Build: TickBuild(dt); break;
                 case Order.Work: TickWork(dt); break;
+                case Order.Repair: case Order.Heal: case Order.Capture: TickSupport(dt); break;
             }
+            TickAura(dt);
 
             Separate(dt);
             NetPos = transform.position;
@@ -197,7 +212,7 @@ namespace Zvezda
                     attackTimer = Def.cooldown;
                     ShotTargetId = target.EntityId;
                     ShotCount++;
-                    target.ApplyDamage(GameRules.ComputeDamage(Def, World.Player(OwnerIndex), target), this);
+                    target.ApplyDamage(GameRules.ComputeDamage(Def, World.Player(OwnerIndex), target) * (1f + auraDamage), this);
                 }
                 return;
             }
@@ -315,6 +330,60 @@ namespace Zvezda
             FollowPath(dt);
         }
 
+        // ---- support abilities (repair / heal / capture / aura) ----------------------------------------
+        void TickSupport(float dt)
+        {
+            string kind = order == Order.Repair ? AbilityKinds.Repair : order == Order.Heal ? AbilityKinds.Heal : AbilityKinds.Capture;
+            var ability = SupportRules.Find(Def, kind);
+            var target = World.Get(targetId);
+            var info = SupportAdapter.Of(target);
+            string why = ability == null ? "no ability"
+                : kind == AbilityKinds.Repair ? SupportRules.CheckRepair(Def, OwnerIndex, info)
+                : kind == AbilityKinds.Heal ? SupportRules.CheckHeal(Def, OwnerIndex, info)
+                : SupportRules.CheckCapture(Def, OwnerIndex, info);
+            if (why != null) { OrderStop(); return; }       // done (full health), or no longer legal (captured, destroyed ...)
+
+            if (World.FlatDistance(transform.position, target.transform.position) <= ability.range + target.Radius)
+            {
+                State = (int)UnitState.Building;
+                Face(target.transform.position);
+                if (kind == AbilityKinds.Capture) { (target as BuildingEntity)?.AddCapture(OwnerIndex, ability.rate); return; }
+                float amount = Mathf.Min(ability.rate * dt, target.MaxHp - target.Hp);
+                if (kind == AbilityKinds.Repair)
+                {
+                    var owner = World.Player(OwnerIndex);
+                    var bill = repairBill.Add(info.cost, amount, target.MaxHp);
+                    if (owner == null || !owner.StockSet().CanAfford(bill)) { OrderStop(); return; }   // out of money: stop rather than repair for free
+                    owner.Spend(bill);
+                }
+                target.Hp += amount;
+                return;
+            }
+            State = (int)UnitState.Moving;
+            if (repathTimer <= 0f || path == null) { repathTimer = 1.0f; SetPath(Approach(target.transform.position, target.Radius)); }
+            FollowPath(dt);
+        }
+
+        /// <summary>Refreshes the bonuses this unit gets from friendly aura carriers in range, twice a second.</summary>
+        void TickAura(float dt)
+        {
+            auraTimer -= dt;
+            if (auraTimer > 0f) return;
+            auraTimer = 0.5f;
+            auraSources.Clear(); auraDistances.Clear();
+            foreach (var u in World.Units)
+            {
+                if (u == this || !u.Alive || u.OwnerIndex != OwnerIndex || !SupportRules.HasAbility(u.Def, AbilityKinds.Aura)) continue;
+                auraSources.Add(u.Def); auraDistances.Add(World.FlatDistance(transform.position, u.transform.position));
+            }
+            string cls = Def.armorClass;
+            auraDamage = SupportRules.AuraValue(auraSources, auraDistances, "damage", cls);
+            auraSpeed = SupportRules.AuraValue(auraSources, auraDistances, "speed", cls);
+            auraArmor = Mathf.Min(0.75f, SupportRules.AuraValue(auraSources, auraDistances, "armor", cls));
+        }
+
+        public override void ApplyDamage(float amount, Entity attacker) => base.ApplyDamage(amount * (1f - auraArmor), attacker);
+
         // ---- construction -----------------------------------------------------------------------
         void TickBuild(float dt)
         {
@@ -354,7 +423,7 @@ namespace Zvezda
         {
             if (path == null || pathIndex >= path.Count) return true;
             Vector3 pos = transform.position;
-            float step = Def.speed * dt;
+            float step = Def.speed * (1f + auraSpeed) * dt;
             while (step > 0f && pathIndex < path.Count)
             {
                 Vector3 to = path[pathIndex] - pos; to.y = 0f;
