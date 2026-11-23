@@ -187,3 +187,29 @@ def test_the_knowledge_index_explains_the_new_resources_and_buildings(tmp_path):
     assert depot & {"building_depot_v1", "rule_economy_v1"}
     currency = {r.source_id for r in index.search("how do I earn currency", top_k=4)}
     assert currency & {"building_tax_office_v1", "resource_currency_v1"}
+
+
+def test_every_short_resource_is_listed_not_only_the_worst():
+    snap = with_stock(load_fixture("under_attack_north"), grain=0, steel=0)
+    found = economy.shortages(snap)
+    assert [f["resource"] for f in found][:2] and {f["resource"] for f in found} >= {"grain", "steel"}
+    assert economy.bottleneck(snap) == found[0]
+    grain = next(f for f in found if f["resource"] == "grain")
+    assert grain["stock"] == 0 and grain["income_per_min"] == 120 and "farm" in grain["advice"].lower()
+    assert all(set(f) == {"resource", "stock", "income_per_min", "blocks", "advice"} for f in found)
+
+
+def test_the_resource_report_tells_about_the_resource_the_player_asked_about(store):
+    from .test_mcp_server import run_tools
+    session = store.create_session("m", 0, "t")
+    store.put_snapshot(session["session_id"], with_stock(load_fixture("under_attack_north"), grain=0, steel=0))
+    _, out = run_tools(session["session_id"], [("get_player_resources", {})])
+    report = out[0][1]
+    assert report["bottleneck"]["resource"] in ("steel", "grain") and any(s["resource"] in ("steel", "grain") for s in report["also_short"])
+    assert {report["bottleneck"]["resource"]} | {s["resource"] for s in report["also_short"]} >= {"grain", "steel"}
+    assert report["income_per_min"]["grain"] == 120
+
+
+def test_the_prompt_tells_the_model_to_answer_about_the_resource_asked():
+    from agent.prompts import SYSTEM_PROMPT
+    assert "asks about one resource" in SYSTEM_PROMPT and "income_per_min" in SYSTEM_PROMPT

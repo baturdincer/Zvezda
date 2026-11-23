@@ -76,18 +76,22 @@ def _advice(resource: str, snapshot: dict, income_now: int) -> str:
     return f"Send more workers to the known {name} deposits ({len(deposits)} visible)" + ("; income is zero now." if income_now == 0 else ".")
 
 
-def bottleneck(snapshot: dict) -> dict | None:
-    """The resource that blocks the most purchases right now, or None when nothing the player could start is short of anything."""
+def shortages(snapshot: dict) -> list[dict]:
+    """Every resource that blocks at least one purchase the player could start, the one blocking the most first. Each entry has the stock,
+    the income, what it blocks and what to do about it."""
     have = stock(snapshot)
     earn = income(snapshot)
     blocked: dict[str, list[str]] = {}
     for _, item_id, cost in options(snapshot):
-        short = [r for r, amount in cost.items() if amount > have.get(r, 0)]
-        for r in short:
+        for r in [r for r, amount in cost.items() if amount > have.get(r, 0)]:
             blocked.setdefault(r, []).append(item_id)
-    if not blocked:
-        return None
-    # the resource that blocks the most things; with a tie the one that earns the least
-    resource = sorted(blocked, key=lambda r: (-len(blocked[r]), earn.get(r, 0), r))[0]
-    return {"resource": resource, "stock": have.get(resource, 0), "income_per_min": earn.get(resource, 0),
-            "blocks": sorted(blocked[resource])[:5], "advice": _advice(resource, snapshot, earn.get(resource, 0))}
+    # the resource that blocks the most things first; with a tie the one that earns the least
+    order = sorted(blocked, key=lambda r: (-len(blocked[r]), earn.get(r, 0), r))
+    return [{"resource": r, "stock": have.get(r, 0), "income_per_min": earn.get(r, 0), "blocks": sorted(blocked[r])[:5],
+             "advice": _advice(r, snapshot, earn.get(r, 0))} for r in order]
+
+
+def bottleneck(snapshot: dict) -> dict | None:
+    """The resource that blocks the most purchases right now, or None when nothing the player could start is short of anything."""
+    found = shortages(snapshot)
+    return found[0] if found else None

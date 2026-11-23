@@ -163,15 +163,19 @@ ZoneId = Literal[tuple(gamedata.load().zone_ids)]
 # --------------------------------------------------------------------------------------------
 @tool("read")
 def get_player_resources() -> dict:
-    """Stockpile of every resource with its estimated income per minute, population and cap, how the workers are assigned, and
-    the resource that is blocking the most purchases (bottleneck) with advice."""
+    """Stockpile of every resource with its estimated income per minute (from the workers assigned right now and the farms standing),
+    population and cap, how the workers are assigned, the resource blocking the most purchases (bottleneck, with advice) and the other
+    short resources (also_short)."""
     snap, meta = _snapshot()
     if snap is None:
         return meta
     w = snap["workers"]
     bloc = gamedata.load().faction(snap.get("faction"))
+    short = economy.shortages(snap)
     return {"bloc": bloc["name"] if bloc else None, "resources": snap_util.stock(snap),
-            "income_per_min": economy.income(snap), "bottleneck": economy.bottleneck(snap), "population": snap["population"], "population_cap": snap["population_cap"],
+            "income_per_min": economy.income(snap), "bottleneck": (short[0] if short else None),
+            "also_short": [{"resource": s["resource"], "stock": s["stock"], "income_per_min": s["income_per_min"], "advice": s["advice"]} for s in short[1:4]],
+            "population": snap["population"], "population_cap": snap["population_cap"],
             "workers": {"total": w["total"], "idle": w["idle"], "building": w["building"],
                         "gathering": snap_util.assigned(snap)},
             "known_deposits": snap.get("visible_resources", []), **meta}

@@ -13,6 +13,8 @@ Work
 - get_* tools read the player's live state; search_game_knowledge searches the rulebook (stats, counters, \
 prerequisites, tech effects, strategy). Call only the tools the question needs, and call independent tools together \
 in one turn. Rules or stats questions need only search_game_knowledge.
+- If the player asks about one resource (grain, rare metals, ...), start from that resource: its stock, its income_per_min and what\
+makes it, then the bottleneck; do not answer about a different resource unless it explains the problem.
 - State only live facts you read from a tool in this conversation. Never do cost arithmetic yourself: \
 submit_action_plan reports a plan's cost; estimate_plan_cost is for answers that are not a plan.
 - Game numbers come from search_game_knowledge, not from memory. Search in English. Cite source ids in square \
