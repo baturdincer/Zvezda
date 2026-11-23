@@ -15,7 +15,14 @@ namespace Zvezda
         public readonly UnitDef[] Units;
         public readonly BuildingDef[] Buildings;
         public readonly TechDef[] Techs;
-        public readonly MapDef Map;
+        /// <summary>The active map: the rules and settings of map.json plus the zones, deposits and spawn points of the generated map in use.</summary>
+        public MapDef Map { get; private set; }
+        /// <summary>The generated map in use (villages, colonies, obstacles ...). Until a match chooses one, the default preset with seed 1.</summary>
+        public GeneratedMap Generated { get; private set; }
+        /// <summary>Bumped whenever another map is put in use, so the ground, grid and fog know to rebuild.</summary>
+        public int MapVersion { get; private set; }
+        public readonly ZoneNameDef[] ZoneNames;
+        readonly MapDef mapSettings;
         public readonly string[] ResourceIds;
 
         readonly Dictionary<string, int> resourceIndex = new Dictionary<string, int>();
@@ -24,7 +31,7 @@ namespace Zvezda
         readonly Dictionary<string, BuildingDef> buildingById = new Dictionary<string, BuildingDef>();
         readonly Dictionary<string, TechDef> techById = new Dictionary<string, TechDef>();
 
-        public GameCatalog(ResourceDef[] resources, FactionDef[] factions, UnitDef[] units, BuildingDef[] buildings, TechDef[] techs, MapDef map)
+        public GameCatalog(ResourceDef[] resources, FactionDef[] factions, UnitDef[] units, BuildingDef[] buildings, TechDef[] techs, MapDef map, ZoneNameDef[] zoneNames = null)
         {
             if (factions == null || factions.Length < 1) throw new InvalidOperationException("factions.json lists no faction");
             if (resources == null || resources.Length < 1) throw new InvalidOperationException("resources.json lists no resource");
@@ -32,7 +39,9 @@ namespace Zvezda
                 throw new InvalidOperationException("resources.json lists " + resources.Length + " resources; the network state holds " + GameLimits.MaxResources + " (GameLimits.MaxResources)");
             if (techs.Length > GameLimits.MaxTechnologies)
                 throw new InvalidOperationException(techs.Length + " technologies; the network state holds " + GameLimits.MaxTechnologies + " (GameLimits.TechWords)");
-            Resources = resources; Factions = factions; Units = units; Buildings = buildings; Techs = techs; Map = map;
+            Resources = resources; Factions = factions; Units = units; Buildings = buildings; Techs = techs;
+            mapSettings = map; ZoneNames = zoneNames;
+            UseMap(map.defaultPreset, 1, 2);
             ResourceIds = new string[resources.Length];
             for (int i = 0; i < resources.Length; i++)
             {
@@ -66,6 +75,18 @@ namespace Zvezda
                 techs[i].CostSet = ResourceSet.From(techs[i].cost, resources.Length, ResourceIndex, "technology " + techs[i].id);
             }
         }
+
+        /// <summary>Puts another generated map in use (a match: the preset and seed of the room, the number of players).</summary>
+        public GeneratedMap UseMap(string presetId, int seed, int players)
+        {
+            Generated = MapGenerator.Generate(mapSettings, ZoneNames, presetId, seed, players);
+            Map = Generated.ToMapDef(mapSettings);
+            MapVersion++;
+            return Generated;
+        }
+
+        public MapPresetDef Preset(string id) => MapGenerator.FindPreset(mapSettings, id);
+        public MapPresetDef[] Presets => mapSettings.presets;
 
         public int ResourceCount => Resources.Length;
         public int ResourceIndex(string id) => id != null && resourceIndex.TryGetValue(id, out int i) ? i : -1;

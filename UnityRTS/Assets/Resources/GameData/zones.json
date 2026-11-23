@@ -1,0 +1,154 @@
+{
+  "zones": [
+    {
+      "id": "northwest_oilfield",
+      "name": "Northwest Oilfield",
+      "col": 0,
+      "row": 4
+    },
+    {
+      "id": "north_steppe",
+      "name": "North Steppe",
+      "col": 1,
+      "row": 4
+    },
+    {
+      "id": "north_rail",
+      "name": "North Rail Line",
+      "col": 2,
+      "row": 4
+    },
+    {
+      "id": "north_depot",
+      "name": "North Depot",
+      "col": 3,
+      "row": 4
+    },
+    {
+      "id": "northeast_complex",
+      "name": "Northeast Industrial Complex",
+      "col": 4,
+      "row": 4
+    },
+    {
+      "id": "west_highlands",
+      "name": "West Highlands",
+      "col": 0,
+      "row": 3
+    },
+    {
+      "id": "northwest_flats",
+      "name": "Northwest Flats",
+      "col": 1,
+      "row": 3
+    },
+    {
+      "id": "north_central",
+      "name": "North Central Plain",
+      "col": 2,
+      "row": 3
+    },
+    {
+      "id": "northeast_flats",
+      "name": "Northeast Flats",
+      "col": 3,
+      "row": 3
+    },
+    {
+      "id": "east_highlands",
+      "name": "East Highlands",
+      "col": 4,
+      "row": 3
+    },
+    {
+      "id": "west_mine",
+      "name": "West Mine",
+      "col": 0,
+      "row": 2
+    },
+    {
+      "id": "west_junction",
+      "name": "West Junction",
+      "col": 1,
+      "row": 2
+    },
+    {
+      "id": "central_junction",
+      "name": "Central Rail Junction",
+      "col": 2,
+      "row": 2
+    },
+    {
+      "id": "east_junction",
+      "name": "East Junction",
+      "col": 3,
+      "row": 2
+    },
+    {
+      "id": "east_mine",
+      "name": "East Mine",
+      "col": 4,
+      "row": 2
+    },
+    {
+      "id": "west_lowlands",
+      "name": "West Lowlands",
+      "col": 0,
+      "row": 1
+    },
+    {
+      "id": "southwest_flats",
+      "name": "Southwest Flats",
+      "col": 1,
+      "row": 1
+    },
+    {
+      "id": "south_central",
+      "name": "South Central Plain",
+      "col": 2,
+      "row": 1
+    },
+    {
+      "id": "southeast_flats",
+      "name": "Southeast Flats",
+      "col": 3,
+      "row": 1
+    },
+    {
+      "id": "east_lowlands",
+      "name": "East Lowlands",
+      "col": 4,
+      "row": 1
+    },
+    {
+      "id": "southwest_complex",
+      "name": "Southwest Industrial Complex",
+      "col": 0,
+      "row": 0
+    },
+    {
+      "id": "south_steppe",
+      "name": "South Steppe",
+      "col": 1,
+      "row": 0
+    },
+    {
+      "id": "south_rail",
+      "name": "South Rail Line",
+      "col": 2,
+      "row": 0
+    },
+    {
+      "id": "south_depot",
+      "name": "South Depot",
+      "col": 3,
+      "row": 0
+    },
+    {
+      "id": "southeast_oilfield",
+      "name": "Southeast Oilfield",
+      "col": 4,
+      "row": 0
+    }
+  ]
+}

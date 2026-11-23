@@ -1,220 +1,163 @@
 {
-  "mapSize": 96,
+  "mapSize": 192,
   "cellSize": 1,
-  "zones": [
-    {
-      "id": "northwest_oilfield",
-      "name": "Northwest Oilfield",
-      "centerX": -32,
-      "centerZ": 32,
-      "halfSize": 16.0
-    },
-    {
-      "id": "north_rail",
-      "name": "North Rail Line",
-      "centerX": 0,
-      "centerZ": 32,
-      "halfSize": 16.0
-    },
-    {
-      "id": "northeast_complex",
-      "name": "Northeast Industrial Complex",
-      "centerX": 32,
-      "centerZ": 32,
-      "halfSize": 16.0
-    },
-    {
-      "id": "west_mine",
-      "name": "West Mine",
-      "centerX": -32,
-      "centerZ": 0,
-      "halfSize": 16.0
-    },
-    {
-      "id": "central_junction",
-      "name": "Central Rail Junction",
-      "centerX": 0,
-      "centerZ": 0,
-      "halfSize": 16.0
-    },
-    {
-      "id": "east_mine",
-      "name": "East Mine",
-      "centerX": 32,
-      "centerZ": 0,
-      "halfSize": 16.0
-    },
-    {
-      "id": "southwest_complex",
-      "name": "Southwest Industrial Complex",
-      "centerX": -32,
-      "centerZ": -32,
-      "halfSize": 16.0
-    },
-    {
-      "id": "south_rail",
-      "name": "South Rail Line",
-      "centerX": 0,
-      "centerZ": -32,
-      "halfSize": 16.0
-    },
-    {
-      "id": "southeast_oilfield",
-      "name": "Southeast Oilfield",
-      "centerX": 32,
-      "centerZ": -32,
-      "halfSize": 16.0
-    }
-  ],
-  "resourceNodes": [
-    {
-      "type": "steel",
-      "x": -40,
-      "z": -26,
-      "amount": 2500
-    },
-    {
-      "type": "coal",
-      "x": -26,
-      "z": -41,
-      "amount": 2500
-    },
-    {
-      "type": "oil",
-      "x": -8,
-      "z": -38,
-      "amount": 900
-    },
-    {
-      "type": "steel",
-      "x": -38,
-      "z": 4,
-      "amount": 3500
-    },
-    {
-      "type": "coal",
-      "x": -30,
-      "z": -4,
-      "amount": 3000
-    },
-    {
-      "type": "oil",
-      "x": -36,
-      "z": 34,
-      "amount": 3000
-    },
-    {
-      "type": "oil",
-      "x": -28,
-      "z": 40,
-      "amount": 3000
-    },
-    {
-      "type": "steel",
-      "x": -6,
-      "z": 8,
-      "amount": 2000
-    },
-    {
-      "type": "oil",
-      "x": 6,
-      "z": -6,
-      "amount": 1500
-    },
-    {
-      "type": "steel",
-      "x": 40,
-      "z": 26,
-      "amount": 2500
-    },
-    {
-      "type": "coal",
-      "x": 26,
-      "z": 41,
-      "amount": 2500
-    },
-    {
-      "type": "oil",
-      "x": 8,
-      "z": 38,
-      "amount": 900
-    },
-    {
-      "type": "steel",
-      "x": 38,
-      "z": -4,
-      "amount": 3500
-    },
-    {
-      "type": "coal",
-      "x": 30,
-      "z": 4,
-      "amount": 3000
-    },
-    {
-      "type": "oil",
-      "x": 36,
-      "z": -34,
-      "amount": 3000
-    },
-    {
-      "type": "oil",
-      "x": 28,
-      "z": -40,
-      "amount": 3000
-    },
-    {
-      "type": "steel",
-      "x": 6,
-      "z": -8,
-      "amount": 2000
-    },
-    {
-      "type": "oil",
-      "x": -6,
-      "z": 6,
-      "amount": 1500
-    },
-    {
-      "type": "rare_metals",
-      "x": -44,
-      "z": 40,
-      "amount": 1500
-    },
-    {
-      "type": "rare_metals",
-      "x": 44,
-      "z": -40,
-      "amount": 1500
-    },
-    {
-      "type": "rare_metals",
-      "x": -44,
-      "z": 8,
-      "amount": 1000
-    },
-    {
-      "type": "rare_metals",
-      "x": 44,
-      "z": -8,
-      "amount": 1000
-    }
-  ],
-  "spawns": [
-    {
-      "playerIndex": 0,
-      "x": -34,
-      "z": -34,
-      "zone": "southwest_complex"
-    },
-    {
-      "playerIndex": 1,
-      "x": 34,
-      "z": 34,
-      "zone": "northeast_complex"
-    }
-  ],
   "maxPopulation": 60,
   "gatherAmount": 10,
-  "gatherTime": 2.0
+  "gatherTime": 2.0,
+  "defaultPreset": "large",
+  "presets": [
+    {
+      "id": "small",
+      "name": "Small",
+      "size": 96,
+      "villages": 2,
+      "colonies": 2,
+      "lakes": 1,
+      "rocks": 2,
+      "forests": 2
+    },
+    {
+      "id": "standard",
+      "name": "Standard",
+      "size": 144,
+      "villages": 4,
+      "colonies": 2,
+      "lakes": 2,
+      "rocks": 3,
+      "forests": 3
+    },
+    {
+      "id": "large",
+      "name": "Large",
+      "size": 192,
+      "villages": 6,
+      "colonies": 4,
+      "lakes": 2,
+      "rocks": 5,
+      "forests": 5
+    }
+  ],
+  "resourcePlan": [
+    {
+      "type": "steel",
+      "home": [
+        {
+          "count": 1,
+          "minDist": 10,
+          "maxDist": 14,
+          "amount": 2500
+        },
+        {
+          "count": 1,
+          "minDist": 22,
+          "maxDist": 34,
+          "amount": 3500,
+          "scales": true
+        }
+      ],
+      "shared": [
+        {
+          "count": 1,
+          "minRing": 0.05,
+          "maxRing": 0.18,
+          "amount": 2000
+        }
+      ]
+    },
+    {
+      "type": "coal",
+      "home": [
+        {
+          "count": 1,
+          "minDist": 10,
+          "maxDist": 15,
+          "amount": 2500
+        },
+        {
+          "count": 1,
+          "minDist": 22,
+          "maxDist": 34,
+          "amount": 3000,
+          "scales": true
+        }
+      ]
+    },
+    {
+      "type": "oil",
+      "home": [
+        {
+          "count": 1,
+          "minDist": 26,
+          "maxDist": 32,
+          "amount": 900
+        },
+        {
+          "count": 2,
+          "minDist": 50,
+          "maxDist": 72,
+          "amount": 3000,
+          "scales": true
+        }
+      ],
+      "shared": [
+        {
+          "count": 1,
+          "minRing": 0.05,
+          "maxRing": 0.18,
+          "amount": 1500
+        }
+      ]
+    },
+    {
+      "type": "rare_metals",
+      "home": [
+        {
+          "count": 1,
+          "minDist": 70,
+          "maxDist": 90,
+          "amount": 1500,
+          "scales": true
+        },
+        {
+          "count": 1,
+          "minDist": 45,
+          "maxDist": 62,
+          "amount": 1000,
+          "scales": true
+        }
+      ]
+    }
+  ],
+  "village": {
+    "tributeCost": [
+      {
+        "id": "currency",
+        "amount": 60
+      }
+    ],
+    "yield": [
+      {
+        "id": "grain",
+        "amount": 6
+      },
+      {
+        "id": "currency",
+        "amount": 2
+      }
+    ],
+    "interval": 10,
+    "hp": 400,
+    "sight": 9,
+    "size": 3,
+    "damage": 6,
+    "range": 7,
+    "cooldown": 1.2,
+    "tributeRange": 9,
+    "holdRange": 12
+  },
+  "colony": {
+    "hp": 600,
+    "sight": 10,
+    "size": 3
+  }
 }
