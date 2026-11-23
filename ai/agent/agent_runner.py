@@ -22,13 +22,13 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
-from common import config, plan as plan_schema, rules
+from common import gamedata, config, plan as plan_schema, rules
 from common.store import Store
 
 from . import security
 from .server_pool import PoolBusy, ServerStartError, SessionServerPool
 from .llm import LLMError, LLMProvider, ToolSpec, assistant_message, make_provider
-from .prompts import SYSTEM_PROMPT
+from .prompts import SYSTEM_PROMPT, system_prompt
 
 AI_DIR = Path(__file__).resolve().parent.parent
 SOURCE_ID = re.compile(r"\b((?:unit|building|tech|rule|strategy)_[a-z0-9_]+_v\d+)\b")
@@ -248,6 +248,12 @@ class AgentRunner:
         result.latency_ms = round((time.perf_counter() - started) * 1000, 1)
         return result
 
+    def _system_for(self, session_id: str) -> str:
+        """The system prompt for the player's bloc, read from the snapshot Unity uploaded (never from the question)."""
+        found = self.store.get_snapshot(session_id)
+        faction = gamedata.load().faction(found[0].get("faction")) if found else None
+        return system_prompt(faction)
+
     async def _loop(self, session_id: str, question: str, result: AgentResult, emit, cancel) -> None:
         async with self.pool.session(session_id) as sess:
             result.spawn_ms = sess.spawn_ms
@@ -273,12 +279,13 @@ class AgentRunner:
         def post(event: dict) -> None:
             loop.call_soon_threadsafe(emit, event)
 
+        system = self._system_for(session_id)          # one prompt per question: stable for the bloc
         for step in range(1, self.max_steps + 1):
             result.steps = step
             emit({"type": "step", "step": step})
             t_llm = time.perf_counter()
             message_stream = _MessageStream(post)
-            generate = functools.partial(self.provider.generate, SYSTEM_PROMPT, messages, specs,
+            generate = functools.partial(self.provider.generate, system, messages, specs,
                                          **({"on_text": on_text, "cancel": cancel, "on_tool_args": message_stream.feed}
                                             if streaming else {}))
             response = await asyncio.to_thread(generate)

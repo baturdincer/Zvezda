@@ -18,7 +18,9 @@ namespace Zvezda
             if (!matchSpawned) { matchSpawned = true; WorldSpawner.SpawnMatch(Runner); }
             int index = indexByPlayer.Count;
             indexByPlayer[player] = index;
-            WorldSpawner.SpawnPlayer(Runner, player, index);
+            var agent = WorldSpawner.SpawnPlayer(Runner, player, index);
+            // Someone joining a match that is already running gets their starting forces at once.
+            if (World.IsPlaying) WorldSpawner.SpawnStartingForces(Runner, agent);
         }
 
         public void PlayerLeft(PlayerRef player)

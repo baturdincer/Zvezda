@@ -234,7 +234,8 @@ class MockProvider:
         res = results.get("get_player_resources")
         if res and not res.get("error"):
             stock = ", ".join(f"{v} {k}" for k, v in res["resources"].items())
-            parts.append(f"Stockpile: {stock}; population "
+            lead = f"{res['bloc']} - " if res.get("bloc") else ""
+            parts.append(f"{lead}Stockpile: {stock}; population "
                          f"{res['population']}/{res['population_cap']}; {res['workers']['idle']} idle worker(s).")
         en = results.get("get_visible_enemies")
         if en and not en.get("error"):

@@ -38,7 +38,7 @@ namespace Zvezda
             ResearchTech = -1;
         }
 
-        protected override void BuildVisual() => Visuals.BuildBuilding(visualRoot.transform, Def, TeamColor);
+        protected override void BuildVisual() => Visuals.BuildBuilding(visualRoot.transform, Def, TeamColor, OwnerIndex);
 
         protected override void OnSpawned()
         {

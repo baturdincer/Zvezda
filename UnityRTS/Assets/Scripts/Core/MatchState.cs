@@ -44,7 +44,7 @@ namespace Zvezda
                 foreach (var e in dead) if (e != null && e.IsSpawned) Runner.Despawn(e.Object);
             }
 
-            if (Phase == PhaseWaiting && World.Players.Count >= PlayersNeeded) Phase = PhasePlaying;
+            if (Phase == PhaseWaiting && EveryoneReady()) StartMatch();
             if (Phase != PhasePlaying) return;
 
             GameTime += Runner.DeltaTime;
@@ -52,10 +52,30 @@ namespace Zvezda
         }
 
         /// <summary>Host only: lets the host start alone for testing.</summary>
-        public void ForceStart()
+        /// <summary>Host: the match starts when every spawn point is taken and every player has chosen a bloc and pressed ready.</summary>
+        bool EveryoneReady()
         {
-            if (HasStateAuthority && Phase == PhaseWaiting) Phase = PhasePlaying;
+            var present = new bool[GameLimits.MaxPlayers];
+            var ready = new bool[GameLimits.MaxPlayers];
+            foreach (var p in World.Players)
+            {
+                if (p == null || !p.IsSpawned || p.PlayerIndex < 0 || p.PlayerIndex >= present.Length) continue;
+                present[p.PlayerIndex] = true; ready[p.PlayerIndex] = p.Ready != 0;
+            }
+            return FactionRules.CanStart(present, ready, PlayersNeeded);
         }
+
+        /// <summary>Host: places every player's starting forces (from the bloc they chose) and begins the match.</summary>
+        void StartMatch()
+        {
+            if (!HasStateAuthority || Phase != PhaseWaiting) return;
+            foreach (var p in World.Players)
+                if (p != null && p.IsSpawned) WorldSpawner.SpawnStartingForces(Runner, p);
+            Phase = PhasePlaying;
+        }
+
+        /// <summary>The host's "start alone" test button: begins with whoever is present, ready or not.</summary>
+        public void ForceStart() => StartMatch();
 
         void RecomputePopulation()
         {

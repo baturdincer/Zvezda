@@ -20,6 +20,8 @@ namespace Zvezda
         public string SessionName { get; private set; } = "";
         public string Status { get; private set; } = "Not connected";
         public bool Busy { get; private set; }
+        /// <summary>The bloc picked in the menu; sent to the host once the player object exists.</summary>
+        public int PreferredFaction { get; set; }
         public bool IsHost => Runner != null && Runner.IsRunning && Runner.IsServer;
         public bool InSession => Runner != null && Runner.IsRunning;
 

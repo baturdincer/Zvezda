@@ -55,6 +55,7 @@ namespace Zvezda.AI
             var me = PlayerAgent.Local;
             if (net == null || !net.InSession || me == null) return;
             GUI.depth = -1;                    // in front of the HUD (depth 0), so its tooltips are not covered
+            UiFit.BeginTooltipFrame();
             UiTheme.Ensure();
             using (UiScale.Begin())
             {
@@ -63,9 +64,16 @@ namespace Zvezda.AI
             }
         }
 
+        /// <summary>The adviser's short name for the player's bloc (GOSPLAN for the Eastern Bloc, STAFF for the Western).</summary>
+        static string Advisor(PlayerAgent p)
+        {
+            var f = p != null ? p.Faction : null;
+            return (f != null ? f.advisorShort : "GOSPLAN").ToUpper();
+        }
+
         void DrawTab()
         {
-            const string label = "\u2605 GOSPLAN (F1)";
+            string label = Advisor(PlayerAgent.Local) + " (F1)";
             float tw = UiFit.ButtonWidth(label, 142f);
             var tab = new Rect(UiScale.W - tw - UiLayout.Margin, UiLayout.TopBarH + 6f, tw, 26f);
             UiState.Block(tab);
@@ -81,7 +89,7 @@ namespace Zvezda.AI
 
             float closeW = UiFit.ButtonWidth("F1", 34f);
             GUILayout.BeginHorizontal();
-            UiFit.Label("\u2605 GOSPLAN  -  AI STRATEGIC COMMANDER", UiTheme.Header, w - closeW - Gap, 1);
+            UiFit.Label(Advisor(me) + "  -  AI STRATEGIC COMMANDER", UiTheme.Header, w - closeW - Gap, 1);
             if (UiFit.Button("F1", "", closeW, 22f)) open = false;
             GUILayout.EndHorizontal();
             UiFit.Label("Adviser only. It sees what you see. Directives need your approval.", UiTheme.Small, w, 2);

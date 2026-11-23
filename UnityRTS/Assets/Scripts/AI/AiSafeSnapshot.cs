@@ -38,6 +38,8 @@ namespace Zvezda.AI
     {
         public string match_id;
         public int player_index;
+        /// <summary>The player's OWN bloc id. The opponent's bloc is hidden information and has no field here.</summary>
+        public string faction;
         public float game_time;
         public List<AiResourceAmount> resources = new List<AiResourceAmount>();
         public int population, population_cap;

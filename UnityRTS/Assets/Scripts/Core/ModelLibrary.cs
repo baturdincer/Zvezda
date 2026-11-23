@@ -65,9 +65,13 @@ namespace Zvezda
         }
 
         /// <summary>Creates a child object showing the model, tinted with `team`. Returns null if the model is missing.</summary>
-        public static GameObject Spawn(Transform parent, string name, Color team)
+        /// <summary>
+        /// A model for a bloc is stored as "{name}_{bloc id}" (tools/modelgen); without one the shared "{name}" is used.
+        /// </summary>
+        public static GameObject Spawn(Transform parent, string name, Color team, string faction = null)
         {
-            var mesh = Get(name);
+            var mesh = !string.IsNullOrEmpty(faction) ? Get(name + "_" + faction) : null;
+            if (mesh == null) mesh = Get(name);
             if (mesh == null) return null;
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);

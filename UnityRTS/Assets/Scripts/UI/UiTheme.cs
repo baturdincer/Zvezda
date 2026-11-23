@@ -7,6 +7,9 @@ namespace Zvezda
     {
         public static readonly Color Cream = new Color(0.94f, 0.89f, 0.76f);
         public static readonly Color Red = new Color(0.70f, 0.08f, 0.06f);
+        /// <summary>The colour of header bands, the top bar rule and selection frames: the player's bloc (SetBand), red until known.</summary>
+        public static Color Band = Red;
+        static Color appliedBand;
         public static readonly Color Gold = new Color(0.95f, 0.77f, 0.25f);
         public static readonly Color Good = new Color(0.45f, 0.85f, 0.45f);
         public static readonly Color Bad = new Color(1f, 0.42f, 0.36f);
@@ -38,7 +41,7 @@ namespace Zvezda
 
             Header = new GUIStyle(GUI.skin.label) { fontSize = 13, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft,
                 padding = new RectOffset(8, 8, 3, 3), clipping = TextClipping.Clip };
-            Header.normal.background = Solid(Red); Header.normal.textColor = Cream;
+            Header.normal.background = Solid(Band); Header.normal.textColor = Cream;
 
             Title = new GUIStyle(GUI.skin.label) { fontSize = 46, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
             Title.normal.textColor = Cream;
@@ -57,7 +60,7 @@ namespace Zvezda
             Button = new GUIStyle(GUI.skin.button) { fontSize = 12, fontStyle = FontStyle.Bold, wordWrap = true, margin = new RectOffset(2, 2, 2, 2) };
             Button.normal.background = Solid(new Color(0.24f, 0.24f, 0.25f)); Button.normal.textColor = Cream;
             Button.hover.background = Solid(new Color(0.42f, 0.10f, 0.08f)); Button.hover.textColor = Color.white;
-            Button.active.background = Solid(Red); Button.active.textColor = Color.white;
+            Button.active.background = Solid(Band); Button.active.textColor = Color.white;
             ChipSmall = new GUIStyle(Chip) { fontSize = 11 };
 
             Field = new GUIStyle(GUI.skin.textField) { fontSize = 13, wordWrap = true, padding = new RectOffset(6, 6, 5, 5) };
@@ -74,10 +77,24 @@ namespace Zvezda
             // Dark scroll bars in the theme colours (the skin is only used by this project's OnGUI code).
             var bar = GUI.skin.verticalScrollbar; var thumb = GUI.skin.verticalScrollbarThumb;
             bar.normal.background = Solid(new Color(0.12f, 0.12f, 0.13f)); bar.border = new RectOffset();
-            thumb.normal.background = Solid(new Color(0.50f, 0.13f, 0.10f)); thumb.hover.background = Solid(Red); thumb.active.background = Solid(Red);
+            thumb.normal.background = Solid(new Color(0.50f, 0.13f, 0.10f)); thumb.hover.background = Solid(Band); thumb.active.background = Solid(Band);
             thumb.border = new RectOffset();
             ScrollBar = bar;
+            appliedBand = Band;
             UiFit.Calibrate();
+        }
+
+        /// <summary>Re-colours the bloc-themed parts of the theme (header band, pressed buttons, scroll thumbs). Cheap when unchanged.</summary>
+        public static void SetBand(Color c)
+        {
+            Band = c;
+            if (!built || Header == null || appliedBand == c) return;
+            appliedBand = c;
+            var tex = Solid(c);
+            Header.normal.background = tex;
+            Button.active.background = tex;
+            var thumb = GUI.skin.verticalScrollbarThumb;
+            thumb.hover.background = tex; thumb.active.background = tex;
         }
 
         public static void Fill(Rect r, Color c)

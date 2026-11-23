@@ -1,6 +1,7 @@
 {
   "match_id": "eval-match-01",
   "player_index": 0,
+  "faction": "east",
   "game_time": 780.0,
   "resources": [
     {

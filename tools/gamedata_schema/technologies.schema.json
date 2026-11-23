@@ -86,6 +86,11 @@
           },
           "effect": {
             "type": "string"
+          },
+          "faction": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 40
           }
         }
       }

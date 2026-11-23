@@ -38,22 +38,24 @@ namespace Zvezda.SimTests
 
         public sealed class Docs
         {
-            public JsonObject Resources, Units, Buildings, Techs, Map;
+            public JsonObject Resources, Factions, Units, Buildings, Techs, Map;
         }
 
         public static Docs ReadAll() => new Docs
         {
-            Resources = ReadJson("resources"), Units = ReadJson("units"), Buildings = ReadJson("buildings"),
+            Resources = ReadJson("resources"), Factions = ReadJson("factions"), Units = ReadJson("units"), Buildings = ReadJson("buildings"),
             Techs = ReadJson("technologies"), Map = ReadJson("map"),
         };
 
         sealed class ResourceFile { public ResourceDef[] resources; }
+        sealed class FactionFile { public FactionDef[] factions; }
         sealed class UnitFile { public UnitDef[] units; }
         sealed class BuildingFile { public BuildingDef[] buildings; }
         sealed class TechFile { public TechDef[] technologies; }
 
         public static GameCatalog Build(Docs d) => new GameCatalog(
             JsonSerializer.Deserialize<ResourceFile>(d.Resources.ToJsonString(), Options).resources,
+            JsonSerializer.Deserialize<FactionFile>(d.Factions.ToJsonString(), Options).factions,
             JsonSerializer.Deserialize<UnitFile>(d.Units.ToJsonString(), Options).units,
             JsonSerializer.Deserialize<BuildingFile>(d.Buildings.ToJsonString(), Options).buildings,
             JsonSerializer.Deserialize<TechFile>(d.Techs.ToJsonString(), Options).technologies,
