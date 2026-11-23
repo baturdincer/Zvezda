@@ -15,6 +15,18 @@
     {
       "id": "oil",
       "amount": 260
+    },
+    {
+      "id": "grain",
+      "amount": 260
+    },
+    {
+      "id": "rare_metals",
+      "amount": 60
+    },
+    {
+      "id": "currency",
+      "amount": 150
     }
   ],
   "population": 27,
@@ -35,6 +47,18 @@
       {
         "id": "oil",
         "amount": 4
+      },
+      {
+        "id": "grain",
+        "amount": 0
+      },
+      {
+        "id": "rare_metals",
+        "amount": 0
+      },
+      {
+        "id": "currency",
+        "amount": 0
       }
     ]
   },
@@ -175,5 +199,31 @@
     "west_mine",
     "central_junction",
     "southeast_oilfield"
+  ],
+  "income_per_min": [
+    {
+      "id": "steel",
+      "amount": 260
+    },
+    {
+      "id": "coal",
+      "amount": 230
+    },
+    {
+      "id": "oil",
+      "amount": 120
+    },
+    {
+      "id": "grain",
+      "amount": 200
+    },
+    {
+      "id": "rare_metals",
+      "amount": 40
+    },
+    {
+      "id": "currency",
+      "amount": 21
+    }
   ]
 }

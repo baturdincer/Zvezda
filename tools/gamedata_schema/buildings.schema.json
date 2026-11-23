@@ -47,6 +47,9 @@
               "production",
               "tech",
               "economy",
+              "farming",
+              "storage",
+              "treasury",
               "defense",
               "market",
               "wonder"
@@ -127,6 +130,41 @@
             "type": "string",
             "pattern": "^[a-z][a-z0-9_]*$",
             "maxLength": 40
+          },
+          "produces": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "resource",
+                "perSecond",
+                "perWorker",
+                "maxWorkers"
+              ],
+              "properties": {
+                "resource": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "maxLength": 40
+                },
+                "perSecond": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 50
+                },
+                "perWorker": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 50
+                },
+                "maxWorkers": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 20
+                }
+              }
+            }
           }
         }
       }

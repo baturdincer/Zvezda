@@ -54,7 +54,10 @@
       "enum": [
         "heavy_foundry",
         "design_bureau",
-        "kommunalka"
+        "kommunalka",
+        "farm",
+        "depot",
+        "tax_office"
       ]
     },
     "tech_id": {
@@ -218,7 +221,9 @@
           "enum": [
             "steel",
             "coal",
-            "oil"
+            "oil",
+            "grain",
+            "rare_metals"
           ]
         },
         "count": {

@@ -8,10 +8,19 @@ namespace Zvezda
     [Serializable]
     public class ResourceDef
     {
-        public string id, name, shortName, color;
+        public string id, name, shortName, color, collect, description;
         public int startingAmount;
         [NonSerialized] public int index;
+        public bool IsGathered => collect == "gather";
+        public bool IsProduced => collect == "produce";
+        public bool IsTradeOnly => collect == "trade_only";
     }
+
+    /// <summary>
+    /// What a building makes by itself: `perSecond` always, plus `perWorker` for each worker assigned to it (at most `maxWorkers`).
+    /// A farm makes grain this way; a tax office makes currency with nobody working (maxWorkers 0).
+    /// </summary>
+    [Serializable] public class ResourceProduction { public string resource; public float perSecond, perWorker; public int maxWorkers; }
 
     [Serializable] public class DamageBonus { public string vs; public float multiplier; }
 
@@ -39,6 +48,7 @@ namespace Zvezda
     {
         public string id, name, category;
         public ResourceAmount[] cost;
+        public ResourceProduction[] produces;
         public float hp, buildTime;
         public int populationProvided;
         public bool isDropOff;
@@ -51,6 +61,7 @@ namespace Zvezda
         [NonSerialized] public int index;
         [NonSerialized] public ResourceSet CostSet;
         public bool IsHeadquarters => category == "hq";
+        public bool Produces => produces != null && produces.Length > 0;
     }
 
     [Serializable]
@@ -95,6 +106,7 @@ namespace Zvezda
         public string capitalBuilding, workerUnit;
         public FactionStart start;
         public string tagline, playstyle;
+        public string currencyName, currencyShortName;
         [NonSerialized] public int index;
     }
 }

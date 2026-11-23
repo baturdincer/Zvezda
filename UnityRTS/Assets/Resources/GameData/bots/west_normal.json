@@ -18,12 +18,25 @@
     {
       "resource": "oil",
       "workers": 2
+    },
+    {
+      "resource": "grain",
+      "workers": 4
+    },
+    {
+      "resource": "rare_metals",
+      "workers": 2
     }
   ],
   "maxQueuePerBuilding": 2,
   "housingPopMargin": 2,
   "maxConcurrentBuilds": 2,
   "structures": [
+    {
+      "category": "farming",
+      "count": 1,
+      "minWorkers": 4
+    },
     {
       "category": "production",
       "count": 1,
@@ -33,6 +46,11 @@
       "category": "tech",
       "count": 1,
       "minWorkers": 12
+    },
+    {
+      "category": "storage",
+      "count": 1,
+      "minWorkers": 13
     },
     {
       "category": "production",

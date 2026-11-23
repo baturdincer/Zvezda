@@ -72,7 +72,7 @@ namespace Zvezda
                 var ob = new BotBuilding
                 {
                     Id = b.EntityId, Type = b.TypeIndex, X = p.x, Z = p.z, HpFrac = b.Hp / Mathf.Max(1f, b.MaxHp),
-                    Completed = b.Completed, ResearchTech = b.ResearchTech
+                    Completed = b.Completed, ResearchTech = b.ResearchTech, Workers = b.Def.Produces ? b.AssignedWorkers() : 0
                 };
                 for (int i = 0, n = b.QueueCount; i < n; i++) ob.Queue.Add(b.QueueAt(i));
                 ownBuildings.Add(ob);

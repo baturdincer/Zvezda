@@ -130,6 +130,13 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
                 reason = "Invalid count"
             elif snapshot["workers"]["total"] < count:
                 reason = "Not enough Trudoviks"
+            elif gd.collect_of(res) == "trade_only":
+                reason = f"Workers cannot work on {res}"
+            elif gd.collect_of(res) == "produce":
+                makers = {b["id"] for b in gd.producers_of(res)}
+                if not any(b["type"] in makers and not b.get("under_construction") for b in snapshot["own_buildings"]):
+                    names = " or ".join(b["name"] for b in gd.producers_of(res))
+                    reason = f"No finished building produces {res}: build a {names} first"
             elif not any(n["type"] == res and n["remaining"] > 0 for n in snapshot.get("visible_resources", [])):
                 reason = f"No known {res} deposit"
         else:

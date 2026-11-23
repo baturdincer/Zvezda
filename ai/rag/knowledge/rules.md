@@ -6,14 +6,28 @@ from the game data JSON files (see `build_index.py`), so this file only holds ru
 
 ## Resource rules
 <!-- id: rule_resources_v1 -->
-There are three resources. Steel is the basic construction and armor material and is needed for
-every building and most units. Coal feeds the workforce: Trudoviks and infantry cost mostly coal.
-Oil is the advanced resource: vehicles (T-34, Scout Motorcycle, Katyusha) and advanced research need
-oil. Trudoviks gather 10 units per trip and must carry them back to the Comrades' Assembly, which is
-the only drop-off point, so deposits far from the Assembly yield resources more slowly. Deposits are
-finite and disappear when empty. Each player starts with 250 steel, 250 coal, 50 oil and 4 Trudoviks.
-Only one small oil deposit lies near each base; the large oilfields are in the northwest and
-southeast corners and at the Central Rail Junction, so oil must be fought for.
+There are six resources. Steel is the basic construction and armor material. Coal equips infantry and
+feeds most buildings. Oil runs vehicles and advanced research. Steel, coal, oil and rare metals are
+gathered: Trudoviks mine them from deposits, carry 10 units per trip and must walk the load back to a
+drop-off point (the Comrades' Assembly or a Supply Depot), so deposits far from a drop-off yield less.
+Grain is grown, not mined: a Collective Farm produces it every second and more with Trudoviks working
+on it. Rare metals lie in a few veins far from the bases and are needed for advanced armor, rockets and
+the top technologies. Currency (Ruble for the Eastern Bloc, Dollar for the Western Bloc) cannot be
+gathered: it comes from the starting stock, a Tax Office, and later from trade. Deposits are finite
+and disappear when empty; farms never run dry. Each player starts with 250 steel, 250 coal, 50 oil,
+150 grain, 100 currency and 4 Trudoviks. Only one small oil deposit lies near each base; the large
+oilfields are in the northwest and southeast corners and at the Central Rail Junction.
+
+## Grain, farms, depots and rare metals
+<!-- id: rule_economy_v1 -->
+Trudoviks and infantry cost grain, so an army needs a farm early. Build a Collective Farm soon after the
+first Kommunalka and right-click it with Trudoviks to put them to work (up to four per farm); a farm
+with four workers yields several times what it makes alone. A Supply Depot is a second drop-off point:
+build it beside a distant steel, coal or oil deposit and every worker there carries a much shorter way.
+Rare metals are scarce on purpose: two veins in the far corners belong to nobody, and one far vein lies
+on each side of the map. Reach them with a scout first and escort the workers. Currency cannot be mined
+or worked: a Tax Office adds a small steady amount, and some technologies cost it. If you are short of
+something, ask what the shortage is blocking: the commander's resource report names the bottleneck.
 
 ## Population rules
 <!-- id: rule_population_v1 -->
@@ -59,7 +73,8 @@ enemies the player can currently see and cannot reveal hidden positions.
 ## Opening strategy
 <!-- id: strategy_opening_v1 -->
 A solid opening: keep the Assembly training Trudoviks until there are about 10, put the first four
-on coal and steel evenly, build a Kommunalka before population reaches 10, then a Heavy Foundry.
+on coal and steel evenly, build a Kommunalka before population reaches 10 and a Collective Farm
+within the first two minutes (Trudoviks cost grain), then a Heavy Foundry.
 Send two Trudoviks to the small oil deposit near the base early, because the Five-Year Plan and all
 vehicles need oil. Train a Scout Motorcycle to find the enemy and to see attacks coming.
 
@@ -73,11 +88,11 @@ army leave the base undefended while the enemy army position is unknown.
 
 ## Economy and technology timing
 <!-- id: strategy_economy_tech_v1 -->
-Research is an investment: the Five-Year Plan costs 200 steel, 150 coal and 100 oil and takes 40
-seconds, during which those resources cannot buy defenders. Do not start it while under attack
+Research is an investment: the Five-Year Plan takes 40 seconds and costs steel, coal, oil and currency,
+during which those resources cannot buy defenders. Do not start it while under attack
 unless the defense is already paid for. The Stakhanovite Movement pays for itself once there are
-eight or more Trudoviks. A balanced mid-game economy has about 6 Trudoviks on steel, 5 on coal and 4
-on oil. If a resource is piling up unused, move Trudoviks off it.
+eight or more Trudoviks. A balanced mid-game economy has about 6 Trudoviks on steel, 5 on coal, 4 on oil, 4 on a farm and 2 on
+rare metals. If a resource is piling up unused, move Trudoviks off it.
 
 ## Attacking and sieging
 <!-- id: strategy_attack_v1 -->

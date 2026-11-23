@@ -52,5 +52,7 @@ namespace Zvezda.AI
         public List<AiResearch> researching = new List<AiResearch>();
         public List<AiRecentEvent> recent_events = new List<AiRecentEvent>();
         public List<string> explored_zones = new List<string>();
+        /// <summary>Estimated income per minute of the player's own economy (see IncomeEstimator).</summary>
+        public List<AiResourceAmount> income_per_min = new List<AiResourceAmount>();
     }
 }

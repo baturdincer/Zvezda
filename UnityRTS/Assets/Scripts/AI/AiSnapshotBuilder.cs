@@ -136,6 +136,10 @@ namespace Zvezda.AI
                 });
             }
 
+            var income = IncomeEstimator.For(me);
+            foreach (var r in GameDatabase.ResourceDefs)
+                s.income_per_min.Add(new AiResourceAmount { id = r.id, amount = Mathf.RoundToInt(income[r.index]) });
+
             foreach (var z in GameDatabase.Map.zones) if (fog.ExploredZones.Contains(z.id)) s.explored_zones.Add(z.id);
             return s;
         }

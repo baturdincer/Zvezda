@@ -5,21 +5,54 @@
       "name": "Steel",
       "shortName": "STEEL",
       "color": "#9aa3ad",
-      "startingAmount": 250
+      "startingAmount": 250,
+      "collect": "gather",
+      "description": "Mined from steel deposits by workers. Buildings and armoured units are built from it."
     },
     {
       "id": "coal",
       "name": "Coal",
       "shortName": "COAL",
       "color": "#4a4a52",
-      "startingAmount": 250
+      "startingAmount": 250,
+      "collect": "gather",
+      "description": "Mined from coal pits by workers. Needed for infantry equipment and most buildings."
     },
     {
       "id": "oil",
       "name": "Oil",
       "shortName": "OIL",
       "color": "#1d1d24",
-      "startingAmount": 50
+      "startingAmount": 50,
+      "collect": "gather",
+      "description": "Pumped from oil wells by workers. Vehicles and advanced technology run on it."
+    },
+    {
+      "id": "grain",
+      "name": "Grain",
+      "shortName": "GRAIN",
+      "color": "#c9a227",
+      "startingAmount": 150,
+      "collect": "produce",
+      "description": "Not gathered: grown. A Collective Farm yields grain every second, more with workers assigned to it (up to four). Workers and infantry eat it."
+    },
+    {
+      "id": "rare_metals",
+      "name": "Rare Metals",
+      "shortName": "RARE",
+      "color": "#6f8fb5",
+      "startingAmount": 0,
+      "collect": "gather",
+      "description": "Gathered by workers from scarce veins far from the bases. Needed for advanced armour, rockets and the top technologies."
+    },
+    {
+      "id": "currency",
+      "name": "Currency",
+      "shortName": "CASH",
+      "color": "#7fbf7f",
+      "startingAmount": 100,
+      "collect": "trade_only",
+      "description": "Cannot be gathered by workers. You start with some, a Tax Office adds a trickle, and trade and tribute (later phases) bring more. Called Ruble in the Eastern Bloc and Dollar in the Western Bloc."
     }
   ]
 }

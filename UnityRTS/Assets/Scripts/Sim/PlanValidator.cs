@@ -58,7 +58,12 @@ namespace Zvezda.AI
                         break;
                     case "ASSIGN_WORKERS":
                         resource = count = true;
-                        if (catalog.ResourceIndex(a.resource) < 0) errors.Add(at + "resource: must be one of " + string.Join(", ", catalog.ResourceIds));
+                        if (!catalog.IsWorkable(catalog.ResourceIndex(a.resource)))
+                        {
+                            var workable = new List<string>();
+                            for (int r = 0; r < catalog.ResourceCount; r++) if (catalog.IsWorkable(r)) workable.Add(catalog.ResourceIds[r]);
+                            errors.Add(at + "resource: must be one of " + string.Join(", ", workable));      // the trade-only currency cannot be worked
+                        }
                         break;
                 }
                 if (count && (a.count < 1 || a.count > MaxCount)) errors.Add(at + "count: must be between 1 and " + MaxCount + " (got " + a.count + ")");

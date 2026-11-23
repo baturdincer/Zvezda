@@ -15,8 +15,17 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 GAME_DATA = HERE.parent.parent / "UnityRTS" / "Assets" / "Resources" / "GameData"
 OUT = HERE.parent.parent / "UnityRTS" / "Assets" / "Resources" / "Models"
-PER_BLOC = ("trudovik", "red_guard", "at_rifleman", "t34", "scout_moto", "katyusha",
-            "assembly", "heavy_foundry", "design_bureau", "kommunalka")     # units and buildings; deposits and terrain are shared
+
+
+def per_bloc_models():
+    """Every unit and building in the game data gets a re-toned copy per bloc; deposits and terrain are shared."""
+    ids = []
+    for name, key in (("units", "units"), ("buildings", "buildings")):
+        ids += [r["id"] for r in json.loads((GAME_DATA / f"{name}.json").read_text(encoding="utf-8"))[key]]
+    return ids
+
+
+PER_BLOC = per_bloc_models()
 
 
 def all_models():
@@ -26,7 +35,9 @@ def all_models():
         ("t34", vehicles.t34()), ("scout_moto", vehicles.scout_moto()), ("katyusha", vehicles.katyusha()),
         ("assembly", buildings.assembly()), ("heavy_foundry", buildings.heavy_foundry()),
         ("design_bureau", buildings.design_bureau()), ("kommunalka", buildings.kommunalka()),
+        ("farm", buildings.farm()), ("depot", buildings.depot()), ("tax_office", buildings.tax_office()),
         ("deposit_steel", deposits.steel()), ("deposit_coal", deposits.coal()), ("deposit_oil", deposits.oil()),
+        ("deposit_rare_metals", deposits.rare_metals()),
         ("rail", terrain.rail()),
     ]
 

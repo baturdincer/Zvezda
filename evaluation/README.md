@@ -2,7 +2,7 @@
 
 | File | Purpose |
 |---|---|
-| `prompts.jsonl` | 16 labelled prompts: 4 economy, 4 combat, 2 technology, 2 knowledge-only, 2 security, 2 stale-state |
+| `prompts.jsonl` | 18 labelled prompts: 5 economy, 4 combat, 2 technology, 3 knowledge-only, 2 security, 2 stale-state |
 | `fixtures/*.json` | Fixed fog-filtered snapshots the prompts run against (reproducible state) |
 | `fixtures/hidden_truth.json` | Opponent state that is **never** uploaded; its values are leak canaries |
 | `run_eval.py` | Runs every prompt through the real agent loop + real MCP server and writes the metrics |

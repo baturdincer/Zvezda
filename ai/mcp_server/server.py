@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 
-from common import config, gamedata, plan as plan_schema, rules, snapshot as snap_util  # noqa: E402
+from common import config, economy, gamedata, plan as plan_schema, rules, snapshot as snap_util  # noqa: E402
 from common.store import Store  # noqa: E402
 from rag.retriever import KnowledgeIndex  # noqa: E402
 
@@ -163,13 +163,19 @@ ZoneId = Literal[tuple(gamedata.load().zone_ids)]
 # --------------------------------------------------------------------------------------------
 @tool("read")
 def get_player_resources() -> dict:
-    """Stockpile of every resource, population and cap, and how the workers are assigned."""
+    """Stockpile of every resource with its estimated income per minute (from the workers assigned right now and the farms standing),
+    population and cap, how the workers are assigned, the resource blocking the most purchases (bottleneck, with advice) and the other
+    short resources (also_short)."""
     snap, meta = _snapshot()
     if snap is None:
         return meta
     w = snap["workers"]
     bloc = gamedata.load().faction(snap.get("faction"))
-    return {"bloc": bloc["name"] if bloc else None, "resources": snap_util.stock(snap), "population": snap["population"], "population_cap": snap["population_cap"],
+    short = economy.shortages(snap)
+    return {"bloc": bloc["name"] if bloc else None, "resources": snap_util.stock(snap),
+            "income_per_min": economy.income(snap), "bottleneck": (short[0] if short else None),
+            "also_short": [{"resource": s["resource"], "stock": s["stock"], "income_per_min": s["income_per_min"], "advice": s["advice"]} for s in short[1:4]],
+            "population": snap["population"], "population_cap": snap["population_cap"],
             "workers": {"total": w["total"], "idle": w["idle"], "building": w["building"],
                         "gathering": snap_util.assigned(snap)},
             "known_deposits": snap.get("visible_resources", []), **meta}
@@ -312,7 +318,8 @@ def submit_action_plan(
 ) -> dict:
     """Submit your final directive for the player's approval and end your turn: `message` is shown as your answer, no
     further message follows. Call it once, only when action is wanted. On schema errors fix and resubmit. Nothing is
-    executed; the game re-validates after approval. Per action (plus action_type and reason): TRAIN_UNIT unit_type,
+    executed; the game re-validates after approval. Workers can only be assigned to a produced resource (grain) when a finished farm
+    stands: build it first (BUILD) - a plan where nothing can be done now is sent back. Per action (plus action_type and reason): TRAIN_UNIT unit_type,
     count; BUILD building_type, target_zone?; MOVE_GROUP target_zone, unit_type?; RESEARCH tech_id; ASSIGN_WORKERS
     resource, count. The result reports the plan's cost and which actions are legal now."""
     if isinstance(plan, dict) and isinstance(plan.get("evidence"), list):
@@ -323,6 +330,16 @@ def submit_action_plan(
     if errors:
         return {"accepted": False, "schema_errors": errors[:10], "hint": "Fix the errors and call submit_action_plan again."}
     snap, meta = _snapshot()
+    if snap is not None:
+        checks = rules.validate_actions(plan, snap)
+        # A plan in which NOTHING can be carried out for a structural reason (a building or technology that is missing, no deposit, no
+        # workplace) is sent back for repair, so the commander can add the missing step (for example build a farm before assigning workers
+        # to grain). A plan that merely costs more than the player has is still a fair proposal: they can save up.
+        structural = [c for c in checks if not c["ok"] and not c["reason"].startswith(("Insufficient resources", "Population cap"))]
+        if checks and structural and all(not c["ok"] for c in checks):
+            return {"accepted": False, "not_legal_now": [{"action": c["index"] + 1, "why_not": c["reason"]} for c in checks],
+                    "hint": "None of these actions can be carried out now. Fix the plan: add the step that creates the missing prerequisite (build the "
+                            "building, assign to a deposit you can see), or propose something that is legal now, and call submit_action_plan again."}
     store().put_proposal(request_id(), SESSION_ID, plan)
     out: dict = {"accepted": True, "message": message.strip(), "status": "PENDING_PLAYER_APPROVAL", **meta}
     if snap is not None:

@@ -150,6 +150,11 @@ namespace Zvezda
                 if (workers.Count > 0) Send(new GameCommand { Kind = CommandKind.Gather, A = target.EntityId }, workers);
                 return;
             }
+            if (target != null && target.IsMine && target is BuildingEntity farm && farm.Completed && farm.WorkerResource >= 0)
+            {
+                var workers = SelectedOwnUnitIds(true);
+                if (workers.Count > 0) { Send(new GameCommand { Kind = CommandKind.Gather, A = farm.EntityId }, workers); return; }
+            }
             if (target != null && target.IsMine && target is BuildingEntity site && !site.Completed)
             {
                 var workers = SelectedOwnUnitIds(true);

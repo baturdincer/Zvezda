@@ -6,7 +6,7 @@ plan schema, knowledge index) and the tests read them too. No code names a resou
 
 | File | Holds |
 |---|---|
-| `resources.json` | the resources, in index order: `id`, `name`, `shortName` (top bar), `color`, `startingAmount` |
+| `resources.json` | the resources, in index order: `id`, `name`, `shortName` (top bar), `color`, `startingAmount`, `collect` (`gather` from deposits by workers, `produce` by buildings, `trade_only`: never gathered), `description` |
 | `factions.json` | the blocs: names, `palette` and `altPalette` (primary, secondary, accent), `emblem`, `advisor`, `capitalBuilding`, `workerUnit`, `start` (buildings and units a player begins with), `tagline`, `playstyle`, optional `modelTone` (tools/modelgen only) |
 | `units.json` | units: `role`, `roleLabel`, `tags`, `armorClass`, `cost`, stats, `trainedAt`, `requiresTech`, `bonuses` … |
 | `buildings.json` | buildings: `category` (hq, housing, production, tech, economy, defense …), `cost`, `trains`, `researches`, `requiresBuilding`, `buildable` … |
@@ -71,3 +71,20 @@ refactor (recorded in `ai/tests/golden/`).
   group order is one action). Defending and retreating are never held up by the allowance, but they use it up.
 * **Tuning:** edit the personality files; run `cd tools/simtests && dotnet test` (a ten-minute simulated game per difficulty
   checks that every command is legal). The simulation's economy is simplified, so real timings need a playtest.
+
+## Six resources (phase 7)
+
+* **Kinds** (`resources.json` `collect`): steel, coal, oil and rare metals are `gather` (deposits in `map.json`); grain is `produce`; the
+  currency is `trade_only`. A building lists what it makes in `produces: [{resource, perSecond, perWorker, maxWorkers}]`: the farm makes
+  grain, workers on it add `perWorker` each up to `maxWorkers`; the tax office makes currency with nobody working.
+* **Workers:** right-click a farm (or the AI's `ASSIGN_WORKERS` grain) puts workers to work there (`UnitEntity.OrderWork`); the host's
+  `BuildingEntity.ProduceTick` counts them twice a second and adds the output to the owner's stock. Deposits are worked as before; a
+  **Supply Depot** (`isDropOff`) is a second drop-off, so a worker's trip - and income - depends on the distance to the nearest one.
+* **Income arithmetic:** `Sim/Economy.cs` (`EconomyMath`), mirrored in `ai/common/economy.py`, checked against each other by `tools/simtests`.
+  The top bar's tooltips and the AI snapshot's `income_per_min` use it, so the player and the commander see the same numbers.
+* **Costs:** at most four different resources per item; every resource is spent somewhere; rare metals only on second-tier items.
+  The tables are generated: `python tools/economy_report.py` -> `docs/design/economy.md`. A cost change is deliberate:
+  `python ai/tests/golden/make_balance_snapshot.py` re-records the balance snapshot the tests compare against.
+* **The currency** is named per bloc (`factions.json` `currencyName`, `currencyShortName`): Ruble / Dollar. It starts at 100, a Tax Office
+  adds about 21 a minute, and the Five-Year Plan costs 50. Trade and village tribute arrive in later phases.
+* **AI:** `get_player_resources` also returns `income_per_min` and a `bottleneck` (the resource blocking the most purchases, with advice).

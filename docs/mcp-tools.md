@@ -15,7 +15,7 @@ Common rules:
 
 | Tool | Scope | Input | Output (main fields) |
 |---|---|---|---|
-| `get_player_resources` | read | — | `resources{<id>: amount}` (every resource in `resources.json`), `population`, `population_cap`, `workers{total,idle,building,gathering{<id>: n}}`, `known_deposits[]` |
+| `get_player_resources` | read | — | `resources{<id>: amount}` (every resource in `resources.json`), `income_per_min{<id>: n}`, `bottleneck{resource, stock, income_per_min, blocks[], advice}` (null when nothing is short), `bloc`, `population`, `population_cap`, `workers{total,idle,building,gathering{<id>: n}}`, `known_deposits[]` |
 | `get_army_status` | read | — | `groups[{type,count,zone,avg_hp_pct}]`, `totals_by_type`, `total_military_units` |
 | `get_base_status` | read | — | `items[{type,zone,hp_pct,under_construction,queue[],researching}]` |
 | `get_visible_enemies` | read | `zone?` (enum of 9 zones) | `groups[{kind,type,count,zone,avg_hp_pct}]`, `total_visible_enemy_units`, `explored_zones` |

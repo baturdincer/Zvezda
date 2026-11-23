@@ -38,7 +38,9 @@
         "value": 1.0,
         "mix": 0.0,
         "mixColor": "#000000"
-      }
+      },
+      "currencyName": "Ruble",
+      "currencyShortName": "RUB"
     },
     {
       "id": "west",
@@ -78,7 +80,9 @@
         "value": 1.12,
         "mix": 0.2,
         "mixColor": "#3A4F6B"
-      }
+      },
+      "currencyName": "Dollar",
+      "currencyShortName": "USD"
     }
   ]
 }

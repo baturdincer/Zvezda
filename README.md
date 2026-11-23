@@ -3,7 +3,7 @@
 An Age-of-Empires-inspired two-player RTS prototype with a Soviet heavy-industry theme, built for
 **CSE-377 Game Programming — Agentic Multiplayer RTS Project** (Unity 6 + Photon Fusion 2 + MCP + LLM + RAG).
 
-Each player commands a collective: Trudoviks gather **steel, coal and oil**, build a Heavy Foundry
+Each player commands a collective: Trudoviks gather **steel, coal, oil and rare metals** and work the **grain** farms (a sixth resource, the **currency**, is earned through taxes and trade), build a Heavy Foundry
 and a Design Bureau, research the Five-Year Plan and try to destroy the enemy Comrades' Assembly.
 Each player also has **Gosplan**, a runtime AI Strategic Commander: an LLM agent that inspects only
 that player's fog-of-war-filtered state through a custom MCP server, retrieves game knowledge
@@ -67,7 +67,7 @@ python -m gateway.app                                   # http://127.0.0.1:8377 
 
 | Requirement (project brief) | Where |
 |---|---|
-| 3 resources, gather and deposit | steel / coal / oil — `UnitEntity.TickGather`, `ResourceNode` |
+| 6 resources: gathered, produced, trade-only | steel / coal / oil / rare metals gathered (`UnitEntity.TickGather`, `ResourceNode`); grain produced by farms (`BuildingEntity.ProduceTick`); currency from taxes and trade |
 | ≥ 3 unit types, different stats and roles | 6 units — `GameData/units.json` |
 | ≥ 3 buildings, one required for training | 4 buildings — Heavy Foundry trains all military units |
 | Selection, move, attack, formation | `SelectionController`, `CommandProcessor.FormationOffset`, unit separation |

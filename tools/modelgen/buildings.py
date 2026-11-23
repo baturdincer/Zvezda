@@ -207,3 +207,67 @@ def kommunalka():
     m.box(T(-0.95, 0.38, 0.95), (0.3, 0.16, 0.01), PLASTER, jitter=0)
     m.weather(0.35, 0.3)
     return m
+
+
+def farm():
+    """Collective Farm: a barn with a hip roof, a silo and a field of striped crops behind a fence."""
+    m = Mesh(seed=23)
+    m.box(T(0, 0, 0), (3.0, 0.05, 3.0), SOIL)
+    # the field: crop rows in two tones
+    for i in range(7):
+        col = WHEAT if i % 2 == 0 else WHEAT_DARK
+        m.box(T(0.55, 0.05, -1.2 + i * 0.4), (1.9, 0.14, 0.26), col, jitter=0.1)
+    # fence around the field
+    for x in (-0.45, 1.55):
+        for z in (-1.35, 0.0, 1.35):
+            m.box(T(x, 0.05, z), (0.06, 0.32, 0.06), WOOD_DARK, jitter=0.05)
+    for z in (-1.35, 1.35):
+        m.box(T(0.55, 0.22, z), (2.0, 0.04, 0.04), WOOD, jitter=0.05)
+    # the barn
+    m.box(T(-0.95, 0.05, -0.2), (1.1, 0.9, 1.7), BRICK)
+    m.box(T(-0.95, 0.95, -0.2), (1.3, 0.12, 1.9), WHITE, team=True, jitter=0)           # team band under the roof
+    m.box(T(-0.95, 1.07, -0.2), (1.3, 0.45, 1.9), ROOF, top=(0.2, 0.9))                 # ridge roof
+    m.box(T(-0.38, 0.05, -0.2), (0.04, 0.62, 0.7), WOOD_DARK, jitter=0)                 # big doors
+    # the silo
+    m.cyl(T(-1.05, 0.05, 1.05), 0.34, 1.35, CONCRETE, seg=12)
+    m.cyl(T(-1.05, 1.4, 1.05), 0.36, 0.08, DARK_STEEL, seg=12)
+    m.cyl(T(-1.05, 1.48, 1.05), 0.25, 0.14, ROOF, seg=12, r_top=0.04)
+    m.weather(0.3, 0.3)
+    return m
+
+
+def depot():
+    """Supply Depot: a long warehouse with a loading ramp and stacked crates and barrels."""
+    m = Mesh(seed=29)
+    m.box(T(0, 0, 0), (3.0, 0.05, 3.0), CONCRETE_DARK)
+    m.box(T(0, 0.05, -0.35), (2.6, 0.95, 1.6), PLASTER)
+    m.box(T(0, 1.0, -0.35), (2.7, 0.10, 1.7), WHITE, team=True, jitter=0)                # team band
+    m.box(T(0, 1.1, -0.35), (2.7, 0.4, 1.7), ROOF_RUST, top=(0.3, 0.9))                  # roof
+    for x in (-0.7, 0.7):                                                                 # roller doors
+        m.box(T(x, 0.05, 0.46), (0.7, 0.72, 0.03), DARK_STEEL, jitter=0.05)
+    windows(m, 0, 0.62, 0.46, 3, 1, 0.22, 0.2, 0.55, 0.1, "z", frame=CONCRETE)
+    m.box(T(0, 0.05, 0.62), (2.0, 0.12, 0.5), CONCRETE, jitter=0.02)                      # loading ramp
+    for i, (x, z) in enumerate(((-1.15, 0.95), (-0.8, 1.05), (-1.0, 1.0))):               # crates
+        m.box(T(x, 0.05 + (0.3 if i == 2 else 0.0), z), (0.34, 0.3, 0.34), WOOD, jitter=0.08)
+    for x in (0.9, 1.2):                                                                  # barrels
+        m.cyl(T(x, 0.05, 1.0), 0.15, 0.4, DARK_STEEL, seg=8)
+    m.weather(0.3, 0.3)
+    return m
+
+
+def tax_office():
+    """Tax Office: a squat stone treasury with columns, a heavy door and a gold-topped cupola."""
+    m = Mesh(seed=31)
+    m.box(T(0, 0, 0), (3.0, 0.12, 3.0), CONCRETE_DARK)
+    m.box(T(0, 0.12, -0.1), (2.4, 1.15, 2.0), PLASTER)
+    m.box(T(0, 1.27, -0.1), (2.55, 0.12, 2.15), WHITE, team=True, jitter=0)               # team cornice
+    m.box(T(0, 1.39, -0.1), (2.55, 0.08, 2.15), CONCRETE)
+    for x in (-0.8, -0.27, 0.27, 0.8):                                                    # portico columns
+        m.cyl(T(x, 0.12, 1.0), 0.09, 1.1, CONCRETE, seg=8)
+    m.box(T(0, 1.22, 1.0), (2.0, 0.1, 0.35), CONCRETE_DARK)
+    m.box(T(0, 0.12, 0.92), (0.42, 0.75, 0.04), DARK_STEEL, jitter=0.03)                  # strongroom door
+    windows(m, 0, 0.55, 0.9, 2, 1, 0.2, 0.34, 1.3, 0.1, "z", frame=CONCRETE)
+    m.cyl(T(0, 1.47, -0.1), 0.45, 0.22, CONCRETE, seg=12)                                  # cupola
+    m.cyl(T(0, 1.69, -0.1), 0.38, 0.1, GOLD, seg=12, r_top=0.05)
+    m.weather(0.3, 0.3)
+    return m

@@ -50,8 +50,20 @@ namespace Zvezda
                     var units = OwnedUnits(player, cmd.Ids);
                     units.RemoveAll(u => !u.Def.IsWorker);
                     if (units.Count == 0) return "No Trudovik selected";
-                    var node = World.Get(cmd.A) as ResourceNode;
+                    var target = World.Get(cmd.A);
+                    if (target is BuildingEntity workplace)
+                    {
+                        // a farm (or any building that produces with workers): fill its free workplaces
+                        if (workplace.OwnerIndex != player.PlayerIndex || !workplace.Completed) return "Not a finished building of yours";
+                        if (workplace.WorkerResource < 0) return "Nobody can work at this building";
+                        int free = workplace.WorkerSlots - workplace.AssignedWorkers();
+                        if (free <= 0) return "This building has no free workplace";
+                        for (int i = 0; i < units.Count && i < free; i++) units[i].OrderWork(workplace.EntityId);
+                        return null;
+                    }
+                    var node = target as ResourceNode;
                     if (node == null) return "Resource deposit not found";
+                    if (!GameDatabase.Catalog.IsWorkable(node.Resource)) return "Workers cannot gather that";
                     foreach (var u in units) u.OrderGather(node.EntityId);
                     return null;
                 }

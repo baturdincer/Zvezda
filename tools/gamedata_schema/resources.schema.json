@@ -18,7 +18,8 @@
           "name",
           "shortName",
           "color",
-          "startingAmount"
+          "startingAmount",
+          "collect"
         ],
         "additionalProperties": false,
         "properties": {
@@ -43,6 +44,16 @@
           "startingAmount": {
             "type": "integer",
             "minimum": 0
+          },
+          "collect": {
+            "enum": [
+              "gather",
+              "produce",
+              "trade_only"
+            ]
+          },
+          "description": {
+            "type": "string"
           }
         }
       }

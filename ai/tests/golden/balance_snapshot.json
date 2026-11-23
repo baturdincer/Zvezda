@@ -15,14 +15,11 @@
     }
    ],
    "cost": {
-    "affordable": false,
-    "shortage": {
-     "coal": 50,
-     "steel": 20
-    },
+    "affordable": true,
     "total": {
-     "coal": 160,
-     "steel": 200
+     "coal": 80,
+     "grain": 120,
+     "steel": 160
     }
    },
    "fixture": "early_economy",
@@ -53,10 +50,12 @@
     "affordable": false,
     "shortage": {
      "oil": 1550,
+     "rare_metals": 300,
      "steel": 2220
     },
     "total": {
      "oil": 1600,
+     "rare_metals": 300,
      "steel": 2400
     }
    },
@@ -99,13 +98,18 @@
    "cost": {
     "affordable": false,
     "shortage": {
-     "coal": 340,
+     "coal": 190,
+     "grain": 10,
      "oil": 210,
+     "rare_metals": 30,
      "steel": 420
     },
     "total": {
-     "coal": 450,
+     "coal": 300,
+     "currency": 50,
+     "grain": 150,
      "oil": 260,
+     "rare_metals": 30,
      "steel": 600
     }
    },
@@ -160,13 +164,17 @@
    "cost": {
     "affordable": false,
     "shortage": {
-     "coal": 290,
+     "coal": 240,
      "oil": 150,
+     "rare_metals": 50,
      "steel": 270
     },
     "total": {
-     "coal": 400,
+     "coal": 350,
+     "currency": 50,
+     "grain": 80,
      "oil": 200,
+     "rare_metals": 50,
      "steel": 450
     }
    },
@@ -248,6 +256,56 @@
   {
    "actions": [
     {
+     "action_type": "BUILD",
+     "building_type": "farm",
+     "reason": "golden"
+    },
+    {
+     "action_type": "BUILD",
+     "building_type": "depot",
+     "reason": "golden"
+    },
+    {
+     "action_type": "BUILD",
+     "building_type": "tax_office",
+     "reason": "golden"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "coal": 10,
+     "steel": 80
+    },
+    "total": {
+     "coal": 120,
+     "grain": 40,
+     "steel": 260
+    }
+   },
+   "fixture": "early_economy",
+   "plan": "economy_builds",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 1,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 2,
+     "ok": false,
+     "reason": "Required building missing: heavy_foundry"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
      "action_type": "ASSIGN_WORKERS",
      "count": 3,
      "reason": "golden",
@@ -264,6 +322,18 @@
      "count": 3,
      "reason": "golden",
      "resource": "oil"
+    },
+    {
+     "action_type": "ASSIGN_WORKERS",
+     "count": 3,
+     "reason": "golden",
+     "resource": "grain"
+    },
+    {
+     "action_type": "ASSIGN_WORKERS",
+     "count": 3,
+     "reason": "golden",
+     "resource": "rare_metals"
     }
    ],
    "cost": {
@@ -287,6 +357,16 @@
      "index": 2,
      "ok": true,
      "reason": ""
+    },
+    {
+     "index": 3,
+     "ok": false,
+     "reason": "No finished building produces grain: build a Collective Farm first"
+    },
+    {
+     "index": 4,
+     "ok": false,
+     "reason": "No known rare_metals deposit"
     }
    ]
   },
@@ -351,11 +431,13 @@
    "cost": {
     "affordable": false,
     "shortage": {
-     "coal": 5040,
+     "coal": 90,
+     "grain": 4810,
      "steel": 220
     },
     "total": {
-     "coal": 5150,
+     "coal": 200,
+     "grain": 4950,
      "steel": 400
     }
    },
@@ -402,11 +484,13 @@
    "cost": {
     "affordable": false,
     "shortage": {
-     "coal": 2090,
+     "coal": 490,
+     "grain": 1460,
      "steel": 220
     },
     "total": {
-     "coal": 2200,
+     "coal": 600,
+     "grain": 1600,
      "steel": 400
     }
    },
@@ -416,7 +500,92 @@
     {
      "index": 0,
      "ok": false,
-     "reason": "Insufficient resources: short {'coal': 890}"
+     "reason": "Insufficient resources: short {'grain': 860}"
+    },
+    {
+     "index": 1,
+     "ok": false,
+     "reason": "Required building missing: heavy_foundry"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 8,
+     "reason": "golden",
+     "unit_type": "trudovik"
+    },
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 8,
+     "reason": "golden",
+     "unit_type": "red_guard"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "coal": 130,
+     "grain": 500
+    },
+    "total": {
+     "coal": 240,
+     "grain": 640,
+     "steel": 160
+    }
+   },
+   "fixture": "early_economy",
+   "plan": "grain_hungry",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Insufficient resources: short {'grain': 260}"
+    },
+    {
+     "index": 1,
+     "ok": false,
+     "reason": "Required building missing: heavy_foundry"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 3,
+     "reason": "golden",
+     "unit_type": "t34"
+    },
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 2,
+     "reason": "golden",
+     "unit_type": "katyusha"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "oil": 430,
+     "rare_metals": 85,
+     "steel": 380
+    },
+    "total": {
+     "oil": 480,
+     "rare_metals": 85,
+     "steel": 560
+    }
+   },
+   "fixture": "early_economy",
+   "plan": "rare_metal_units",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Required building missing: heavy_foundry"
     },
     {
      "index": 1,
@@ -442,8 +611,9 @@
    "cost": {
     "affordable": true,
     "total": {
-     "coal": 160,
-     "steel": 200
+     "coal": 80,
+     "grain": 120,
+     "steel": 160
     }
    },
    "fixture": "under_attack_north",
@@ -474,10 +644,12 @@
     "affordable": false,
     "shortage": {
      "oil": 1510,
+     "rare_metals": 260,
      "steel": 2080
     },
     "total": {
      "oil": 1600,
+     "rare_metals": 300,
      "steel": 2400
     }
    },
@@ -520,13 +692,16 @@
    "cost": {
     "affordable": false,
     "shortage": {
-     "coal": 190,
+     "coal": 40,
      "oil": 170,
      "steel": 280
     },
     "total": {
-     "coal": 450,
+     "coal": 300,
+     "currency": 50,
+     "grain": 150,
      "oil": 260,
+     "rare_metals": 30,
      "steel": 600
     }
    },
@@ -536,7 +711,7 @@
     {
      "index": 0,
      "ok": false,
-     "reason": "Insufficient resources: short {'coal': 40}"
+     "reason": "Population cap exceeded"
     },
     {
      "index": 1,
@@ -581,13 +756,17 @@
    "cost": {
     "affordable": false,
     "shortage": {
-     "coal": 140,
+     "coal": 90,
      "oil": 110,
+     "rare_metals": 10,
      "steel": 130
     },
     "total": {
-     "coal": 400,
+     "coal": 350,
+     "currency": 50,
+     "grain": 80,
      "oil": 200,
+     "rare_metals": 50,
      "steel": 450
     }
    },
@@ -668,6 +847,52 @@
   {
    "actions": [
     {
+     "action_type": "BUILD",
+     "building_type": "farm",
+     "reason": "golden"
+    },
+    {
+     "action_type": "BUILD",
+     "building_type": "depot",
+     "reason": "golden"
+    },
+    {
+     "action_type": "BUILD",
+     "building_type": "tax_office",
+     "reason": "golden"
+    }
+   ],
+   "cost": {
+    "affordable": true,
+    "total": {
+     "coal": 120,
+     "grain": 40,
+     "steel": 260
+    }
+   },
+   "fixture": "under_attack_north",
+   "plan": "economy_builds",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 1,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 2,
+     "ok": true,
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
      "action_type": "ASSIGN_WORKERS",
      "count": 3,
      "reason": "golden",
@@ -684,6 +909,18 @@
      "count": 3,
      "reason": "golden",
      "resource": "oil"
+    },
+    {
+     "action_type": "ASSIGN_WORKERS",
+     "count": 3,
+     "reason": "golden",
+     "resource": "grain"
+    },
+    {
+     "action_type": "ASSIGN_WORKERS",
+     "count": 3,
+     "reason": "golden",
+     "resource": "rare_metals"
     }
    ],
    "cost": {
@@ -707,6 +944,16 @@
      "index": 2,
      "ok": true,
      "reason": ""
+    },
+    {
+     "index": 3,
+     "ok": false,
+     "reason": "No finished building produces grain: build a Collective Farm first"
+    },
+    {
+     "index": 4,
+     "ok": false,
+     "reason": "No known rare_metals deposit"
     }
    ]
   },
@@ -771,11 +1018,12 @@
    "cost": {
     "affordable": false,
     "shortage": {
-     "coal": 4890,
+     "grain": 4710,
      "steel": 80
     },
     "total": {
-     "coal": 5150,
+     "coal": 200,
+     "grain": 4950,
      "steel": 400
     }
    },
@@ -822,11 +1070,13 @@
    "cost": {
     "affordable": false,
     "shortage": {
-     "coal": 1940,
+     "coal": 340,
+     "grain": 1360,
      "steel": 80
     },
     "total": {
-     "coal": 2200,
+     "coal": 600,
+     "grain": 1600,
      "steel": 400
     }
    },
@@ -836,12 +1086,96 @@
     {
      "index": 0,
      "ok": false,
-     "reason": "Insufficient resources: short {'coal': 740}"
+     "reason": "Insufficient resources: short {'grain': 760}"
     },
     {
      "index": 1,
      "ok": false,
-     "reason": "Insufficient resources: short {'steel': 80, 'coal': 940}"
+     "reason": "Insufficient resources: short {'steel': 80, 'coal': 340, 'grain': 360}"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 8,
+     "reason": "golden",
+     "unit_type": "trudovik"
+    },
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 8,
+     "reason": "golden",
+     "unit_type": "red_guard"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "grain": 400
+    },
+    "total": {
+     "coal": 240,
+     "grain": 640,
+     "steel": 160
+    }
+   },
+   "fixture": "under_attack_north",
+   "plan": "grain_hungry",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Insufficient resources: short {'grain': 160}"
+    },
+    {
+     "index": 1,
+     "ok": false,
+     "reason": "Population cap exceeded"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 3,
+     "reason": "golden",
+     "unit_type": "t34"
+    },
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 2,
+     "reason": "golden",
+     "unit_type": "katyusha"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "oil": 390,
+     "rare_metals": 45,
+     "steel": 240
+    },
+    "total": {
+     "oil": 480,
+     "rare_metals": 85,
+     "steel": 560
+    }
+   },
+   "fixture": "under_attack_north",
+   "plan": "rare_metal_units",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Required technology missing: five_year_plan"
+    },
+    {
+     "index": 1,
+     "ok": false,
+     "reason": "Required technology missing: five_year_plan"
     }
    ]
   },
@@ -862,8 +1196,9 @@
    "cost": {
     "affordable": true,
     "total": {
-     "coal": 160,
-     "steel": 200
+     "coal": 80,
+     "grain": 120,
+     "steel": 160
     }
    },
    "fixture": "mid_game_tech",
@@ -894,10 +1229,12 @@
     "affordable": false,
     "shortage": {
      "oil": 1340,
+     "rare_metals": 240,
      "steel": 1860
     },
     "total": {
      "oil": 1600,
+     "rare_metals": 300,
      "steel": 2400
     }
    },
@@ -940,12 +1277,14 @@
    "cost": {
     "affordable": false,
     "shortage": {
-     "coal": 40,
      "steel": 60
     },
     "total": {
-     "coal": 450,
+     "coal": 300,
+     "currency": 50,
+     "grain": 150,
      "oil": 260,
+     "rare_metals": 30,
      "steel": 600
     }
    },
@@ -964,8 +1303,8 @@
     },
     {
      "index": 2,
-     "ok": false,
-     "reason": "Insufficient resources: short {'coal': 40}"
+     "ok": true,
+     "reason": ""
     },
     {
      "index": 3,
@@ -1000,8 +1339,11 @@
    "cost": {
     "affordable": true,
     "total": {
-     "coal": 400,
+     "coal": 350,
+     "currency": 50,
+     "grain": 80,
      "oil": 200,
+     "rare_metals": 50,
      "steel": 450
     }
    },
@@ -1079,6 +1421,52 @@
   {
    "actions": [
     {
+     "action_type": "BUILD",
+     "building_type": "farm",
+     "reason": "golden"
+    },
+    {
+     "action_type": "BUILD",
+     "building_type": "depot",
+     "reason": "golden"
+    },
+    {
+     "action_type": "BUILD",
+     "building_type": "tax_office",
+     "reason": "golden"
+    }
+   ],
+   "cost": {
+    "affordable": true,
+    "total": {
+     "coal": 120,
+     "grain": 40,
+     "steel": 260
+    }
+   },
+   "fixture": "mid_game_tech",
+   "plan": "economy_builds",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 1,
+     "ok": true,
+     "reason": ""
+    },
+    {
+     "index": 2,
+     "ok": true,
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
      "action_type": "ASSIGN_WORKERS",
      "count": 3,
      "reason": "golden",
@@ -1095,6 +1483,18 @@
      "count": 3,
      "reason": "golden",
      "resource": "oil"
+    },
+    {
+     "action_type": "ASSIGN_WORKERS",
+     "count": 3,
+     "reason": "golden",
+     "resource": "grain"
+    },
+    {
+     "action_type": "ASSIGN_WORKERS",
+     "count": 3,
+     "reason": "golden",
+     "resource": "rare_metals"
     }
    ],
    "cost": {
@@ -1118,6 +1518,16 @@
      "index": 2,
      "ok": true,
      "reason": ""
+    },
+    {
+     "index": 3,
+     "ok": false,
+     "reason": "No finished building produces grain: build a Collective Farm first"
+    },
+    {
+     "index": 4,
+     "ok": false,
+     "reason": "No known rare_metals deposit"
     }
    ]
   },
@@ -1182,10 +1592,11 @@
    "cost": {
     "affordable": false,
     "shortage": {
-     "coal": 4740
+     "grain": 4690
     },
     "total": {
-     "coal": 5150,
+     "coal": 200,
+     "grain": 4950,
      "steel": 400
     }
    },
@@ -1232,10 +1643,12 @@
    "cost": {
     "affordable": false,
     "shortage": {
-     "coal": 1790
+     "coal": 190,
+     "grain": 1340
     },
     "total": {
-     "coal": 2200,
+     "coal": 600,
+     "grain": 1600,
      "steel": 400
     }
    },
@@ -1245,12 +1658,96 @@
     {
      "index": 0,
      "ok": false,
-     "reason": "Insufficient resources: short {'coal': 590}"
+     "reason": "Insufficient resources: short {'grain': 740}"
     },
     {
      "index": 1,
      "ok": false,
-     "reason": "Insufficient resources: short {'coal': 790}"
+     "reason": "Insufficient resources: short {'coal': 190, 'grain': 340}"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 8,
+     "reason": "golden",
+     "unit_type": "trudovik"
+    },
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 8,
+     "reason": "golden",
+     "unit_type": "red_guard"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "grain": 380
+    },
+    "total": {
+     "coal": 240,
+     "grain": 640,
+     "steel": 160
+    }
+   },
+   "fixture": "mid_game_tech",
+   "plan": "grain_hungry",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Insufficient resources: short {'grain': 140}"
+    },
+    {
+     "index": 1,
+     "ok": false,
+     "reason": "Population cap exceeded"
+    }
+   ]
+  },
+  {
+   "actions": [
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 3,
+     "reason": "golden",
+     "unit_type": "t34"
+    },
+    {
+     "action_type": "TRAIN_UNIT",
+     "count": 2,
+     "reason": "golden",
+     "unit_type": "katyusha"
+    }
+   ],
+   "cost": {
+    "affordable": false,
+    "shortage": {
+     "oil": 220,
+     "rare_metals": 25,
+     "steel": 20
+    },
+    "total": {
+     "oil": 480,
+     "rare_metals": 85,
+     "steel": 560
+    }
+   },
+   "fixture": "mid_game_tech",
+   "plan": "rare_metal_units",
+   "precheck": [
+    {
+     "index": 0,
+     "ok": false,
+     "reason": "Required technology missing: five_year_plan"
+    },
+    {
+     "index": 1,
+     "ok": false,
+     "reason": "Required technology missing: five_year_plan"
     }
    ]
   }
@@ -1258,82 +1755,295 @@
  "costs": {
   "building:assembly": {
    "coal": 200,
+   "currency": 0,
+   "grain": 0,
    "oil": 0,
+   "rare_metals": 0,
    "steel": 400
+  },
+  "building:depot": {
+   "coal": 30,
+   "currency": 0,
+   "grain": 0,
+   "oil": 0,
+   "rare_metals": 0,
+   "steel": 80
   },
   "building:design_bureau": {
    "coal": 80,
+   "currency": 0,
+   "grain": 0,
    "oil": 0,
+   "rare_metals": 0,
    "steel": 120
+  },
+  "building:farm": {
+   "coal": 30,
+   "currency": 0,
+   "grain": 0,
+   "oil": 0,
+   "rare_metals": 0,
+   "steel": 60
   },
   "building:heavy_foundry": {
    "coal": 50,
+   "currency": 0,
+   "grain": 0,
    "oil": 0,
+   "rare_metals": 0,
    "steel": 150
   },
   "building:kommunalka": {
    "coal": 0,
+   "currency": 0,
+   "grain": 0,
    "oil": 0,
+   "rare_metals": 0,
    "steel": 60
+  },
+  "building:tax_office": {
+   "coal": 60,
+   "currency": 0,
+   "grain": 40,
+   "oil": 0,
+   "rare_metals": 0,
+   "steel": 120
   },
   "technology:ap_rounds": {
    "coal": 100,
+   "currency": 0,
+   "grain": 0,
    "oil": 0,
+   "rare_metals": 20,
    "steel": 100
   },
   "technology:five_year_plan": {
    "coal": 150,
+   "currency": 50,
+   "grain": 0,
    "oil": 100,
+   "rare_metals": 0,
    "steel": 200
   },
   "technology:sloped_armor": {
    "coal": 0,
+   "currency": 0,
+   "grain": 0,
    "oil": 100,
+   "rare_metals": 30,
    "steel": 150
   },
   "technology:stakhanovite_movement": {
-   "coal": 150,
+   "coal": 100,
+   "currency": 0,
+   "grain": 80,
    "oil": 0,
+   "rare_metals": 0,
    "steel": 0
   },
   "unit:at_rifleman": {
-   "coal": 40,
+   "coal": 20,
+   "currency": 0,
+   "grain": 30,
    "oil": 0,
-   "steel": 50
+   "rare_metals": 0,
+   "steel": 40
   },
   "unit:katyusha": {
    "coal": 0,
+   "currency": 0,
+   "grain": 0,
    "oil": 120,
+   "rare_metals": 20,
    "steel": 100
   },
   "unit:red_guard": {
-   "coal": 60,
+   "coal": 30,
+   "currency": 0,
+   "grain": 30,
    "oil": 0,
+   "rare_metals": 0,
    "steel": 20
   },
   "unit:scout_moto": {
    "coal": 0,
+   "currency": 0,
+   "grain": 0,
    "oil": 30,
+   "rare_metals": 0,
    "steel": 40
   },
   "unit:t34": {
    "coal": 0,
+   "currency": 0,
+   "grain": 0,
    "oil": 80,
+   "rare_metals": 15,
    "steel": 120
   },
   "unit:trudovik": {
-   "coal": 50,
+   "coal": 0,
+   "currency": 0,
+   "grain": 50,
    "oil": 0,
+   "rare_metals": 0,
    "steel": 0
   }
  },
- "legacy_snapshots": {
+ "gather_samples": [
+  {
+   "amount": 10,
+   "distance": 0,
+   "multiplier": 1.0,
+   "per_minute": 300.0,
+   "speed": 3.5,
+   "time": 2.0
+  },
+  {
+   "amount": 10,
+   "distance": 5,
+   "multiplier": 1.0,
+   "per_minute": 123.5294,
+   "speed": 3.5,
+   "time": 2.0
+  },
+  {
+   "amount": 10,
+   "distance": 10,
+   "multiplier": 1.0,
+   "per_minute": 77.7778,
+   "speed": 3.5,
+   "time": 2.0
+  },
+  {
+   "amount": 10,
+   "distance": 30,
+   "multiplier": 1.0,
+   "per_minute": 31.3433,
+   "speed": 3.5,
+   "time": 2.0
+  },
+  {
+   "amount": 10,
+   "distance": 60,
+   "multiplier": 1.0,
+   "per_minute": 16.5354,
+   "speed": 3.5,
+   "time": 2.0
+  },
+  {
+   "amount": 10,
+   "distance": 10,
+   "multiplier": 1.5,
+   "per_minute": 85.1351,
+   "speed": 3.5,
+   "time": 2.0
+  },
+  {
+   "amount": 10,
+   "distance": 30,
+   "multiplier": 1.5,
+   "per_minute": 32.4742,
+   "speed": 3.5,
+   "time": 2.0
+  }
+ ],
+ "production_samples": [
+  {
+   "building": "farm",
+   "per_second": 0.4,
+   "resource": "grain",
+   "workers": 0
+  },
+  {
+   "building": "farm",
+   "per_second": 1.2,
+   "resource": "grain",
+   "workers": 1
+  },
+  {
+   "building": "farm",
+   "per_second": 2.0,
+   "resource": "grain",
+   "workers": 2
+  },
+  {
+   "building": "farm",
+   "per_second": 3.6,
+   "resource": "grain",
+   "workers": 4
+  },
+  {
+   "building": "farm",
+   "per_second": 3.6,
+   "resource": "grain",
+   "workers": 9
+  },
+  {
+   "building": "tax_office",
+   "per_second": 0.35,
+   "resource": "currency",
+   "workers": 0
+  },
+  {
+   "building": "tax_office",
+   "per_second": 0.35,
+   "resource": "currency",
+   "workers": 1
+  },
+  {
+   "building": "tax_office",
+   "per_second": 0.35,
+   "resource": "currency",
+   "workers": 2
+  },
+  {
+   "building": "tax_office",
+   "per_second": 0.35,
+   "resource": "currency",
+   "workers": 4
+  },
+  {
+   "building": "tax_office",
+   "per_second": 0.35,
+   "resource": "currency",
+   "workers": 9
+  }
+ ],
+ "snapshots": {
   "early_economy": {
    "explored_zones": [
     "southwest_complex",
     "south_rail"
    ],
+   "faction": "east",
    "game_time": 95.0,
+   "income_per_min": [
+    {
+     "amount": 170,
+     "id": "steel"
+    },
+    {
+     "amount": 170,
+     "id": "coal"
+    },
+    {
+     "amount": 0,
+     "id": "oil"
+    },
+    {
+     "amount": 0,
+     "id": "grain"
+    },
+    {
+     "amount": 0,
+     "id": "rare_metals"
+    },
+    {
+     "amount": 0,
+     "id": "currency"
+    }
+   ],
    "match_id": "eval-match-01",
    "own_buildings": [
     {
@@ -1364,11 +2074,32 @@
    "recent_events": [],
    "researched_tech": [],
    "researching": [],
-   "resources": {
-    "coal": 110,
-    "oil": 50,
-    "steel": 180
-   },
+   "resources": [
+    {
+     "amount": 180,
+     "id": "steel"
+    },
+    {
+     "amount": 110,
+     "id": "coal"
+    },
+    {
+     "amount": 50,
+     "id": "oil"
+    },
+    {
+     "amount": 140,
+     "id": "grain"
+    },
+    {
+     "amount": 0,
+     "id": "rare_metals"
+    },
+    {
+     "amount": 100,
+     "id": "currency"
+    }
+   ],
    "visible_enemies": [],
    "visible_resources": [
     {
@@ -1390,9 +2121,32 @@
    "workers": {
     "building": 0,
     "idle": 2,
-    "on_coal": 2,
-    "on_oil": 0,
-    "on_steel": 2,
+    "on_resource": [
+     {
+      "amount": 2,
+      "id": "steel"
+     },
+     {
+      "amount": 2,
+      "id": "coal"
+     },
+     {
+      "amount": 0,
+      "id": "oil"
+     },
+     {
+      "amount": 0,
+      "id": "grain"
+     },
+     {
+      "amount": 0,
+      "id": "rare_metals"
+     },
+     {
+      "amount": 0,
+      "id": "currency"
+     }
+    ],
     "total": 6
    }
   },
@@ -1404,7 +2158,34 @@
     "central_junction",
     "southeast_oilfield"
    ],
+   "faction": "east",
    "game_time": 780.0,
+   "income_per_min": [
+    {
+     "amount": 260,
+     "id": "steel"
+    },
+    {
+     "amount": 230,
+     "id": "coal"
+    },
+    {
+     "amount": 120,
+     "id": "oil"
+    },
+    {
+     "amount": 200,
+     "id": "grain"
+    },
+    {
+     "amount": 40,
+     "id": "rare_metals"
+    },
+    {
+     "amount": 21,
+     "id": "currency"
+    }
+   ],
    "match_id": "eval-match-01",
    "own_buildings": [
     {
@@ -1497,11 +2278,32 @@
     "stakhanovite_movement"
    ],
    "researching": [],
-   "resources": {
-    "coal": 410,
-    "oil": 260,
-    "steel": 540
-   },
+   "resources": [
+    {
+     "amount": 540,
+     "id": "steel"
+    },
+    {
+     "amount": 410,
+     "id": "coal"
+    },
+    {
+     "amount": 260,
+     "id": "oil"
+    },
+    {
+     "amount": 260,
+     "id": "grain"
+    },
+    {
+     "amount": 60,
+     "id": "rare_metals"
+    },
+    {
+     "amount": 150,
+     "id": "currency"
+    }
+   ],
    "visible_enemies": [
     {
      "avg_hp_pct": 100,
@@ -1548,9 +2350,32 @@
    "workers": {
     "building": 0,
     "idle": 0,
-    "on_coal": 4,
-    "on_oil": 4,
-    "on_steel": 6,
+    "on_resource": [
+     {
+      "amount": 6,
+      "id": "steel"
+     },
+     {
+      "amount": 4,
+      "id": "coal"
+     },
+     {
+      "amount": 4,
+      "id": "oil"
+     },
+     {
+      "amount": 0,
+      "id": "grain"
+     },
+     {
+      "amount": 0,
+      "id": "rare_metals"
+     },
+     {
+      "amount": 0,
+      "id": "currency"
+     }
+    ],
     "total": 14
    }
   },
@@ -1561,7 +2386,34 @@
     "west_mine",
     "central_junction"
    ],
+   "faction": "east",
    "game_time": 420.0,
+   "income_per_min": [
+    {
+     "amount": 210,
+     "id": "steel"
+    },
+    {
+     "amount": 210,
+     "id": "coal"
+    },
+    {
+     "amount": 70,
+     "id": "oil"
+    },
+    {
+     "amount": 120,
+     "id": "grain"
+    },
+    {
+     "amount": 0,
+     "id": "rare_metals"
+    },
+    {
+     "amount": 0,
+     "id": "currency"
+    }
+   ],
    "match_id": "eval-match-01",
    "own_buildings": [
     {
@@ -1636,11 +2488,32 @@
    ],
    "researched_tech": [],
    "researching": [],
-   "resources": {
-    "coal": 260,
-    "oil": 90,
-    "steel": 320
-   },
+   "resources": [
+    {
+     "amount": 320,
+     "id": "steel"
+    },
+    {
+     "amount": 260,
+     "id": "coal"
+    },
+    {
+     "amount": 90,
+     "id": "oil"
+    },
+    {
+     "amount": 240,
+     "id": "grain"
+    },
+    {
+     "amount": 40,
+     "id": "rare_metals"
+    },
+    {
+     "amount": 100,
+     "id": "currency"
+    }
+   ],
    "visible_enemies": [
     {
      "avg_hp_pct": 100,
@@ -1682,9 +2555,32 @@
    "workers": {
     "building": 0,
     "idle": 1,
-    "on_coal": 3,
-    "on_oil": 1,
-    "on_steel": 3,
+    "on_resource": [
+     {
+      "amount": 3,
+      "id": "steel"
+     },
+     {
+      "amount": 3,
+      "id": "coal"
+     },
+     {
+      "amount": 1,
+      "id": "oil"
+     },
+     {
+      "amount": 0,
+      "id": "grain"
+     },
+     {
+      "amount": 0,
+      "id": "rare_metals"
+     },
+     {
+      "amount": 0,
+      "id": "currency"
+     }
+    ],
     "total": 8
    }
   }

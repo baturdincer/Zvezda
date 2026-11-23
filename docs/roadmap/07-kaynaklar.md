@@ -1,5 +1,7 @@
 # Faz 7 — Kaynak çeşitliliği (istek 10, kaynak kısmı)
 
+> **Durum: uygulandı** (dal `phase-07-kaynaklar`, Unity'de denenmedi). Ayrıntı: docs/design/economy.md (üretilir), docs/game-data.md (Altı kaynak), kullanıcı kontrol listesi: docs/playtest/07-kaynaklar.md.
+
 ## Amaç
 Kaynaklar 3'ten 6'ya çıkar. Her birinin farklı bir toplama yolu, farklı bir kullanım yeri ve oyunda bir anlamı olur; ekonomi daha derin ama hâlâ okunabilir kalır.
 

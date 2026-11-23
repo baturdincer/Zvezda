@@ -14,6 +14,9 @@ namespace Zvezda.Bot
         public readonly List<GameCommand> Out = new List<GameCommand>();
         public float Tokens;
         public readonly Dictionary<int, int> PlannedQueue = new Dictionary<int, int>();
+        // production remembers what it has been saving for (it persists between rounds)
+        public int BlockedUnit = -1;
+        public float BlockedSince;
         public int BuildsThisRound;                                     // buildings ordered this round (their spots are not on the map yet)
         public readonly HashSet<int> Claimed = new HashSet<int>();      // units already given an order this round
 

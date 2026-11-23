@@ -83,9 +83,17 @@ namespace Zvezda.AI
                 case "ASSIGN_WORKERS":
                 {
                     int type = GameDatabase.ResourceIndex(a.resource);
-                    var node = FindNode(player, fog, type);
                     var ids = WorkerIds(player, type, a.count);
-                    if (node == null || ids.Count == 0) return false;
+                    if (ids.Count == 0) return false;
+                    if (GameDatabase.Catalog.Resources[type].IsProduced)
+                    {
+                        var workplace = FindWorkplace(player, type);                // a farm with a free workplace
+                        if (workplace == null) return false;
+                        SelectionController.Send(new GameCommand { Kind = CommandKind.Gather, A = workplace.EntityId }, ids);
+                        return true;
+                    }
+                    var node = FindNode(player, fog, type);
+                    if (node == null) return false;
                     SelectionController.Send(new GameCommand { Kind = CommandKind.Gather, A = node.EntityId }, ids);
                     return true;
                 }
@@ -188,6 +196,17 @@ namespace Zvezda.AI
             idle.AddRange(busy);
             if (idle.Count > count) idle.RemoveRange(count, idle.Count - count);
             return idle;
+        }
+
+        /// <summary>A finished building of the player that produces `resource` with workers and still has a free workplace (a farm for grain).</summary>
+        public static BuildingEntity FindWorkplace(PlayerAgent player, int resource)
+        {
+            foreach (var b in World.Buildings)
+            {
+                if (!b.Alive || b.OwnerIndex != player.PlayerIndex || !b.Completed || b.WorkerResource != resource) continue;
+                if (b.AssignedWorkers() < b.WorkerSlots) return b;
+            }
+            return null;
         }
 
         public static ResourceNode FindNode(PlayerAgent player, FogOfWar fog, int resource)

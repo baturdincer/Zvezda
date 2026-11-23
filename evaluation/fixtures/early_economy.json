@@ -15,6 +15,18 @@
     {
       "id": "oil",
       "amount": 50
+    },
+    {
+      "id": "grain",
+      "amount": 140
+    },
+    {
+      "id": "rare_metals",
+      "amount": 0
+    },
+    {
+      "id": "currency",
+      "amount": 100
     }
   ],
   "population": 6,
@@ -34,6 +46,18 @@
       },
       {
         "id": "oil",
+        "amount": 0
+      },
+      {
+        "id": "grain",
+        "amount": 0
+      },
+      {
+        "id": "rare_metals",
+        "amount": 0
+      },
+      {
+        "id": "currency",
         "amount": 0
       }
     ]
@@ -85,5 +109,31 @@
   "explored_zones": [
     "southwest_complex",
     "south_rail"
+  ],
+  "income_per_min": [
+    {
+      "id": "steel",
+      "amount": 170
+    },
+    {
+      "id": "coal",
+      "amount": 170
+    },
+    {
+      "id": "oil",
+      "amount": 0
+    },
+    {
+      "id": "grain",
+      "amount": 0
+    },
+    {
+      "id": "rare_metals",
+      "amount": 0
+    },
+    {
+      "id": "currency",
+      "amount": 0
+    }
   ]
 }

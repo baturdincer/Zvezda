@@ -21,16 +21,16 @@ def copy_data(dest: Path) -> Path:
     return dest
 
 
-def add_resource(d: Path, rid: str = "grain", start: int = 75) -> None:
+def add_resource(d: Path, rid: str = "uranium", start: int = 75) -> None:
     res = read(d, "resources")
-    res["resources"].append({"id": rid, "name": rid.title(), "shortName": rid.upper(), "color": "#c9a227", "startingAmount": start})
+    res["resources"].append({"id": rid, "name": rid.title(), "shortName": rid.upper(), "color": "#c9a227", "startingAmount": start, "collect": "gather"})
     write(d, "resources", res)
     m = read(d, "map")
     m["resourceNodes"].append({"type": rid, "x": 0, "z": 0, "amount": 1500})
     write(d, "map", m)
 
 
-def add_units(d: Path, n: int, cost_resource: str = "grain") -> list[str]:
+def add_units(d: Path, n: int, cost_resource: str = "uranium") -> list[str]:
     """n new units at the heavy foundry, each costing some of `cost_resource` and coal."""
     units, buildings = read(d, "units"), read(d, "buildings")
     template = next(u for u in units["units"] if u["id"] == "red_guard")

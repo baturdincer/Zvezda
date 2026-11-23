@@ -30,6 +30,29 @@ def _names(ids: list[str], gd: gamedata.GameData) -> str:
     return ", ".join(table[i]["name"] if i in table else i for i in ids) or "none"
 
 
+def _production(b: dict, gd: gamedata.GameData) -> str:
+    parts = []
+    for p in b.get("produces", []):
+        name = gd.resource_name(p["resource"])
+        text = f"Produces {name}: {p['perSecond']} per second by itself"
+        if p["maxWorkers"]:
+            text += f", plus {p['perWorker']} per second for each worker assigned to it (up to {p['maxWorkers']})"
+        parts.append(text + ".")
+    return " ".join(parts) + (" " if parts else "")
+
+
+def resource_chunks(gd: gamedata.GameData) -> list[dict]:
+    kinds = {"gather": "gathered from deposits by workers", "produce": "produced by buildings", "trade_only": "never gathered: starting stock, taxes and trade only"}
+    out = []
+    for r in gd.resources:
+        makers = ", ".join(b["name"] for b in gd.producers_of(r["id"])) or "none"
+        counts = [sum(1 for x in table.values() if x["cost"].get(r["id"])) for table in (gd.units, gd.buildings, gd.technologies)]
+        text = (f"{r['name']} (resource id {r['id']}) - {kinds[r['collect']]}. Starting amount: {r['startingAmount']}. "
+                f"Produced by: {makers}. Needed by {counts[0]} unit types, {counts[1]} building types and {counts[2]} technologies (their own records give the price). {r.get('description', '')}")
+        out.append({"id": f"resource_{r['id']}_{VERSION}", "type": "resource", "title": r["name"], "text": text, "faction": "any"})
+    return out
+
+
 def unit_chunks(gd: gamedata.GameData) -> list[dict]:
     out = []
     for u in gd.units.values():
@@ -55,7 +78,7 @@ def building_chunks(gd: gamedata.GameData) -> list[dict]:
         text = (f"{b['name']} (building id {b['id']}). Cost: {_cost(b['cost'])}. Health {b['hp']}, "
                 f"build time {b['buildTime']}s. Requires building: {req}. Trains: {_names(b['trains'], gd)}. "
                 f"Researches: {techs}. Population provided: {b['populationProvided']}. "
-                f"Resource drop-off: {'yes' if b['isDropOff'] else 'no'}. "
+                f"Resource drop-off: {'yes' if b['isDropOff'] else 'no'}. {_production(b, gd)}"
                 f"Can be built by {builders}: {'yes' if b['buildable'] else 'no'}. Category: {b.get('category', 'none')}. {b['description']}")
         out.append({"id": f"building_{b['id']}_{VERSION}", "type": "building", "title": b["name"], "text": text, "faction": b.get("faction", "any")})
     return out
@@ -88,7 +111,7 @@ def rule_chunks(path: Path) -> list[dict]:
 
 def build_index(out_path: Path | None = None) -> dict:
     gd = gamedata.load()
-    chunks = unit_chunks(gd) + building_chunks(gd) + tech_chunks(gd) + rule_chunks(config.KNOWLEDGE_DIR / "rules.md")
+    chunks = unit_chunks(gd) + building_chunks(gd) + tech_chunks(gd) + resource_chunks(gd) + rule_chunks(config.KNOWLEDGE_DIR / "rules.md")
     ids = [c["id"] for c in chunks]
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate chunk ids")

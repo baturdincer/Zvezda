@@ -27,7 +27,9 @@
           "workerUnit",
           "start",
           "tagline",
-          "playstyle"
+          "playstyle",
+          "currencyName",
+          "currencyShortName"
         ],
         "additionalProperties": false,
         "properties": {
@@ -194,6 +196,15 @@
                 "pattern": "^#[0-9a-fA-F]{6}$"
               }
             }
+          },
+          "currencyName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "currencyShortName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 8
           }
         }
       }

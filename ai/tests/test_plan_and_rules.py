@@ -75,11 +75,11 @@ def test_precheck_rejects_illegal_actions():
 
 
 def test_precheck_budget_accumulates_across_actions():
-    snap = load_fixture("under_attack_north")   # 320 steel, 260 coal, 4 free population
+    snap = load_fixture("under_attack_north")   # 320 steel, 260 coal, 240 grain, 40 rare metals, 4 free population
     plan = {"actions": [
-        {"action_type": "TRAIN_UNIT", "unit_type": "at_rifleman", "count": 4, "reason": "r"},   # 200 steel 160 coal
-        {"action_type": "RESEARCH", "tech_id": "ap_rounds", "reason": "r"},                     # 100 steel 100 coal
-        {"action_type": "BUILD", "building_type": "kommunalka", "reason": "r"},                 # 60 steel -> short
+        {"action_type": "TRAIN_UNIT", "unit_type": "at_rifleman", "count": 4, "reason": "r"},   # 160 steel 80 coal 120 grain
+        {"action_type": "RESEARCH", "tech_id": "ap_rounds", "reason": "r"},                     # 100 steel 100 coal 20 rare metals
+        {"action_type": "BUILD", "building_type": "heavy_foundry", "reason": "r"},              # 150 steel, only 60 left -> short
     ]}
     res = rules.validate_actions(plan, snap)
     assert [r["ok"] for r in res] == [True, True, False]
@@ -87,6 +87,7 @@ def test_precheck_budget_accumulates_across_actions():
 
 def test_precheck_population_cap():
     snap = load_fixture("under_attack_north")
+    snap["resources"] = [{"id": e["id"], "amount": 1000 if e["id"] == "grain" else e["amount"]} for e in snap["resources"]]   # plenty of grain: only the cap is in the way
     plan = {"actions": [{"action_type": "TRAIN_UNIT", "unit_type": "trudovik", "count": 5, "reason": "r"}]}
     assert rules.validate_actions(plan, snap)[0]["reason"] == "Population cap exceeded"
 
@@ -106,15 +107,15 @@ def test_model_schema_has_the_same_enums_as_the_strict_schema_but_is_much_smalle
 
 
 def test_plan_cost_sums_purchases_and_reports_shortage():
-    snap = load_fixture("under_attack_north")                    # 320 steel, 260 coal, 90 oil
+    snap = load_fixture("under_attack_north")                    # 320 steel, 260 coal, 90 oil, 240 grain, 100 currency
     cheap = {"actions": [{"action_type": "TRAIN_UNIT", "unit_type": "at_rifleman", "count": 4, "reason": "r"},
                          {"action_type": "MOVE_GROUP", "target_zone": "west_mine", "reason": "r"}]}
-    assert rules.plan_cost(cheap, snap) == {"total": {"steel": 200, "coal": 160}, "affordable": True}
+    assert rules.plan_cost(cheap, snap) == {"total": {"steel": 160, "coal": 80, "grain": 120}, "affordable": True}
     dear = {"actions": [{"action_type": "TRAIN_UNIT", "unit_type": "at_rifleman", "count": 8, "reason": "r"},
                         {"action_type": "RESEARCH", "tech_id": "five_year_plan", "reason": "r"}]}
     cost = rules.plan_cost(dear, snap)
-    assert cost["total"] == {"steel": 600, "coal": 470, "oil": 100} and not cost["affordable"]
-    assert cost["shortage"] == {"steel": 280, "coal": 210, "oil": 10}
+    assert cost["total"] == {"steel": 520, "coal": 310, "oil": 100, "grain": 240, "currency": 50} and not cost["affordable"]
+    assert cost["shortage"] == {"steel": 200, "coal": 50, "oil": 10}
 
 
 # ---- reading the message of a tool call that is still being written ----------------------------------------------

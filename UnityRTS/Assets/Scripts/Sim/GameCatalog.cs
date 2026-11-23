@@ -47,6 +47,9 @@ namespace Zvezda
             {
                 buildings[i].index = i; buildingById[buildings[i].id] = buildings[i];
                 buildings[i].CostSet = ResourceSet.From(buildings[i].cost, resources.Length, ResourceIndex, "building " + buildings[i].id);
+                if (buildings[i].produces != null)
+                    foreach (var p in buildings[i].produces)
+                        if (ResourceIndex(p.resource) < 0) throw new InvalidOperationException("building " + buildings[i].id + ": produces unknown resource '" + p.resource + "'");
             }
             for (int i = 0; i < factions.Length; i++)
             {
@@ -128,5 +131,42 @@ namespace Zvezda
         }
 
         public string Describe(ResourceSet cost) => cost.Describe(ResourceIds);
+
+        /// <summary>What a resource is called for a player of this bloc: the currency is the bloc's own (Ruble, Dollar), the rest are shared.</summary>
+        public string ResourceName(int resource, FactionDef faction = null)
+        {
+            var r = Resources[resource];
+            return r.IsTradeOnly && faction != null && !string.IsNullOrEmpty(faction.currencyName) ? faction.currencyName : r.name;
+        }
+
+        public string ResourceShortName(int resource, FactionDef faction = null)
+        {
+            var r = Resources[resource];
+            return r.IsTradeOnly && faction != null && !string.IsNullOrEmpty(faction.currencyShortName) ? faction.currencyShortName : r.shortName;
+        }
+
+        /// <summary>"120 steel, 80 coal, 50 Ruble" in resource order, with the bloc's currency name, or "free".</summary>
+        public string Describe(ResourceSet cost, FactionDef faction)
+        {
+            var names = new string[Resources.Length];
+            for (int i = 0; i < names.Length; i++)
+                names[i] = Resources[i].IsTradeOnly ? ResourceName(i, faction) : Resources[i].id.Replace('_', ' ');     // "rare metals", "Ruble"
+            return cost.Describe(names);
+        }
+
+        /// <summary>Buildings that make a resource by themselves (farms for grain, a tax office for currency).</summary>
+        public System.Collections.Generic.List<BuildingDef> ProducersOf(int resource)
+        {
+            var list = new System.Collections.Generic.List<BuildingDef>();
+            foreach (var b in Buildings)
+            {
+                if (b.produces == null) continue;
+                foreach (var p in b.produces) if (ResourceIndex(p.resource) == resource) { list.Add(b); break; }
+            }
+            return list;
+        }
+
+        /// <summary>Resources a worker can be put to work on: gathered from deposits or produced in a building (never the trade-only currency).</summary>
+        public bool IsWorkable(int resource) => resource >= 0 && resource < Resources.Length && !Resources[resource].IsTradeOnly;
     }
 }

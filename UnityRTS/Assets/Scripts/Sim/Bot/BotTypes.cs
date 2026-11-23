@@ -22,6 +22,8 @@ namespace Zvezda.Bot
         public readonly List<int> Queue = new List<int>();
         public int QueueCount => Queue.Count;
         public int ResearchTech = -1;
+        /// <summary>Workers working at this building (a farm), so the bot knows how many slots are free.</summary>
+        public int Workers;
     }
 
     public sealed class BotNode
