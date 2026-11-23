@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Writes the generated map of a (preset, seed, players) as JSON, from the very same Sim/Map code the game runs.
+       tools/map_preview.py draws it. Compiles Assets/Scripts/Sim/**/*.cs (no UnityEngine reference). -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <LangVersion>9.0</LangVersion>
+    <RootNamespace>Zvezda.MapGenTool</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../UnityRTS/Assets/Scripts/Sim/**/*.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+</Project>
