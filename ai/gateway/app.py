@@ -3,24 +3,32 @@
     cd ai && python -m gateway.app            # serves http://127.0.0.1:8377
 
 Flow for one question:
-    Unity --(bearer token, question, visibility-filtered snapshot)--> /commander/ask
+    Unity --(bearer token, question, visibility-filtered snapshot)--> /commander/ask/stream  (or /commander/ask)
         -> snapshot is validated (strict model, whitelisted ids) and bound to the token's player
         -> stored under the session id
-        -> agent loop (LLM + MCP tools reading that session's snapshot only)
+        -> agent loop (LLM + MCP tools reading that session's snapshot only; the session's tool server stays alive)
         -> schema-valid ActionPlan or none
+    /commander/ask/stream answers with one JSON object per line while the question is being worked on:
+        started, step, tool_start, tool_end, answer_delta, answer_reset, then done (the full result) or error.
+        Closing the connection cancels the question.
     Unity shows the plan, the player approves/rejects, Unity reports the decision to /commander/decision.
+    /session/start also starts the session's tool server in the background, so the first question does not wait for it.
 
 The gateway never talks to Photon and has no way to change the game.
 """
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import hmac
 import json
+import uuid
 import os
+from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from agent.agent_runner import AgentResult, AgentRunner
@@ -32,10 +40,23 @@ from common.store import Store
 
 load_env()
 
-app = FastAPI(title="Zvezda AI Gateway", version="1.0")
 _store: Store | None = None
 _runner: AgentRunner | None = None
 _locks: dict[str, asyncio.Lock] = {}
+_background: set[asyncio.Task] = set()
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    yield
+    # Clean shutdown: end every tool server process that is still alive.
+    for task in list(_background):
+        task.cancel()
+    if _runner is not None:
+        await _runner.aclose()
+
+
+app = FastAPI(title="Zvezda AI Gateway", version="1.1", lifespan=lifespan)
 
 
 def store() -> Store:
@@ -48,7 +69,7 @@ def store() -> Store:
 def runner() -> AgentRunner:
     global _runner
     if _runner is None:
-        _runner = AgentRunner(provider=make_provider(), store=store())
+        _runner = AgentRunner(provider=make_provider(), store=store(), persistent=True)
     return _runner
 
 
@@ -102,17 +123,31 @@ def current_session(authorization: str = Header(default="")) -> dict:
 def health() -> dict:
     try:
         r = runner()
-        return {"status": "ok", "provider": r.provider.name, "model": r.provider.model}
+        return {"status": "ok", "provider": r.provider.name, "model": r.provider.model, "tool_servers": r.pool.stats()}
     except LLMError as exc:
         return {"status": "degraded", "error": str(exc)}
 
 
+async def _warm(r: AgentRunner, session_id: str) -> None:
+    with contextlib.suppress(Exception):          # warming is an optimisation: a failure shows up at the first question
+        await r.warm(session_id)
+
+
 @app.post("/session/start")
-def session_start(body: SessionStart, x_zvezda_key: str = Header(default="")) -> dict:
+async def session_start(body: SessionStart, x_zvezda_key: str = Header(default="")) -> dict:
     required = os.environ.get("ZVEZDA_GATEWAY_KEY", "")
     if required and not hmac.compare_digest(required, x_zvezda_key):
         raise HTTPException(status_code=401, detail="invalid gateway key")
     s = store().create_session(body.match_id, body.player_index, body.player_name)
+    # Start this session's tool server (and prepare its tool list) now, while the player is still looking at the map.
+    try:
+        r = runner()
+    except LLMError:
+        r = None
+    if r is not None and r.persistent:
+        task = asyncio.get_running_loop().create_task(_warm(r, s["session_id"]))
+        _background.add(task)
+        task.add_done_callback(_background.discard)
     return {"token": s["token"], "session_id": s["session_id"]}
 
 
@@ -130,13 +165,14 @@ def _unity_payload(res: AgentResult) -> dict:
         "retrieved_sources": res.retrieved_sources, "cited_sources": res.cited_sources,
         "security_flags": res.security_flags, "limited_confidence": res.limited_confidence,
         "steps": res.steps, "input_tokens": res.input_tokens, "output_tokens": res.output_tokens,
-        "latency_ms": res.latency_ms, "provider": res.provider, "model": res.model,
+        "latency_ms": res.latency_ms, "spawn_ms": res.spawn_ms, "llm_ms": res.llm_ms, "tool_ms": res.tool_ms,
+        "llm_turns": res.llm_turns, "provider": res.provider, "model": res.model,
         "error": res.error,
     }
 
 
-@app.post("/commander/ask")
-async def commander_ask(body: AskRequest, session: dict = Depends(current_session)) -> dict:
+def _accept(body: AskRequest, session: dict) -> AiSafeSnapshot:
+    """Validates the uploaded snapshot and binds it to the token's player. Raises HTTP errors before anything runs."""
     sid = session["session_id"]
     try:
         snapshot = AiSafeSnapshot.model_validate(body.snapshot)
@@ -148,14 +184,66 @@ async def commander_ask(body: AskRequest, session: dict = Depends(current_sessio
         store().log_security(sid, "", "snapshot_identity_mismatch",
                              f"token is player {session['player_index']} of {session['match_id']}")
         raise HTTPException(status_code=403, detail="snapshot does not belong to this session")
+    return snapshot
 
+
+def _session_lock(sid: str) -> asyncio.Lock:
     lock = _locks.setdefault(sid, asyncio.Lock())
     if lock.locked():
         raise HTTPException(status_code=429, detail="the commander is still answering the previous question")
-    async with lock:
+    return lock
+
+
+@app.post("/commander/ask")
+async def commander_ask(body: AskRequest, session: dict = Depends(current_session)) -> dict:
+    sid = session["session_id"]
+    snapshot = _accept(body, session)
+    async with _session_lock(sid):
         store().put_snapshot(sid, snapshot.model_dump())
         result = await runner().run(sid, body.question)
     return _unity_payload(result)
+
+
+@app.post("/commander/ask/stream")
+async def commander_ask_stream(body: AskRequest, session: dict = Depends(current_session)) -> StreamingResponse:
+    """Same as /commander/ask, but answers with newline-delimited JSON events while the question is being worked on."""
+    sid = session["session_id"]
+    snapshot = _accept(body, session)
+    lock = _session_lock(sid)
+    events: asyncio.Queue = asyncio.Queue()
+    request_id = "r_" + uuid.uuid4().hex[:12]
+
+    async def work() -> None:
+        try:
+            async with lock:                      # held until the question has finished or been cancelled
+                store().put_snapshot(sid, snapshot.model_dump())
+                result = await runner().run(sid, body.question, request_id=request_id, emit=events.put_nowait)
+            events.put_nowait({"type": "done", "result": _unity_payload(result)})
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:                  # the stream must end with an event, never just stop
+            events.put_nowait({"type": "error", "message": f"{type(exc).__name__}: {exc}"[:300]})
+
+    task = asyncio.get_running_loop().create_task(work())
+
+    async def stream():
+        try:
+            # Something goes out before any database write or model call, so the player sees life at once.
+            yield json.dumps({"type": "started", "request_id": request_id}) + "\n"
+            while True:
+                event = await events.get()
+                yield json.dumps(event, ensure_ascii=False) + "\n"
+                if event["type"] in ("done", "error"):
+                    return
+        finally:
+            # The client went away (or the stream ended): a question that is still running is cancelled, which
+            # also releases the session lock and drops a half-finished tool server.
+            if not task.done():
+                task.cancel()
+            with contextlib.suppress(BaseException):
+                await task
+
+    return StreamingResponse(stream(), media_type="application/x-ndjson", headers={"Cache-Control": "no-cache"})
 
 
 @app.post("/commander/decision")

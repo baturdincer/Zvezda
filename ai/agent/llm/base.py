@@ -39,7 +39,15 @@ class LLMError(RuntimeError):
     """Raised when the provider cannot produce a response (auth, network, refusal, ...)."""
 
 
+class LLMCancelled(LLMError):
+    """The question was cancelled while the model was answering."""
+
+
 class LLMProvider(Protocol):
+    """`generate` may be a plain call. A provider with supports_streaming = True also accepts on_text (called with
+    each text fragment as it arrives, from the calling thread), on_tool_args (called with a tool call's name and its
+    arguments written so far, after every fragment) and cancel (a threading.Event: when set, the provider stops
+    reading and raises LLMCancelled)."""
     name: str
     model: str
 

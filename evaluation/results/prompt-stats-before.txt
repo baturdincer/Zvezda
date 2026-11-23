@@ -1,0 +1,15 @@
+fixture: under_attack_north
+system prompt          3072 chars  ~  768 tokens
+tool specs (json)      8235 chars  ~ 2059 tokens   (sent on every model turn)
+  of which descriptions 2737 chars
+fixed prefix          11307 chars  ~ 2827 tokens   per model turn
+sample tool results (chars):
+  get_player_resources        698
+  get_army_status             395
+  get_base_status             765
+  get_visible_enemies         561
+  get_technology_status      1075
+  get_recent_events           342
+  estimate_plan_cost          478
+  search_game_knowledge      2395
+  all six get_* tools    3836 chars  ~959 tokens

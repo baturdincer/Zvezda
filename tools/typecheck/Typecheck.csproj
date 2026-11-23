@@ -8,7 +8,7 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
     <NoWarn>CS0649;CS0414;CS0169;CS0067;CS1998</NoWarn>
-    <DefineConstants>UNITY_EDITOR;UNITY_STANDALONE</DefineConstants>
+    <DefineConstants>UNITY_EDITOR;UNITY_STANDALONE;ZVEZDA_TYPECHECK</DefineConstants>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="UnityEngine.Modules" Version="2021.3.33" IncludeAssets="compile" />

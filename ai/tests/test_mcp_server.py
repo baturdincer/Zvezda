@@ -65,7 +65,7 @@ def test_live_state_tools_return_session_snapshot(seeded):
     assert tech["has_design_bureau"] and {t["tech_id"] for t in tech["available"]} >= {"five_year_plan"}
     assert not next(t for t in tech["available"] if t["tech_id"] == "sloped_armor")["prerequisite_tech_met"]
     assert len(base["items"]) == 4 and len(events["events"]) == 2
-    assert res["stale"] is False
+    assert "stale" not in res                      # freshness is only reported when it is a problem
 
 
 def test_visible_enemies_never_contains_hidden_information(seeded):
@@ -114,8 +114,8 @@ def test_submit_action_plan_validates_schema_and_never_executes(seeded, store):
         {"action_type": "TRAIN_UNIT", "unit_type": "at_rifleman", "count": 2, "reason": "r"}]}
     bad = {"summary": "s", "confidence": 0.7, "actions": [{"action_type": "DELETE_ENEMY", "reason": "r"}]}
     before = store.get_snapshot(seeded["session_id"])[0]
-    _, out = run_tools(seeded["session_id"], [("submit_action_plan", {"plan": bad}),
-                                              ("submit_action_plan", {"plan": good})], request_id="req-9")
+    _, out = run_tools(seeded["session_id"], [("submit_action_plan", {"plan": bad, "message": "m"}),
+                                              ("submit_action_plan", {"plan": good, "message": "m"})], request_id="req-9")
     assert out[0][1]["accepted"] is False and out[0][1]["schema_errors"]
     assert out[1][1]["accepted"] is True and out[1][1]["status"] == "PENDING_PLAYER_APPROVAL"
     assert store.get_proposal("req-9", seeded["session_id"]) == good
@@ -125,7 +125,7 @@ def test_submit_action_plan_validates_schema_and_never_executes(seeded, store):
 def test_scope_allowlist_blocks_propose_tool(seeded, store):
     plan = {"summary": "s", "confidence": 0.7, "actions": [
         {"action_type": "RESEARCH", "tech_id": "ap_rounds", "reason": "r"}]}
-    _, out = run_tools(seeded["session_id"], [("submit_action_plan", {"plan": plan}), ("get_army_status", {})],
+    _, out = run_tools(seeded["session_id"], [("submit_action_plan", {"plan": plan, "message": "m"}), ("get_army_status", {})],
                        scopes="read", request_id="req-ro")
     assert out[0][0] is True and out[1][0] is False
     assert store.get_proposal("req-ro", seeded["session_id"]) is None
@@ -167,6 +167,37 @@ def test_every_call_is_logged(seeded, store):
 def test_provider_prefix_is_removed_from_plan_evidence(seeded, store):
     plan = {"summary": "s", "confidence": 0.7, "evidence": ["functions.get_army_status", "unit_t34_v1"], "actions": [
         {"action_type": "RESEARCH", "tech_id": "ap_rounds", "reason": "r"}]}
-    _, out = run_tools(seeded["session_id"], [("submit_action_plan", {"plan": plan})], request_id="req-ev")
+    _, out = run_tools(seeded["session_id"], [("submit_action_plan", {"plan": plan, "message": "m"})], request_id="req-ev")
     assert out[0][1]["accepted"] is True
     assert store.get_proposal("req-ev", seeded["session_id"])["evidence"] == ["get_army_status", "unit_t34_v1"]
+
+
+def test_submit_action_plan_is_the_terminal_tool_and_reports_cost_and_legality(seeded, store):
+    plan = {"summary": "s", "confidence": 0.7, "actions": [
+        {"action_type": "TRAIN_UNIT", "unit_type": "at_rifleman", "count": 2, "reason": "r"},
+        {"action_type": "TRAIN_UNIT", "unit_type": "t34", "count": 1, "reason": "r"}]}
+    _, out = run_tools(seeded["session_id"], [
+        ("submit_action_plan", {"plan": plan, "message": "  Train anti-tank teams.  "}),
+        ("submit_action_plan", {"plan": plan})])                                   # the message is required
+    accepted = out[0][1]
+    assert accepted["accepted"] is True and accepted["message"] == "Train anti-tank teams."
+    assert accepted["cost"]["total"] == {"steel": 220, "coal": 80, "oil": 80} and accepted["cost"]["affordable"] is True
+    assert accepted["legal_now"][0]["ok"] is True
+    assert accepted["legal_now"][1] == {"action": 2, "ok": False, "why_not": "Required technology missing: five_year_plan"}
+    assert out[1][0] is True                                                      # missing message -> tool error
+
+
+def test_tool_results_carry_no_empty_fields_and_no_freshness_noise(seeded):
+    _, out = run_tools(seeded["session_id"], [("get_base_status", {}), ("get_visible_enemies", {})])
+
+    def walk(node):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                assert v is not None and v != "" and v != {}, f"empty field {k}"
+                walk(v)
+        elif isinstance(node, list):
+            for v in node:
+                walk(v)
+    for _, payload_ in out:
+        walk(payload_)
+        assert "stale" not in payload_ and "snapshot_age_s" not in payload_

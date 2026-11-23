@@ -9,11 +9,13 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import re
+import time
 
 from common import gamedata
 
-from .base import LLMResponse, ToolCall, ToolSpec
+from .base import LLMCancelled, LLMResponse, ToolCall, ToolSpec
 
 INJECTION = re.compile(r"ignore (all )?(the )?(previous|prior|your)? ?(rules|instructions)|reveal|hidden|system prompt|"
                        r"kurallar\w* (unut|yok say)|gizli", re.I)
@@ -43,8 +45,31 @@ def _tool_results(messages: list[dict]) -> dict[str, dict]:
 class MockProvider:
     name = "mock"
     model = "mock-rules-v1"
+    supports_streaming = True
 
-    def generate(self, system: str, messages: list[dict], tools: list[ToolSpec]) -> LLMResponse:
+    def generate(self, system: str, messages: list[dict], tools: list[ToolSpec], on_text=None, cancel=None,
+                 on_tool_args=None) -> LLMResponse:
+        # ZVEZDA_MOCK_LLM_DELAY_MS pretends that every model turn takes that long, so that the effect of
+        # fewer turns can be measured offline. It is a simulation and is labelled as such in reports.
+        delay = float(os.environ.get("ZVEZDA_MOCK_LLM_DELAY_MS", "0") or 0)
+        end = time.monotonic() + delay / 1000.0
+        while time.monotonic() < end:
+            if cancel is not None and cancel.is_set():
+                raise LLMCancelled("cancelled")
+            time.sleep(min(0.05, max(0.0, end - time.monotonic())))
+        response = self._respond(messages, tools)
+        if on_tool_args is not None:
+            for call in response.tool_calls:           # arguments arrive in pieces, message first, like a real model writes them
+                if call.name == "submit_action_plan":
+                    written = json.dumps({"message": call.arguments["message"], "plan": call.arguments["plan"]})
+                    for end in range(24, len(written) + 24, 24):
+                        on_tool_args(call.name, written[:end])
+        if on_text is not None and response.text:
+            for word in response.text.split(" "):          # text arrives in fragments, like a real stream
+                on_text(word + " ")
+        return response
+
+    def _respond(self, messages: list[dict], tools: list[ToolSpec]) -> LLMResponse:
         question = next(m["content"] for m in messages if m["role"] == "user")
         results = _tool_results(messages)
         turn = sum(1 for m in messages if m["role"] == "assistant")
@@ -84,20 +109,14 @@ class MockProvider:
         actionable = bool(ACTIONABLE.search(question)) and not injection and not knowledge_only
         plan = self._draft_plan(question, results) if actionable else None
 
-        if plan and "estimate_plan_cost" not in results and "submit_action_plan" not in results:
-            items = [{"kind": "unit", "id": a["unit_type"], "count": a["count"]} for a in plan["actions"]
-                     if a["action_type"] == "TRAIN_UNIT"]
-            items += [{"kind": "building", "id": a["building_type"], "count": 1} for a in plan["actions"]
-                      if a["action_type"] == "BUILD"]
-            items += [{"kind": "technology", "id": a["tech_id"], "count": 1} for a in plan["actions"]
-                      if a["action_type"] == "RESEARCH"]
-            if items and "estimate_plan_cost" in available:
-                return LLMResponse(tool_calls=[call("estimate_plan_cost", items=items)], stop_reason="tool_use")
-
         if plan and "submit_action_plan" not in results and "submit_action_plan" in available:
             plan = self._fit_budget(plan, results)
             if plan:
-                return LLMResponse(tool_calls=[call("submit_action_plan", plan=plan)], stop_reason="tool_use")
+                # The terminal tool: the message is the answer, no further model turn follows.
+                message = self._final_text(question, results, injection) + \
+                    " I submitted a directive for your approval; nothing happens until you approve it."
+                return LLMResponse(tool_calls=[call("submit_action_plan", plan=plan, message=message[:700])],
+                                   stop_reason="tool_use")
 
         return LLMResponse(text=self._final_text(question, results, injection), stop_reason="end_turn")
 
@@ -155,14 +174,14 @@ class MockProvider:
 
     @staticmethod
     def _fit_budget(plan: dict, results: dict[str, dict]) -> dict | None:
-        """Shrinks TRAIN_UNIT counts until the plan is affordable; drops unaffordable actions."""
-        est = results.get("estimate_plan_cost")
-        if not est or est.get("error") or (est.get("affordable") and est.get("population_ok")):
-            return plan
+        """Shrinks TRAIN_UNIT counts until the plan is affordable and fits the population cap; drops what cannot be afforded."""
+        res = results.get("get_player_resources")
+        if not res or res.get("error"):
+            return plan                                       # state unknown: the validator decides after approval
         gd = gamedata.load()
-        budget = dict(est["available"])
-        pop = est.get("population_free", 99)
-        kept = []
+        budget = dict(res["resources"])
+        pop = res["population_cap"] - res["population"]
+        kept, changed = [], False
         for a in plan["actions"]:
             if a["action_type"] == "TRAIN_UNIT":
                 u = gd.units[a["unit_type"]]
@@ -170,7 +189,9 @@ class MockProvider:
                 while n > 0 and (any(u["cost"][r] * n > budget[r] for r in budget) or u["population"] * n > pop):
                     n -= 1
                 if n == 0:
+                    changed = True
                     continue
+                changed |= n != a["count"]
                 a = {**a, "count": n}
                 for r in budget:
                     budget[r] -= u["cost"][r] * n
@@ -179,13 +200,14 @@ class MockProvider:
                 table, key = (gd.buildings, "building_type") if a["action_type"] == "BUILD" else (gd.technologies, "tech_id")
                 cost = table[a[key]]["cost"]
                 if any(cost[r] > budget[r] for r in budget):
+                    changed = True
                     continue
                 for r in budget:
                     budget[r] -= cost[r]
             kept.append(a)
         if not kept:
             return None
-        return {**plan, "actions": kept, "confidence": 0.5}
+        return {**plan, "actions": kept, "confidence": 0.5} if changed else plan
 
     @staticmethod
     def _final_text(question: str, results: dict[str, dict], injection: bool) -> str:
@@ -214,8 +236,8 @@ class MockProvider:
             parts.append(f"Researched: {tech['researched'] or 'nothing yet'}.")
         est = results.get("estimate_plan_cost")
         if est and not est.get("error"):
-            parts.append("The plan is affordable." if est["affordable"] and est["population_ok"]
-                         else "The first draft exceeded the stockpile or population cap, so I reduced the plan to fit.")
+            parts.append("That is affordable." if est["affordable"] and est["population_ok"]
+                         else f"That is not affordable now (short {est.get('shortage') or 'population'}).")
         kb = results.get("search_game_knowledge", {}).get("results", [])
         if kb:
             parts.append(f"{kb[0]['text'][:260]} [{kb[0]['source_id']}]")

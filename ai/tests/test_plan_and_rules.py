@@ -89,3 +89,49 @@ def test_precheck_population_cap():
     snap = load_fixture("under_attack_north")
     plan = {"actions": [{"action_type": "TRAIN_UNIT", "unit_type": "trudovik", "count": 5, "reason": "r"}]}
     assert rules.validate_actions(plan, snap)[0]["reason"] == "Population cap exceeded"
+
+
+# ---- model-facing schema and plan cost ----------------------------------------------------------------------
+def test_model_schema_has_the_same_enums_as_the_strict_schema_but_is_much_smaller():
+    import json
+    from jsonschema import Draft202012Validator
+    strict, shown = plan_schema.schema(), plan_schema.model_schema()
+    props = shown["properties"]["actions"]["items"]["properties"]
+    d = strict["$defs"]
+    assert props["unit_type"]["enum"] == d["unit_type"]["enum"] and props["target_zone"]["enum"] == d["zone"]["enum"]
+    assert props["tech_id"]["enum"] == d["tech_id"]["enum"] and props["building_type"]["enum"] == d["building_type"]["enum"]
+    assert props["action_type"]["enum"] == list(plan_schema.ACTION_TYPES)
+    assert Draft202012Validator(shown).is_valid(VALID) and plan_schema.validate_plan(VALID) == []
+    assert len(json.dumps(shown)) < 0.5 * len(json.dumps(strict))
+
+
+def test_plan_cost_sums_purchases_and_reports_shortage():
+    snap = load_fixture("under_attack_north")                    # 320 steel, 260 coal, 90 oil
+    cheap = {"actions": [{"action_type": "TRAIN_UNIT", "unit_type": "at_rifleman", "count": 4, "reason": "r"},
+                         {"action_type": "MOVE_GROUP", "target_zone": "west_mine", "reason": "r"}]}
+    assert rules.plan_cost(cheap, snap) == {"total": {"steel": 200, "coal": 160}, "affordable": True}
+    dear = {"actions": [{"action_type": "TRAIN_UNIT", "unit_type": "at_rifleman", "count": 8, "reason": "r"},
+                        {"action_type": "RESEARCH", "tech_id": "five_year_plan", "reason": "r"}]}
+    cost = rules.plan_cost(dear, snap)
+    assert cost["total"] == {"steel": 600, "coal": 470, "oil": 100} and not cost["affordable"]
+    assert cost["shortage"] == {"steel": 280, "coal": 210, "oil": 10}
+
+
+# ---- reading the message of a tool call that is still being written ----------------------------------------------
+def test_partial_json_string_follows_a_growing_tool_call():
+    partial = plan_schema.partial_json_string
+    full = '{"message": "Train two\\nanti-tank teams, caf\\u00e9 \\"now\\"", "plan": {"summary": "s"}}'
+    expected = 'Train two\nanti-tank teams, café "now"'
+    # every prefix of the stream gives a prefix of the final text (never wrong text), and the whole gives all of it
+    previous = ""
+    for end in range(1, len(full) + 1):
+        text = partial(full[:end], "message")
+        if text is None:
+            assert previous == ""
+            continue
+        assert expected.startswith(text) and text.startswith(previous)
+        previous = text
+    assert previous == expected
+    assert partial('{"plan": {"summary": "s"}', "message") is None          # not started yet
+    assert partial('{"message": "abc\\', "message") == "abc"                   # a cut escape waits for more input
+    assert partial('{"message": "x\\u00', "message") == "x"

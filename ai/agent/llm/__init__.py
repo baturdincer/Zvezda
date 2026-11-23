@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import os
 
-from .base import LLMError, LLMProvider, LLMResponse, ToolCall, ToolSpec, assistant_message  # noqa: F401
+from .base import LLMCancelled, LLMError, LLMProvider, LLMResponse, ToolCall, ToolSpec, assistant_message  # noqa: F401
 
 
 def make_provider(name: str | None = None) -> LLMProvider:

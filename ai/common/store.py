@@ -31,6 +31,8 @@ CREATE TABLE IF NOT EXISTS tool_log (
 CREATE TABLE IF NOT EXISTS security_log (
     id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT, request_id TEXT, event TEXT,
     detail TEXT, at REAL);
+CREATE TABLE IF NOT EXISTS active_requests (
+    session_id TEXT PRIMARY KEY, request_id TEXT, set_at REAL);
 CREATE TABLE IF NOT EXISTS decisions (
     id INTEGER PRIMARY KEY AUTOINCREMENT, session_id TEXT, request_id TEXT, decision TEXT,
     detail TEXT, at REAL);
@@ -42,6 +44,7 @@ class Store:
         self.path = Path(path) if path else config.db_path()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._conn() as c:
+            c.execute("PRAGMA journal_mode=WAL")       # persistent in the file: set once, not on every connection
             c.executescript(_SCHEMA)
 
     @contextmanager
@@ -49,7 +52,7 @@ class Store:
         conn = sqlite3.connect(self.path, timeout=10)
         conn.row_factory = sqlite3.Row
         try:
-            conn.execute("PRAGMA journal_mode=WAL")
+            conn.execute("PRAGMA synchronous=NORMAL")      # safe with WAL; avoids a disk flush on every commit (slow on Windows)
             yield conn
             conn.commit()
         finally:
@@ -102,6 +105,25 @@ class Store:
             row = c.execute("SELECT plan FROM proposals WHERE request_id=? AND session_id=?",
                             (request_id, session_id)).fetchone()
         return json.loads(row["plan"]) if row else None
+
+    # ---- the request being answered --------------------------------------------------------
+    def set_active_request(self, session_id: str, request_id: str) -> None:
+        """Written by the agent before it starts working on a question. The tool server of that session reads
+        it on every call, so a server process that lives across questions still logs and stores under the right
+        request. It is deliberately not a tool argument: the model cannot choose it."""
+        with self._conn() as c:
+            c.execute("INSERT INTO active_requests VALUES (?,?,?) ON CONFLICT(session_id) DO UPDATE SET "
+                      "request_id=excluded.request_id, set_at=excluded.set_at", (session_id, request_id, time.time()))
+
+    def active_request(self, session_id: str) -> str | None:
+        with self._conn() as c:
+            row = c.execute("SELECT request_id FROM active_requests WHERE session_id=?", (session_id,)).fetchone()
+        return row["request_id"] if row else None
+
+    def clear_active_request(self, session_id: str, request_id: str) -> None:
+        """Only clears the request if it is still the current one (a newer question may already have replaced it)."""
+        with self._conn() as c:
+            c.execute("DELETE FROM active_requests WHERE session_id=? AND request_id=?", (session_id, request_id))
 
     # ---- logs -----------------------------------------------------------------------------
     def log_tool_call(self, *, session_id: str, request_id: str, tool: str, scope: str, arguments: dict,
