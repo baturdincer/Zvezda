@@ -44,7 +44,10 @@ namespace Zvezda
                 foreach (var e in dead) if (e != null && e.IsSpawned) Runner.Despawn(e.Object);
             }
 
-            if (Phase == PhaseWaiting && EveryoneReady()) StartMatch();
+            // The host presses START (every player must be ready); against the computer the match starts by itself.
+            var net = ZvezdaNetwork.Instance;
+            bool automatic = net != null && net.IsSingle;
+            if (Phase == PhaseWaiting && (automatic || startRequested) && EveryoneReady()) StartMatch();
             if (Phase != PhasePlaying) return;
 
             GameTime += Runner.DeltaTime;
@@ -53,6 +56,14 @@ namespace Zvezda
 
         /// <summary>Host only: lets the host start alone for testing.</summary>
         /// <summary>Host: the match starts when every spawn point is taken and every player has chosen a bloc and pressed ready.</summary>
+        bool startRequested;
+
+        /// <summary>Host: true when enough players are present and all have pressed ready (the START button is enabled).</summary>
+        public bool CanStartNow => HasStateAuthority && Phase == PhaseWaiting && EveryoneReady();
+
+        /// <summary>Host: the START button. Takes effect at once if everyone is ready.</summary>
+        public void HostStart() { if (HasStateAuthority && Phase == PhaseWaiting) startRequested = true; }
+
         bool EveryoneReady()
         {
             var present = new bool[GameLimits.MaxPlayers];
@@ -69,9 +80,11 @@ namespace Zvezda
         void StartMatch()
         {
             if (!HasStateAuthority || Phase != PhaseWaiting) return;
+            var net_ = ZvezdaNetwork.Instance;
             foreach (var p in World.Players)
                 if (p != null && p.IsSpawned) WorldSpawner.SpawnStartingForces(Runner, p);
             Phase = PhasePlaying;
+            if (net_ != null) net_.MarkRoomInGame();               // the room list shows it as "in game" from now on
         }
 
         /// <summary>The host's "start alone" test button: begins with whoever is present, ready or not.</summary>

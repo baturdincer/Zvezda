@@ -34,45 +34,88 @@ namespace Zvezda
         public bool HasAuthority => Runner != null && Runner.IsRunning && (Runner.IsServer || IsSingle);
         public bool InSession => Runner != null && Runner.IsRunning;
 
-        void Awake() { Instance = this; }
+        void Awake()
+        {
+            Instance = this;
+            Lobby = gameObject.AddComponent<LobbyService>();
+        }
 
-        public async void StartSession(bool asHost, string sessionName)
+        /// <summary>The name the host gave the room (display only). SessionName is the room's unique id.</summary>
+        public string RoomName { get; private set; } = "";
+        /// <summary>Shown in the menu after a room ended or a connection failed.</summary>
+        public string Notice { get; set; } = "";
+        public LobbyService Lobby { get; private set; }
+
+        /// <summary>A sentence for a player instead of a raw Fusion shutdown reason (the reason names are from the SDK's ShutdownReason, see docs/fusion-api-2.0.13.txt).</summary>
+        public static string Explain(ShutdownReason reason, string detail = "")
+        {
+            string text;
+            switch (reason)
+            {
+                case ShutdownReason.MaxCcuReached: text = "The Photon plan is full (its concurrent-user limit is reached). Try again later."; break;
+                case ShutdownReason.GameNotFound: text = "That room no longer exists (the host may have left)."; break;
+                case ShutdownReason.GameIsFull: text = "That room is full."; break;
+                case ShutdownReason.GameClosed: text = "That room is closed: its match has already started."; break;
+                case ShutdownReason.GameIdAlreadyExists: text = "A room with that id already exists. Try again."; break;
+                case ShutdownReason.InvalidAuthentication:
+                case ShutdownReason.CustomAuthenticationFailed:
+                case ShutdownReason.AuthenticationTicketExpired: text = "Photon refused the connection: check the App Id (Fusion Hub)."; break;
+                case ShutdownReason.PhotonCloudTimeout:
+                case ShutdownReason.ConnectionTimeout:
+                case ShutdownReason.OperationTimeout: text = "Could not reach Photon in time: check the internet connection."; break;
+                case ShutdownReason.ConnectionRefused: text = "The connection was refused."; break;
+                case ShutdownReason.IncompatibleConfiguration: text = "The other side runs a different build of the game."; break;
+                case ShutdownReason.InvalidRegion: text = "The Photon region is not valid."; break;
+                case ShutdownReason.AlreadyRunning: text = "A session is already running."; break;
+                default: text = reason.ToString(); break;
+            }
+            return string.IsNullOrEmpty(detail) ? text : text + " (" + detail + ")";
+        }
+        bool wasHostedRoom;
+
+        /// <summary>Host: the match has started - close the room to newcomers so the browser lists it as "in game".</summary>
+        public void MarkRoomInGame()
+        {
+            if (!IsSingle && Runner != null) FusionLobbyAdapter.MarkInGame(Runner);
+        }
+
+        /// <summary>
+        /// Host: creates a room. The room's session name is a generated unique id (also the AI gateway's match id); what the host
+        /// typed is only the display name. Settings are published as session properties for the room browser.
+        /// </summary>
+        public async void HostRoom(string displayName, int mapSize, int seed, string password)
         {
             if (Busy || InSession) return;
-            IsSingle = false; SurrenderedLocally = false;
+            if (!WorldSpawner.PrefabsPresent()) { Status = "Network prefabs missing - run menu Zvezda > Setup Project"; return; }
+            string id = Zvezda.Lobby.RoomRules.NewRoomId(new System.Random());
+            string name = Zvezda.Lobby.RoomRules.CleanName(displayName, Zvezda.Lobby.RoomRules.SuggestName(new System.Random()));
+            await StartRoom(GameMode.Host, id, name, FusionLobbyAdapter.Properties(id, name, password, mapSize, seed));
+        }
+
+        /// <summary>Client: joins a room from the browser. A password is only a polite door - the check is made here, by the joiner.</summary>
+        public async void JoinRoom(Zvezda.Lobby.RoomListing room, string typedPassword)
+        {
+            if (Busy || InSession) return;
+            if (!Zvezda.Lobby.RoomRules.Joinable(room)) { Status = "That room is " + Zvezda.Lobby.RoomRules.Label(Zvezda.Lobby.RoomRules.StatusOf(room)) + "."; return; }
+            if (!Zvezda.Lobby.RoomRules.PasswordMatches(room, typedPassword)) { Status = "Wrong password."; return; }
+            await StartRoom(GameMode.Client, room.Id, room.Name, null);
+        }
+
+        async System.Threading.Tasks.Task StartRoom(GameMode mode, string roomId, string roomName, System.Collections.Generic.Dictionary<string, SessionProperty> properties)
+        {
+            IsSingle = false; SurrenderedLocally = false; Notice = "";
             if (!WorldSpawner.PrefabsPresent()) { Status = "Network prefabs missing - run menu Zvezda > Setup Project"; return; }
             Busy = true;
-            SessionName = sessionName;
-            Status = (asHost ? "Creating" : "Joining") + " session '" + sessionName + "'...";
+            SessionName = roomId; RoomName = roomName;
+            Status = (mode == GameMode.Host ? "Creating room '" : "Joining room '") + roomName + "'...";
+            if (Lobby != null) Lobby.Disconnect();                     // the room gets a runner of its own
             World.Clear();
             GameEvents.Clear();
-
-            var go = new GameObject("NetworkRunner");
-            go.transform.SetParent(transform);
-            Runner = go.AddComponent<NetworkRunner>();
-            go.AddComponent<PlayerSpawner>();
-
-            var scene = SceneRef.FromIndex(SceneManager.GetActiveScene().buildIndex);
-            var sceneInfo = new NetworkSceneInfo();
-            if (scene.IsValid) sceneInfo.AddSceneRef(scene, LoadSceneMode.Additive);
-
-            var result = await Runner.StartGame(new StartGameArgs
-            {
-                GameMode = asHost ? GameMode.Host : GameMode.Client,
-                SessionName = sessionName,
-                PlayerCount = MatchState.PlayersNeeded,
-                Scene = scene,
-                SceneManager = go.AddComponent<NetworkSceneManagerDefault>()
-            });
-
+            bool ok = await TryStart(mode, properties);
             Busy = false;
-            if (result.Ok) Status = (asHost ? "Hosting '" : "Joined '") + sessionName + "'";
-            else
-            {
-                Status = "Failed: " + result.ShutdownReason + " " + result.ErrorMessage;
-                if (Runner != null) Destroy(Runner.gameObject);
-                Runner = null;
-            }
+            wasHostedRoom = ok && mode == GameMode.Host;
+            if (ok) Status = (mode == GameMode.Host ? "Hosting room '" : "Joined room '") + roomName + "'";
+            else if (Lobby != null) Lobby.Connect();                   // back to the room list
         }
 
         /// <summary>
@@ -87,7 +130,7 @@ namespace Zvezda
             Busy = true;
             IsSingle = true; SurrenderedLocally = false;
             PreferredFaction = myFaction; SingleBotFaction = botFaction; SingleDifficulty = difficultyId; SingleSeed = seed;
-            SessionName = "single-" + seed;
+            SessionName = "single-" + Zvezda.Lobby.RoomRules.NewRoomId(new System.Random()); RoomName = "Single player";
             Status = "Starting a single-player match...";
             World.Clear();
             GameEvents.Clear();
@@ -97,7 +140,7 @@ namespace Zvezda
             {
                 string why = Status;
                 Status = "Single-player mode could not start (" + why + "). Trying a local host session...";
-                SessionName = "single-" + seed + "-" + System.Guid.NewGuid().ToString("N").Substring(0, 6);
+                SessionName = "single-" + Zvezda.Lobby.RoomRules.NewRoomId(new System.Random());
                 ok = await TryStart(GameMode.Host);
                 if (!ok) Status = "Could not start: " + why + " / " + Status;
             }
@@ -106,8 +149,9 @@ namespace Zvezda
             else IsSingle = false;
         }
 
-        async System.Threading.Tasks.Task<bool> TryStart(GameMode mode)
+        async System.Threading.Tasks.Task<bool> TryStart(GameMode mode, System.Collections.Generic.Dictionary<string, SessionProperty> properties = null)
         {
+            bool room = !IsSingle;
             var go = new GameObject("NetworkRunner");
             go.transform.SetParent(transform);
             Runner = go.AddComponent<NetworkRunner>();
@@ -118,16 +162,21 @@ namespace Zvezda
                 GameMode = mode,
                 SessionName = SessionName,
                 Scene = scene,
-                SceneManager = go.AddComponent<NetworkSceneManagerDefault>()
+                SceneManager = go.AddComponent<NetworkSceneManagerDefault>(),
+                // rooms of this game live in their own custom lobby, so rooms of other projects never mix with them
+                CustomLobbyName = room ? Zvezda.Lobby.GameInfo.LobbyName : null,
+                SessionProperties = properties,
+                PlayerCount = room ? Zvezda.Lobby.GameInfo.MaxPlayers : (int?)null
             });
-            if (result.Ok)
+            if (result.Ok && IsSingle)
             {
                 var bot = go.AddComponent<BotController>();
                 var faction = GameDatabase.FactionAt(SingleBotFaction);
                 if (!bot.Init(Runner, faction.id, SingleDifficulty, SingleSeed)) Status = "The computer opponent could not be set up (see the console).";
                 return true;
             }
-            Status = result.ShutdownReason + " " + result.ErrorMessage;
+            if (result.Ok) return true;
+            Status = Explain(result.ShutdownReason, result.ErrorMessage);
             if (Runner != null) Destroy(Runner.gameObject);
             Runner = null;
             return false;
@@ -141,7 +190,7 @@ namespace Zvezda
             wasRunning = false;
             await r.Shutdown();
             World.Clear();
-            IsSingle = false; SurrenderedLocally = false;
+            IsSingle = false; SurrenderedLocally = false; wasHostedRoom = false;
             Status = "Not connected";
         }
 
@@ -153,9 +202,13 @@ namespace Zvezda
             else if (wasRunning && !Busy)
             {
                 wasRunning = false;
+                bool wasPlaying = World.IsPlaying;
                 Runner = null;
                 World.Clear();
                 Status = "Disconnected from session";
+                if (!IsSingle && !wasHostedRoom)                            // a client whose runner ended: the host closed the room
+                    Notice = wasPlaying ? "The host left the match: the room is closed." : "The host left: the room is closed.";
+                IsSingle = false;
             }
         }
 

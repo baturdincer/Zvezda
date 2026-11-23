@@ -28,3 +28,5 @@ MAX_QUESTION_CHARS = 600
 SERVER_POOL_MAX = int(os.environ.get("ZVEZDA_POOL_MAX", "16"))
 SERVER_IDLE_TTL_S = float(os.environ.get("ZVEZDA_POOL_IDLE_TTL_S", "300"))
 SERVER_START_TIMEOUT_S = float(os.environ.get("ZVEZDA_POOL_START_TIMEOUT_S", "30"))
+# When every tool server is busy, a new session waits this long for one to free up before it is told the commander is busy.
+SERVER_SLOT_WAIT_S = float(os.environ.get("ZVEZDA_POOL_WAIT_S", "20"))

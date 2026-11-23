@@ -144,10 +144,11 @@ class PoolSession:
 
 class SessionServerPool:
     def __init__(self, store: Store, max_servers: int | None = None, idle_ttl_s: float | None = None,
-                 reap_interval_s: float | None = None):
+                 reap_interval_s: float | None = None, slot_wait_s: float | None = None):
         self.store = store
         self.max_servers = max_servers or config.SERVER_POOL_MAX
         self.idle_ttl_s = config.SERVER_IDLE_TTL_S if idle_ttl_s is None else idle_ttl_s
+        self.slot_wait_s = config.SERVER_SLOT_WAIT_S if slot_wait_s is None else slot_wait_s
         self.reap_interval_s = reap_interval_s or max(0.05, min(30.0, self.idle_ttl_s / 4 if self.idle_ttl_s else 30.0))
         self._handles: dict[str, ServerHandle] = {}
         self._lock: asyncio.Lock | None = None
@@ -157,6 +158,7 @@ class SessionServerPool:
         self.reaped_total = 0
         self.evicted_total = 0
         self.replaced_total = 0
+        self.slot_waits_total = 0       # sessions that had to wait for a free slot
 
     # ---- configuration of the child process ----------------------------------------------------------
     def _params(self, session_id: str) -> StdioServerParameters:
@@ -171,7 +173,7 @@ class SessionServerPool:
                 "in_use": sum(h.in_use > 0 for h in self._handles.values()),
                 "max_servers": self.max_servers, "idle_ttl_s": self.idle_ttl_s, "started_total": self.started_total,
                 "reaped_total": self.reaped_total, "evicted_total": self.evicted_total,
-                "replaced_total": self.replaced_total}
+                "replaced_total": self.replaced_total, "slot_waits_total": self.slot_waits_total, "slot_wait_s": self.slot_wait_s}
 
     def has(self, session_id: str) -> bool:
         h = self._handles.get(session_id)
@@ -219,19 +221,35 @@ class SessionServerPool:
             raise ServerStartError("the tool server failed to start: " + (type(handle.error).__name__ if handle.error else "unknown"))
 
     @asynccontextmanager
-    async def session(self, session_id: str):
-        """Yields a PoolSession bound to this player's own server, starting it first if needed."""
+    async def session(self, session_id: str, wait: bool = True):
+        """Yields a PoolSession bound to this player's own server, starting it first if needed. A full pool of busy servers
+        makes it wait for a slot (`wait=False`: give up at once, as a warm-up should)."""
         t0 = time.perf_counter()
         self._ensure_reaper()
-        async with self._guard():
-            handle = self._handles.get(session_id)
-            if handle is not None and not handle.alive:
-                self._handles.pop(session_id, None)
-                self._close_in_background(handle)
-                handle = None
-            if handle is None:
-                handle = await self._start(session_id)
-            handle.in_use += 1
+        # With every server busy a new session waits (outside the lock, so releases can happen) for a slot, up to slot_wait_s.
+        deadline = time.monotonic() + (self.slot_wait_s if wait else 0.0)
+        waited = False
+        while True:
+            async with self._guard():
+                handle = self._handles.get(session_id)
+                if handle is not None and not handle.alive:
+                    self._handles.pop(session_id, None)
+                    self._close_in_background(handle)
+                    handle = None
+                try:
+                    if handle is None:
+                        handle = await self._start(session_id)
+                except PoolBusy:
+                    if time.monotonic() >= deadline:
+                        raise
+                    handle = None
+                if handle is not None:
+                    handle.in_use += 1
+                    break
+            if not waited:
+                waited = True
+                self.slot_waits_total += 1
+            await asyncio.sleep(0.02)
         try:
             await self._ready(handle)
         except BaseException:
@@ -266,7 +284,7 @@ class SessionServerPool:
 
     async def warm(self, session_id: str) -> None:
         """Starts the server for a session ahead of its first question (called when a session opens)."""
-        async with self.session(session_id):
+        async with self.session(session_id, wait=False):          # a warm-up never queues behind real questions
             pass
 
     # ---- closing --------------------------------------------------------------------------------------

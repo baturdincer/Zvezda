@@ -1,0 +1,266 @@
+Fusion API report - 2026-11-23 16:22 - Unity 6000.3.26f1
+
+Assemblies:
+  Fusion.Common 2.0.13.0
+  Fusion.Log 2.0.13.0
+  Fusion.Realtime 2.0.13.0
+  Fusion.Runtime 2.0.13.0
+  Fusion.Sockets 2.0.13.0
+  Fusion.Unity 0.0.0.0
+  Fusion.Unity.Editor 0.0.0.0
+  Photon3Unity3D 4.1.8.21
+  Unity.Fusion.CodeGen 0.0.0.0
+  Zvezda.FusionApiReport 0.0.0.0
+
+== Fusion.INetworkRunnerCallbacks  (interface)
+   Void OnConnectedToServer(Fusion.NetworkRunner runner)
+   Void OnConnectFailed(Fusion.NetworkRunner runner, Fusion.Sockets.NetAddress remoteAddress, Fusion.Sockets.NetConnectFailedReason reason)
+   Void OnConnectRequest(Fusion.NetworkRunner runner, Fusion.NetworkRunnerCallbackArgs+ConnectRequest request, Byte[] token)
+   Void OnCustomAuthenticationResponse(Fusion.NetworkRunner runner, Dictionary<String, Object> data)
+   Void OnDisconnectedFromServer(Fusion.NetworkRunner runner, Fusion.Sockets.NetDisconnectReason reason)
+   Void OnHostMigration(Fusion.NetworkRunner runner, Fusion.HostMigrationToken hostMigrationToken)
+   Void OnInput(Fusion.NetworkRunner runner, Fusion.NetworkInput input)
+   Void OnInputMissing(Fusion.NetworkRunner runner, Fusion.PlayerRef player, Fusion.NetworkInput input)
+   Void OnObjectEnterAOI(Fusion.NetworkRunner runner, Fusion.NetworkObject obj, Fusion.PlayerRef player)
+   Void OnObjectExitAOI(Fusion.NetworkRunner runner, Fusion.NetworkObject obj, Fusion.PlayerRef player)
+   Void OnPlayerJoined(Fusion.NetworkRunner runner, Fusion.PlayerRef player)
+   Void OnPlayerLeft(Fusion.NetworkRunner runner, Fusion.PlayerRef player)
+   Void OnReliableDataProgress(Fusion.NetworkRunner runner, Fusion.PlayerRef player, Fusion.Sockets.ReliableKey key, Single progress)
+   Void OnReliableDataReceived(Fusion.NetworkRunner runner, Fusion.PlayerRef player, Fusion.Sockets.ReliableKey key, ArraySegment<Byte> data)
+   Void OnSceneLoadDone(Fusion.NetworkRunner runner)
+   Void OnSceneLoadStart(Fusion.NetworkRunner runner)
+   Void OnSessionListUpdated(Fusion.NetworkRunner runner, List<Fusion.SessionInfo> sessionList)
+   Void OnShutdown(Fusion.NetworkRunner runner, Fusion.ShutdownReason shutdownReason)
+   Void OnUserSimulationMessage(Fusion.NetworkRunner runner, Fusion.SimulationMessagePtr message)
+   : Fusion.IPublicFacingInterface
+
+== Fusion.NetworkRunner  (class)
+   Void AddCallbacks(Fusion.INetworkRunnerCallbacks[] callbacks)
+   Void Despawn(Fusion.NetworkObject networkObject)
+   Task<Fusion.StartGameResult> JoinSessionLobby(Fusion.SessionLobby sessionLobby, String lobbyID = null, Fusion.Photon.Realtime.AuthenticationValues authentication = null, Fusion.Photon.Realtime.FusionAppSettings customAppSettings = null, Nullable<Boolean> useDefaultCloudPorts = False, CancellationToken cancellationToken = null, Boolean useCachedRegions = True)
+   Void RemoveCallbacks(Fusion.INetworkRunnerCallbacks[] callbacks)
+   Task Shutdown(Boolean destroyGameObject = True, Fusion.ShutdownReason shutdownReason = Ok, Boolean forceShutdownProcedure = False)
+   T Spawn(T prefab, Nullable<UnityEngine.Vector3> position = null, Nullable<UnityEngine.Quaternion> rotation = null, Nullable<Fusion.PlayerRef> inputAuthority = null, Fusion.NetworkRunner+OnBeforeSpawned onBeforeSpawned = null, Fusion.NetworkSpawnFlags flags = 0)
+   Fusion.NetworkObject Spawn(UnityEngine.GameObject prefab, Nullable<UnityEngine.Vector3> position = null, Nullable<UnityEngine.Quaternion> rotation = null, Nullable<Fusion.PlayerRef> inputAuthority = null, Fusion.NetworkRunner+OnBeforeSpawned onBeforeSpawned = null, Fusion.NetworkSpawnFlags flags = 0)
+   Fusion.NetworkObject Spawn(Fusion.NetworkObject prefab, Nullable<UnityEngine.Vector3> position = null, Nullable<UnityEngine.Quaternion> rotation = null, Nullable<Fusion.PlayerRef> inputAuthority = null, Fusion.NetworkRunner+OnBeforeSpawned onBeforeSpawned = null, Fusion.NetworkSpawnFlags flags = 0)
+   Fusion.NetworkObject Spawn(Fusion.NetworkPrefabRef prefabRef, Nullable<UnityEngine.Vector3> position = null, Nullable<UnityEngine.Quaternion> rotation = null, Nullable<Fusion.PlayerRef> inputAuthority = null, Fusion.NetworkRunner+OnBeforeSpawned onBeforeSpawned = null, Fusion.NetworkSpawnFlags flags = 0)
+   Fusion.NetworkObject Spawn(Fusion.NetworkObjectGuid prefabGuid, Nullable<UnityEngine.Vector3> position = null, Nullable<UnityEngine.Quaternion> rotation = null, Nullable<Fusion.PlayerRef> inputAuthority = null, Fusion.NetworkRunner+OnBeforeSpawned onBeforeSpawned = null, Fusion.NetworkSpawnFlags flags = 0)
+   Fusion.NetworkObject Spawn(Fusion.NetworkPrefabId typeId, Nullable<UnityEngine.Vector3> position = null, Nullable<UnityEngine.Quaternion> rotation = null, Nullable<Fusion.PlayerRef> inputAuthority = null, Fusion.NetworkRunner+OnBeforeSpawned onBeforeSpawned = null, Fusion.NetworkSpawnFlags flags = 0)
+   Fusion.NetworkSpawnOp SpawnAsync(T prefab, Nullable<UnityEngine.Vector3> position = null, Nullable<UnityEngine.Quaternion> rotation = null, Nullable<Fusion.PlayerRef> inputAuthority = null, Fusion.NetworkRunner+OnBeforeSpawned onBeforeSpawned = null, Fusion.NetworkSpawnFlags flags = 0, Fusion.NetworkObjectSpawnDelegate onCompleted = null)
+   Fusion.NetworkSpawnOp SpawnAsync(UnityEngine.GameObject prefab, Nullable<UnityEngine.Vector3> position = null, Nullable<UnityEngine.Quaternion> rotation = null, Nullable<Fusion.PlayerRef> inputAuthority = null, Fusion.NetworkRunner+OnBeforeSpawned onBeforeSpawned = null, Fusion.NetworkSpawnFlags flags = 0, Fusion.NetworkObjectSpawnDelegate onCompleted = null)
+   Fusion.NetworkSpawnOp SpawnAsync(Fusion.NetworkObject prefab, Nullable<UnityEngine.Vector3> position = null, Nullable<UnityEngine.Quaternion> rotation = null, Nullable<Fusion.PlayerRef> inputAuthority = null, Fusion.NetworkRunner+OnBeforeSpawned onBeforeSpawned = null, Fusion.NetworkSpawnFlags flags = 0, Fusion.NetworkObjectSpawnDelegate onCompleted = null)
+   Fusion.NetworkSpawnOp SpawnAsync(Fusion.NetworkPrefabRef prefabRef, Nullable<UnityEngine.Vector3> position = null, Nullable<UnityEngine.Quaternion> rotation = null, Nullable<Fusion.PlayerRef> inputAuthority = null, Fusion.NetworkRunner+OnBeforeSpawned onBeforeSpawned = null, Fusion.NetworkSpawnFlags flags = 0, Fusion.NetworkObjectSpawnDelegate onCompleted = null)
+   Fusion.NetworkSpawnOp SpawnAsync(Fusion.NetworkObjectGuid prefabGuid, Nullable<UnityEngine.Vector3> position = null, Nullable<UnityEngine.Quaternion> rotation = null, Nullable<Fusion.PlayerRef> inputAuthority = null, Fusion.NetworkRunner+OnBeforeSpawned onBeforeSpawned = null, Fusion.NetworkSpawnFlags flags = 0, Fusion.NetworkObjectSpawnDelegate onCompleted = null)
+   Fusion.NetworkSpawnOp SpawnAsync(Fusion.NetworkPrefabId typeId, Nullable<UnityEngine.Vector3> position = null, Nullable<UnityEngine.Quaternion> rotation = null, Nullable<Fusion.PlayerRef> inputAuthority = null, Fusion.NetworkRunner+OnBeforeSpawned onBeforeSpawned = null, Fusion.NetworkSpawnFlags flags = 0, Fusion.NetworkObjectSpawnDelegate onCompleted = null)
+   Task<Fusion.StartGameResult> StartGame(Fusion.StartGameArgs args)
+   Fusion.NetworkSpawnStatus TrySpawn(T prefab, T& obj, Nullable<UnityEngine.Vector3> position = null, Nullable<UnityEngine.Quaternion> rotation = null, Nullable<Fusion.PlayerRef> inputAuthority = null, Fusion.NetworkRunner+OnBeforeSpawned onBeforeSpawned = null, Fusion.NetworkSpawnFlags flags = 0)
+   Fusion.NetworkSpawnStatus TrySpawn(UnityEngine.GameObject prefab, Fusion.NetworkObject& obj, Nullable<UnityEngine.Vector3> position = null, Nullable<UnityEngine.Quaternion> rotation = null, Nullable<Fusion.PlayerRef> inputAuthority = null, Fusion.NetworkRunner+OnBeforeSpawned onBeforeSpawned = null, Fusion.NetworkSpawnFlags flags = 0)
+   Fusion.NetworkSpawnStatus TrySpawn(Fusion.NetworkObject prefab, Fusion.NetworkObject& obj, Nullable<UnityEngine.Vector3> position = null, Nullable<UnityEngine.Quaternion> rotation = null, Nullable<Fusion.PlayerRef> inputAuthority = null, Fusion.NetworkRunner+OnBeforeSpawned onBeforeSpawned = null, Fusion.NetworkSpawnFlags flags = 0)
+   Fusion.NetworkSpawnStatus TrySpawn(Fusion.NetworkPrefabRef prefabRef, Fusion.NetworkObject& obj, Nullable<UnityEngine.Vector3> position = null, Nullable<UnityEngine.Quaternion> rotation = null, Nullable<Fusion.PlayerRef> inputAuthority = null, Fusion.NetworkRunner+OnBeforeSpawned onBeforeSpawned = null, Fusion.NetworkSpawnFlags flags = 0)
+   Fusion.NetworkSpawnStatus TrySpawn(Fusion.NetworkObjectGuid prefabGuid, Fusion.NetworkObject& obj, Nullable<UnityEngine.Vector3> position = null, Nullable<UnityEngine.Quaternion> rotation = null, Nullable<Fusion.PlayerRef> inputAuthority = null, Fusion.NetworkRunner+OnBeforeSpawned onBeforeSpawned = null, Fusion.NetworkSpawnFlags flags = 0)
+   Fusion.NetworkSpawnStatus TrySpawn(Fusion.NetworkPrefabId typeId, Fusion.NetworkObject& obj, Nullable<UnityEngine.Vector3> position = null, Nullable<UnityEngine.Quaternion> rotation = null, Nullable<Fusion.PlayerRef> inputAuthority = null, Fusion.NetworkRunner+OnBeforeSpawned onBeforeSpawned = null, Fusion.NetworkSpawnFlags flags = 0)
+   property Boolean CanSpawn { get; }
+   property Fusion.GameMode GameMode { get; set; }
+   property Boolean IsClient { get; }
+   property Boolean IsInSession { get; }
+   property Boolean IsRunning { get; }
+   property Boolean IsServer { get; }
+   property Boolean IsShutdown { get; }
+   property Boolean IsSinglePlayer { get; }
+   property Fusion.LobbyInfo LobbyInfo { get; set; }
+   property Fusion.PlayerRef LocalPlayer { get; }
+   property Fusion.SessionInfo SessionInfo { get; set; }
+   nested type OnBeforeSpawned
+
+== Fusion.StartGameArgs  (struct)
+   field Nullable<Fusion.Sockets.NetAddress> Address
+   field Fusion.Photon.Realtime.AuthenticationValues AuthValues
+   field Fusion.NetworkProjectConfig Config
+   field Byte[] ConnectionToken
+   field Type[] CustomCallbackInterfaces
+   field String CustomLobbyName
+   field Fusion.Photon.Realtime.FusionAppSettings CustomPhotonAppSettings
+   field Nullable<Fusion.Sockets.NetAddress> CustomPublicAddress
+   field String CustomSTUNServer
+   field Boolean DisableNATPunchthrough
+   field Nullable<Boolean> EnableClientSessionCreation
+   field Fusion.GameMode GameMode
+   field Action<Fusion.NetworkRunner> HostMigrationResume
+   field Fusion.HostMigrationToken HostMigrationToken
+   field Nullable<Boolean> IsOpen
+   field Nullable<Boolean> IsVisible
+   field Nullable<Fusion.Photon.Realtime.MatchmakingMode> MatchmakingMode
+   field Fusion.INetworkObjectInitializer ObjectInitializer
+   field Fusion.INetworkObjectProvider ObjectProvider
+   field Action<Fusion.NetworkRunner> OnGameStarted
+   field Nullable<Int32> PlayerCount
+   field Nullable<Fusion.NetworkSceneInfo> Scene
+   field Fusion.INetworkSceneManager SceneManager
+   field String SessionName
+   field Func<String> SessionNameGenerator
+   field Dictionary<String, Fusion.SessionProperty> SessionProperties
+   field CancellationToken StartGameCancellationToken
+   field Fusion.INetworkRunnerUpdater Updater
+   field Nullable<Boolean> UseCachedRegions
+   field Nullable<Boolean> UseDefaultPhotonCloudPorts
+   String ToString()
+
+== Fusion.StartGameResult  (class)
+   String ToString()
+   property String ErrorMessage { get; set; }
+   property Boolean Ok { get; }
+   property Fusion.ShutdownReason ShutdownReason { get; set; }
+   property String StackTrace { get; set; }
+
+== Fusion.SessionInfo  (class)
+   String ToString()
+   Boolean UpdateCustomProperties(Dictionary<String, Fusion.SessionProperty> customProperties)
+   property Boolean IsOpen { get; set; }
+   property Boolean IsValid { get; }
+   property Boolean IsVisible { get; set; }
+   property Int32 MaxPlayers { get; set; }
+   property String Name { get; set; }
+   property Int32 PlayerCount { get; set; }
+   property ReadOnlyDictionary<String, Fusion.SessionProperty> Properties { get; set; }
+   property String Region { get; set; }
+
+== Fusion.SessionProperty  (class)
+   static Fusion.SessionProperty Convert(Object obj)
+   static Boolean Support(Object obj)
+   String ToString()
+   property Boolean Isbool { get; }
+   property Boolean IsInt { get; }
+   property Boolean IsString { get; }
+   property Type PropertyType { get; }
+   property Object PropertyValue { get; }
+   operator op_Implicit: Fusion.SessionProperty -> Int32
+   operator op_Implicit: Int32 -> Fusion.SessionProperty
+   operator op_Implicit: Fusion.SessionProperty -> String
+   operator op_Implicit: String -> Fusion.SessionProperty
+   operator op_Implicit: Fusion.SessionProperty -> Boolean
+   operator op_Implicit: Boolean -> Fusion.SessionProperty
+
+== Fusion.SessionLobby  (enum)
+   values: Invalid=0, ClientServer=1, Shared=2, Custom=3
+
+== Fusion.GameMode  (enum)
+   values: Single=1, Shared=2, Server=3, Host=4, Client=5, AutoHostOrClient=6
+
+== Fusion.ShutdownReason  (enum)
+   values: Ok=0, Error=1, IncompatibleConfiguration=2, ServerInRoom=3, DisconnectedByPluginLogic=4, GameClosed=5, GameNotFound=6, MaxCcuReached=7, InvalidRegion=8, GameIdAlreadyExists=9, GameIsFull=10, InvalidAuthentication=11, CustomAuthenticationFailed=12, AuthenticationTicketExpired=13, PhotonCloudTimeout=14, AlreadyRunning=15, InvalidArguments=16, HostMigration=17, ConnectionTimeout=18, ConnectionRefused=19, OperationTimeout=20, OperationCanceled=21
+
+== Fusion.NetDisconnectReason : NOT FOUND
+
+== Fusion.NetConnectFailedReason : NOT FOUND
+
+== NetworkArray<T>  (struct)
+   Void Clear()
+   Void CopyFrom(T[] source, Int32 sourceOffset, Int32 sourceCount)
+   Void CopyFrom(List<T> source, Int32 sourceOffset, Int32 sourceCount)
+   Void CopyTo(List<T> list)
+   Void CopyTo(NetworkArray<T> array)
+   Void CopyTo(T[] array, Boolean throwIfOverflow = True)
+   T Get(Int32 index)
+   Enumerator<T> GetEnumerator()
+   T Set(Int32 index, T value)
+   T[] ToArray()
+   NetworkArrayReadOnly<T> ToReadOnly()
+   String ToString()
+   property T Item { get; set; }
+   property Int32 Length { get; }
+   nested type Enumerator
+
+== Fusion.PlayerRef  (struct)
+   field Int32 SIZE
+   field Int32 WORD_COUNT
+   Boolean Equals(Object obj)
+   Boolean Equals(Fusion.PlayerRef other)
+   static Fusion.PlayerRef FromEncoded(Int32 encoded)
+   static Fusion.PlayerRef FromIndex(Int32 index)
+   Int32 GetHashCode()
+   static Fusion.PlayerRef Read(Fusion.Sockets.NetBitBuffer* buffer)
+   String ToString()
+   static Void Write(Fusion.Sockets.NetBitBuffer* buffer, Fusion.PlayerRef playerRef)
+   static Void Write(T* buffer, Fusion.PlayerRef playerRef)
+   property Int32 AsIndex { get; }
+   property IEqualityComparer<Fusion.PlayerRef> Comparer { get; }
+   property Fusion.PlayerRef Invalid { get; }
+   property Boolean IsMasterClient { get; }
+   property Boolean IsNone { get; }
+   property Boolean IsRealPlayer { get; }
+   property Fusion.PlayerRef MasterClient { get; }
+   property Fusion.PlayerRef None { get; }
+   property Int32 PlayerId { get; }
+   property Int32 RawEncoded { get; }
+
+== Fusion.NetworkInput  (struct)
+   Boolean Convert()
+   Boolean Convert(Type type)
+   T Get()
+   Boolean Is()
+   Boolean Set(T value)
+   Boolean TryGet(T& input)
+   Boolean TrySet(T input)
+   property UInt32* Data { get; }
+   property Boolean IsValid { get; }
+   property Type Type { get; }
+   property Int32 WordCount { get; }
+
+== Fusion.NetAddress : NOT FOUND
+
+== Fusion.SimulationMessagePtr  (struct)
+   field Fusion.SimulationMessage* Message
+
+== Fusion.HostMigrationToken  (class)
+   property Fusion.GameMode GameMode { get; set; }
+
+== Fusion.ReliableKey : NOT FOUND
+
+== Fusion.NetworkRunnerCallbackArgs  (static class)
+   nested type ConnectRequest
+
+== Fusion.Photon.Realtime.FusionAppSettings  (class)
+   field Int32 emptyRoomTtl
+   field Fusion.Photon.Realtime.EncryptionMode encryptionMode
+   Fusion.Photon.Realtime.FusionAppSettings GetCopy()
+   String ToString()
+
+== Fusion.Photon.Realtime.AppSettings  (class)
+   field String AppIdChat
+   field String AppIdFusion
+   field String AppIdRealtime
+   field String AppIdVoice
+   field String AppVersion
+   field Fusion.Photon.Realtime.AuthModeOption AuthMode
+   field String BestRegionSummaryFromStorage
+   field Boolean EnableLobbyStatistics
+   field Boolean EnableProtocolFallback
+   field String FixedRegion
+   field Int32 Port
+   field ExitGames.Client.Photon.ConnectionProtocol Protocol
+   field String ProxyServer
+   field String Server
+   field Boolean UseNameServer
+   Fusion.Photon.Realtime.AppSettings CopyTo(Fusion.Photon.Realtime.AppSettings d)
+   Fusion.Photon.Realtime.AppSettings GetCopy()
+   static Boolean IsAppId(String val)
+   String ToStringFull()
+   property Boolean IsBestRegion { get; }
+   property Boolean IsDefaultNameServer { get; }
+   property Boolean IsDefaultPort { get; }
+   property Boolean IsMasterServerAddress { get; }
+   property ExitGames.Client.Photon.DebugLevel NetworkLogging { get; set; }
+
+== Fusion.PhotonAppSettings : NOT FOUND
+
+== Fusion.CapacityAttribute  (class)
+   property Int32 Length { get; }
+
+== Fusion.RpcAttribute  (class)
+   field Int32 MaxPayloadSize
+   property Fusion.RpcChannel Channel { get; set; }
+   property Fusion.RpcHostMode HostMode { get; set; }
+   property Boolean InvokeLocal { get; set; }
+   property Int32 Sources { get; }
+   property Int32 Targets { get; }
+   property Boolean TickAligned { get; set; }

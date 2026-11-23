@@ -39,7 +39,7 @@ Edit `ai/.env`:
 | `ZVEZDA_LLM_PROVIDER` | `openai`, `anthropic`, `openai_compat` or `mock` |
 | `OPENAI_API_KEY`, `ZVEZDA_OPENAI_MODEL` | OpenAI key and model; default model `gpt-4.1-mini` (small, cheap, good at tool calling) |
 | `ANTHROPIC_API_KEY`, `ZVEZDA_LLM_MODEL`, `ZVEZDA_LLM_EFFORT` | Claude key, model (default `claude-opus-5-5`) and effort `low` … `max` |
-| `ZVEZDA_POOL_MAX`, `ZVEZDA_POOL_IDLE_TTL_S`, `ZVEZDA_POOL_START_TIMEOUT_S` | tool-server pool: max live processes (16), idle seconds before closing (300), start timeout (30) |
+| `ZVEZDA_POOL_MAX`, `ZVEZDA_POOL_IDLE_TTL_S`, `ZVEZDA_POOL_START_TIMEOUT_S`, `ZVEZDA_POOL_WAIT_S` | tool-server pool: max live processes (16), idle seconds before closing (300), start timeout (30), how long a session waits for a free slot when all are busy before it is told the commander is busy (20) |
 | `ZVEZDA_OPENAI_BASE_URL` | only for another OpenAI-style server, for example a local Ollama (`openai_compat`) |
 
 With the provider left empty, the one whose key is present is used. Check which model names your
@@ -140,22 +140,47 @@ touched in only a few places, so any signature difference is quick to fix:
 | `Core/MatchState.cs` | `Runner.Despawn`, `Runner.DeltaTime` |
 | `Core/PlayerAgent.cs` | `[Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]` with a `string` parameter |
 | `Core/Entity.cs` and subclasses | `[Networked]` properties, `Spawned`, `Despawned`, `FixedUpdateNetwork`, `Render` |
-| `Networking/ZvezdaNetwork.cs` (phase 5) | **`GameMode.Single` is not verified against the SDK.** `StartSingle` starts the runner with `GameMode.Single` and no player limit; if that fails it tries a local `GameMode.Host` session (which needs the Photon connection). Also assumed: the local player is state AND input authority in Single mode, `PlayerJoined` fires for it, and `Runner.IsServer` may be false there, so the code asks `ZvezdaNetwork.HasAuthority` / `IsSingle` instead. |
+| `Networking/RunnerCallbacks.cs`, `FusionLobbyAdapter.cs`, `LobbyService.cs`, `ZvezdaNetwork.cs` (phase 6) | **Signatures verified against the installed SDK (Fusion 2.0.13)** with the menu *Zvezda > Report Fusion API*; the report is kept in `docs/fusion-api-2.0.13.txt`: `INetworkRunnerCallbacks` (19 members; `NetAddress`, `NetConnectFailedReason`, `NetDisconnectReason`, `ReliableKey` are in `Fusion.Sockets`), `NetworkRunner.AddCallbacks(params INetworkRunnerCallbacks[])`, `JoinSessionLobby(SessionLobby, string lobbyID = null, ...)`, `StartGameArgs.CustomLobbyName` / `SessionProperties` / `PlayerCount` / `IsOpen`, `SessionInfo` (settable `IsOpen`/`IsVisible`, `Properties` is a `ReadOnlyDictionary`), `SessionProperty` (a class with implicit conversions from/to `string` and `int`). Compiled and listed, **not yet run** against Photon. |
+| `Networking/ZvezdaNetwork.cs` (phase 5) | **`GameMode.Single` exists in the SDK (value 1; `NetworkRunner.IsSinglePlayer` exists too) but its runtime behaviour is not verified.** `StartSingle` starts the runner with `GameMode.Single` and no player limit; if that fails it tries a local `GameMode.Host` session (which needs the Photon connection). Also assumed: the local player is state AND input authority in Single mode, `PlayerJoined` fires for it, and `Runner.IsServer` may be false there, so the code asks `ZvezdaNetwork.HasAuthority` / `IsSingle` instead. |
 | `Core/WorldSpawner.cs` (phase 5) | `Runner.Spawn(prefab, pos, rot, (PlayerRef?)null, onBeforeSpawned)`: a player object with no input authority for the computer opponent. |
 | `Core/PlayerAgent.cs` (phase 4) | two more `[Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]` methods with an `int` parameter (`RPC_ChooseFaction`, `RPC_SetReady`), the same pattern as `RPC_Command`. The bloc choice is sent by this RPC once the player object exists; **no `ConnectionToken` is used** (that route would have to be checked against the SDK). Not verified at runtime. |
 | `Core/PlayerAgent.cs`, `Buildings/BuildingEntity.cs` (phase 3) | **not verified against the SDK:** `[Networked, Capacity(n)] public NetworkArray<int> Name => default;` with `Length`, `Get(i)` and `Set(i, v)` only (no indexer - assigning through a property that returns a struct does not compile). Used for the stockpile (`Stocks`, `GameLimits.MaxResources`), researched technologies (`TechBits`, `GameLimits.TechWords`) and the production queue (`Queue`, `GameLimits.MaxQueue`). `Networking/NetSlots.cs` wraps one. |
 
-## 3. Two players on one PC
+## 3. Rooms: two players on one PC, or four windows and two matches
 
-1. Nothing to do: each game starts the gateway if it is not running (see section 1). Starting it by hand with `python -m gateway.app` also works.
-2. **Zvezda > Build Windows Player** → `UnityRTS/Builds/Zvezda/Zvezda.exe`.
-3. Unity Editor: Play → session name `zvezda-demo` → pick a **bloc** (Eastern or Western) → **HOST MATCH** (player 1).
-4. Start `Zvezda.exe` → same session name → pick a bloc (the same one is allowed: the second player then gets the
-   alternative palette) → **JOIN MATCH** (player 2).
-5. In the **MATCH SETUP** panel each player can still change the bloc and presses **READY**; the match starts when both are
-   ready. Each window has its own adviser panel (F1) and its own AI session; both may use the same gateway URL.
+1. **Zvezda > Build Windows Player** → `UnityRTS/Builds/Zvezda/Zvezda.exe`.
+2. Window 1 (Editor, Play): **MULTIPLAYER** → **CREATE ROOM** → name it (a name is suggested), optionally a password
+   (a polite door only: the room list carries it, so it keeps friends out, not attackers), pick your bloc → **CREATE ROOM**.
+   You are the host. The room's real identity is a generated unique id; the name you type is only what the list shows.
+3. Window 2 (`Zvezda.exe`): **MULTIPLAYER** → the room appears in the list (name, region, `1/2`, `waiting`) → select it → **JOIN**.
+4. In the room both players see each other, pick a bloc and press **READY**; the host's **START MATCH** lights up when both are ready.
+   A started room shows as **in game** in the list and nobody can join it.
+5. **A second match at the same time**: windows 3 and 4 do the same with another room. Each room is its own Photon session and has its own
+   AI sessions; the gateway keeps them apart (`ai/tests/test_concurrency.py` plays twenty players in ten rooms at once).
+6. Leaving: a guest who leaves frees the slot (someone else can join); if the **host** leaves the room closes and the guest is told so;
+   leaving **during** a match makes the other player the winner (a host who quits ends the match for everyone).
 
-To test alone, host and press **START ALONE (TEST)** in the setup panel.
+Against the computer no room is needed: **SINGLE PLAYER**.
+
+### How rooms stay yours
+
+The room browser only lists rooms of **this game and this version**: rooms are created in a custom lobby called `zvezda-lobby-v<version>`
+(`GameInfo.LobbyName`, bump `GameInfo.Version` whenever the networked state changes) and carry the same version as a property.
+If other people in your class use the same Photon App Id, their projects live in other lobbies, so their rooms never show up here.
+You may also set the **App Version** field of the Photon settings (Fusion Hub / PhotonAppSettings) to `zvezda-<version>`; that separates
+players at the connection level as well.
+
+### Photon limits
+
+The free Photon plan has a concurrent-users limit (CCU, 20 at the time of writing: check your dashboard), shared by everybody using the same
+App Id. Four windows are 4 CCU; a lobby connection counts too while the room list is open (it is closed when you enter a room).
+
+### If the room list stays empty or fails
+
+* "Could not reach the lobby": the App Id is missing or wrong (Photon dashboard → Fusion App Id → Fusion Hub), or the internet is blocked.
+* The list is empty although a room exists: both sides must run the same build (same `GameInfo.Version`); press **REFRESH**.
+* A compile error in `RunnerCallbacks.cs`, `FusionLobbyAdapter.cs` or `LobbyService.cs` after a Fusion update: run **Zvezda > Report Fusion API**, compare
+  the new `FusionApi.txt` (project folder) with `docs/fusion-api-2.0.13.txt` and send both to the developer.
 
 ## 4. Controls
 
