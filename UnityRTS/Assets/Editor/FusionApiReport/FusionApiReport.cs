@@ -41,14 +41,23 @@ namespace Zvezda.EditorTools
 
             foreach (string name in Types)
             {
+                try { Append(sb, name); }
+                catch (Exception e) { sb.AppendLine(); sb.AppendLine("== " + name + " : report failed (" + e.GetType().Name + ": " + e.Message + ")"); }
+            }
+            Finish(sb);
+        }
+
+        static void Append(StringBuilder sb, string name)
+        {
+            {
                 var type = Find(name);
                 sb.AppendLine();
-                if (type == null) { sb.AppendLine("== " + name + " : NOT FOUND"); continue; }
+                if (type == null) { sb.AppendLine("== " + name + " : NOT FOUND"); return; }
                 sb.AppendLine("== " + Pretty(type) + (type.IsInterface ? "  (interface)" : type.IsEnum ? "  (enum)" : type.IsValueType ? "  (struct)" : type.IsAbstract && type.IsSealed ? "  (static class)" : "  (class)"));
                 if (type.IsEnum)
                 {
                     sb.AppendLine("   values: " + string.Join(", ", Enum.GetNames(type).Select(n => n + "=" + Convert.ToInt64(Enum.Parse(type, n)))));
-                    continue;
+                    return;
                 }
                 bool filter = type.Name == "NetworkRunner";
                 foreach (var m in type.GetMembers(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
@@ -56,7 +65,10 @@ namespace Zvezda.EditorTools
                 {
                     if (m is MethodBase mb && (mb.IsSpecialName || mb.Name.StartsWith("get_") || mb.Name.StartsWith("set_"))) continue;
                     if (filter && !RunnerMembers.Any(k => m.Name.IndexOf(k, StringComparison.OrdinalIgnoreCase) >= 0)) continue;
-                    sb.AppendLine("   " + Describe(m));
+                    string line;
+                    try { line = Describe(m); }
+                    catch (Exception e) { line = m.MemberType + " " + m.Name + "   (could not describe: " + e.GetType().Name + ")"; }
+                    sb.AppendLine("   " + line);
                 }
                 if (type.IsInterface)
                     foreach (var inherited in type.GetInterfaces()) sb.AppendLine("   : " + Pretty(inherited));
@@ -64,7 +76,10 @@ namespace Zvezda.EditorTools
                     foreach (var op in type.GetMethods(BindingFlags.Public | BindingFlags.Static).Where(m => m.Name.StartsWith("op_")))
                         sb.AppendLine("   operator " + op.Name + ": " + Pretty(op.GetParameters()[0].ParameterType) + " -> " + Pretty(op.ReturnType));
             }
+        }
 
+        static void Finish(StringBuilder sb)
+        {
             string path = Path.Combine(Directory.GetParent(Application.dataPath).FullName, "FusionApi.txt");
             File.WriteAllText(path, sb.ToString());
             Debug.Log("Fusion API report written to " + path + " - send that file to the developer.");
@@ -98,8 +113,15 @@ namespace Zvezda.EditorTools
         static string Pretty(Type t)
         {
             if (t == null) return "?";
-            if (t.IsGenericType) return t.Name.Substring(0, t.Name.IndexOf('`')) + "<" + string.Join(", ", t.GetGenericArguments().Select(Pretty)) + ">";
+            if (t.IsByRef) return Pretty(t.GetElementType()) + "&";
+            if (t.IsPointer) return Pretty(t.GetElementType()) + "*";
             if (t.IsArray) return Pretty(t.GetElementType()) + "[]";
+            if (t.IsGenericType)
+            {
+                int tick = t.Name.IndexOf('`');          // a type nested in a generic type is generic without a backtick in its name
+                string baseName = tick >= 0 ? t.Name.Substring(0, tick) : t.Name;
+                return baseName + "<" + string.Join(", ", t.GetGenericArguments().Select(Pretty)) + ">";
+            }
             return t.FullName != null && t.FullName.StartsWith("System.") && !t.IsGenericType ? t.Name : (t.FullName ?? t.Name);
         }
     }
