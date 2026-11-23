@@ -2137,6 +2137,14 @@
    "rare_metals": 14,
    "steel": 110
   },
+  "unit:supply_truck": {
+   "coal": 0,
+   "currency": 0,
+   "grain": 0,
+   "oil": 30,
+   "rare_metals": 0,
+   "steel": 40
+  },
   "unit:t34": {
    "coal": 0,
    "currency": 0,
@@ -2144,6 +2152,14 @@
    "oil": 60,
    "rare_metals": 10,
    "steel": 100
+  },
+  "unit:trade_convoy": {
+   "coal": 0,
+   "currency": 20,
+   "grain": 0,
+   "oil": 30,
+   "rare_metals": 0,
+   "steel": 50
   },
   "unit:trudovik": {
    "coal": 0,

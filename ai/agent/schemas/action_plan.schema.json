@@ -63,7 +63,9 @@
         "sherman",
         "hellcat",
         "pershing",
-        "priest"
+        "priest",
+        "supply_truck",
+        "trade_convoy"
       ]
     },
     "building_type": {

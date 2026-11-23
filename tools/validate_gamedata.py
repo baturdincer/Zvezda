@@ -17,7 +17,7 @@ from jsonschema import Draft202012Validator
 HERE = Path(__file__).resolve().parent
 SCHEMAS = HERE / "gamedata_schema"
 DEFAULT_DIR = HERE.parent / "UnityRTS" / "Assets" / "Resources" / "GameData"
-FILES = {"resources": "resources", "factions": "factions", "units": "units", "buildings": "buildings", "technologies": "technologies", "map": "map", "zones": "zones"}
+FILES = {"resources": "resources", "factions": "factions", "units": "units", "buildings": "buildings", "technologies": "technologies", "map": "map", "zones": "zones", "trade": "trade"}
 UNLOCK_TYPES = {"unlock_units"}
 STAT_TYPES = {"hp_bonus", "damage_bonus", "gather_rate"}
 
@@ -287,6 +287,59 @@ def validate(data_dir: Path | str | None = None) -> list[str]:
         for i, rec in table.items():
             if rec.get("faction") and rec["faction"] != "any" and rec["faction"] not in factions:
                 problems.append(f"{kind} '{i}': faction '{rec['faction']}' is not a faction")
+
+    # ---- trade (phase 10) --------------------------------------------------------------------------------------
+    trade = docs["trade"]
+    traded = [r["id"] for r in trade["resources"]]
+    problems += _dupes("trade", "tradable resource", traded)
+    for r in trade["resources"]:
+        if r["id"] not in resources:
+            problems.append(f"trade.json: resource '{r['id']}' does not exist")
+        elif resource_defs[r["id"]]["collect"] == "trade_only":
+            problems.append(f"trade.json: '{r['id']}' is the currency; goods are priced in it, it cannot be traded for itself")
+    if not any(r["collect"] == "trade_only" for r in resource_defs.values()):
+        problems.append("trade.json: the game has no trade-only resource (the currency) to price goods in")
+    seen_markets = set()
+    for m in trade["markets"]:
+        if m["faction"] not in factions:
+            problems.append(f"trade.json: market of unknown bloc '{m['faction']}'")
+        if m["faction"] in seen_markets:
+            problems.append(f"trade.json: bloc '{m['faction']}' has two markets")
+        seen_markets.add(m["faction"])
+        b = buildings.get(m["building"])
+        if b is None:
+            problems.append(f"trade.json: market building '{m['building']}' does not exist")
+        elif b.get("faction") not in ("any", m["faction"]):
+            problems.append(f"trade.json: market building '{m['building']}' belongs to another bloc")
+        if m["mode"] == "planned" and (m["impact"] or m["volatility"] or m["reversion"]):
+            problems.append(f"trade.json: the planned market of '{m['faction']}' has fixed rates: impact, volatility and reversion must be 0")
+        if m["mode"] == "floating" and m["dailyQuotaLots"]:
+            problems.append(f"trade.json: the floating market of '{m['faction']}' has no quota")
+    for f in factions:
+        if f not in seen_markets:
+            problems.append(f"trade.json: bloc '{f}' has no market")
+    problems += _dupes("trade", "colony kind", [k["id"] for k in trade["colonyKinds"]])
+    for k in trade["colonyKinds"]:
+        for dm in k["demand"]:
+            if dm["resource"] not in traded:
+                problems.append(f"trade.json: colony kind '{k['id']}' buys '{dm['resource']}', which is not tradable")
+    for c in trade["caravans"]:
+        u = units.get(c["unit"])
+        if u is None:
+            problems.append(f"trade.json: caravan unit '{c['unit']}' does not exist")
+            continue
+        if u["role"] != "trader":
+            problems.append(f"trade.json: caravan unit '{c['unit']}' must have the role 'trader'")
+        if c["capacity"] < trade["lotSize"]:
+            problems.append(f"trade.json: caravan '{c['unit']}' cannot carry one lot")
+        b = buildings.get(u["trainedAt"])
+        if b is None or c["unit"] not in b.get("trains", []):
+            problems.append(f"trade.json: caravan '{c['unit']}' is not trained anywhere")
+    for u in units.values():
+        if u["role"] == "trader" and u["id"] not in {c["unit"] for c in trade["caravans"]}:
+            problems.append(f"unit '{u['id']}': role 'trader' but trade.json lists no caravan for it")
+    if trade["route"]["minDistance"] >= trade["route"]["maxDistance"]:
+        problems.append("trade.json: route.minDistance must be below route.maxDistance")
 
     # ---- bot personalities ---------------------------------------------------------------------------------
     roles = {u["role"] for u in units.values()}

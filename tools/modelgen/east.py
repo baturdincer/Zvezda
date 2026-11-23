@@ -13,6 +13,7 @@ from infantry import body
 from buildings import windows, flag
 
 REDDISH = (0.55, 0.12, 0.10)
+GLASS_BLUE = (0.28, 0.44, 0.60)
 
 
 # ------------------------------------------------------------------------------------------- infantry
@@ -265,4 +266,23 @@ def gun_emplacement():
         m.box(T(s * 1.0, 0.10, 0.9), (0.6, 0.3, 0.35), OLIVE_DARK, jitter=0.1)
         m.box(T(s * 1.0, 0.40, 0.9), (0.5, 0.2, 0.30), OLIVE, jitter=0.1)
     m.weather(0.3, 0.35)
+    return m
+
+
+# ------------------------------------------------------------------------------------------- phase 10: trade
+def supply_truck():
+    """A Soviet flatbed lorry (ZIS-5 style) with a canvas-covered load and a red team stripe: the Eastern trade caravan."""
+    m = Mesh(seed=47)
+    m.box(T(0, 0.34, 0), (1.05, 0.14, 2.7), DARK_STEEL)                                                       # chassis
+    m.box(T(0, 0.70, 0.95), (0.95, 0.60, 0.80), OLIVE, top=(0.92, 0.8))                                       # cab
+    m.box(T(0, 0.98, 0.60), (0.85, 0.04, 0.50), WHITE, team=True, jitter=0)                                   # roof stripe = team
+    m.box(T(0, 0.82, 1.36), (0.80, 0.30, 0.04), GLASS_BLUE)                                                   # windscreen
+    m.box(T(0, 0.52, 1.50), (0.90, 0.30, 0.45), OLIVE_DARK, top=(0.9, 0.8))                                   # bonnet
+    m.box(T(0, 0.70, -0.55), (1.10, 0.50, 1.55), PLASTER, top=(0.9, 0.9))                                     # canvas load
+    m.box(T(0, 0.45, -0.55), (1.12, 0.06, 1.60), WOOD_DARK)                                                   # flatbed
+    m.box(T(0, 0.74, -0.55), (1.12, 0.14, 0.14), WHITE, team=True, jitter=0)                                  # team band on the load
+    for s in (-1, 1):
+        for z in (1.0, -0.2, -1.0):
+            m.cyl(T(s * 0.58, 0.26, z) @ R(0, 0, 90), 0.26, 0.14, RUBBER, seg=10)
+    m.weather(0.30, 0.4)
     return m

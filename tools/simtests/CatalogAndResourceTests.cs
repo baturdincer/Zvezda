@@ -45,7 +45,7 @@ namespace Zvezda.SimTests
         {
             var c = Data.Real();
             Assert.Equal(new[] { "steel", "coal", "oil", "grain", "rare_metals", "currency" }, c.ResourceIds);
-            Assert.Equal(22, c.Units.Length); Assert.Equal(21, c.Buildings.Length); Assert.Equal(10, c.Techs.Length);
+            Assert.Equal(24, c.Units.Length); Assert.Equal(21, c.Buildings.Length); Assert.Equal(10, c.Techs.Length);
             Assert.Equal("assembly", c.StartingBuilding().id);
             Assert.Equal("trudovik", c.StartingWorker().id);
             Assert.Equal("250/250/50/150/0/100", c.StartingResources().ToString());
@@ -71,7 +71,7 @@ namespace Zvezda.SimTests
         public void Roles_and_categories_are_present_and_drive_the_start()
         {
             var c = Data.Real();
-            Assert.Equal(new[] { "worker", "militia", "line_infantry", "anti_armor", "engineer", "support", "scout", "armor", "tank_destroyer", "heavy_armor", "siege", "worker", "line_infantry", "anti_armor", "engineer", "healer", "support", "scout", "armor", "tank_destroyer", "heavy_armor", "siege" }, c.Units.Select(u => u.role).ToArray());
+            Assert.Equal(new[] { "worker", "militia", "line_infantry", "anti_armor", "engineer", "support", "scout", "armor", "tank_destroyer", "heavy_armor", "siege", "worker", "line_infantry", "anti_armor", "engineer", "healer", "support", "scout", "armor", "tank_destroyer", "heavy_armor", "siege", "trader", "trader" }, c.Units.Select(u => u.role).ToArray());
             Assert.Equal(new[] { "hq", "housing", "farming", "production", "production", "tech", "storage", "treasury", "vision", "defense", "hq", "housing", "farming", "production", "production", "tech", "market", "storage", "vision", "defense", "political" }, c.Buildings.Select(b => b.category).ToArray());
             Assert.True(c.Unit("trudovik").IsWorker && !c.Unit("t34").IsWorker);
             Assert.True(c.Unit("t34").HasTag("tank"));
@@ -85,13 +85,13 @@ namespace Zvezda.SimTests
             var ids = Data.AddUnits(d, 18, "uranium");
             var c = Data.Build(d);
             Assert.Equal(7, c.ResourceCount);
-            Assert.Equal(40, c.Units.Length);
+            Assert.Equal(42, c.Units.Length);
             Assert.Equal("250/250/50/150/0/100/75", c.StartingResources().ToString());
             var unit = c.Unit(ids[17]);
             Assert.Equal(27, unit.CostSet[c.ResourceIndex("uranium")]);
             Assert.Equal(5, unit.CostSet[c.ResourceIndex("coal")]);
             Assert.Equal("5 coal, 27 uranium", c.Describe(unit.CostSet));
-            Assert.Equal(39, unit.index);                                  // beyond the old limit of 15 unit types
+            Assert.Equal(41, unit.index);                                  // beyond the old limit of 15 unit types
         }
 
         [Fact]

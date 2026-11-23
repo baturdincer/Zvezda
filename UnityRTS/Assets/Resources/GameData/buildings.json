@@ -203,7 +203,9 @@
       "buildTime": 15,
       "populationProvided": 0,
       "isDropOff": true,
-      "trains": [],
+      "trains": [
+        "supply_truck"
+      ],
       "researches": [],
       "requiresBuilding": "",
       "size": 3,
@@ -587,7 +589,9 @@
       "buildTime": 17,
       "populationProvided": 0,
       "isDropOff": true,
-      "trains": [],
+      "trains": [
+        "trade_convoy"
+      ],
       "researches": [],
       "requiresBuilding": "capitol",
       "size": 3,

@@ -53,6 +53,8 @@ def all_models():
         ("deposit_rare_metals", deposits.rare_metals()),
         # phase 9: neutral settlements (the ground, lakes, rocks, trees and railway are no longer models: TerrainMesh draws them from the map seed)
         ("village", neutral.village()), ("trade_colony", neutral.trade_colony()),
+        # phase 10: the trade caravans
+        ("supply_truck", east.supply_truck()), ("trade_convoy", west.trade_convoy()),
     ]
 
 

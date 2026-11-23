@@ -426,3 +426,22 @@ def press_office():
     m.beam((-0.9, 2.1, -0.8), (-0.78, 2.15, -0.5), 0.04, STEEL)
     m.weather(0.2, 0.15)
     return m
+
+
+# ------------------------------------------------------------------------------------------- phase 10: trade
+def trade_convoy():
+    """A civilian-looking Western freight truck with a box body and a white star plate: the Western trade caravan."""
+    m = Mesh(seed=69)
+    m.box(T(0, 0.34, 0), (1.05, 0.14, 2.8), DARK_STEEL)                                                       # chassis
+    m.box(T(0, 0.76, 1.00), (1.00, 0.70, 0.85), OD, top=(0.9, 0.8))                                           # cab
+    m.box(T(0, 0.90, 1.43), (0.84, 0.32, 0.04), BLUE_GLASS)                                                   # windscreen
+    m.box(T(0, 0.54, 1.60), (0.92, 0.30, 0.40), OD_DARK, top=(0.9, 0.8))                                      # hood
+    m.box(T(0, 0.98, -0.45), (1.15, 0.95, 1.80), PLASTER)                                                     # cargo box
+    m.box(T(0, 1.30, -0.45), (1.17, 0.10, 1.82), WHITE, team=True, jitter=0)                                  # team roof band
+    m.box(T(0.59, 1.0, -0.45), (0.02, 0.35, 0.60), WHITE, team=True, jitter=0)                                # star plate = team
+    m.box(T(-0.59, 1.0, -0.45), (0.02, 0.35, 0.60), WHITE, team=True, jitter=0)
+    for s in (-1, 1):
+        for z in (1.05, -0.25, -1.05):
+            m.cyl(T(s * 0.58, 0.26, z) @ R(0, 0, 90), 0.27, 0.15, RUBBER, seg=10)
+    m.weather(0.20, 0.3)
+    return m
