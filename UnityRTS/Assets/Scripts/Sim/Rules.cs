@@ -76,15 +76,17 @@ namespace Zvezda
             foreach (var t in catalog.Techs)
             {
                 if (t.effectType != effectType || !world.HasTech(owner, t.index)) continue;
-                if (t.effectTarget == unitId || t.effectTarget == armorClass) total += t.effectValue;
+                if (t.Targets(unitId, armorClass)) total += t.effectValue;
             }
             return total;
         }
 
-        public static float ArmorBonus(UnitDef attacker, string targetArmorClass)
+        public static float ArmorBonus(UnitDef attacker, string targetArmorClass) => ArmorBonus(attacker.bonuses, targetArmorClass);
+
+        public static float ArmorBonus(DamageBonus[] bonuses, string targetArmorClass)
         {
-            if (attacker.bonuses != null)
-                foreach (var b in attacker.bonuses)
+            if (bonuses != null)
+                foreach (var b in bonuses)
                     if (b.vs == targetArmorClass) return b.multiplier;
             return 1f;
         }

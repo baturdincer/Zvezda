@@ -85,9 +85,9 @@ namespace Zvezda.SimTests
         public void Forty_eight_technologies_gate_each_other_and_stack_effects_correctly()
         {
             var d = Data.ReadAll();
-            Data.AddTechs(d, 44);                                       // 48 in all; the new ones are damage_bonus on at_rifleman
+            Data.AddTechs(d, 44);                                       // 49 in all; the new ones are damage_bonus on at_rifleman
             var c = Data.Build(d);
-            Assert.Equal(48, c.Techs.Length);
+            Assert.Equal(49, c.Techs.Length);
             var flags = new ArraySlots(GameLimits.TechWords);
             var world = new TechWorld(flags);
             Assert.Equal(0f, Rules.Effect(c, world, 0, "damage_bonus", "at_rifleman", "at_infantry"));

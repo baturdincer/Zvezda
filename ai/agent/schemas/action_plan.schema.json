@@ -43,18 +43,30 @@
     "unit_type": {
       "enum": [
         "trudovik",
+        "opolchenets",
         "red_guard",
+        "bronebojshchik",
         "at_rifleman",
-        "t34",
+        "sapper",
+        "commissar",
         "scout_moto",
+        "t34",
+        "su100",
+        "is2",
         "katyusha"
       ]
     },
     "building_type": {
       "enum": [
+        "kommunalka",
+        "kolkhoz",
+        "enlistment_office",
         "heavy_foundry",
         "design_bureau",
-        "kommunalka",
+        "railway_depot",
+        "party_committee",
+        "radio_tower",
+        "gun_emplacement",
         "farm",
         "depot",
         "tax_office"
@@ -63,6 +75,7 @@
     "tech_id": {
       "enum": [
         "five_year_plan",
+        "second_five_year_plan",
         "stakhanovite_movement",
         "sloped_armor",
         "ap_rounds"

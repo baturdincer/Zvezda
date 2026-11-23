@@ -86,7 +86,7 @@ namespace Zvezda
                 foreach (var u in World.Units)
                 {
                     if (!u.Alive || u.OwnerIndex != PlayerIndex) continue;
-                    if (tech.effectTarget != u.Def.id && tech.effectTarget != u.Def.armorClass) continue;
+                    if (!tech.Targets(u.Def.id, u.Def.armorClass)) continue;
                     float ratio = u.Hp / u.MaxHp;
                     u.MaxHp = u.Def.hp * GameRules.HpMultiplier(this, u.Def);
                     u.Hp = u.MaxHp * ratio;

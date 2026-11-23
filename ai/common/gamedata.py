@@ -41,9 +41,17 @@ class GameData:
         """Resources workers can be put to work on: gathered from deposits or produced by a building (not trade-only)."""
         return tuple(r["id"] for r in self.resources if r["collect"] != "trade_only")
 
-    def producers_of(self, resource_id: str) -> list[dict]:
-        """Buildings that produce a resource (farms for grain, a tax office for currency)."""
-        return [b for b in self.buildings.values() if any(p["resource"] == resource_id for p in b.get("produces", []))]
+    @staticmethod
+    def available(record: dict, faction: str | None) -> bool:
+        """Content marked 'any' (the default) is for every bloc, otherwise for the one named; an unknown bloc (None) filters nothing.
+        Mirrors Rules.IsAvailable in Sim/Rules.cs."""
+        f = record.get("faction", "any")
+        return f == "any" or faction is None or f == faction
+
+    def producers_of(self, resource_id: str, faction: str | None = None) -> list[dict]:
+        """Buildings that produce a resource (farms for grain, a tax office for currency), those of the bloc only when it is given."""
+        return [b for b in self.buildings.values()
+                if any(p["resource"] == resource_id for p in b.get("produces", [])) and self.available(b, faction)]
 
     def resource_name(self, resource_id: str) -> str:
         return next(r["name"] for r in self.resources if r["id"] == resource_id)
@@ -77,25 +85,25 @@ class GameData:
         return self.units[unit_id]["trainedAt"]
 
     # ---- roles instead of names -------------------------------------------------------------
-    def units_with_role(self, role: str) -> list[dict]:
-        return [u for u in self.units.values() if u.get("role") == role]
+    def units_with_role(self, role: str, faction: str | None = None) -> list[dict]:
+        return [u for u in self.units.values() if u.get("role") == role and self.available(u, faction)]
 
-    def unit_ids_with_role(self, role: str) -> list[str]:
-        return [u["id"] for u in self.units_with_role(role)]
+    def unit_ids_with_role(self, role: str, faction: str | None = None) -> list[str]:
+        return [u["id"] for u in self.units_with_role(role, faction)]
 
     @property
     def worker_ids(self) -> set[str]:
         return {u["id"] for u in self.units.values() if u.get("role") == "worker"}
 
-    def buildings_in_category(self, category: str) -> list[dict]:
-        return [b for b in self.buildings.values() if b.get("category") == category]
+    def buildings_in_category(self, category: str, faction: str | None = None) -> list[dict]:
+        return [b for b in self.buildings.values() if b.get("category") == category and self.available(b, faction)]
 
-    def best_counter(self, armor_class: str, available: set[str] | None = None) -> str | None:
+    def best_counter(self, armor_class: str, available: set[str] | None = None, faction: str | None = None) -> str | None:
         """The (non-worker) unit that deals the most bonus damage to an armour class, ties by lower total cost.
         Derived from the data, so a new unit with a matching bonus is picked without touching any code."""
         best: tuple[float, int, str] | None = None
         for u in self.units.values():
-            if u.get("role") == "worker" or (available is not None and u["id"] not in available):
+            if u.get("role") == "worker" or (available is not None and u["id"] not in available) or not self.available(u, faction):
                 continue
             mult = max((b["multiplier"] for b in u.get("bonuses", []) if b["vs"] == armor_class), default=0.0)
             if mult <= 1.0:

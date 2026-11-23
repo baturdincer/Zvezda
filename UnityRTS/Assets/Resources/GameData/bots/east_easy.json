@@ -37,11 +37,6 @@
       "category": "production",
       "count": 1,
       "minWorkers": 8
-    },
-    {
-      "category": "tech",
-      "count": 1,
-      "minWorkers": 12
     }
   ],
   "counterShare": 0.3,
@@ -60,12 +55,16 @@
   "rallyDistance": 14,
   "army": [
     {
+      "role": "militia",
+      "share": 0.3
+    },
+    {
       "role": "line_infantry",
-      "share": 0.7
+      "share": 0.5
     },
     {
       "role": "anti_armor",
-      "share": 0.3
+      "share": 0.2
     }
   ]
 }

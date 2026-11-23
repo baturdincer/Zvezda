@@ -68,3 +68,52 @@ def test_only_untinted_surfaces_change_and_the_shapes_do_not(built):
                 assert w[9] == 0
                 changed_untinted += b[6:9] != w[6:9]
         assert changed_untinted > 0
+
+
+# ---- phase 8b: the Eastern models ---------------------------------------------------------------------------
+EAST_MODELS = ["opolchenets", "bronebojshchik", "sapper", "commissar", "su100", "is2", "enlistment_office", "kolkhoz",
+               "railway_depot", "party_committee", "radio_tower", "gun_emplacement"]
+
+
+def read_with_triangles(path):
+    data = path.read_bytes()
+    n, idx = struct.unpack_from("<ii", data, 4)
+    verts = [struct.unpack_from("<6f4B", data, 12 + i * 28) for i in range(n)]
+    tris = [struct.unpack_from("<3I", data, 12 + n * 28 + i * 12) for i in range(idx // 3)]
+    return verts, tris
+
+
+def test_every_eastern_unit_and_building_has_a_model():
+    import build_models
+    names = {n for n, _ in build_models.all_models()}
+    assert set(EAST_MODELS) <= names
+    data = json.loads((config.GAME_DATA_DIR / "units.json").read_text())["units"] + \
+        json.loads((config.GAME_DATA_DIR / "buildings.json").read_text())["buildings"]
+    for r in data:
+        assert r["id"] in names, f"{r['id']} has no model generator"
+
+
+@pytest.mark.parametrize("name", EAST_MODELS)
+def test_eastern_model_normals_point_outward_and_triangles_are_wound_to_match(built, name):
+    """Every triangle's winding must agree with its vertex normals (otherwise it is culled or lit from the inside), the normals must be unit
+    length, and the model must have a sensible size and polygon budget."""
+    out, _ = built
+    verts, tris = read_with_triangles(out / f"{name}.bytes")
+    assert 100 < len(tris) < 1500
+    xs = [v[0] for v in verts]; ys = [v[1] for v in verts]; zs = [v[2] for v in verts]
+    assert min(ys) >= -0.05 and max(ys) < 6.0
+    assert max(xs) - min(xs) < 5.0 and max(zs) - min(zs) < 5.5
+    wrong = 0
+    for a, b, c in tris:
+        pa, pb, pc = (verts[i][:3] for i in (a, b, c))
+        e1 = [pb[k] - pa[k] for k in range(3)]; e2 = [pc[k] - pa[k] for k in range(3)]
+        cross = [e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0]]
+        length = sum(x * x for x in cross) ** 0.5
+        if length < 1e-9:
+            continue
+        n = [sum(verts[i][3 + k] for i in (a, b, c)) / 3 for k in range(3)]
+        if sum(cross[k] * n[k] for k in range(3)) / length < 0:
+            wrong += 1
+    for v in verts:
+        assert abs(sum(x * x for x in v[3:6]) ** 0.5 - 1.0) < 0.02
+    assert wrong == 0, f"{wrong} triangles wound against their normals"

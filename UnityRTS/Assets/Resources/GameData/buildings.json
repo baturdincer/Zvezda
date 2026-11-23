@@ -26,11 +26,103 @@
       "size": 5,
       "sight": 11,
       "buildable": false,
-      "description": "Headquarters of the collective. Trains Trudoviks, is the drop-off point for all resources and provides 10 population. If your Assembly is destroyed you lose the match. It cannot be rebuilt."
+      "faction": "any",
+      "description": "Your headquarters: trains Trudoviks and is a drop-off point for every resource. Lose it and the match is lost. It cannot be demolished or captured."
+    },
+    {
+      "id": "kommunalka",
+      "name": "Kommunalka Housing Block",
+      "category": "housing",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 50
+        }
+      ],
+      "hp": 400,
+      "buildTime": 12,
+      "populationProvided": 10,
+      "isDropOff": false,
+      "trains": [],
+      "researches": [],
+      "requiresBuilding": "",
+      "size": 3,
+      "sight": 6,
+      "buildable": true,
+      "faction": "any",
+      "description": "Housing block: +10 population for 50 steel, the cheapest housing in the game. The East builds many."
+    },
+    {
+      "id": "kolkhoz",
+      "name": "Kolkhoz",
+      "category": "farming",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 60
+        },
+        {
+          "id": "coal",
+          "amount": 30
+        }
+      ],
+      "hp": 350,
+      "buildTime": 14,
+      "populationProvided": 0,
+      "isDropOff": false,
+      "trains": [],
+      "researches": [],
+      "requiresBuilding": "",
+      "size": 3,
+      "sight": 6,
+      "buildable": true,
+      "faction": "east",
+      "description": "Collective farm: 0.4 grain per second by itself and 0.8 more for each worker (up to five). A big farm needs many hands, which is how the planned economy feeds a large army.",
+      "produces": [
+        {
+          "resource": "grain",
+          "perSecond": 0.4,
+          "perWorker": 0.8,
+          "maxWorkers": 5
+        }
+      ]
+    },
+    {
+      "id": "enlistment_office",
+      "name": "Enlistment Office",
+      "category": "production",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 90
+        },
+        {
+          "id": "coal",
+          "amount": 30
+        }
+      ],
+      "hp": 600,
+      "buildTime": 20,
+      "populationProvided": 0,
+      "isDropOff": false,
+      "trains": [
+        "opolchenets",
+        "red_guard",
+        "bronebojshchik",
+        "sapper",
+        "at_rifleman"
+      ],
+      "researches": [],
+      "requiresBuilding": "assembly",
+      "size": 4,
+      "sight": 8,
+      "buildable": true,
+      "faction": "any",
+      "description": "Trains the infantry of the collective: Opolchenets, Red Guards, Bronebóyshchiks and Sappers. Cheap and quick to build."
     },
     {
       "id": "heavy_foundry",
-      "name": "Heavy Foundry",
+      "name": "Heavy Factory",
       "category": "production",
       "cost": [
         {
@@ -47,10 +139,10 @@
       "populationProvided": 0,
       "isDropOff": false,
       "trains": [
-        "red_guard",
-        "at_rifleman",
         "scout_moto",
         "t34",
+        "su100",
+        "is2",
         "katyusha"
       ],
       "researches": [],
@@ -58,7 +150,8 @@
       "size": 4,
       "sight": 8,
       "buildable": true,
-      "description": "Military production building. Required to train Red Guards, Broneb\u00f3yshchiks, Scout Motorcycles, T-34 tanks and Katyushas."
+      "faction": "any",
+      "description": "The Heavy Factory trains every vehicle: Scout Motorcycles, T-34s, SU-100s, IS-2s and Katyushas. One building for the whole armoured force: do not lose it."
     },
     {
       "id": "design_bureau",
@@ -81,6 +174,7 @@
       "trains": [],
       "researches": [
         "five_year_plan",
+        "second_five_year_plan",
         "stakhanovite_movement",
         "sloped_armor",
         "ap_rounds"
@@ -89,29 +183,159 @@
       "size": 4,
       "sight": 8,
       "buildable": true,
-      "description": "Technology building. All research happens here, including the Five-Year Plan that unlocks T-34 tanks and Katyushas. Requires a Heavy Foundry."
+      "faction": "any",
+      "description": "Researches the Five-Year Plans, Stakhanovite Movement, Sloped Armor and Armor-Piercing Rounds. Armour comes in two steps here, so commit early."
     },
     {
-      "id": "kommunalka",
-      "name": "Kommunalka Housing Block",
-      "category": "housing",
+      "id": "railway_depot",
+      "name": "Railway Depot",
+      "category": "storage",
       "cost": [
         {
           "id": "steel",
           "amount": 60
+        },
+        {
+          "id": "coal",
+          "amount": 20
         }
       ],
-      "hp": 400,
-      "buildTime": 12,
-      "populationProvided": 8,
-      "isDropOff": false,
+      "hp": 450,
+      "buildTime": 15,
+      "populationProvided": 0,
+      "isDropOff": true,
       "trains": [],
       "researches": [],
       "requiresBuilding": "",
       "size": 3,
       "sight": 6,
       "buildable": true,
-      "description": "Communal housing. Each block raises the population cap by 8 (maximum cap 60)."
+      "faction": "east",
+      "description": "Cheapest drop-off point in the game (60 steel, 20 coal). Build one beside a far deposit and workers stop walking home across the map."
+    },
+    {
+      "id": "party_committee",
+      "name": "Party Committee",
+      "category": "treasury",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 120
+        },
+        {
+          "id": "coal",
+          "amount": 70
+        },
+        {
+          "id": "grain",
+          "amount": 40
+        }
+      ],
+      "hp": 500,
+      "buildTime": 22,
+      "populationProvided": 0,
+      "isDropOff": false,
+      "trains": [
+        "commissar"
+      ],
+      "researches": [],
+      "requiresBuilding": "heavy_foundry",
+      "size": 3,
+      "sight": 6,
+      "buildable": true,
+      "faction": "east",
+      "description": "Collects party dues: 0.4 currency per second with nobody working. Trains the Commissar. Currency pays for technologies and Commissars; the East never trades it.",
+      "produces": [
+        {
+          "resource": "currency",
+          "perSecond": 0.4,
+          "perWorker": 0,
+          "maxWorkers": 0
+        }
+      ]
+    },
+    {
+      "id": "radio_tower",
+      "name": "Radio Tower",
+      "category": "vision",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 50
+        },
+        {
+          "id": "coal",
+          "amount": 30
+        }
+      ],
+      "hp": 300,
+      "buildTime": 14,
+      "populationProvided": 0,
+      "isDropOff": false,
+      "trains": [],
+      "researches": [],
+      "requiresBuilding": "assembly",
+      "size": 2,
+      "sight": 18,
+      "buildable": true,
+      "faction": "east",
+      "description": "Radio mast with a very large sight radius (18). Cheap early warning and a way to see what the enemy is gathering."
+    },
+    {
+      "id": "gun_emplacement",
+      "name": "Fortified Gun Emplacement",
+      "category": "defense",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 90
+        },
+        {
+          "id": "coal",
+          "amount": 40
+        }
+      ],
+      "hp": 700,
+      "buildTime": 18,
+      "populationProvided": 0,
+      "isDropOff": false,
+      "trains": [],
+      "researches": [],
+      "requiresBuilding": "enlistment_office",
+      "size": 3,
+      "sight": 9,
+      "buildable": true,
+      "faction": "east",
+      "description": "Fortified gun position: 14 damage every 1.4 seconds out to range 8.5 with a tank gun (strong against infantry and light vehicles). Cannot move; hold a choke point or an outlying depot.",
+      "damage": 14,
+      "range": 8.5,
+      "cooldown": 1.4,
+      "bonuses": [
+        {
+          "vs": "infantry",
+          "multiplier": 1.6
+        },
+        {
+          "vs": "at_infantry",
+          "multiplier": 1.4
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 1.3
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 0.7
+        },
+        {
+          "vs": "artillery",
+          "multiplier": 1.3
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.8
+        }
+      ]
     },
     {
       "id": "farm",
@@ -145,7 +369,8 @@
           "perWorker": 0.8,
           "maxWorkers": 4
         }
-      ]
+      ],
+      "faction": "west"
     },
     {
       "id": "depot",
@@ -171,7 +396,8 @@
       "size": 3,
       "sight": 6,
       "buildable": true,
-      "description": "A second drop-off point for resources. Build it next to a distant deposit and workers carry their loads a much shorter way, which raises the income of every worker there."
+      "description": "A second drop-off point for resources. Build it next to a distant deposit and workers carry their loads a much shorter way, which raises the income of every worker there.",
+      "faction": "west"
     },
     {
       "id": "tax_office",
@@ -209,7 +435,8 @@
           "perWorker": 0,
           "maxWorkers": 0
         }
-      ]
+      ],
+      "faction": "west"
     }
   ]
 }

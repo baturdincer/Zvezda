@@ -29,13 +29,18 @@ PER_BLOC = per_bloc_models()
 
 
 def all_models():
-    import buildings, deposits, infantry, terrain, vehicles
+    import buildings, deposits, east, infantry, terrain, vehicles
     return [
         ("trudovik", infantry.trudovik()), ("red_guard", infantry.red_guard()), ("at_rifleman", infantry.at_rifleman()),
         ("t34", vehicles.t34()), ("scout_moto", vehicles.scout_moto()), ("katyusha", vehicles.katyusha()),
         ("assembly", buildings.assembly()), ("heavy_foundry", buildings.heavy_foundry()),
         ("design_bureau", buildings.design_bureau()), ("kommunalka", buildings.kommunalka()),
         ("farm", buildings.farm()), ("depot", buildings.depot()), ("tax_office", buildings.tax_office()),
+        # phase 8b: the Eastern roster
+        ("opolchenets", east.opolchenets()), ("bronebojshchik", east.bronebojshchik()), ("sapper", east.sapper()), ("commissar", east.commissar()),
+        ("su100", east.su100()), ("is2", east.is2()),
+        ("enlistment_office", east.enlistment_office()), ("kolkhoz", east.kolkhoz()), ("railway_depot", east.railway_depot()),
+        ("party_committee", east.party_committee()), ("radio_tower", east.radio_tower()), ("gun_emplacement", east.gun_emplacement()),
         ("deposit_steel", deposits.steel()), ("deposit_coal", deposits.coal()), ("deposit_oil", deposits.oil()),
         ("deposit_rare_metals", deposits.rare_metals()),
         ("rail", terrain.rail()),

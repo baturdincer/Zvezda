@@ -39,14 +39,23 @@ namespace Zvezda.Bot
         /// <summary>Builds the cheapest building of a category that the rules allow right now. False when none can be started.</summary>
         public static bool TryBuild(BotContext c, string category)
         {
-            BuildingDef pick = null; float pickCost = float.MaxValue;
+            // The cheapest building of the category that the rules allow - but a type the bot does not own yet comes first, so "two
+            // production buildings" means an infantry building AND a vehicle building, never two of the cheaper one. When that new
+            // type is only too expensive right now the bot waits for the money instead of building a duplicate.
+            BuildingDef pick = null; float pickCost = float.MaxValue; bool pickOwned = true, pickAffordable = false;
             foreach (var def in c.C.Buildings)
             {
                 if (def.category != category) continue;
-                if (Rules.CheckBuild(c.C, c.V, c.V.Me, c.Budget, def) != null) continue;
+                string why = Rules.CheckBuild(c.C, c.V, c.V.Me, c.Budget, def);
+                if (why != null && why != "Insufficient resources") continue;          // not allowed at all (prerequisite, other bloc)
+                bool affordable = why == null;
+                bool owned = false;
+                foreach (var b in c.V.OwnBuildings) if (b.Type == def.index) { owned = true; break; }
                 float cost = BotContext.Sum(def.CostSet);
-                if (cost < pickCost) { pickCost = cost; pick = def; }
+                bool better = pick == null || (pickOwned && !owned) || (owned == pickOwned && (owned ? (affordable && !pickAffordable) || (affordable == pickAffordable && cost < pickCost) : cost < pickCost));
+                if (better) { pick = def; pickCost = cost; pickOwned = owned; pickAffordable = affordable; }
             }
+            if (pick != null && !pickAffordable) return false;
             if (pick == null) return false;
 
             float ax = c.HomeX, az = c.HomeZ;

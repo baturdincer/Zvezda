@@ -61,11 +61,15 @@ namespace Zvezda
         public int size;
         public float sight;
         public bool buildable;
+        /// <summary>A building that shoots (defence): damage per shot, range and seconds between shots; `bonuses` as for a unit.</summary>
+        public float damage, range, cooldown;
+        public DamageBonus[] bonuses;
         public string description;
         [NonSerialized] public int index;
         [NonSerialized] public ResourceSet CostSet;
         public bool IsHeadquarters => category == "hq";
         public bool Produces => produces != null && produces.Length > 0;
+        public bool CanShoot => damage > 0f && range > 0f && cooldown > 0f;
     }
 
     [Serializable]
@@ -80,6 +84,15 @@ namespace Zvezda
         public string effect;
         [NonSerialized] public int index;
         [NonSerialized] public ResourceSet CostSet;
+
+        /// <summary>effectTarget is one id or armour class, or a comma list of them ("medium_tank,heavy_tank").</summary>
+        public bool Targets(string unitId, string armorClass)
+        {
+            if (string.IsNullOrEmpty(effectTarget)) return false;
+            foreach (var part in effectTarget.Split(','))
+                if (part == unitId || part == armorClass) return true;
+            return false;
+        }
     }
 
     [Serializable] public class ZoneDef { public string id, name; public float centerX, centerZ, halfSize; }

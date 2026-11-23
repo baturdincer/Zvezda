@@ -48,7 +48,9 @@ namespace Zvezda
             const string cost = "120 steel, 80 coal, 50 oil, 30 grain, 20 rare metals, 10 currency";
             var list = new List<CommandItem>();
             string[] names = { "Heavy Foundry", "Design Bureau", "Kommunalka Housing Block", "Bronebóyshchik Anti-Tank Rifleman", "T-34 Diesel Tank", "Katyusha Rocket Truck",
-                "Armor-Piercing Rounds", "Sloped Armor", "Stakhanovite Movement", "Five-Year Plan", "Scout Motorcycle with Sidecar", "Trudovik" };
+                "Armor-Piercing Rounds", "Sloped Armor", "Stakhanovite Movement", "Five-Year Plan", "Scout Motorcycle with Sidecar", "Trudovik",
+                // phase 8b: the longest names of the Eastern roster (the build menu of a Trudovik has nine buildings, a Heavy Factory five vehicles)
+                "Fortified Gun Emplacement", "Second Five-Year Plan", "Enlistment Office", "Party Committee", "Railway Depot", "Radio Tower", "SU-100", "IS-2", "Opolchenets", "Commissar" };
             for (int i = 0; i < names.Length; i++)
                 list.Add(new CommandItem { title = names[i], cost = cost, blockedBy = i % 4 == 3 ? "Required technology missing: five_year_plan_with_a_long_id" : null });
             return list;

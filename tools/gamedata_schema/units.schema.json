@@ -58,7 +58,12 @@
               "heavy_infantry",
               "air",
               "naval",
-              "hero"
+              "hero",
+              "militia",
+              "engineer",
+              "tank_destroyer",
+              "heavy_armor",
+              "healer"
             ]
           },
           "roleLabel": {

@@ -6,12 +6,12 @@
 
 | Resource | How it is obtained | Start | Spent on (units / buildings / technologies) |
 |---|---|---|---|
-| **Steel** (`steel`) | gathered by workers from deposits | 250 | 5 / 7 / 3 |
-| **Coal** (`coal`) | gathered by workers from deposits | 250 | 2 / 6 / 3 |
-| **Oil** (`oil`) | gathered by workers from deposits | 50 | 3 / 0 / 2 |
-| **Grain** (`grain`) | produced by buildings (workers raise the output) | 150 | 3 / 1 / 1 |
-| **Rare Metals** (`rare_metals`) | gathered by workers from deposits | 0 | 2 / 0 / 2 |
-| **Currency** (`currency`) | never gathered: starting stock, taxes, trade | 100 | 0 / 0 / 1 |
+| **Steel** (`steel`) | gathered by workers from deposits | 250 | 11 / 13 / 4 |
+| **Coal** (`coal`) | gathered by workers from deposits | 250 | 5 / 12 / 3 |
+| **Oil** (`oil`) | gathered by workers from deposits | 50 | 5 / 0 / 3 |
+| **Grain** (`grain`) | produced by buildings (workers raise the output) | 150 | 7 / 2 / 1 |
+| **Rare Metals** (`rare_metals`) | gathered by workers from deposits | 0 | 4 / 0 / 3 |
+| **Currency** (`currency`) | never gathered: starting stock, taxes, trade | 100 | 1 / 0 / 2 |
 
 The currency is called Ruble in the Eastern Bloc and Dollar in the Western Bloc (`factions.json`).
 
@@ -21,20 +21,33 @@ No item asks for more than four resources and none for all six (`tools/validate_
 
 | Kind | Item | Steel | Coal | Oil | Grain | Rare Metals | Currency | Resources used |
 |---|---|---|---|---|---|---|---|---|
-| unit | `trudovik` |  |  |  | 50 |  |  | 1 |
-| unit | `red_guard` | 20 | 30 |  | 30 |  |  | 3 |
+| unit | `trudovik` |  |  |  | 40 |  |  | 1 |
+| unit | `opolchenets` | 5 |  |  | 25 |  |  | 2 |
+| unit | `red_guard` | 20 | 25 |  | 25 |  |  | 3 |
+| unit | `bronebojshchik` | 30 | 20 |  | 25 |  |  | 3 |
 | unit | `at_rifleman` | 40 | 20 |  | 30 |  |  | 3 |
-| unit | `t34` | 120 |  | 80 |  | 15 |  | 3 |
-| unit | `scout_moto` | 40 |  | 30 |  |  |  | 2 |
-| unit | `katyusha` | 100 |  | 120 |  | 20 |  | 3 |
+| unit | `sapper` | 30 | 20 |  | 30 |  |  | 3 |
+| unit | `commissar` | 25 | 20 |  | 30 |  | 15 | 4 |
+| unit | `scout_moto` | 35 |  | 25 |  |  |  | 2 |
+| unit | `t34` | 100 |  | 60 |  | 10 |  | 3 |
+| unit | `su100` | 110 |  | 70 |  | 14 |  | 3 |
+| unit | `is2` | 220 |  | 130 |  | 35 |  | 3 |
+| unit | `katyusha` | 100 |  | 110 |  | 20 |  | 3 |
 | building | `assembly` | 400 | 200 |  |  |  |  | 2 |
+| building | `kommunalka` | 50 |  |  |  |  |  | 1 |
+| building | `kolkhoz` | 60 | 30 |  |  |  |  | 2 |
+| building | `enlistment_office` | 90 | 30 |  |  |  |  | 2 |
 | building | `heavy_foundry` | 150 | 50 |  |  |  |  | 2 |
 | building | `design_bureau` | 120 | 80 |  |  |  |  | 2 |
-| building | `kommunalka` | 60 |  |  |  |  |  | 1 |
+| building | `railway_depot` | 60 | 20 |  |  |  |  | 2 |
+| building | `party_committee` | 120 | 70 |  | 40 |  |  | 3 |
+| building | `radio_tower` | 50 | 30 |  |  |  |  | 2 |
+| building | `gun_emplacement` | 90 | 40 |  |  |  |  | 2 |
 | building | `farm` | 60 | 30 |  |  |  |  | 2 |
 | building | `depot` | 80 | 30 |  |  |  |  | 2 |
 | building | `tax_office` | 120 | 60 |  | 40 |  |  | 3 |
 | technology | `five_year_plan` | 200 | 150 | 100 |  |  | 50 | 4 |
+| technology | `second_five_year_plan` | 250 |  | 150 |  | 30 | 80 | 4 |
 | technology | `stakhanovite_movement` |  | 100 |  | 80 |  |  | 2 |
 | technology | `sloped_armor` | 150 |  | 100 |  | 30 |  | 3 |
 | technology | `ap_rounds` | 100 | 100 |  |  | 20 |  | 3 |
@@ -55,6 +68,8 @@ Buildings that produce (per minute):
 
 | Building | Resource | Alone | Per worker | Max workers | Fully staffed |
 |---|---|---|---|---|---|
+| `kolkhoz` | Grain | 24 | 48 | 5 | 264 |
+| `party_committee` | Currency | 24 | 0 | 0 | 24 |
 | `farm` | Grain | 24 | 48 | 4 | 216 |
 | `tax_office` | Currency | 21 | 0 | 0 | 21 |
 
@@ -74,11 +89,11 @@ Reference purchases by minute ten: 14 × trudovik, 2 × farm, 3 × kommunalka, 1
 
 | Resource | Start | Produced by minute 10 | Available | Reference plan spends | Available / spent |
 |---|---|---|---|---|---|
-| Steel | 250 | 3387 | 3637 | 1640 | 2.2 |
-| Coal | 250 | 2777 | 3027 | 830 | 3.6 |
-| Oil | 50 | 867 | 917 | 360 | 2.5 |
-| Grain | 150 | 3024 | 3174 | 1200 | 2.6 |
-| Rare Metals | 0 | 179 | 179 | 60 | 3.0 |
+| Steel | 250 | 3387 | 3637 | 1570 | 2.3 |
+| Coal | 250 | 2777 | 3027 | 790 | 3.8 |
+| Oil | 50 | 867 | 917 | 320 | 2.9 |
+| Grain | 150 | 3024 | 3174 | 1020 | 3.1 |
+| Rare Metals | 0 | 179 | 179 | 50 | 3.6 |
 | Currency | 100 | 105 | 205 | 50 | 4.1 |
 
 ## Design

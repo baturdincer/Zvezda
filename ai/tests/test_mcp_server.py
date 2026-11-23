@@ -61,11 +61,11 @@ def test_live_state_tools_return_session_snapshot(seeded):
     res, army, enemies, tech, base, events = [p for _, p in out]
     assert res["resources"] == {"steel": 320, "coal": 260, "oil": 90, "grain": 240, "rare_metals": 40, "currency": 100}
     assert res["income_per_min"]["grain"] == 120 and set(res["income_per_min"]) == set(res["resources"])
-    assert army["totals_by_type"] == {"red_guard": 4, "at_rifleman": 2}       # workers excluded
+    assert army["totals_by_type"] == {"red_guard": 4, "bronebojshchik": 2}       # workers excluded
     assert enemies["total_visible_enemy_units"] == 6
     assert tech["has_tech_building"] and {t["tech_id"] for t in tech["available"]} >= {"five_year_plan"}
     assert not next(t for t in tech["available"] if t["tech_id"] == "sloped_armor")["prerequisite_tech_met"]
-    assert len(base["items"]) == 4 and len(events["events"]) == 2
+    assert len(base["items"]) == 5 and len(events["events"]) == 2
     assert "stale" not in res                      # freshness is only reported when it is a problem
 
 
@@ -91,16 +91,16 @@ def test_invalid_inputs_are_rejected(seeded):
 
 def test_estimate_plan_cost_is_deterministic_arithmetic(seeded):
     _, out = run_tools(seeded["session_id"], [
-        ("estimate_plan_cost", {"items": [{"kind": "unit", "id": "at_rifleman", "count": 12}]}),
+        ("estimate_plan_cost", {"items": [{"kind": "unit", "id": "bronebojshchik", "count": 12}]}),
         ("estimate_plan_cost", {"items": [{"kind": "technology", "id": "ap_rounds", "count": 1},
                                           {"kind": "unit", "id": "red_guard", "count": 2}]}),
         ("estimate_plan_cost", {"items": [{"kind": "unit", "id": "death_star", "count": 1}]}),
     ])
     big, ok, unknown = [p for _, p in out]
-    assert big["total"] == {"steel": 480, "coal": 240, "oil": 0, "grain": 360, "rare_metals": 0, "currency": 0}
-    assert big["affordable"] is False and big["shortage"] == {"steel": 160, "grain": 120}
+    assert big["total"] == {"steel": 360, "coal": 240, "oil": 0, "grain": 300, "rare_metals": 0, "currency": 0}
+    assert big["affordable"] is False and big["shortage"] == {"steel": 40, "grain": 60}
     assert big["population_ok"] is False
-    assert ok["affordable"] is True and ok["total"] == {"steel": 140, "coal": 160, "oil": 0, "grain": 60, "rare_metals": 20, "currency": 0}
+    assert ok["affordable"] is True and ok["total"] == {"steel": 140, "coal": 150, "oil": 0, "grain": 50, "rare_metals": 20, "currency": 0}
     assert "unknown unit id" in unknown["error"]
 
 
@@ -112,7 +112,7 @@ def test_rag_tool_returns_source_ids(seeded):
 
 def test_submit_action_plan_validates_schema_and_never_executes(seeded, store):
     good = {"summary": "s", "confidence": 0.7, "actions": [
-        {"action_type": "TRAIN_UNIT", "unit_type": "at_rifleman", "count": 2, "reason": "r"}]}
+        {"action_type": "TRAIN_UNIT", "unit_type": "bronebojshchik", "count": 2, "reason": "r"}]}
     bad = {"summary": "s", "confidence": 0.7, "actions": [{"action_type": "DELETE_ENEMY", "reason": "r"}]}
     before = store.get_snapshot(seeded["session_id"])[0]
     _, out = run_tools(seeded["session_id"], [("submit_action_plan", {"plan": bad, "message": "m"}),
@@ -175,14 +175,14 @@ def test_provider_prefix_is_removed_from_plan_evidence(seeded, store):
 
 def test_submit_action_plan_is_the_terminal_tool_and_reports_cost_and_legality(seeded, store):
     plan = {"summary": "s", "confidence": 0.7, "actions": [
-        {"action_type": "TRAIN_UNIT", "unit_type": "at_rifleman", "count": 2, "reason": "r"},
+        {"action_type": "TRAIN_UNIT", "unit_type": "bronebojshchik", "count": 2, "reason": "r"},
         {"action_type": "TRAIN_UNIT", "unit_type": "t34", "count": 1, "reason": "r"}]}
     _, out = run_tools(seeded["session_id"], [
         ("submit_action_plan", {"plan": plan, "message": "  Train anti-tank teams.  "}),
         ("submit_action_plan", {"plan": plan})])                                   # the message is required
     accepted = out[0][1]
     assert accepted["accepted"] is True and accepted["message"] == "Train anti-tank teams."
-    assert accepted["cost"]["total"] == {"steel": 200, "coal": 40, "oil": 80, "grain": 60, "rare_metals": 15} and accepted["cost"]["affordable"] is True
+    assert accepted["cost"]["total"] == {"steel": 160, "coal": 40, "oil": 60, "grain": 50, "rare_metals": 10} and accepted["cost"]["affordable"] is True
     assert accepted["legal_now"][0]["ok"] is True
     assert accepted["legal_now"][1] == {"action": 2, "ok": False, "why_not": "Required technology missing: five_year_plan"}
     assert out[1][0] is True                                                      # missing message -> tool error

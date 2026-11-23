@@ -146,10 +146,11 @@ class MockProvider:
                 by_class[cls] = by_class.get(cls, 0) + g["count"]
             dominant = max(sorted(by_class), key=lambda c: by_class[c])
             researched = set(tech.get("researched", []))
-            usable = {u["id"] for u in gd.units.values() if not u["requiresTech"] or u["requiresTech"] in researched}
+            bloc = res.get("bloc_id")
+            usable = {u["id"] for u in gd.units.values() if (not u["requiresTech"] or u["requiresTech"] in researched) and gd.available(u, bloc)}
             # the unit with the biggest bonus against that armour class; otherwise a plain line infantry unit
-            counter = gd.best_counter(dominant, usable) or next(
-                (u for u in gd.unit_ids_with_role("line_infantry") if u in usable), None)
+            counter = gd.best_counter(dominant, usable, bloc) or next(
+                (u for u in gd.unit_ids_with_role("line_infantry", bloc) if u in usable), None)
             if counter is None:
                 return None
             zone = max(enemies, key=lambda g: g["count"])["zone"]
@@ -180,15 +181,15 @@ class MockProvider:
             bn = res.get("bottleneck")
             if bn and gd.collect_of(bn["resource"]) == "produce":
                 # a produced resource (grain) runs short: build what makes it, or put the idle workers on it
-                makers = [b["id"] for b in gd.producers_of(bn["resource"]) if b.get("buildable")]
+                makers = [b["id"] for b in gd.producers_of(bn["resource"], res.get("bloc_id")) if b.get("buildable")]
                 if makers and " you have no " in bn["advice"]:
                     actions.append({"action_type": "BUILD", "building_type": makers[0],
                                     "reason": f"{gd.resource_name(bn['resource'])} is the bottleneck and nothing produces it yet."})
                 elif w["idle"] > 0:
                     actions.append({"action_type": "ASSIGN_WORKERS", "resource": bn["resource"], "count": min(w["idle"], 20),
                                     "reason": f"{gd.resource_name(bn['resource'])} is the bottleneck: staff what produces it."})
-            housing = next((b["id"] for b in gd.buildings_in_category("housing") if b.get("buildable")), None)
-            worker = next(iter(sorted(gd.worker_ids)), None)
+            housing = next((b["id"] for b in gd.buildings_in_category("housing", res.get("bloc_id")) if b.get("buildable")), None)
+            worker = next(iter(sorted(u["id"] for u in gd.units_with_role("worker", res.get("bloc_id")))), None)
             if housing and res["population_cap"] - res["population"] <= 2 and res["population_cap"] < gd.max_population:
                 actions.append({"action_type": "BUILD", "building_type": housing,
                                 "reason": "Population is near the cap."})
