@@ -24,6 +24,12 @@ namespace Zvezda
 
         static float MiniSize => Mathf.Clamp(UiScale.H * 0.24f, 140f, 210f);
 
+        void Update()
+        {
+            fps = Mathf.Lerp(fps, 1f / Mathf.Max(0.0001f, Time.unscaledDeltaTime), 0.05f);
+            if (!UiState.TextFocused && Input.GetKeyDown(KeyCode.F3)) showFps = !showFps;
+        }
+
         void OnGUI()
         {
             GUI.depth = 0;
@@ -82,6 +88,7 @@ namespace Zvezda
         bool wasInSession;
         int singleBot = 1, singleDifficulty = 1;
         string seedText = "";
+        bool showFps; float fps = 60f;
 
         void DrawLobby(ZvezdaNetwork net)
         {
@@ -575,6 +582,14 @@ namespace Zvezda
             UiState.Block(r);
             UiTheme.Fill(new Rect(r.x - 2f, r.y - 2f, r.width + 4f, r.height + 4f), UiTheme.Band);
             UiTheme.Fill(r, new Color(0.22f, 0.24f, 0.2f));
+            // which map this is, so that two windows can be compared at a glance (same preset and seed = the same map); F3 adds the frame rate
+            if (World.Match != null && World.Match.IsSpawned && MapRuntime.Seed > 0)
+            {
+                var presets = GameDatabase.Catalog.Presets;
+                string caption = presets[Mathf.Clamp(MapRuntime.Preset, 0, presets.Length - 1)].name + " " + GameDatabase.Map.mapSize + " - seed " + MapRuntime.Seed;
+                if (showFps) caption += "  -  " + Mathf.RoundToInt(fps) + " FPS";
+                GUI.Label(new Rect(r.x, r.y - 18f, Mathf.Max(r.width, 240f), 18f), caption, UiTheme.Small);
+            }
             if (TerrainView.Minimap != null) GUI.DrawTexture(r, TerrainView.Minimap);          // lakes, rocks, forests and the railway of this map
             float half = GameDatabase.HalfMap, k = mini / (half * 2f);
             foreach (var kv in World.ById)

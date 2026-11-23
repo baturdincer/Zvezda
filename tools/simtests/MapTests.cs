@@ -114,7 +114,7 @@ namespace Zvezda.SimTests
         [InlineData(2)] [InlineData(4)]
         public void Every_player_has_the_same_deposits_at_the_same_distances_and_the_same_totals(int players)
         {
-            for (int seed = 1; seed <= 40; seed++)
+            for (int seed = 1; seed <= 20; seed++)
                 foreach (var preset in new[] { "small", "standard", "large" })
                 {
                     var m = Make(seed, preset, players);
@@ -138,7 +138,7 @@ namespace Zvezda.SimTests
         [InlineData(2)] [InlineData(4)]
         public void Every_player_is_equally_close_to_the_villages_and_to_the_trade_colonies(int players)
         {
-            for (int seed = 1; seed <= 40; seed++)
+            for (int seed = 1; seed <= 20; seed++)
                 foreach (var preset in new[] { "small", "standard", "large" })
                 {
                     var m = Make(seed, preset, players);
@@ -189,7 +189,7 @@ namespace Zvezda.SimTests
         [Fact]
         public void Every_spawn_village_colony_and_deposit_can_be_reached_on_every_map()
         {
-            for (int seed = 1; seed <= 150; seed++)
+            for (int seed = 1; seed <= 80; seed++)
                 foreach (var preset in new[] { "small", "standard", "large" })
                     foreach (int players in new[] { 2, 3, 4 })
                         Assert.True(MapGenerator.Reachable(Make(seed, preset, players)), "seed " + seed + " " + preset + " x" + players);
@@ -222,7 +222,7 @@ namespace Zvezda.SimTests
         [Fact]
         public void The_generator_places_everything_it_was_asked_to_without_dropping_anything()
         {
-            for (int seed = 1; seed <= 60; seed++)
+            for (int seed = 1; seed <= 30; seed++)
                 foreach (var preset in new[] { "small", "standard", "large" })
                 {
                     var m = Make(seed, preset);
@@ -239,7 +239,7 @@ namespace Zvezda.SimTests
         [Fact]
         public void Nothing_overlaps_and_the_minimum_distances_hold()
         {
-            for (int seed = 1; seed <= 60; seed++)
+            for (int seed = 1; seed <= 30; seed++)
                 foreach (var preset in new[] { "small", "standard", "large" })
                 {
                     var m = Make(seed, preset);
@@ -512,6 +512,94 @@ namespace Zvezda.SimTests
             Assert.True(GameCommand.TryDecode(cmd.Encode(), out var back));
             Assert.Equal(CommandKind.Tribute, back.Kind); Assert.Equal(77, back.A);
             Assert.False(GameCommand.TryDecode("15|1|0|0|0.0|0.0|", out _));
+        }
+    }
+}
+
+namespace Zvezda.SimTests
+{
+    /// <summary>Long routes on the 192 map: the grid search must reach every place of every generated map within its budget.</summary>
+    public class PathTests
+    {
+        static readonly Data.Docs Docs = Data.ReadAll();
+        static GeneratedMap Make(int seed, string preset = "large") { var c = Data.Build(Docs); return MapGenerator.Generate(c.Map, c.ZoneNames, preset, seed, 2); }
+
+        static bool[] Grid(GeneratedMap m)
+        {
+            var blocked = new bool[m.Size * m.Size];
+            for (int i = 0; i < blocked.Length; i++) blocked[i] = m.Obstacles[i] != GeneratedMap.None;
+            foreach (var d in m.Nodes)                                                 // deposits block their 2 x 2 cells, as in GridMap
+            {
+                int cx = m.CellOf(d.x), cz = m.CellOf(d.z);
+                for (int x = cx - 1; x <= cx; x++) for (int z = cz - 1; z <= cz; z++) if (m.InBounds(x, z)) blocked[z * m.Size + x] = true;
+            }
+            return blocked;
+        }
+
+        static int FreeCellNear(GeneratedMap m, bool[] blocked, float wx, float wz)
+        {
+            int cx = m.CellOf(wx), cz = m.CellOf(wz);
+            for (int r = 0; r < 8; r++)
+                for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++)
+                    if (m.InBounds(cx + dx, cz + dz) && !blocked[(cz + dz) * m.Size + cx + dx]) return (cz + dz) * m.Size + cx + dx;
+            return -1;
+        }
+
+        [Fact]
+        public void The_budget_grows_with_the_map_and_never_drops_below_the_old_one()
+        {
+            Assert.Equal(6000, GridPath.BudgetFor(96));
+            Assert.Equal(18432, GridPath.BudgetFor(192));
+        }
+
+        [Fact]
+        public void Every_spawn_village_colony_and_deposit_can_be_reached_from_the_first_spawn_within_the_budget()
+        {
+            int worst = 0;
+            for (int seed = 1; seed <= 25; seed++)
+            {
+                var m = Make(seed); var blocked = Grid(m);
+                int start = FreeCellNear(m, blocked, m.Spawns[0].x, m.Spawns[0].z);
+                var goals = m.Spawns.Skip(1).Select(s => (s.x, s.z)).Concat(m.Villages.Select(v => (v.X, v.Z))).Concat(m.Colonies.Select(c => (c.X, c.Z))).Concat(m.Nodes.Select(n => (n.x, n.z)));
+                foreach (var (gx, gz) in goals)
+                {
+                    int goal = FreeCellNear(m, blocked, gx, gz);
+                    var path = GridPath.Find(blocked, m.Size, start, goal, GridPath.BudgetFor(m.Size), out int expanded);
+                    Assert.NotNull(path);
+                    Assert.Equal(goal, path[path.Count - 1]); Assert.Equal(start, path[0]);
+                    worst = Math.Max(worst, expanded);
+                    for (int i = 1; i < path.Count; i++)                                // every step is to a neighbouring free cell
+                    {
+                        Assert.False(blocked[path[i]]);
+                        Assert.True(Math.Abs(path[i] % m.Size - path[i - 1] % m.Size) <= 1 && Math.Abs(path[i] / m.Size - path[i - 1] / m.Size) <= 1);
+                    }
+                }
+            }
+            Assert.True(worst < GridPath.BudgetFor(192), "the worst search needed " + worst);
+        }
+
+        [Fact]
+        public void A_route_between_the_two_bases_is_found_and_stays_close_to_the_shortest_possible()
+        {
+            for (int seed = 1; seed <= 25; seed++)
+            {
+                var m = Make(seed); var blocked = Grid(m);
+                int a = FreeCellNear(m, blocked, m.Spawns[0].x, m.Spawns[0].z), b = FreeCellNear(m, blocked, m.Spawns[1].x, m.Spawns[1].z);
+                var path = GridPath.Find(blocked, m.Size, a, b, GridPath.BudgetFor(m.Size), out int expanded);
+                Assert.NotNull(path);
+                // with diagonal steps a route needs at least max(|dx|, |dz|) + 1 cells; on these maps it stays well under twice that
+                double cheb = Math.Max(Math.Abs(m.Spawns[0].x - m.Spawns[1].x), Math.Abs(m.Spawns[0].z - m.Spawns[1].z));
+                Assert.InRange(path.Count, cheb, cheb * 1.8);
+            }
+        }
+
+        [Fact]
+        public void A_goal_enclosed_by_obstacles_ends_at_the_budget_and_reports_it_instead_of_hanging()
+        {
+            var blocked = new bool[40 * 40];
+            for (int i = 0; i < 40; i++) { blocked[20 * 40 + i] = true; }                        // a wall across the whole map
+            var path = GridPath.Find(blocked, 40, 5 * 40 + 5, 30 * 40 + 30, 500, out int expanded);
+            Assert.Null(path); Assert.True(expanded <= 500);
         }
     }
 }

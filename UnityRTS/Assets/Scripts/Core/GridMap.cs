@@ -19,7 +19,7 @@ namespace Zvezda
         public static void MarkDirty() { dirty = true; }
 
         /// <summary>Forgets the grid and the search arrays (another map, hence maybe another size, is in use).</summary>
-        public static void Reset() { blocked = null; terrain = null; gScore = null; mapVersion = -1; dirty = true; }
+        public static void Reset() { blocked = null; terrain = null; mapVersion = -1; dirty = true; }
 
         static void EnsureBuilt()
         {
@@ -27,7 +27,7 @@ namespace Zvezda
             if (blocked == null || mapVersion != GameDatabase.Catalog.MapVersion)
             {
                 mapVersion = GameDatabase.Catalog.MapVersion;
-                Size = GameDatabase.Map.mapSize; blocked = new bool[Size * Size]; terrain = new bool[Size * Size]; gScore = null; dirty = true;
+                Size = GameDatabase.Map.mapSize; blocked = new bool[Size * Size]; terrain = new bool[Size * Size]; dirty = true;
                 var obstacles = GameDatabase.Catalog.Generated.Obstacles;
                 for (int i = 0; i < terrain.Length; i++) terrain[i] = obstacles[i] != GeneratedMap.None;
             }
@@ -135,16 +135,9 @@ namespace Zvezda
         }
 
         // ---------------------------------------------------------------- A* ----------------
-        static int[] gScore, cameFrom, stamp;
-        static int searchId;
-        static readonly List<int> heap = new List<int>();
-        static float[] fScore;
-        static readonly int[] DX = { 1, -1, 0, 0, 1, 1, -1, -1 };
-        static readonly int[] DZ = { 0, 0, 1, -1, 1, -1, 1, -1 };
-
         /// <summary>
         /// Returns waypoints from `from` to (the nearest free cell to) `to`. Falls back to a straight
-        /// line if no path is found within the node budget.
+        /// line if no path is found within the node budget. The cell search itself is the pure GridPath (tested on generated maps).
         /// </summary>
         public static List<Vector3> FindPath(Vector3 from, Vector3 to)
         {
@@ -154,42 +147,14 @@ namespace Zvezda
             Vector3 startWorld = NearestFree(from, 4);
             if (LineFree(startWorld, goalWorld)) { result.Add(goalWorld); return result; }
 
-            int n = Size * Size;
-            if (gScore == null) { gScore = new int[n]; cameFrom = new int[n]; stamp = new int[n]; fScore = new float[n]; }
-            searchId++;
             ToCell(startWorld, out int sx, out int sz);
             ToCell(goalWorld, out int gx, out int gz);
-            int start = sz * Size + sx, goal = gz * Size + gx;
-            heap.Clear();
-            gScore[start] = 0; cameFrom[start] = -1; stamp[start] = searchId;
-            fScore[start] = Heuristic(sx, sz, gx, gz);
-            HeapPush(start);
             // 6000 nodes were plenty on the 96 map; a long route round a lake on the 192 map needs a bigger budget (half the cells at most)
-            int budget = Mathf.Max(6000, Size * Size / 2); bool found = false;
-            while (heap.Count > 0 && budget-- > 0)
-            {
-                int cur = HeapPop();
-                if (cur == goal) { found = true; break; }
-                int cx = cur % Size, cz = cur / Size;
-                for (int i = 0; i < 8; i++)
-                {
-                    int nx = cx + DX[i], nz = cz + DZ[i];
-                    if (!InBounds(nx, nz) || blocked[nz * Size + nx]) continue;
-                    // no cutting across the corner of an obstacle
-                    if (i >= 4 && (blocked[cz * Size + nx] || blocked[nz * Size + cx])) continue;
-                    int next = nz * Size + nx;
-                    int g = gScore[cur] + (i < 4 ? 10 : 14);
-                    if (stamp[next] == searchId && g >= gScore[next]) continue;
-                    stamp[next] = searchId; gScore[next] = g; cameFrom[next] = cur;
-                    fScore[next] = g + Heuristic(nx, nz, gx, gz);
-                    HeapPush(next);
-                }
-            }
-            if (!found) { result.Add(goalWorld); return result; }
+            var route = GridPath.Find(blocked, Size, sz * Size + sx, gz * Size + gx, GridPath.BudgetFor(Size), out _);
+            if (route == null) { result.Add(goalWorld); return result; }
 
-            var cells = new List<Vector3>();
-            for (int c = goal; c != -1; c = cameFrom[c]) cells.Add(ToWorld(c % Size, c / Size));
-            cells.Reverse();
+            var cells = new List<Vector3>(route.Count);
+            foreach (int c in route) cells.Add(ToWorld(c % Size, c / Size));
             cells[cells.Count - 1] = goalWorld;
             // String pulling: keep only the waypoints that are needed to stay clear of obstacles.
             Vector3 anchor = startWorld;
@@ -199,12 +164,6 @@ namespace Zvezda
             }
             result.Add(goalWorld);
             return result;
-        }
-
-        static float Heuristic(int x, int z, int gx, int gz)
-        {
-            int dx = Mathf.Abs(x - gx), dz = Mathf.Abs(z - gz);
-            return 10 * (dx + dz) - 6 * Mathf.Min(dx, dz);
         }
 
         static bool LineFree(Vector3 a, Vector3 b)
@@ -218,35 +177,6 @@ namespace Zvezda
                 if (!IsFree(p) || !IsFree(p + side) || !IsFree(p - side)) return false;
             }
             return true;
-        }
-
-        static void HeapPush(int node)
-        {
-            heap.Add(node);
-            int i = heap.Count - 1;
-            while (i > 0)
-            {
-                int parent = (i - 1) / 2;
-                if (fScore[heap[parent]] <= fScore[heap[i]]) break;
-                int t = heap[parent]; heap[parent] = heap[i]; heap[i] = t; i = parent;
-            }
-        }
-
-        static int HeapPop()
-        {
-            int top = heap[0];
-            int last = heap.Count - 1;
-            heap[0] = heap[last]; heap.RemoveAt(last);
-            int i = 0;
-            while (true)
-            {
-                int l = 2 * i + 1, r = l + 1, m = i;
-                if (l < heap.Count && fScore[heap[l]] < fScore[heap[m]]) m = l;
-                if (r < heap.Count && fScore[heap[r]] < fScore[heap[m]]) m = r;
-                if (m == i) break;
-                int t = heap[m]; heap[m] = heap[i]; heap[i] = t; i = m;
-            }
-            return top;
         }
     }
 }

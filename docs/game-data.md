@@ -137,3 +137,13 @@ refactor (recorded in `ai/tests/golden/`).
   without it the units, which almost all cost currency in the West, ate it all and the Stock Exchange and the armour technologies were never bought.
 * Evaluation: `west_*` fixtures and questions W01-W05; the leak canaries of a Western player name the Eastern Bloc.
 * `docs/design/economy.md` now has a reference ten-minute game per bloc.
+
+## The map (phase 9)
+
+* `map.json` now holds the **settings** of the map, not the map: `presets` (small 96, standard 144, large 192, with counts of villages, colonies, lakes, rocks, forests), `defaultPreset`,
+  `resourcePlan` (where each resource's deposits go), `village` (tribute, yield, militia) and `colony`, next to the old `maxPopulation`, `gatherAmount`, `gatherTime`. `zones.json` names the 25 zones of the 5 x 5 grid.
+* The map itself (zones with their centres, deposits, spawn points, villages, colonies, obstacles) is generated from (preset, seed, players) by `Sim/Map/MapGenerator`; `GameCatalog.UseMap(...)` puts one in use and
+  `Catalog.Map` then shows its zones, deposits and spawn points as before. Until a match chooses one the default preset with seed 1 is in use.
+* `tools/validate_gamedata.py` checks the zone grid, the presets, the resource plan (every gathered resource has a home slot, only gathered resources have deposits) and the village terms; the fairness of the
+  generated maps is tested in `tools/simtests` and drawn by `tools/map_preview.py`. See `docs/design/maps.md`.
+* Python reads the zones from `zones.json` laid over the default preset (`common/gamedata.py`), so the AI contract's zone enum is the 25 ids.
