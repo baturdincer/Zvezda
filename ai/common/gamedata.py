@@ -135,6 +135,15 @@ def _load(path: Path, key: str, resource_ids: tuple[str, ...]) -> dict[str, dict
     return out
 
 
+def _zones(game_map: dict, named: list[dict]) -> list[dict]:
+    """The 5 x 5 zone grid (zones.json) laid over the default preset: what the generated map's zones are, whatever the seed."""
+    preset = next(p for p in game_map["presets"] if p["id"] == game_map["defaultPreset"])
+    cell, half = preset["size"] / 5.0, preset["size"] / 2.0
+    return [{"id": z["id"], "name": z["name"], "col": z["col"], "row": z["row"], "centerX": round(-half + cell * (z["col"] + 0.5), 1),
+             "centerZ": round(-half + cell * (z["row"] + 0.5), 1), "halfSize": round(cell / 2, 1)}
+            for z in sorted(named, key=lambda z: (z["row"], z["col"]))]
+
+
 @lru_cache(maxsize=8)
 def load(data_dir: str | None = None) -> GameData:
     d = Path(data_dir) if data_dir else config.GAME_DATA_DIR
@@ -145,6 +154,8 @@ def load(data_dir: str | None = None) -> GameData:
         factions = tuple(json.load(fh)["factions"])
     with open(d / "map.json", encoding="utf-8") as fh:
         game_map = json.load(fh)
+    with open(d / "zones.json", encoding="utf-8") as fh:
+        game_map["zones"] = _zones(game_map, json.load(fh)["zones"])
     return GameData(
         resources=resources,
         factions=factions,

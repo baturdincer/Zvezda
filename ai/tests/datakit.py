@@ -26,7 +26,7 @@ def add_resource(d: Path, rid: str = "uranium", start: int = 75) -> None:
     res["resources"].append({"id": rid, "name": rid.title(), "shortName": rid.upper(), "color": "#c9a227", "startingAmount": start, "collect": "gather"})
     write(d, "resources", res)
     m = read(d, "map")
-    m["resourceNodes"].append({"type": rid, "x": 0, "z": 0, "amount": 1500})
+    m["resourcePlan"].append({"type": rid, "home": [{"count": 1, "minDist": 20, "maxDist": 30, "amount": 1500}]})
     write(d, "map", m)
 
 

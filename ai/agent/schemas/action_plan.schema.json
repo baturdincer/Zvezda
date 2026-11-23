@@ -105,15 +105,31 @@
     },
     "zone": {
       "enum": [
-        "northwest_oilfield",
-        "north_rail",
-        "northeast_complex",
-        "west_mine",
-        "central_junction",
-        "east_mine",
         "southwest_complex",
+        "south_steppe",
         "south_rail",
-        "southeast_oilfield"
+        "south_depot",
+        "southeast_oilfield",
+        "west_lowlands",
+        "southwest_flats",
+        "south_central",
+        "southeast_flats",
+        "east_lowlands",
+        "west_mine",
+        "west_junction",
+        "central_junction",
+        "east_junction",
+        "east_mine",
+        "west_highlands",
+        "northwest_flats",
+        "north_central",
+        "northeast_flats",
+        "east_highlands",
+        "northwest_oilfield",
+        "north_steppe",
+        "north_rail",
+        "north_depot",
+        "northeast_complex"
       ]
     },
     "action": {

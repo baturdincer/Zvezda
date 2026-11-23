@@ -17,7 +17,7 @@ from jsonschema import Draft202012Validator
 HERE = Path(__file__).resolve().parent
 SCHEMAS = HERE / "gamedata_schema"
 DEFAULT_DIR = HERE.parent / "UnityRTS" / "Assets" / "Resources" / "GameData"
-FILES = {"resources": "resources", "factions": "factions", "units": "units", "buildings": "buildings", "technologies": "technologies", "map": None}
+FILES = {"resources": "resources", "factions": "factions", "units": "units", "buildings": "buildings", "technologies": "technologies", "map": "map", "zones": "zones"}
 UNLOCK_TYPES = {"unlock_units"}
 STAT_TYPES = {"hp_bonus", "damage_bonus", "gather_rate"}
 
@@ -94,11 +94,11 @@ def validate(data_dir: Path | str | None = None) -> list[str]:
     problems += _dupes("units", "unit", [u["id"] for u in docs["units"]["units"]])
     problems += _dupes("buildings", "building", [b["id"] for b in docs["buildings"]["buildings"]])
     problems += _dupes("technologies", "technology", [t["id"] for t in docs["technologies"]["technologies"]])
-    problems += _dupes("map", "zone", [z["id"] for z in game_map["zones"]])
-    problems += _dupes("map", "spawn player", [str(s["playerIndex"]) for s in game_map["spawns"]])
+    problems += _dupes("zones", "zone", [z["id"] for z in docs["zones"]["zones"]])
+    problems += _dupes("map", "preset", [p["id"] for p in game_map["presets"]])
 
     armor_classes = {u["armorClass"] for u in units.values()} | {"building"}
-    zone_ids = {z["id"] for z in game_map["zones"]}
+    zone_ids = {z["id"] for z in docs["zones"]["zones"]}
 
     def costs(kind: str, table: dict) -> None:
         for i, rec in table.items():
@@ -225,27 +225,34 @@ def validate(data_dir: Path | str | None = None) -> list[str]:
             for x in targets:
                 if x not in units and x not in armor_classes:
                     problems.append(f"technology '{i}': effectTarget '{x}' is neither a unit nor an armour class")
-    for s in game_map["spawns"]:
-        if s["zone"] not in zone_ids:
-            problems.append(f"map: spawn of player {s['playerIndex']} is in unknown zone '{s['zone']}'")
-    half = game_map["mapSize"] / 2
-    for n in game_map["resourceNodes"]:
-        if n["type"] not in resources:
-            problems.append(f"map: resource node of unknown resource '{n['type']}'")
-        elif resource_defs[n["type"]]["collect"] != "gather":
-            problems.append(f"map: a deposit of '{n['type']}' makes no sense: it is {resource_defs[n['type']]['collect']}, not gathered from deposits")
-        if abs(n["x"]) > half or abs(n["z"]) > half:
-            problems.append(f"map: resource node '{n['type']}' at ({n['x']}, {n['z']}) is outside the map")
-    for rid in sorted(r for r in resources if resource_defs[r]["collect"] == "gather" and r not in {n["type"] for n in game_map["resourceNodes"]}):
-        problems.append(f"map: no deposit of resource '{rid}' - it could never be gathered")
-    # mirrored placement: the map must be fair between the two sides (every deposit has a twin through the centre)
-    centre = {(n["type"], round(n["x"]), round(n["z"]), n["amount"]) for n in game_map["resourceNodes"]}
-    for n in game_map["resourceNodes"]:
-        if (n["type"], -round(n["x"]), -round(n["z"]), n["amount"]) not in centre:
-            problems.append(f"map: deposit of '{n['type']}' at ({n['x']}, {n['z']}) has no mirrored twin (same type and amount at ({-n['x']}, {-n['z']}))")
-    indexes = sorted(s["playerIndex"] for s in game_map["spawns"])
-    if indexes != list(range(len(indexes))):
-        problems.append(f"map: spawn playerIndex values must be 0..{len(indexes) - 1} without gaps, got {indexes}")
+    # ---- the map: zones, presets, the deposit plan, villages and colonies (the map itself is generated from a seed; its fairness is tested in tools/simtests) ----
+    cells = {(z["col"], z["row"]) for z in docs["zones"]["zones"]}
+    if cells != {(c, r) for c in range(5) for r in range(5)}:
+        problems.append("zones: the 25 zones must cover every column 0-4 and row 0-4 of the 5 x 5 grid exactly once")
+    preset_ids = {p["id"] for p in game_map["presets"]}
+    if game_map["defaultPreset"] not in preset_ids:
+        problems.append(f"map: defaultPreset '{game_map['defaultPreset']}' is not one of the presets")
+    planned: dict[str, int] = {}
+    for plan in game_map["resourcePlan"]:
+        rid = plan["type"]
+        if rid not in resources:
+            problems.append(f"map: resourcePlan names unknown resource '{rid}'")
+            continue
+        if resource_defs[rid]["collect"] != "gather":
+            problems.append(f"map: a deposit of '{rid}' makes no sense: it is {resource_defs[rid]['collect']}, not gathered from deposits")
+        planned[rid] = planned.get(rid, 0) + 1
+        for slot in plan["home"]:
+            if slot["minDist"] > slot["maxDist"]:
+                problems.append(f"map: resourcePlan '{rid}': a home slot has minDist {slot['minDist']} above maxDist {slot['maxDist']}")
+        for slot in plan.get("shared", []):
+            if slot["minRing"] > slot["maxRing"]:
+                problems.append(f"map: resourcePlan '{rid}': a shared slot has minRing above maxRing")
+    for rid in sorted(r for r in resources if resource_defs[r]["collect"] == "gather" and r not in planned):
+        problems.append(f"map: no deposit of resource '{rid}' in the resourcePlan - it could never be gathered")
+    for kind in ("tributeCost", "yield"):
+        for e in game_map["village"][kind]:
+            if e["id"] not in resources:
+                problems.append(f"map: village {kind} names unknown resource '{e['id']}'")
     if not any(not b["buildable"] for b in buildings.values()):
         problems.append("buildings: no starting building (buildable: false): nobody could ever train or build")
     if not any(u["role"] == "worker" for u in units.values()):
@@ -280,8 +287,6 @@ def validate(data_dir: Path | str | None = None) -> list[str]:
         for i, rec in table.items():
             if rec.get("faction") and rec["faction"] != "any" and rec["faction"] not in factions:
                 problems.append(f"{kind} '{i}': faction '{rec['faction']}' is not a faction")
-    if len(game_map["spawns"]) < 2:
-        problems.append("map: at least two spawn points are needed")
 
     # ---- bot personalities ---------------------------------------------------------------------------------
     roles = {u["role"] for u in units.values()}
