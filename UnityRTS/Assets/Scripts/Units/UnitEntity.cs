@@ -4,7 +4,6 @@ using UnityEngine;
 
 namespace Zvezda
 {
-    public enum UnitState { Idle = 0, Moving = 1, Attacking = 2, Gathering = 3, Returning = 4, Building = 5 }
 
     /// <summary>
     /// A unit. All behaviour (movement, combat, gathering, construction) is simulated by the host in

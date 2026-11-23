@@ -1,0 +1,81 @@
+using System;
+using System.Collections.Generic;
+
+namespace Zvezda.Bot
+{
+    // Plain data the bot sees. The Unity side fills these from the world, keeping only what the bot's own units can see.
+    public sealed class BotUnit
+    {
+        public int Id, Type;
+        public float X, Z, HpFrac = 1f;
+        public int State;            // UnitState
+        public int Resource = -1;    // resource a worker is assigned to (-1 none)
+        public int Carry;
+    }
+
+    public sealed class BotBuilding
+    {
+        public int Id, Type;
+        public float X, Z, HpFrac = 1f;
+        public bool Completed = true;
+        /// <summary>Unit type indexes waiting in the production queue (slot 0 is in production).</summary>
+        public readonly List<int> Queue = new List<int>();
+        public int QueueCount => Queue.Count;
+        public int ResearchTech = -1;
+    }
+
+    public sealed class BotNode
+    {
+        public int Id, Resource, Amount;
+        public float X, Z;
+    }
+
+    /// <summary>
+    /// Everything the bot may know about the match, from ITS OWN point of view. There is deliberately no way to ask for an
+    /// entity that is not visible: enemies, deposits and the like arrive here only when one of the bot's own units or
+    /// buildings can see them right now. (IRulesWorld answers for the bot's own player: its buildings and technologies.)
+    /// </summary>
+    public interface IWorldView : IRulesWorld
+    {
+        GameCatalog Catalog { get; }
+        int Me { get; }
+        float Time { get; }
+        ResourceSet Stock { get; }
+        int Pop { get; }
+        int PopCap { get; }
+        IReadOnlyList<BotUnit> OwnUnits { get; }
+        IReadOnlyList<BotBuilding> OwnBuildings { get; }
+        IReadOnlyList<BotUnit> VisibleEnemyUnits { get; }
+        IReadOnlyList<BotBuilding> VisibleEnemyBuildings { get; }
+        IReadOnlyList<BotNode> VisibleNodes { get; }
+        /// <summary>True when a point is inside the sight of one of the bot's own units or buildings.</summary>
+        bool IsVisible(float x, float z);
+        /// <summary>A free, buildable place near a point that the bot can see; false when there is none.</summary>
+        bool FindBuildSpot(BuildingDef def, float nearX, float nearZ, out float x, out float z);
+    }
+
+    /// <summary>The sight rule shared by the game and the tests: a point is visible when it lies inside the sight radius of an own eye.</summary>
+    public static class Sight
+    {
+        public struct Eye { public float X, Z, Radius; }
+
+        public static bool Sees(IReadOnlyList<Eye> eyes, float x, float z)
+        {
+            for (int i = 0; i < eyes.Count; i++)
+            {
+                float dx = eyes[i].X - x, dz = eyes[i].Z - z;
+                if (dx * dx + dz * dz <= eyes[i].Radius * eyes[i].Radius) return true;
+            }
+            return false;
+        }
+    }
+
+    public static class BotMath
+    {
+        public static float Dist(float ax, float az, float bx, float bz)
+        {
+            float dx = ax - bx, dz = az - bz;
+            return (float)Math.Sqrt(dx * dx + dz * dz);
+        }
+    }
+}

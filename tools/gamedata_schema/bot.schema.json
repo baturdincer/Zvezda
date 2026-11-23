@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "bots/*.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "faction",
+    "difficulty",
+    "decisionInterval",
+    "commandsPerSecond",
+    "commandBurst",
+    "workerCap",
+    "workerTargets",
+    "maxQueuePerBuilding",
+    "housingPopMargin",
+    "maxConcurrentBuilds",
+    "structures",
+    "army",
+    "counterShare",
+    "scoutCount",
+    "researchEffects",
+    "researchMinWorkers",
+    "attackArmySize",
+    "attackNotBefore",
+    "retreatLossRatio",
+    "retreatOutnumbered",
+    "retreatCooldown",
+    "waveGrowth",
+    "defenseRadius",
+    "rallyDistance"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "maxLength": 40
+    },
+    "faction": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$",
+      "maxLength": 40
+    },
+    "difficulty": {
+      "enum": [
+        "easy",
+        "normal",
+        "hard"
+      ]
+    },
+    "decisionInterval": {
+      "type": "number",
+      "minimum": 0.2,
+      "maximum": 5
+    },
+    "commandsPerSecond": {
+      "type": "number",
+      "minimum": 0.1,
+      "maximum": 10
+    },
+    "commandBurst": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "workerCap": {
+      "type": "integer",
+      "minimum": 4,
+      "maximum": 60
+    },
+    "workerTargets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "resource",
+          "workers"
+        ],
+        "properties": {
+          "resource": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 40
+          },
+          "workers": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 40
+          }
+        }
+      }
+    },
+    "maxQueuePerBuilding": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 8
+    },
+    "housingPopMargin": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 10
+    },
+    "maxConcurrentBuilds": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 6
+    },
+    "structures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "count",
+          "minWorkers"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 40
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "minWorkers": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60
+          }
+        }
+      }
+    },
+    "army": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "share"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 40
+          },
+          "share": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        }
+      }
+    },
+    "counterShare": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "scoutCount": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4
+    },
+    "researchEffects": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "unlock_units",
+          "hp_bonus",
+          "damage_bonus",
+          "gather_rate"
+        ]
+      }
+    },
+    "researchMinWorkers": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 60
+    },
+    "attackArmySize": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 200
+    },
+    "attackNotBefore": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 3600
+    },
+    "retreatLossRatio": {
+      "type": "number",
+      "minimum": 0.05,
+      "maximum": 0.95
+    },
+    "retreatOutnumbered": {
+      "type": "number",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "retreatCooldown": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 600
+    },
+    "waveGrowth": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 50
+    },
+    "defenseRadius": {
+      "type": "number",
+      "minimum": 5,
+      "maximum": 80
+    },
+    "rallyDistance": {
+      "type": "number",
+      "minimum": 4,
+      "maximum": 40
+    }
+  }
+}

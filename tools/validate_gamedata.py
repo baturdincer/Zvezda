@@ -209,6 +209,42 @@ def validate(data_dir: Path | str | None = None) -> list[str]:
     if len(game_map["spawns"]) < 2:
         problems.append("map: at least two spawn points are needed")
 
+    # ---- bot personalities ---------------------------------------------------------------------------------
+    roles = {u["role"] for u in units.values()}
+    categories = {b["category"] for b in buildings.values()}
+    bot_dir = d / "bots"
+    seen_bots: set[tuple[str, str]] = set()
+    bot_schema = json.loads((SCHEMAS / "bot.schema.json").read_text(encoding="utf-8"))
+    for path in sorted(bot_dir.glob("*.json")) if bot_dir.exists() else []:
+        try:
+            bot = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError as exc:
+            problems.append(f"bots/{path.name}: not valid JSON ({exc})"); continue
+        errs = [f"bots/{path.name} {'/'.join(str(p) for p in e.absolute_path) or '(root)'}: {e.message[:140]}" for e in Draft202012Validator(bot_schema).iter_errors(bot)]
+        problems += errs
+        if errs:
+            continue
+        if bot["id"] != path.stem:
+            problems.append(f"bots/{path.name}: id '{bot['id']}' must equal the file name")
+        if bot["faction"] not in factions:
+            problems.append(f"bots/{path.name}: faction '{bot['faction']}' is not a faction")
+        seen_bots.add((bot["faction"], bot["difficulty"]))
+        for t in bot["workerTargets"]:
+            if t["resource"] not in resources:
+                problems.append(f"bots/{path.name}: workerTargets names unknown resource '{t['resource']}'")
+        for step in bot["structures"]:
+            if step["category"] not in categories:
+                problems.append(f"bots/{path.name}: structure category '{step['category']}' is not a building category")
+        for share in bot["army"]:
+            if share["role"] not in roles:
+                problems.append(f"bots/{path.name}: army role '{share['role']}' is not a unit role")
+        if "housing" not in categories:
+            problems.append("buildings: no building of category 'housing' - bots could not raise their population cap")
+    for fid in factions:
+        for diff in ("easy", "normal", "hard"):
+            if (fid, diff) not in seen_bots:
+                problems.append(f"bots: faction '{fid}' has no personality for difficulty '{diff}' (bots/{fid}_{diff}.json)")
+
     # ---- no dependency loops -------------------------------------------------------------------
     needs: dict[str, set[str]] = {}
     for i, u in units.items():
