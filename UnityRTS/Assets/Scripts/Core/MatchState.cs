@@ -17,6 +17,9 @@ namespace Zvezda
 
         public bool IsSpawned { get; private set; }
 
+        /// <summary>A match starts when every spawn point of the map is taken (2 on the current map).</summary>
+        public static int PlayersNeeded => Mathf.Clamp(GameDatabase.Map.spawns.Length, 2, GameLimits.MaxPlayers);
+
         public override void Spawned()
         {
             IsSpawned = true;
@@ -41,7 +44,7 @@ namespace Zvezda
                 foreach (var e in dead) if (e != null && e.IsSpawned) Runner.Despawn(e.Object);
             }
 
-            if (Phase == PhaseWaiting && World.Players.Count >= 2) Phase = PhasePlaying;
+            if (Phase == PhaseWaiting && World.Players.Count >= PlayersNeeded) Phase = PhasePlaying;
             if (Phase != PhasePlaying) return;
 
             GameTime += Runner.DeltaTime;
@@ -74,14 +77,27 @@ namespace Zvezda
         }
 
         /// <summary>Host only: win condition - a player whose Comrades' Assembly is destroyed loses.</summary>
-        public void OnAssemblyDestroyed(int ownerIndex)
+        public void OnHeadquartersDestroyed(int ownerIndex) => Eliminate(ownerIndex);
+
+        /// <summary>A player left the match (disconnected): the others play on, or the last one standing wins.</summary>
+        public void OnPlayerLeft(int ownerIndex) => Eliminate(ownerIndex);
+
+        void Eliminate(int ownerIndex)
         {
             if (!HasStateAuthority || Phase != PhasePlaying) return;
             var loser = World.Player(ownerIndex);
             if (loser != null) loser.Defeated = 1;
+            var defeated = new bool[GameLimits.MaxPlayers];
+            var present = new bool[GameLimits.MaxPlayers];
             foreach (var p in World.Players)
-                if (p != null && p.IsSpawned && p.PlayerIndex != ownerIndex) { EndMatch(p.PlayerIndex); return; }
-            EndMatch(-1);
+            {
+                if (p == null || !p.IsSpawned || p.PlayerIndex < 0 || p.PlayerIndex >= defeated.Length) continue;
+                present[p.PlayerIndex] = true;
+                defeated[p.PlayerIndex] = p.Defeated != 0 || p.PlayerIndex == ownerIndex;
+            }
+            for (int i = 0; i < defeated.Length; i++) defeated[i] |= !present[i];     // an empty slot is not a player
+            int winner = MatchRules.Winner(defeated);
+            if (winner != MatchRules.Undecided) EndMatch(winner);
         }
 
         public void EndMatch(int winner)

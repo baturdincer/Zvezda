@@ -62,7 +62,7 @@ def test_live_state_tools_return_session_snapshot(seeded):
     assert res["resources"] == {"steel": 320, "coal": 260, "oil": 90}
     assert army["totals_by_type"] == {"red_guard": 4, "at_rifleman": 2}       # workers excluded
     assert enemies["total_visible_enemy_units"] == 6
-    assert tech["has_design_bureau"] and {t["tech_id"] for t in tech["available"]} >= {"five_year_plan"}
+    assert tech["has_tech_building"] and {t["tech_id"] for t in tech["available"]} >= {"five_year_plan"}
     assert not next(t for t in tech["available"] if t["tech_id"] == "sloped_armor")["prerequisite_tech_met"]
     assert len(base["items"]) == 4 and len(events["events"]) == 2
     assert "stale" not in res                      # freshness is only reported when it is a problem

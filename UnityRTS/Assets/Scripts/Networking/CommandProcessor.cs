@@ -61,12 +61,12 @@ namespace Zvezda
                     workers.RemoveAll(u => !u.Def.IsWorker);
                     if (workers.Count == 0) return "No Trudovik available to build";
                     var def = GameDatabase.BuildingAt(cmd.A);
-                    string error = GameRules.CheckBuild(player, Budget.From(player), def);
+                    string error = GameRules.CheckBuild(player, GameRules.BudgetOf(player), def);
                     if (error != null) return error;
                     Vector3 pos = GridMap.ToWorldSnap(new Vector3(cmd.X, 0f, cmd.Z));
                     if (!GridMap.IsAreaFree(pos, def.size)) return "Location is blocked";
                     if (!World.IsVisibleTo(player.PlayerIndex, pos)) return "Location is not visible";
-                    player.Spend(def.cost);
+                    player.Spend(def.CostSet);
                     var site = WorldSpawner.SpawnBuilding(runner, def, player.PlayerIndex, pos, false);
                     foreach (var w in workers) w.OrderBuild(site.EntityId);
                     return null;
@@ -90,10 +90,10 @@ namespace Zvezda
                     var unit = GameDatabase.UnitAt(cmd.B);
                     if (unit == null || System.Array.IndexOf(building.Def.trains, unit.id) < 0) return "This building cannot train that unit";
                     int count = cmd.C;
-                    string error = GameRules.CheckTrain(player, Budget.From(player), unit, count);
+                    string error = GameRules.CheckTrain(player, GameRules.BudgetOf(player), unit, count);
                     if (error != null) return error;
                     if (building.QueueCount + count > GameRules.MaxQueue) return "Production queue is full";
-                    player.Spend(unit.cost.Times(count));
+                    player.Spend(unit.CostSet.Times(count));
                     player.Pop += unit.population * count;   // reserve now; MatchState recomputes every tick
                     for (int i = 0; i < count; i++) building.Enqueue(unit.index);
                     return null;
@@ -106,9 +106,9 @@ namespace Zvezda
                     if (building.ResearchTech >= 0) return "This bureau is already researching";
                     var tech = GameDatabase.TechAt(cmd.B);
                     if (tech == null || System.Array.IndexOf(building.Def.researches, tech.id) < 0) return "This building cannot research that";
-                    string error = GameRules.CheckResearch(player, Budget.From(player), tech);
+                    string error = GameRules.CheckResearch(player, GameRules.BudgetOf(player), tech);
                     if (error != null) return error;
-                    player.Spend(tech.cost);
+                    player.Spend(tech.CostSet);
                     building.StartResearch(tech.index);
                     return null;
                 }

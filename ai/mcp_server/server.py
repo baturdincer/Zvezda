@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 
-from common import config, gamedata, plan as plan_schema, rules  # noqa: E402
+from common import config, gamedata, plan as plan_schema, rules, snapshot as snap_util  # noqa: E402
 from common.store import Store  # noqa: E402
 from rag.retriever import KnowledgeIndex  # noqa: E402
 
@@ -154,8 +154,8 @@ def _snapshot() -> tuple[dict | None, dict]:
     return snap, meta
 
 
-ZoneId = Literal["northwest_oilfield", "north_rail", "northeast_complex", "west_mine", "central_junction",
-                 "east_mine", "southwest_complex", "south_rail", "southeast_oilfield"]
+# The zone ids come from map.json (the server is started with the game data it is to run against).
+ZoneId = Literal[tuple(gamedata.load().zone_ids)]
 
 
 # --------------------------------------------------------------------------------------------
@@ -163,12 +163,15 @@ ZoneId = Literal["northwest_oilfield", "north_rail", "northeast_complex", "west_
 # --------------------------------------------------------------------------------------------
 @tool("read")
 def get_player_resources() -> dict:
-    """Stockpile (steel, coal, oil), population and cap, and how the Trudoviks are assigned."""
+    """Stockpile of every resource, population and cap, and how the workers are assigned."""
     snap, meta = _snapshot()
     if snap is None:
         return meta
-    return {"resources": snap["resources"], "population": snap["population"], "population_cap": snap["population_cap"],
-            "workers": snap["workers"], "known_deposits": snap.get("visible_resources", []), **meta}
+    w = snap["workers"]
+    return {"resources": snap_util.stock(snap), "population": snap["population"], "population_cap": snap["population_cap"],
+            "workers": {"total": w["total"], "idle": w["idle"], "building": w["building"],
+                        "gathering": snap_util.assigned(snap)},
+            "known_deposits": snap.get("visible_resources", []), **meta}
 
 
 @tool("read")
@@ -177,7 +180,8 @@ def get_army_status() -> dict:
     snap, meta = _snapshot()
     if snap is None:
         return meta
-    groups = [g for g in snap["own_units"] if g["type"] != "trudovik"]
+    workers = gamedata.load().worker_ids
+    groups = [g for g in snap["own_units"] if g["type"] not in workers]
     totals: dict[str, int] = {}
     for g in groups:
         totals[g["type"]] = totals.get(g["type"], 0) + g["count"]
@@ -214,10 +218,11 @@ def get_technology_status() -> dict:
     snap, meta = _snapshot()
     if snap is None:
         return meta
-    gd = gamedata.load()
     done = set(snap["researched_tech"])
     in_progress = {r["tech"] for r in snap["researching"]}
-    has_bureau = any(b["type"] == "design_bureau" and not b["under_construction"] for b in snap["own_buildings"])
+    gd = gamedata.load()
+    tech_buildings = {b["id"] for b in gd.buildings_in_category("tech")}
+    has_tech_building = any(b["type"] in tech_buildings and not b["under_construction"] for b in snap["own_buildings"])
     available = []
     for t in gd.technologies.values():
         if t["id"] in done or t["id"] in in_progress:
@@ -226,7 +231,7 @@ def get_technology_status() -> dict:
                           "prerequisite_tech_met": (not t["requiresTech"]) or t["requiresTech"] in done,
                           "requires_tech": t["requiresTech"]})
     return {"researched": sorted(done), "in_progress": snap["researching"], "available": available,
-            "has_design_bureau": has_bureau, **meta}
+            "has_tech_building": has_tech_building, **meta}
 
 
 @tool("read")
@@ -257,19 +262,20 @@ def estimate_plan_cost(
     if snap is None:
         return meta
     gd = gamedata.load()
-    total = {r: 0 for r in gamedata.RESOURCES}
+    res = gd.resource_ids
+    total = {r: 0 for r in res}
     population = 0
     for item in items:
         table = {"unit": gd.units, "building": gd.buildings, "technology": gd.technologies}[item.kind]
         if item.id not in table:
             return {"error": f"unknown {item.kind} id '{item.id}'", "valid_ids": sorted(table)}
         cost = gd.cost_of(item.kind, item.id)
-        for r in gamedata.RESOURCES:
+        for r in res:
             total[r] += cost[r] * item.count
         if item.kind == "unit":
             population += table[item.id]["population"] * item.count
-    available = snap["resources"]
-    shortage = {r: total[r] - available[r] for r in gamedata.RESOURCES if total[r] > available[r]}
+    available = snap_util.stock(snap)
+    shortage = {r: total[r] - available[r] for r in res if total[r] > available[r]}
     pop_free = snap["population_cap"] - snap["population"]
     return {"total": total, "available": available, "affordable": not shortage, "shortage": shortage,
             "population_needed": population, "population_free": pop_free, "population_ok": population <= pop_free, **meta}

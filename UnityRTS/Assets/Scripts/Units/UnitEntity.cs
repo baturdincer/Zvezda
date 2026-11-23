@@ -37,7 +37,7 @@ namespace Zvezda
         int pathIndex;
         Vector3 moveGoal;
         int targetId, engagedId, nodeId, siteId;
-        ResourceType gatherType;
+        int gatherType = -1;
         Vector3 lastNodePos;
         GatherPhase gatherPhase;
         float attackTimer, gatherTimer, repathTimer, acquireTimer, buildGrace;
@@ -87,8 +87,8 @@ namespace Zvezda
             var node = World.Get(resourceNodeId) as ResourceNode;
             if (node == null) return;
             OrderStop();
-            order = Order.Gather; nodeId = resourceNodeId; gatherType = node.ResourceType; lastNodePos = node.transform.position;
-            AssignedResource = (int)gatherType;
+            order = Order.Gather; nodeId = resourceNodeId; gatherType = node.Resource; lastNodePos = node.transform.position;
+            AssignedResource = gatherType;
             if (CarryAmount > 0) BeginReturn(); else BeginApproachNode(node);
         }
 
@@ -223,7 +223,7 @@ namespace Zvezda
             ResourceNode best = null; float bestD = 30f;
             foreach (var n in World.Nodes)
             {
-                if (!n.Alive || n.ResourceType != gatherType) continue;
+                if (!n.Alive || n.Resource != gatherType) continue;
                 float d = World.FlatDistance(lastNodePos, n.transform.position);
                 if (d < bestD) { bestD = d; best = n; }
             }

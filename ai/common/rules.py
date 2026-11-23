@@ -8,9 +8,7 @@ and (b) the offline evaluation can compute the invalid-action rate without runni
 from __future__ import annotations
 
 from . import gamedata
-
-RES = gamedata.RESOURCES
-MILITARY_ROLES_EXCLUDED = {"trudovik"}
+from .snapshot import stock
 
 
 def _completed(snapshot: dict, building: str) -> bool:
@@ -18,13 +16,14 @@ def _completed(snapshot: dict, building: str) -> bool:
 
 
 def _afford(budget: dict, cost: dict) -> dict:
-    return {r: cost[r] - budget[r] for r in RES if cost[r] > budget[r]}
+    return {r: cost[r] - budget[r] for r in cost if cost[r] > budget[r]}
 
 
 def plan_cost(plan: dict, snapshot: dict) -> dict:
     """Total cost of the purchases in a plan (units, buildings, research) against the stockpile in the snapshot."""
     gd = gamedata.load()
-    total = {r: 0 for r in RES}
+    res = gd.resource_ids
+    total = {r: 0 for r in res}
     for a in plan.get("actions", []):
         kind = a.get("action_type")
         if kind == "TRAIN_UNIT" and a.get("unit_type") in gd.units:
@@ -35,10 +34,10 @@ def plan_cost(plan: dict, snapshot: dict) -> dict:
             cost, n = gd.technologies[a["tech_id"]]["cost"], 1
         else:
             continue
-        for r in RES:
+        for r in res:
             total[r] += cost[r] * n
-    have = snapshot["resources"]
-    shortage = {r: total[r] - have[r] for r in RES if total[r] > have[r]}
+    have = stock(snapshot)
+    shortage = {r: total[r] - have[r] for r in res if total[r] > have[r]}
     out = {"total": {r: v for r, v in total.items() if v}, "affordable": not shortage}
     if shortage:
         out["shortage"] = shortage
@@ -48,13 +47,14 @@ def plan_cost(plan: dict, snapshot: dict) -> dict:
 def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
     """Returns one {index, ok, reason} entry per action. Costs accumulate across the plan."""
     gd = gamedata.load()
-    budget = {r: int(snapshot["resources"][r]) for r in RES}
+    res_ids = gd.resource_ids
+    budget = stock(snapshot)
     pop_free = int(snapshot["population_cap"]) - int(snapshot["population"])
     queued_research = {r["tech"] for r in snapshot.get("researching", [])}
     results = []
 
     def spend(cost: dict) -> None:
-        for r in RES:
+        for r in res_ids:
             budget[r] -= cost[r]
 
     for i, a in enumerate(plan.get("actions", [])):
@@ -71,7 +71,7 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
             elif unit["requiresTech"] and unit["requiresTech"] not in snapshot["researched_tech"]:
                 reason = f"Required technology missing: {unit['requiresTech']}"
             else:
-                cost = {r: unit["cost"][r] * count for r in RES}
+                cost = {r: unit["cost"][r] * count for r in res_ids}
                 short = _afford(budget, cost)
                 if short:
                     reason = f"Insufficient resources: short {short}"
@@ -99,7 +99,7 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
         elif kind == "MOVE_GROUP":
             want = a.get("unit_type")
             have = sum(g["count"] for g in snapshot["own_units"]
-                       if (g["type"] == want if want else g["type"] not in MILITARY_ROLES_EXCLUDED))
+                       if (g["type"] == want if want else g["type"] not in gd.worker_ids))
             if a.get("target_zone") not in gd.zone_ids:
                 reason = "Unknown target zone"
             elif have < 1:
@@ -124,7 +124,7 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
                     spend(t["cost"]); queued_research.add(t["id"])
         elif kind == "ASSIGN_WORKERS":
             res, count = a.get("resource"), int(a.get("count", 0))
-            if res not in RES:
+            if res not in res_ids:
                 reason = "Unknown resource"
             elif not 1 <= count <= 20:
                 reason = "Invalid count"

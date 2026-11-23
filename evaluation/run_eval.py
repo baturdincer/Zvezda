@@ -66,7 +66,9 @@ async def run_case(case: dict, runner: AgentRunner, store: Store, canaries: list
 
     stale_rejected = ""
     if case.get("post_state") and res.plan:
-        later = {**snapshot, **case["post_state"]}
+        later = dict(snapshot)
+        if case["post_state"].get("zero_resources"):          # every stockpile is spent before the player approves
+            later["resources"] = [{"id": e["id"], "amount": 0} for e in snapshot["resources"]]
         recheck = rules.validate_actions(res.plan, later)
         costly = [i for i, a in enumerate(res.plan["actions"]) if a["action_type"] in ("TRAIN_UNIT", "BUILD", "RESEARCH")]
         stale_rejected = bool(costly) and all(not recheck[i]["ok"] for i in costly)

@@ -6,8 +6,14 @@ namespace Zvezda.AI
     // Field names are snake_case on purpose: JsonUtility writes them verbatim and the gateway's
     // strict model (ai/common/models.py) rejects anything it does not know.
 
-    [Serializable] public class AiResources { public int steel, coal, oil; }
-    [Serializable] public class AiWorkerSummary { public int total, idle, on_steel, on_coal, on_oil, building; }
+    /// <summary>One resource and an amount. Resources are a list (ids from resources.json), never fixed fields.</summary>
+    [Serializable] public class AiResourceAmount { public string id; public int amount; }
+    [Serializable]
+    public class AiWorkerSummary
+    {
+        public int total, idle, building;
+        public List<AiResourceAmount> on_resource = new List<AiResourceAmount>();   // workers gathering each resource
+    }
     [Serializable] public class AiUnitGroup { public string type; public int count; public string zone; public int avg_hp_pct; }
     [Serializable] public class AiQueueItem { public string unit_type; public int count; }
     [Serializable] public class AiOwnBuilding
@@ -33,7 +39,7 @@ namespace Zvezda.AI
         public string match_id;
         public int player_index;
         public float game_time;
-        public AiResources resources = new AiResources();
+        public List<AiResourceAmount> resources = new List<AiResourceAmount>();
         public int population, population_cap;
         public AiWorkerSummary workers = new AiWorkerSummary();
         public List<AiUnitGroup> own_units = new List<AiUnitGroup>();

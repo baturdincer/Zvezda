@@ -21,19 +21,17 @@ class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-class Resources(_Strict):
-    steel: int = Field(ge=0, le=1_000_000)
-    coal: int = Field(ge=0, le=1_000_000)
-    oil: int = Field(ge=0, le=1_000_000)
+class ResourceAmount(_Strict):
+    """One resource and how much of it: the id is checked against resources.json, so a new resource needs no code."""
+    id: str = Field(min_length=1, max_length=32)
+    amount: int = Field(ge=0, le=1_000_000)
 
 
 class WorkerSummary(_Strict):
     total: int = Field(ge=0, le=200)
     idle: int = Field(ge=0, le=200)
-    on_steel: int = Field(ge=0, le=200)
-    on_coal: int = Field(ge=0, le=200)
-    on_oil: int = Field(ge=0, le=200)
     building: int = Field(ge=0, le=200)
+    on_resource: list[ResourceAmount] = Field(default_factory=list, max_length=16)   # workers gathering each resource
 
 
 class UnitGroup(_Strict):
@@ -66,7 +64,7 @@ class VisibleEnemy(_Strict):
 
 
 class VisibleResource(_Strict):
-    type: Literal["steel", "coal", "oil"]
+    type: str
     zone: str
     remaining: int = Field(ge=0)
 
@@ -90,7 +88,7 @@ class AiSafeSnapshot(_Strict):
     match_id: str = Field(min_length=1, max_length=64)
     player_index: int = Field(ge=0, le=7)
     game_time: float = Field(ge=0)
-    resources: Resources
+    resources: list[ResourceAmount] = Field(max_length=16)
     population: int = Field(ge=0, le=500)
     population_cap: int = Field(ge=0, le=500)
     workers: WorkerSummary
@@ -98,10 +96,10 @@ class AiSafeSnapshot(_Strict):
     own_buildings: list[OwnBuilding] = Field(default_factory=list, max_length=100)
     visible_enemies: list[VisibleEnemy] = Field(default_factory=list, max_length=200)
     visible_resources: list[VisibleResource] = Field(default_factory=list, max_length=100)
-    researched_tech: list[str] = Field(default_factory=list, max_length=32)
+    researched_tech: list[str] = Field(default_factory=list, max_length=256)
     researching: list[ResearchInProgress] = Field(default_factory=list, max_length=8)
     recent_events: list[RecentEvent] = Field(default_factory=list, max_length=60)
-    explored_zones: list[str] = Field(default_factory=list, max_length=32)
+    explored_zones: list[str] = Field(default_factory=list, max_length=64)
 
     @model_validator(mode="after")
     def _whitelist_ids(self) -> "AiSafeSnapshot":
@@ -112,6 +110,17 @@ class AiSafeSnapshot(_Strict):
             if not (z in zones or (allow_empty and z == "")):
                 raise ValueError(f"unknown zone '{z}'")
 
+        resource_ids = list(gd.resource_ids)
+        if sorted(e.id for e in self.resources) != sorted(resource_ids):
+            raise ValueError(f"resources must list each of {resource_ids} exactly once")
+        for e in self.workers.on_resource:
+            if e.id not in resource_ids:
+                raise ValueError(f"unknown resource '{e.id}'")
+        if len({e.id for e in self.workers.on_resource}) != len(self.workers.on_resource):
+            raise ValueError("duplicate resource in workers.on_resource")
+        for r in self.visible_resources:
+            if r.type not in resource_ids:
+                raise ValueError(f"unknown resource '{r.type}'")
         for g in self.own_units:
             if g.type not in gd.units:
                 raise ValueError(f"unknown unit type '{g.type}'")

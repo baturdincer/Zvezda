@@ -24,10 +24,8 @@ namespace Zvezda
         public void PlayerLeft(PlayerRef player)
         {
             if (!Runner.IsServer || !indexByPlayer.TryGetValue(player, out int index)) return;
-            // The remaining player wins a running match.
-            if (World.IsPlaying)
-                foreach (var p in World.Players)
-                    if (p != null && p.IsSpawned && p.PlayerIndex != index) { World.Match.EndMatch(p.PlayerIndex); break; }
+            // The others play on; the last player standing wins a running match.
+            if (World.IsPlaying) World.Match.OnPlayerLeft(index);
         }
     }
 }

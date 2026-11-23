@@ -2,31 +2,32 @@ using UnityEngine;
 
 namespace Zvezda
 {
-    /// <summary>Running stockpile used while checking one or several purchases in sequence.</summary>
-    public class Budget
-    {
-        public int steel, coal, oil, popFree;
-
-        public static Budget From(PlayerAgent p)
-        {
-            return new Budget { steel = p.Steel, coal = p.Coal, oil = p.Oil, popFree = p.PopCap - p.Pop };
-        }
-
-        public bool CanAfford(Cost c) => c.steel <= steel && c.coal <= coal && c.oil <= oil;
-        public void Spend(Cost c) { steel -= c.steel; coal -= c.coal; oil -= c.oil; }
-    }
-
     /// <summary>
-    /// The deterministic game rules. Used by three callers so they can never disagree:
-    ///  - the UI (to grey out buttons),
-    ///  - GameActionValidator (re-checking an approved AI plan against the live state),
-    ///  - CommandProcessor on the host (the authority; the final word).
+    /// Unity side of the game rules: reads the live world (buildings, the player's networked state) and hands it to
+    /// the pure rules in the Sim assembly (<see cref="Rules"/>). The three callers - the UI, GameActionValidator and the
+    /// host's CommandProcessor - go through here, so they can never disagree.
     /// A null return value means "legal"; otherwise the string is the rejection reason.
     /// </summary>
     public static class GameRules
     {
-        public const int MaxQueue = 8;
-        public const int MaxTrainCount = 20;
+        public const int MaxQueue = Rules.MaxQueue;
+        public const int MaxTrainCount = Rules.MaxTrainCount;
+
+        sealed class LiveWorld : IRulesWorld
+        {
+            public bool HasCompletedBuilding(int owner, string buildingId) => GameRules.HasCompletedBuilding(owner, buildingId);
+            public bool HasTech(int owner, int techIndex)
+            {
+                var p = World.Player(owner);
+                return p != null && p.HasTech(techIndex);
+            }
+            public bool IsResearching(int owner, int techIndex) => GameRules.IsResearching(owner, techIndex);
+        }
+
+        static readonly IRulesWorld live = new LiveWorld();
+
+        /// <summary>A copy of the player's stockpile and free population to run purchases against.</summary>
+        public static Budget BudgetOf(PlayerAgent p) => new Budget(p.StockSet(), p.PopCap - p.Pop);
 
         public static bool HasCompletedBuilding(int owner, string buildingId)
         {
@@ -35,12 +36,7 @@ namespace Zvezda
             return false;
         }
 
-        public static bool HasTech(PlayerAgent p, string techId)
-        {
-            if (string.IsNullOrEmpty(techId)) return true;
-            var t = GameDatabase.Tech(techId);
-            return t != null && (p.TechMask & (1 << t.index)) != 0;
-        }
+        public static bool HasTech(PlayerAgent p, string techId) => Rules.HasTech(GameDatabase.Catalog, live, p.PlayerIndex, techId);
 
         public static bool IsResearching(int owner, int techIndex)
         {
@@ -50,61 +46,23 @@ namespace Zvezda
         }
 
         public static string CheckTrain(PlayerAgent p, Budget budget, UnitDef unit, int count)
-        {
-            if (unit == null) return "Unknown unit type";
-            if (count < 1 || count > MaxTrainCount) return "Invalid count";
-            if (!HasCompletedBuilding(p.PlayerIndex, unit.trainedAt)) return "Required building missing: " + unit.trainedAt;
-            if (!HasTech(p, unit.requiresTech)) return "Required technology missing: " + unit.requiresTech;
-            if (!budget.CanAfford(unit.cost.Times(count))) return "Insufficient resources";
-            if (unit.population * count > budget.popFree) return "Population cap exceeded";
-            return null;
-        }
+            => Rules.CheckTrain(GameDatabase.Catalog, live, p.PlayerIndex, budget, unit, count);
 
         public static string CheckBuild(PlayerAgent p, Budget budget, BuildingDef building)
-        {
-            if (building == null) return "Unknown building type";
-            if (!building.buildable) return "Building type is not buildable";
-            if (!string.IsNullOrEmpty(building.requiresBuilding) && !HasCompletedBuilding(p.PlayerIndex, building.requiresBuilding))
-                return "Required building missing: " + building.requiresBuilding;
-            if (!budget.CanAfford(building.cost)) return "Insufficient resources";
-            return null;
-        }
+            => Rules.CheckBuild(GameDatabase.Catalog, live, p.PlayerIndex, budget, building);
 
         public static string CheckResearch(PlayerAgent p, Budget budget, TechDef tech)
-        {
-            if (tech == null) return "Unknown technology";
-            if (!HasCompletedBuilding(p.PlayerIndex, tech.researchedAt)) return "Required building missing: " + tech.researchedAt;
-            if (HasTech(p, tech.id)) return "Technology already researched";
-            if (IsResearching(p.PlayerIndex, tech.index)) return "Technology already being researched";
-            if (!HasTech(p, tech.requiresTech)) return "Required technology missing: " + tech.requiresTech;
-            if (!budget.CanAfford(tech.cost)) return "Insufficient resources";
-            return null;
-        }
+            => Rules.CheckResearch(GameDatabase.Catalog, live, p.PlayerIndex, budget, tech);
 
         // ---- technology effects -------------------------------------------------------------
-        static float Effect(PlayerAgent p, string effectType, string unitId, string armorClass)
-        {
-            float total = 0f;
-            if (p == null) return total;
-            foreach (var t in GameDatabase.Techs)
-            {
-                if (t.effectType != effectType || (p.TechMask & (1 << t.index)) == 0) continue;
-                if (t.effectTarget == unitId || t.effectTarget == armorClass) total += t.effectValue;
-            }
-            return total;
-        }
+        static float Effect(PlayerAgent p, string effectType, UnitDef u)
+            => p == null ? 0f : Rules.Effect(GameDatabase.Catalog, live, p.PlayerIndex, effectType, u.id, u.armorClass);
 
-        public static float HpMultiplier(PlayerAgent p, UnitDef u) => 1f + Effect(p, "hp_bonus", u.id, u.armorClass);
-        public static float DamageMultiplier(PlayerAgent p, UnitDef u) => 1f + Effect(p, "damage_bonus", u.id, u.armorClass);
-        public static float GatherMultiplier(PlayerAgent p, UnitDef u) => 1f + Effect(p, "gather_rate", u.id, u.armorClass);
+        public static float HpMultiplier(PlayerAgent p, UnitDef u) => 1f + Effect(p, "hp_bonus", u);
+        public static float DamageMultiplier(PlayerAgent p, UnitDef u) => 1f + Effect(p, "damage_bonus", u);
+        public static float GatherMultiplier(PlayerAgent p, UnitDef u) => 1f + Effect(p, "gather_rate", u);
 
-        public static float ArmorBonus(UnitDef attacker, string targetArmorClass)
-        {
-            if (attacker.bonuses != null)
-                foreach (var b in attacker.bonuses)
-                    if (b.vs == targetArmorClass) return b.multiplier;
-            return 1f;
-        }
+        public static float ArmorBonus(UnitDef attacker, string targetArmorClass) => Rules.ArmorBonus(attacker, targetArmorClass);
 
         public static float ComputeDamage(UnitDef attacker, PlayerAgent owner, Entity target)
         {

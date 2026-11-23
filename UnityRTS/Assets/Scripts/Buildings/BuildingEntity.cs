@@ -5,13 +5,13 @@ namespace Zvezda
 {
     /// <summary>
     /// A building: construction site, production queue and research, all simulated by the host.
-    /// The queue is packed into one replicated integer (4 bits per slot, up to 8 slots) so clients
-    /// and the AI snapshot can read it without extra network messages.
+    /// The queue is a replicated array of slots (unit type index + 1, 0 = empty) so clients and the AI snapshot can
+    /// read it without extra network messages; any number of unit types fits (the pure logic is QueueOps in Sim).
     /// </summary>
     public class BuildingEntity : Entity
     {
         [Networked] public float BuildProgress { get; set; }    // 0..1, >= 1 means finished
-        [Networked] public int QueuePacked { get; set; }
+        [Networked, Capacity(GameLimits.MaxQueue)] public NetworkArray<int> Queue => default;
         [Networked] public float QueueProgress { get; set; }    // 0..1 of the unit in slot 0
         [Networked] public int ResearchTech { get; set; }       // -1 = idle
         [Networked] public float ResearchProgress { get; set; }
@@ -35,7 +35,7 @@ namespace Zvezda
             MaxHp = def.hp;
             BuildProgress = completed ? 1f : 0f;
             Hp = completed ? def.hp : def.hp * 0.1f;
-            ResearchTech = -1; QueuePacked = 0;
+            ResearchTech = -1;
         }
 
         protected override void BuildVisual() => Visuals.BuildBuilding(visualRoot.transform, Def, TeamColor);
@@ -54,22 +54,14 @@ namespace Zvezda
         }
 
         // ---- production queue ----------------------------------------------------------------
-        public int QueueCount
-        {
-            get { int n = 0; for (int q = QueuePacked; (q & 0xF) != 0 && n < GameRules.MaxQueue; q >>= 4) n++; return n; }
-        }
+        public int QueueCount => QueueOps.Count(new NetSlots(Queue));
 
         /// <summary>Unit type index at queue position i (0 = in production), or -1.</summary>
-        public int QueueAt(int i) => i < 0 || i >= GameRules.MaxQueue ? -1 : ((QueuePacked >> (4 * i)) & 0xF) - 1;
+        public int QueueAt(int i) => QueueOps.At(new NetSlots(Queue), i);
 
-        public void Enqueue(int unitIndex)
-        {
-            int n = QueueCount;
-            if (n >= GameRules.MaxQueue) return;
-            QueuePacked |= (unitIndex + 1) << (4 * n);
-        }
+        public void Enqueue(int unitIndex) => QueueOps.Enqueue(new NetSlots(Queue), unitIndex);
 
-        void Dequeue() { QueuePacked = (int)((uint)QueuePacked >> 4); QueueProgress = 0f; }
+        void Dequeue() { QueueOps.Dequeue(new NetSlots(Queue)); QueueProgress = 0f; }
 
         public void StartResearch(int techIndex) { ResearchTech = techIndex; ResearchProgress = 0f; }
 
@@ -122,7 +114,8 @@ namespace Zvezda
 
         protected override void OnKilled()
         {
-            if (Def.id == "assembly" && World.Match != null) World.Match.OnAssemblyDestroyed(OwnerIndex);
+            // Losing the headquarters (the building every player starts with) loses the match.
+            if (Def.IsHeadquarters && !Def.buildable && World.Match != null) World.Match.OnHeadquartersDestroyed(OwnerIndex);
         }
 
         public override void Render()

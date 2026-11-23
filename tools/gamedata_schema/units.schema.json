@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "units.json",
+  "type": "object",
+  "required": [
+    "units"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "role",
+          "tags",
+          "armorClass",
+          "cost",
+          "hp",
+          "damage",
+          "range",
+          "cooldown",
+          "speed",
+          "sight",
+          "population",
+          "trainTime",
+          "trainedAt",
+          "requiresTech",
+          "bonuses",
+          "strengths",
+          "weaknesses",
+          "description"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 40
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "role": {
+            "enum": [
+              "worker",
+              "line_infantry",
+              "anti_armor",
+              "armor",
+              "siege",
+              "scout",
+              "support",
+              "ranged_infantry",
+              "heavy_infantry",
+              "air",
+              "naval",
+              "hero"
+            ]
+          },
+          "roleLabel": {
+            "type": "string"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "maxLength": 40
+            },
+            "uniqueItems": true
+          },
+          "armorClass": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 40
+          },
+          "cost": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "amount"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "maxLength": 40
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100000
+                }
+              }
+            }
+          },
+          "hp": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "damage": {
+            "type": "number",
+            "minimum": 0
+          },
+          "range": {
+            "type": "number",
+            "minimum": 0
+          },
+          "cooldown": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "speed": {
+            "type": "number",
+            "minimum": 0
+          },
+          "sight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "population": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "trainTime": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "trainedAt": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 40
+          },
+          "requiresTech": {
+            "type": "string"
+          },
+          "bonuses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "vs",
+                "multiplier"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "vs": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "maxLength": 40
+                },
+                "multiplier": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              }
+            }
+          },
+          "strengths": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "maxLength": 40
+            }
+          },
+          "weaknesses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "maxLength": 40
+            }
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

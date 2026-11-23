@@ -140,6 +140,7 @@ touched in only a few places, so any signature difference is quick to fix:
 | `Core/MatchState.cs` | `Runner.Despawn`, `Runner.DeltaTime` |
 | `Core/PlayerAgent.cs` | `[Rpc(RpcSources.InputAuthority, RpcTargets.StateAuthority)]` with a `string` parameter |
 | `Core/Entity.cs` and subclasses | `[Networked]` properties, `Spawned`, `Despawned`, `FixedUpdateNetwork`, `Render` |
+| `Core/PlayerAgent.cs`, `Buildings/BuildingEntity.cs` (phase 3) | **not verified against the SDK:** `[Networked, Capacity(n)] public NetworkArray<int> Name => default;` with `Length`, `Get(i)` and `Set(i, v)` only (no indexer - assigning through a property that returns a struct does not compile). Used for the stockpile (`Stocks`, `GameLimits.MaxResources`), researched technologies (`TechBits`, `GameLimits.TechWords`) and the production queue (`Queue`, `GameLimits.MaxQueue`). `Networking/NetSlots.cs` wraps one. |
 
 ## 3. Two players on one PC
 

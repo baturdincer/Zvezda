@@ -99,6 +99,19 @@ namespace Fusion
     [AttributeUsage(AttributeTargets.Property)]
     public class NetworkedAttribute : Attribute { }
 
+    // Fusion 2 declares a fixed-size networked array as   [Networked, Capacity(8)] NetworkArray<int> Name => default;
+    // NOT verified against the SDK in this repository: the shape below is taken from the Fusion 2 documentation. Only
+    // Length, Get and Set are used: a method call works on the struct a property returns, an indexer assignment would not.
+    [AttributeUsage(AttributeTargets.Property)]
+    public class CapacityAttribute : Attribute { public CapacityAttribute(int count) { } }
+
+    public struct NetworkArray<T> where T : unmanaged
+    {
+        public int Length => 0;
+        public T Get(int index) => default;
+        public void Set(int index, T value) { }
+    }
+
     [Flags] public enum RpcSources { StateAuthority = 1, InputAuthority = 2, Proxies = 4, All = 7 }
     [Flags] public enum RpcTargets { StateAuthority = 1, InputAuthority = 2, Proxies = 4, All = 7 }
 

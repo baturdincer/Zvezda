@@ -1,0 +1,116 @@
+using System;
+using System.Collections.Generic;
+
+namespace Zvezda
+{
+    /// <summary>
+    /// The loaded game data with its lookups: resources, units, buildings, technologies and the map. Pure C# (no Unity):
+    /// the game fills it from the JSON files through JsonUtility, the Sim tests through System.Text.Json, and both see
+    /// the same rules. Indexes are positions in the JSON lists and are what the network state stores.
+    /// </summary>
+    public sealed class GameCatalog
+    {
+        public readonly ResourceDef[] Resources;
+        public readonly UnitDef[] Units;
+        public readonly BuildingDef[] Buildings;
+        public readonly TechDef[] Techs;
+        public readonly MapDef Map;
+        public readonly string[] ResourceIds;
+
+        readonly Dictionary<string, int> resourceIndex = new Dictionary<string, int>();
+        readonly Dictionary<string, UnitDef> unitById = new Dictionary<string, UnitDef>();
+        readonly Dictionary<string, BuildingDef> buildingById = new Dictionary<string, BuildingDef>();
+        readonly Dictionary<string, TechDef> techById = new Dictionary<string, TechDef>();
+
+        public GameCatalog(ResourceDef[] resources, UnitDef[] units, BuildingDef[] buildings, TechDef[] techs, MapDef map)
+        {
+            if (resources == null || resources.Length < 1) throw new InvalidOperationException("resources.json lists no resource");
+            if (resources.Length > GameLimits.MaxResources)
+                throw new InvalidOperationException("resources.json lists " + resources.Length + " resources; the network state holds " + GameLimits.MaxResources + " (GameLimits.MaxResources)");
+            if (techs.Length > GameLimits.MaxTechnologies)
+                throw new InvalidOperationException(techs.Length + " technologies; the network state holds " + GameLimits.MaxTechnologies + " (GameLimits.TechWords)");
+            Resources = resources; Units = units; Buildings = buildings; Techs = techs; Map = map;
+            ResourceIds = new string[resources.Length];
+            for (int i = 0; i < resources.Length; i++)
+            {
+                resources[i].index = i; ResourceIds[i] = resources[i].id; resourceIndex[resources[i].id] = i;
+            }
+            for (int i = 0; i < units.Length; i++)
+            {
+                units[i].index = i; unitById[units[i].id] = units[i];
+                units[i].CostSet = ResourceSet.From(units[i].cost, resources.Length, ResourceIndex, "unit " + units[i].id);
+            }
+            for (int i = 0; i < buildings.Length; i++)
+            {
+                buildings[i].index = i; buildingById[buildings[i].id] = buildings[i];
+                buildings[i].CostSet = ResourceSet.From(buildings[i].cost, resources.Length, ResourceIndex, "building " + buildings[i].id);
+            }
+            for (int i = 0; i < techs.Length; i++)
+            {
+                techs[i].index = i; techById[techs[i].id] = techs[i];
+                techs[i].CostSet = ResourceSet.From(techs[i].cost, resources.Length, ResourceIndex, "technology " + techs[i].id);
+            }
+        }
+
+        public int ResourceCount => Resources.Length;
+        public int ResourceIndex(string id) => id != null && resourceIndex.TryGetValue(id, out int i) ? i : -1;
+
+        public UnitDef Unit(string id) => id != null && unitById.TryGetValue(id, out var d) ? d : null;
+        public BuildingDef Building(string id) => id != null && buildingById.TryGetValue(id, out var d) ? d : null;
+        public TechDef Tech(string id) => id != null && techById.TryGetValue(id, out var d) ? d : null;
+        public UnitDef UnitAt(int index) => index >= 0 && index < Units.Length ? Units[index] : null;
+        public BuildingDef BuildingAt(int index) => index >= 0 && index < Buildings.Length ? Buildings[index] : null;
+        public TechDef TechAt(int index) => index >= 0 && index < Techs.Length ? Techs[index] : null;
+
+        public ZoneDef Zone(string id)
+        {
+            foreach (var z in Map.zones) if (z.id == id) return z;
+            return null;
+        }
+
+        public ZoneDef ZoneAt(float x, float z)
+        {
+            ZoneDef best = null; float bestD = float.MaxValue;
+            foreach (var zone in Map.zones)
+            {
+                float d = Math.Max(Math.Abs(x - zone.centerX), Math.Abs(z - zone.centerZ));
+                if (d < bestD) { bestD = d; best = zone; }
+            }
+            return best;
+        }
+
+        public ResourceSet NewResourceSet() => new ResourceSet(Resources.Length);
+
+        /// <summary>What every player owns when the match starts: the startingAmount of each resource.</summary>
+        public ResourceSet StartingResources()
+        {
+            var set = new ResourceSet(Resources.Length);
+            for (int i = 0; i < Resources.Length; i++) set[i] = Resources[i].startingAmount;
+            return set;
+        }
+
+        /// <summary>The building every player starts with and loses the match without: the first headquarters that cannot be built.</summary>
+        public BuildingDef StartingBuilding()
+        {
+            foreach (var b in Buildings) if (b.IsHeadquarters && !b.buildable) return b;
+            foreach (var b in Buildings) if (!b.buildable) return b;
+            return null;
+        }
+
+        /// <summary>The worker that players start with: the first unit with the role "worker" trained at the starting building.</summary>
+        public UnitDef StartingWorker()
+        {
+            var home = StartingBuilding();
+            UnitDef any = null;
+            foreach (var u in Units)
+            {
+                if (!u.IsWorker) continue;
+                if (home != null && u.trainedAt == home.id) return u;
+                if (any == null) any = u;
+            }
+            return any;
+        }
+
+        public string Describe(ResourceSet cost) => cost.Describe(ResourceIds);
+    }
+}

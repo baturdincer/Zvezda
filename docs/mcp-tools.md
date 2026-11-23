@@ -15,11 +15,11 @@ Common rules:
 
 | Tool | Scope | Input | Output (main fields) |
 |---|---|---|---|
-| `get_player_resources` | read | — | `resources{steel,coal,oil}`, `population`, `population_cap`, `workers{total,idle,on_steel,on_coal,on_oil,building}`, `known_deposits[]` |
+| `get_player_resources` | read | — | `resources{<id>: amount}` (every resource in `resources.json`), `population`, `population_cap`, `workers{total,idle,building,gathering{<id>: n}}`, `known_deposits[]` |
 | `get_army_status` | read | — | `groups[{type,count,zone,avg_hp_pct}]`, `totals_by_type`, `total_military_units` |
 | `get_base_status` | read | — | `items[{type,zone,hp_pct,under_construction,queue[],researching}]` |
 | `get_visible_enemies` | read | `zone?` (enum of 9 zones) | `groups[{kind,type,count,zone,avg_hp_pct}]`, `total_visible_enemy_units`, `explored_zones` |
-| `get_technology_status` | read | — | `researched[]`, `in_progress[]`, `available[{tech_id,name,cost,prerequisite_tech_met}]`, `has_design_bureau` |
+| `get_technology_status` | read | — | `researched[]`, `in_progress[]`, `available[{tech_id,name,cost,prerequisite_tech_met}]`, `has_tech_building` |
 | `get_recent_events` | read | `seconds` 5–300 (default 60) | `events[{type,zone,seconds_ago,detail}]` |
 | `estimate_plan_cost` | read | `items[1–10]` of `{kind: unit\|building\|technology, id, count 1–50}` | `total`, `available`, `affordable`, `shortage`, `population_needed`, `population_free`, `population_ok` |
 | `search_game_knowledge` | read | `query` (2–200 chars), `top_k` 1–5 (default 3) | `results[{source_id,type,title,score,text}]`, `index_hash` |
@@ -94,3 +94,11 @@ receives the first two, and the third never leaves Unity.
   never a tool argument. One server process serves one session for its whole life (`agent/server_pool.py`).
 - Tool results are compact: empty fields are dropped and freshness metadata appears only when a value is stale.
 - `estimate_plan_cost` is optional; `submit_action_plan` already returns cost and legality.
+
+## Phase 3 notes
+
+- Nothing in the tool code names a resource, unit, building or technology: ids come from `Resources/GameData/*.json`.
+  The snapshot that Unity uploads lists resources as `[{id, amount}]`; the tools hand them to the model as `{id: amount}`.
+- The plan schema (`ai/agent/schemas/action_plan.schema.json`) is generated: `cd ai && python -m agent.build_contract`
+  (`--check` fails when it is stale; `tests/test_data_driven.py` runs that check).
+- Roles replace names in the logic: workers are the units with `role: "worker"`, the "tech building" is category `tech`.

@@ -39,7 +39,9 @@ namespace Zvezda.AI
                 population = me.Pop,
                 population_cap = me.PopCap
             };
-            s.resources.steel = me.Steel; s.resources.coal = me.Coal; s.resources.oil = me.Oil;
+            var gathering = new int[GameDatabase.ResourceCount];
+            foreach (var r in GameDatabase.ResourceDefs)
+                s.resources.Add(new AiResourceAmount { id = r.id, amount = me.Stock(r.index) });
 
             // ---- own units (always known to their owner) ----
             var ownGroups = new Dictionary<string, Acc>();
@@ -51,11 +53,11 @@ namespace Zvezda.AI
                 s.workers.total++;
                 var state = u.UnitState;
                 if (state == UnitState.Building) s.workers.building++;
-                else if (u.AssignedResource == (int)ResourceType.Steel) s.workers.on_steel++;
-                else if (u.AssignedResource == (int)ResourceType.Coal) s.workers.on_coal++;
-                else if (u.AssignedResource == (int)ResourceType.Oil) s.workers.on_oil++;
+                else if (u.AssignedResource >= 0 && u.AssignedResource < gathering.Length) gathering[u.AssignedResource]++;
                 else if (state == UnitState.Idle) s.workers.idle++;
             }
+            foreach (var r in GameDatabase.ResourceDefs)
+                s.workers.on_resource.Add(new AiResourceAmount { id = r.id, amount = gathering[r.index] });
             foreach (var kv in ownGroups)
             {
                 var k = kv.Key.Split('|');
@@ -122,7 +124,7 @@ namespace Zvezda.AI
 
             // ---- technology (own) ----
             foreach (var t in GameDatabase.Techs)
-                if ((me.TechMask & (1 << t.index)) != 0) s.researched_tech.Add(t.id);
+                if (me.HasTech(t.index)) s.researched_tech.Add(t.id);
 
             // ---- events this client witnessed ----
             for (int i = GameEvents.Entries.Count - 1; i >= 0 && s.recent_events.Count < 40; i--)

@@ -9,7 +9,7 @@ REPO_DIR = AI_DIR.parent
 GAME_DATA_DIR = Path(os.environ.get("ZVEZDA_GAME_DATA", REPO_DIR / "UnityRTS" / "Assets" / "Resources" / "GameData"))
 KNOWLEDGE_DIR = AI_DIR / "rag" / "knowledge"
 INDEX_PATH = Path(os.environ.get("ZVEZDA_INDEX", AI_DIR / "rag" / "index" / "index.json"))
-SCHEMA_PATH = AI_DIR / "agent" / "schemas" / "action_plan.schema.json"
+SCHEMA_PATH = Path(os.environ.get("ZVEZDA_SCHEMA", AI_DIR / "agent" / "schemas" / "action_plan.schema.json"))
 
 
 def db_path() -> Path:

@@ -2,20 +2,40 @@
   "match_id": "eval-match-01",
   "player_index": 0,
   "game_time": 95.0,
-  "resources": {
-    "steel": 180,
-    "coal": 110,
-    "oil": 50
-  },
+  "resources": [
+    {
+      "id": "steel",
+      "amount": 180
+    },
+    {
+      "id": "coal",
+      "amount": 110
+    },
+    {
+      "id": "oil",
+      "amount": 50
+    }
+  ],
   "population": 6,
   "population_cap": 10,
   "workers": {
     "total": 6,
     "idle": 2,
-    "on_steel": 2,
-    "on_coal": 2,
-    "on_oil": 0,
-    "building": 0
+    "building": 0,
+    "on_resource": [
+      {
+        "id": "steel",
+        "amount": 2
+      },
+      {
+        "id": "coal",
+        "amount": 2
+      },
+      {
+        "id": "oil",
+        "amount": 0
+      }
+    ]
   },
   "own_units": [
     {

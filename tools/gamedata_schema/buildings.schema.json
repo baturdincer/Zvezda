@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "buildings.json",
+  "type": "object",
+  "required": [
+    "buildings"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "buildings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "category",
+          "cost",
+          "hp",
+          "buildTime",
+          "populationProvided",
+          "isDropOff",
+          "trains",
+          "researches",
+          "requiresBuilding",
+          "size",
+          "sight",
+          "buildable",
+          "description"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 40
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "enum": [
+              "hq",
+              "housing",
+              "production",
+              "tech",
+              "economy",
+              "defense",
+              "market",
+              "wonder"
+            ]
+          },
+          "cost": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "id",
+                "amount"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "maxLength": 40
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100000
+                }
+              }
+            }
+          },
+          "hp": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "buildTime": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "populationProvided": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "isDropOff": {
+            "type": "boolean"
+          },
+          "trains": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "maxLength": 40
+            }
+          },
+          "researches": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "maxLength": 40
+            }
+          },
+          "requiresBuilding": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "buildable": {
+            "type": "boolean"
+          },
+          "description": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

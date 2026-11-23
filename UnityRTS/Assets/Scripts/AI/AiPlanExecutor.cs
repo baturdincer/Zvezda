@@ -82,7 +82,7 @@ namespace Zvezda.AI
                 }
                 case "ASSIGN_WORKERS":
                 {
-                    var type = (ResourceType)GameDatabase.ResourceIndex(a.resource);
+                    int type = GameDatabase.ResourceIndex(a.resource);
                     var node = FindNode(player, fog, type);
                     var ids = WorkerIds(player, type, a.count);
                     if (node == null || ids.Count == 0) return false;
@@ -146,7 +146,7 @@ namespace Zvezda.AI
             {
                 if (!b.Alive || b.OwnerIndex != player.PlayerIndex) continue;
                 // Without a zone: next to the Assembly. With a zone: next to our own presence closest to it.
-                float d = zone != null ? World.FlatDistance(b.transform.position, want) : (b.Def.id == "assembly" ? 0f : 1000f + World.FlatDistance(b.transform.position, want));
+                float d = zone != null ? World.FlatDistance(b.transform.position, want) : (b.Def.IsHeadquarters && !b.Def.buildable ? 0f : 1000f + World.FlatDistance(b.transform.position, want));
                 if (d < bestD) { bestD = d; anchor = b.transform.position; }
             }
             if (zone != null)
@@ -176,13 +176,13 @@ namespace Zvezda.AI
         }
 
         /// <summary>Up to `count` workers to reassign: idle ones first, never ones already on that resource or building.</summary>
-        public static List<int> WorkerIds(PlayerAgent player, ResourceType resource, int count)
+        public static List<int> WorkerIds(PlayerAgent player, int resource, int count)
         {
             var idle = new List<int>(); var busy = new List<int>();
             foreach (var u in World.Units)
             {
                 if (!u.Alive || u.OwnerIndex != player.PlayerIndex || !u.Def.IsWorker) continue;
-                if (u.UnitState == UnitState.Building || u.AssignedResource == (int)resource) continue;
+                if (u.UnitState == UnitState.Building || u.AssignedResource == resource) continue;
                 if (u.AssignedResource < 0) idle.Add(u.EntityId); else busy.Add(u.EntityId);
             }
             idle.AddRange(busy);
@@ -190,7 +190,7 @@ namespace Zvezda.AI
             return idle;
         }
 
-        public static ResourceNode FindNode(PlayerAgent player, FogOfWar fog, ResourceType type)
+        public static ResourceNode FindNode(PlayerAgent player, FogOfWar fog, int resource)
         {
             Vector3 home = Vector3.zero;
             foreach (var b in World.Buildings)
@@ -198,7 +198,7 @@ namespace Zvezda.AI
             ResourceNode best = null; float bestD = float.MaxValue;
             foreach (var n in World.Nodes)
             {
-                if (!n.Alive || n.ResourceType != type || !fog.CanSee(n)) continue;
+                if (!n.Alive || n.Resource != resource || !fog.CanSee(n)) continue;
                 float d = World.FlatDistance(home, n.transform.position);
                 if (d < bestD) { bestD = d; best = n; }
             }

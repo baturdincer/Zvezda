@@ -8,20 +8,21 @@ namespace Zvezda
     {
         [Networked] public int Amount { get; set; }
 
-        public ResourceType ResourceType => (ResourceType)TypeIndex;
+        /// <summary>Index of the resource in resources.json.</summary>
+        public int Resource => TypeIndex;
         public override string ArmorClass => "none";
         public override float Radius => 1.1f;
         public override float Sight => 0f;
-        public override string DisplayName => ResourceType + " deposit";
+        public override string DisplayName => GameDatabase.ResourceDefs[TypeIndex].name + " deposit";
         public override string TypeId => GameDatabase.ResourceIds[TypeIndex];
 
-        public void Init(int entityId, ResourceType type, int amount, Vector3 pos)
+        public void Init(int entityId, int resource, int amount, Vector3 pos)
         {
-            EntityId = entityId; TypeIndex = (int)type; OwnerIndex = -1; NetPos = pos;
+            EntityId = entityId; TypeIndex = resource; OwnerIndex = -1; NetPos = pos;
             Amount = amount; Hp = 1f; MaxHp = 1f;
         }
 
-        protected override void BuildVisual() => Visuals.BuildResourceNode(visualRoot.transform, ResourceType);
+        protected override void BuildVisual() => Visuals.BuildResourceNode(visualRoot.transform, Resource);
 
         /// <summary>Host only: removes up to `wanted` units and returns how much was actually taken.</summary>
         public int Take(int wanted)

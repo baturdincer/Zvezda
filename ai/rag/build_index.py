@@ -21,7 +21,7 @@ VERSION = "v1"
 
 
 def _cost(c: dict) -> str:
-    parts = [f"{c[r]} {r}" for r in ("steel", "coal", "oil") if c[r]]
+    parts = [f"{amount} {r}" for r, amount in c.items() if amount]
     return ", ".join(parts) if parts else "free"
 
 
@@ -35,19 +35,20 @@ def unit_chunks(gd: gamedata.GameData) -> list[dict]:
     for u in gd.units.values():
         tech = gd.technologies[u["requiresTech"]]["name"] if u["requiresTech"] else "none"
         bonus = "; ".join(f"x{b['multiplier']} damage vs {b['vs'].replace('_', '-')}" for b in u["bonuses"]) or "none"
-        text = (f"{u['name']} (unit id {u['id']}) - {u['role']}. Cost: {_cost(u['cost'])}. "
+        text = (f"{u['name']} (unit id {u['id']}) - {u.get('roleLabel') or u['role'].replace('_', ' ')}. Cost: {_cost(u['cost'])}. "
                 f"Population: {u['population']}. Health {u['hp']}, damage {u['damage']}, range {u['range']}, "
                 f"attack cooldown {u['cooldown']}s, speed {u['speed']}, sight {u['sight']}. "
                 f"Armor class: {u['armorClass'].replace('_', '-')}. Trained at: {gd.buildings[u['trainedAt']]['name']} "
                 f"in {u['trainTime']}s. Requires technology: {tech}. Damage modifiers: {bonus}. "
                 f"Strong against: {_names(u['strengths'], gd)}. Weak against: {_names(u['weaknesses'], gd)}. "
-                f"{u['description']}")
+                f"Role id: {u['role']}; tags: {', '.join(u.get('tags', [])) or 'none'}. {u['description']}")
         out.append({"id": f"unit_{u['id']}_{VERSION}", "type": "unit", "title": u["name"], "text": text})
     return out
 
 
 def building_chunks(gd: gamedata.GameData) -> list[dict]:
     out = []
+    builders = ", ".join(u["name"] + "s" for u in gd.units_with_role("worker")) or "workers"
     for b in gd.buildings.values():
         req = gd.buildings[b["requiresBuilding"]]["name"] if b["requiresBuilding"] else "none"
         techs = ", ".join(gd.technologies[t]["name"] for t in b["researches"]) or "none"
@@ -55,7 +56,7 @@ def building_chunks(gd: gamedata.GameData) -> list[dict]:
                 f"build time {b['buildTime']}s. Requires building: {req}. Trains: {_names(b['trains'], gd)}. "
                 f"Researches: {techs}. Population provided: {b['populationProvided']}. "
                 f"Resource drop-off: {'yes' if b['isDropOff'] else 'no'}. "
-                f"Can be built by Trudoviks: {'yes' if b['buildable'] else 'no'}. {b['description']}")
+                f"Can be built by {builders}: {'yes' if b['buildable'] else 'no'}. Category: {b.get('category', 'none')}. {b['description']}")
         out.append({"id": f"building_{b['id']}_{VERSION}", "type": "building", "title": b["name"], "text": text})
     return out
 

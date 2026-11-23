@@ -190,11 +190,6 @@
       "zone": "northeast_complex"
     }
   ],
-  "startingResources": {
-    "steel": 250,
-    "coal": 250,
-    "oil": 50
-  },
   "startingWorkers": 4,
   "maxPopulation": 60,
   "gatherAmount": 10,
