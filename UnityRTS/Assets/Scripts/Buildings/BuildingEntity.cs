@@ -17,6 +17,11 @@ namespace Zvezda
         [Networked] public float ResearchProgress { get; set; }
         /// <summary>Workers working here (set by the host about twice a second); only meaningful for a producing building.</summary>
         [Networked] public int Workers { get; set; }
+        /// <summary>0..1 while an enemy is capturing this building (host writes it; every peer shows it).</summary>
+        [Networked] public float CaptureProgress { get; set; }
+        /// <summary>A shooting building (defence) counts its shots so clients can draw a tracer.</summary>
+        [Networked] public int ShotCount { get; set; }
+        [Networked] public int ShotTargetId { get; set; }
 
         public BuildingDef Def => GameDatabase.BuildingAt(TypeIndex);
         public override string ArmorClass => "building";
@@ -27,6 +32,8 @@ namespace Zvezda
         public bool Completed => BuildProgress >= 1f;
 
         bool wasCompleted;
+        int seenShots;
+        float attackTimer;
         int shownOwner = -2;
         // host only: capture state
         float captureProgress, capturePendingRate;
@@ -49,6 +56,7 @@ namespace Zvezda
         protected override void OnSpawned()
         {
             wasCompleted = Completed;
+            seenShots = ShotCount;
             lastHp = Hp;
             registeredOwner = OwnerIndex; registeredType = Def.id; shownOwner = OwnerIndex;
         }
@@ -156,6 +164,26 @@ namespace Zvezda
                 captureProgress = 0f; captureBy = -1;
             }
             else if (captureProgress <= 0f) captureBy = -1;
+            CaptureProgress = captureProgress;
+        }
+
+        // ---- static defence (host) ---------------------------------------------------------------------
+        /// <summary>A building with damage/range/cooldown in its data shoots the nearest enemy unit in range, like a unit that cannot move.</summary>
+        void TickShoot(float dt)
+        {
+            attackTimer -= dt;
+            if (attackTimer > 0f) return;
+            UnitEntity best = null; float bestD = Def.range;
+            foreach (var u in World.Units)
+            {
+                if (!u.Alive || u.OwnerIndex == OwnerIndex || u.OwnerIndex < 0) continue;
+                float d = World.FlatDistance(transform.position, u.transform.position);
+                if (d <= bestD) { bestD = d; best = u; }
+            }
+            if (best == null) return;
+            attackTimer = Def.cooldown;
+            best.ApplyDamage(Mathf.Max(1f, Def.damage * Rules.ArmorBonus(Def.bonuses, best.ArmorClass)), this);
+            ShotTargetId = best.EntityId; ShotCount++;
         }
 
         public override void FixedUpdateNetwork()
@@ -163,6 +191,7 @@ namespace Zvezda
             if (!HasStateAuthority || !Alive || !World.IsPlaying || !Completed) return;
             float dt = Runner.DeltaTime;
             TickCapture(dt);
+            if (Def.CanShoot) TickShoot(dt);
             var owner = World.Player(OwnerIndex);
             if (Def.Produces) ProduceTick(dt, owner);
 
@@ -209,6 +238,13 @@ namespace Zvezda
         {
             if (!IsSpawned) return;
             // A construction site rises out of the ground as it is built.
+            if (ShotCount != seenShots)
+            {
+                seenShots = ShotCount;
+                var target = World.Get(ShotTargetId);
+                if (target != null && (VisibleToLocal || target.VisibleToLocal))
+                    Tracer.Spawn(transform.position + Vector3.up * 1.2f, target.transform.position + Vector3.up * 0.8f, 0.08f);
+            }
             if (shownOwner != OwnerIndex && visualRoot != null)
             {
                 // captured: redraw in the new owner's colour on every peer

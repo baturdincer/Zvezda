@@ -31,10 +31,10 @@ def add_resource(d: Path, rid: str = "uranium", start: int = 75) -> None:
 
 
 def add_units(d: Path, n: int, cost_resource: str = "uranium") -> list[str]:
-    """n new units at the heavy foundry, each costing some of `cost_resource` and coal."""
+    """n new units at the enlistment office, each costing some of `cost_resource` and coal."""
     units, buildings = read(d, "units"), read(d, "buildings")
     template = next(u for u in units["units"] if u["id"] == "red_guard")
-    foundry = next(b for b in buildings["buildings"] if b["id"] == "heavy_foundry")
+    foundry = next(b for b in buildings["buildings"] if b["id"] == "enlistment_office")
     ids = []
     for i in range(n):
         u = json.loads(json.dumps(template))

@@ -172,7 +172,7 @@ def get_player_resources() -> dict:
     w = snap["workers"]
     bloc = gamedata.load().faction(snap.get("faction"))
     short = economy.shortages(snap)
-    return {"bloc": bloc["name"] if bloc else None, "resources": snap_util.stock(snap),
+    return {"bloc": bloc["name"] if bloc else None, "bloc_id": bloc["id"] if bloc else None, "resources": snap_util.stock(snap),
             "income_per_min": economy.income(snap), "bottleneck": (short[0] if short else None),
             "also_short": [{"resource": s["resource"], "stock": s["stock"], "income_per_min": s["income_per_min"], "advice": s["advice"]} for s in short[1:4]],
             "population": snap["population"], "population_cap": snap["population_cap"],

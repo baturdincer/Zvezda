@@ -23,7 +23,8 @@ def test_six_resources_with_three_kinds_of_source():
     assert gd.resource_ids == ("steel", "coal", "oil", "grain", "rare_metals", "currency")
     assert [gd.collect_of(r) for r in gd.resource_ids] == ["gather", "gather", "gather", "produce", "gather", "trade_only"]
     assert gd.workable_resource_ids == ("steel", "coal", "oil", "grain", "rare_metals")
-    assert [b["id"] for b in gd.producers_of("grain")] == ["farm"] and [b["id"] for b in gd.producers_of("currency")] == ["tax_office"]
+    assert [b["id"] for b in gd.producers_of("grain")] == ["kolkhoz", "farm"] and [b["id"] for b in gd.producers_of("currency")] == ["party_committee", "tax_office"]
+    assert [b["id"] for b in gd.producers_of("grain", "east")] == ["kolkhoz"] and [b["id"] for b in gd.producers_of("grain", "west")] == ["farm"]
     assert gd.producers_of("steel") == []
 
 
@@ -38,7 +39,7 @@ def test_the_contract_lets_workers_work_on_everything_but_the_currency():
 
 def test_new_buildings_can_be_proposed_and_their_models_exist():
     gd = gamedata.load()
-    assert {"farm", "depot", "tax_office"} <= set(plan_schema.schema()["$defs"]["building_type"]["enum"])
+    assert {"farm", "depot", "tax_office", "kolkhoz", "railway_depot", "party_committee"} <= set(plan_schema.schema()["$defs"]["building_type"]["enum"])
     models_dir = config.REPO_DIR / "UnityRTS" / "Assets" / "Resources" / "Models"
     for name in [b for b in gd.buildings] + ["deposit_rare_metals"]:
         assert (models_dir / f"{name}.bytes").exists(), name
@@ -75,6 +76,11 @@ def test_a_cost_may_not_ask_for_five_resources(data):
 
 
 def test_every_resource_must_be_spent_somewhere(data):
+    units = datakit.read(data, "units")
+    for u in units["units"]:
+        u["cost"] = [c for c in u["cost"] if c["id"] != "currency"]
+    datakit.write(data, "units", units)
+
     def drop_currency(d):
         for t in d["technologies"]:
             t["cost"] = [c for c in t["cost"] if c["id"] != "currency"]
@@ -88,7 +94,7 @@ def test_production_rules(data):
     assert any("produces unknown resource" in p for p in problems(data, "buildings", lambda d: building(d, "farm")["produces"].append(
         {"resource": "unobtainium", "perSecond": 1, "perWorker": 0, "maxWorkers": 0})))
     assert any("production of 'grain' is zero" in p for p in problems(data, "buildings", lambda d: building(d, "farm")["produces"][0].update(perSecond=0, perWorker=0)))
-    assert any("no buildable building produces it" in p for p in problems(data, "buildings", lambda d: building(d, "farm").update(buildable=False)))
+    assert any("no buildable building produces it" in p for p in problems(data, "buildings", lambda d: [building(d, b).update(buildable=False) for b in ("farm", "kolkhoz")]))
 
 
 def test_deposits_only_for_gathered_resources_and_placed_symmetrically(data):
@@ -151,8 +157,8 @@ def test_the_bottleneck_names_the_resource_that_blocks_most_purchases():
     snap = with_stock(load_fixture("under_attack_north"), grain=0)
     b = economy.bottleneck(snap)
     assert b["resource"] == "grain" and b["stock"] == 0 and b["income_per_min"] == 120
-    assert "trudovik" in b["blocks"] and "red_guard" in b["blocks"]
-    assert "no Collective Farm" in b["advice"]                           # this player has no farm: the advice says to build one
+    assert "red_guard" in b["blocks"] and len(b["blocks"]) == 5            # the five that block it, alphabetically (the list is cut at five)
+    assert "no Kolkhoz" in b["advice"]                           # this player has no farm: the advice says to build one
     # with steel and coal also gone, whichever blocks the most purchases is named, and it is one of the empty ones
     assert economy.bottleneck(with_stock(load_fixture("under_attack_north"), grain=0, steel=0, coal=0))["resource"] in ("steel", "coal", "grain")
 
@@ -165,13 +171,13 @@ def test_no_bottleneck_when_everything_available_is_affordable():
 def test_the_advice_follows_the_kind_of_resource():
     snap = with_stock(load_fixture("under_attack_north"), grain=0)
     farm_advice = economy._advice("grain", snap, 0)
-    assert "no Collective Farm" in farm_advice
-    snap["own_buildings"].append({"type": "farm", "zone": "southwest_complex", "hp_pct": 100, "under_construction": False, "queue": [], "researching": ""})
+    assert "no Kolkhoz" in farm_advice
+    snap["own_buildings"].append({"type": "kolkhoz", "zone": "southwest_complex", "hp_pct": 100, "under_construction": False, "queue": [], "researching": ""})
     assert "put more workers on it" in economy._advice("grain", snap, 0)             # with a farm standing the advice is to staff it
     snap["visible_resources"] = [d for d in snap["visible_resources"] if d["type"] != "rare_metals"]
     assert "No Rare Metals deposit is known" in economy._advice("rare_metals", snap, 0)
     cash = economy._advice("currency", snap, 0)
-    assert "cannot be gathered" in cash and "Tax Office" in cash
+    assert "cannot be gathered" in cash and "Party Committee" in cash and "Tax Office" not in cash
 
 
 def test_the_knowledge_index_explains_the_new_resources_and_buildings(tmp_path):
@@ -195,7 +201,7 @@ def test_every_short_resource_is_listed_not_only_the_worst():
     assert [f["resource"] for f in found][:2] and {f["resource"] for f in found} >= {"grain", "steel"}
     assert economy.bottleneck(snap) == found[0]
     grain = next(f for f in found if f["resource"] == "grain")
-    assert grain["stock"] == 0 and grain["income_per_min"] == 120 and "farm" in grain["advice"].lower()
+    assert grain["stock"] == 0 and grain["income_per_min"] == 120 and "kolkhoz" in grain["advice"].lower()
     assert all(set(f) == {"resource", "stock", "income_per_min", "blocks", "advice"} for f in found)
 
 
@@ -220,7 +226,7 @@ def test_a_plan_where_nothing_can_be_done_for_a_structural_reason_is_sent_back_f
     session = store.create_session("m", 0, "t")
     store.put_snapshot(session["session_id"], load_fixture("under_attack_north"))              # no farm in this base
     grain_only = {"summary": "s", "confidence": 0.5, "actions": [{"action_type": "ASSIGN_WORKERS", "resource": "grain", "count": 4, "reason": "r"}]}
-    fixed = {"summary": "s", "confidence": 0.5, "actions": [{"action_type": "BUILD", "building_type": "farm", "reason": "r"},
+    fixed = {"summary": "s", "confidence": 0.5, "actions": [{"action_type": "BUILD", "building_type": "kolkhoz", "reason": "r"},
                                                           {"action_type": "ASSIGN_WORKERS", "resource": "grain", "count": 4, "reason": "r"}]}
     locked = {"summary": "s", "confidence": 0.5, "actions": [{"action_type": "TRAIN_UNIT", "unit_type": "t34", "count": 1, "reason": "r"}]}        # needs a technology
     broke = {"summary": "s", "confidence": 0.5, "actions": [{"action_type": "TRAIN_UNIT", "unit_type": "red_guard", "count": 20, "reason": "r"}]}   # too expensive
@@ -229,7 +235,7 @@ def test_a_plan_where_nothing_can_be_done_for_a_structural_reason_is_sent_back_f
                                                ("submit_action_plan", {"plan": locked, "message": "m"}),
                                                ("submit_action_plan", {"plan": broke, "message": "m"})], request_id="req-repair")
     rejected, repaired, still_locked, unaffordable = (p for _, p in out)
-    assert rejected["accepted"] is False and "build a Collective Farm first" in rejected["not_legal_now"][0]["why_not"] and "Fix the plan" in rejected["hint"]
+    assert rejected["accepted"] is False and "build a Kolkhoz first" in rejected["not_legal_now"][0]["why_not"] and "Fix the plan" in rejected["hint"]
     assert repaired["accepted"] is True                                                         # building the farm makes the plan worth sending
     assert [c["ok"] for c in repaired["legal_now"]] == [True, False]
     assert still_locked["accepted"] is False and "Required technology missing" in still_locked["not_legal_now"][0]["why_not"]

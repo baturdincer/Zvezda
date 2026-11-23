@@ -40,14 +40,14 @@ def test_committed_index_is_up_to_date(tmp_path):
     ("What does the Five-Year Plan do?", "tech_five_year_plan_v1"),
     ("how do I win the match", "rule_win_condition_v1"),
     ("population cap housing", "building_kommunalka_v1"),
-    ("Bronebóyshchik cost", "unit_at_rifleman_v1"),
-    ("broneboyshchik", "unit_at_rifleman_v1"),
+    ("Bronebóyshchik cost", "unit_bronebojshchik_v1"),
+    ("broneboyshchik", "unit_bronebojshchik_v1"),
     ("sloped armour prerequisite", "tech_sloped_armor_v1"),
     ("what can the enemy see fog", "rule_fog_of_war_v1"),
     ("best unit to destroy buildings", "unit_katyusha_v1"),
 ])
 def test_relevant_chunk_in_top_3(index, query, expected):
-    assert expected in [r.source_id for r in index.search(query, top_k=3)]
+    assert expected in [r.source_id for r in index.search(query, top_k=3, faction="east")]
 
 
 def test_top_k_is_clamped(index):

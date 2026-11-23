@@ -627,7 +627,7 @@ namespace Zvezda
             GUILayout.Space(2f);
             selectionScroll = UiFit.BeginScroll(selectionScroll, panel.InnerHeight - HeaderH - 4f);
             if (UiStress.Active) DrawStressBody(cw);
-            else if (none) UiFit.Text("Select Trudoviks to build and gather, the Assembly or the Heavy Foundry to train, the Design Bureau to research.", UiTheme.Wrap, cw);
+            else if (none) UiFit.Text("Select Trudoviks to build and gather, the Assembly, Enlistment Office or Heavy Factory to train, the Design Bureau to research.", UiTheme.Wrap, cw);
             else if (single != null) DrawSingle(single, local, sel, cw);
             else DrawGroup(sel, local, cw);
             UiFit.EndScroll();
@@ -661,6 +661,10 @@ namespace Zvezda
                 return;
             }
             var b = (BuildingEntity)e;
+            if (b.CaptureProgress > 0.005f)
+                UiFit.TextColored((b.IsMine ? "BEING CAPTURED: " : "Capturing: ") + Mathf.RoundToInt(b.CaptureProgress * 100f) + "%", UiTheme.Gold, UiTheme.Label, cw);
+            if (b.Def.CanShoot)
+                UiFit.Text("Gun: damage " + b.Def.damage + "  range " + b.Def.range + "  every " + b.Def.cooldown + " s", UiTheme.Small, cw);
             if (!b.Completed) { UiFit.Text("Under construction: " + Mathf.RoundToInt(b.BuildProgress * 100f) + "%", UiTheme.Label, cw); return; }
             if (!b.IsMine) return;
 

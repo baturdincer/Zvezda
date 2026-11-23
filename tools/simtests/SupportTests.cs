@@ -191,13 +191,13 @@ namespace Zvezda.SimTests
             for (int i = 0; i < rich.Count; i++) rich[i] = 9999;
 
             var west = new FakeWorld { Faction = "west" };
-            west.Buildings.Add((0, "heavy_foundry")); west.Buildings.Add((0, "design_bureau")); west.Techs.Add((0, catalog.Tech("five_year_plan").index));
+            west.Buildings.Add((0, "heavy_foundry")); west.Buildings.Add((0, "enlistment_office")); west.Buildings.Add((0, "design_bureau")); west.Techs.Add((0, catalog.Tech("five_year_plan").index));
             Assert.Equal("Not available to your bloc", Rules.CheckTrain(catalog, west, 0, new Budget(rich.Clone(), 99), catalog.Unit("t34"), 1));
             Assert.Equal("Not available to your bloc", Rules.CheckBuild(catalog, west, 0, new Budget(rich.Clone(), 99), catalog.Building("farm")));
             Assert.Equal("Not available to your bloc", Rules.CheckResearch(catalog, west, 0, new Budget(rich.Clone(), 99), catalog.Tech("ap_rounds")));
 
             var east = new FakeWorld { Faction = "east" };
-            east.Buildings.Add((0, "heavy_foundry")); east.Buildings.Add((0, "design_bureau")); east.Techs.Add((0, catalog.Tech("five_year_plan").index));
+            east.Buildings.Add((0, "heavy_foundry")); east.Buildings.Add((0, "enlistment_office")); east.Buildings.Add((0, "design_bureau")); east.Techs.Add((0, catalog.Tech("five_year_plan").index));
             Assert.Null(Rules.CheckTrain(catalog, east, 0, new Budget(rich.Clone(), 99), catalog.Unit("t34"), 1));
             Assert.Null(Rules.CheckBuild(catalog, east, 0, new Budget(rich.Clone(), 99), catalog.Building("farm")));
             // shared content stays open to both
@@ -205,11 +205,24 @@ namespace Zvezda.SimTests
         }
 
         [Fact]
-        public void The_shipped_content_is_still_shared_by_both_blocs_until_phase_8b()
+        public void Until_phase_8c_the_western_bloc_still_has_a_complete_roster_of_shared_and_legacy_content()
         {
-            foreach (var u in Catalog.Units) Assert.Equal("any", u.faction);
-            foreach (var b in Catalog.Buildings) Assert.Equal("any", b.faction);
-            foreach (var t in Catalog.Techs) Assert.Equal("any", t.faction);
+            // 8b made the East roster; West plays what is shared ("any") plus four legacy records marked "west" that 8c replaces.
+            var west = new FakeWorld { Faction = "west" };
+            bool Usable(string f) => Rules.IsAvailable(f, "west");
+            Assert.Contains(Catalog.Units, u => u.IsWorker && Usable(u.faction));
+            foreach (var role in new[] { "line_infantry", "anti_armor", "armor", "siege", "scout" })
+                Assert.Contains(Catalog.Units, u => u.role == role && Usable(u.faction));
+            foreach (var u in Catalog.Units.Where(u => Usable(u.faction)))
+            {
+                var site = Catalog.Building(u.trainedAt);
+                Assert.True(Usable(site.faction), u.id + " is trained at " + site.id + " which the West cannot build");
+                if (u.requiresTech != "") Assert.True(Usable(Catalog.Tech(u.requiresTech).faction), u.id);
+            }
+            foreach (var b in Catalog.Buildings.Where(b => b.buildable && Usable(b.faction) && b.requiresBuilding != ""))
+                Assert.True(Usable(Catalog.Building(b.requiresBuilding).faction), b.id);
+            Assert.Equal("any", Catalog.StartingBuilding().faction);
+            Assert.Equal("any", Catalog.StartingWorker().faction);
         }
     }
 }

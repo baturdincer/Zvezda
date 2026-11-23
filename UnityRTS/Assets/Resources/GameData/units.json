@@ -14,7 +14,7 @@
       "cost": [
         {
           "id": "grain",
-          "amount": 50
+          "amount": 40
         }
       ],
       "hp": 40,
@@ -22,24 +22,117 @@
       "range": 1.5,
       "cooldown": 1.0,
       "speed": 3.5,
-      "sight": 7,
+      "sight": 8,
       "population": 1,
-      "trainTime": 10,
+      "trainTime": 9,
       "trainedAt": "assembly",
       "requiresTech": "",
+      "faction": "any",
       "bonuses": [
         {
-          "vs": "vehicle",
+          "vs": "at_infantry",
+          "multiplier": 1.6
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 0.6
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 0.2
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 0.1
+        },
+        {
+          "vs": "artillery",
+          "multiplier": 1.3
+        },
+        {
+          "vs": "building",
           "multiplier": 0.3
         }
       ],
-      "strengths": [],
-      "weaknesses": [
-        "red_guard",
-        "t34",
-        "at_rifleman"
+      "strengths": [
+        "building"
       ],
-      "description": "Worker of the collective. Gathers steel, coal, oil and rare metals, works the farms and constructs buildings. Costs grain. Almost useless in combat; pull workers away from fights."
+      "weaknesses": [
+        "t34",
+        "is2",
+        "katyusha"
+      ],
+      "description": "Cheap collective worker (grain 40). Gathers steel, coal, oil and rare metals, works the collective farms and builds every structure. Weak in a fight; keep them behind your lines."
+    },
+    {
+      "id": "opolchenets",
+      "name": "Opolchenets",
+      "role": "militia",
+      "roleLabel": "conscript militia",
+      "tags": [
+        "infantry",
+        "ranged",
+        "cheap",
+        "mass"
+      ],
+      "armorClass": "infantry",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 5
+        },
+        {
+          "id": "grain",
+          "amount": 25
+        }
+      ],
+      "hp": 45,
+      "damage": 5,
+      "range": 4.0,
+      "cooldown": 1.0,
+      "speed": 3.3,
+      "sight": 8,
+      "population": 1,
+      "trainTime": 7,
+      "trainedAt": "enlistment_office",
+      "requiresTech": "",
+      "faction": "east",
+      "bonuses": [
+        {
+          "vs": "at_infantry",
+          "multiplier": 1.6
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 0.6
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 0.2
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 0.1
+        },
+        {
+          "vs": "artillery",
+          "multiplier": 1.3
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.3
+        }
+      ],
+      "strengths": [
+        "at_infantry",
+        "artillery"
+      ],
+      "weaknesses": [
+        "t34",
+        "is2",
+        "katyusha"
+      ],
+      "description": "Hastily armed conscript: the cheapest fighter in the game (5 steel, 25 grain) and fast to train. Fragile alone, but a hundred of them is a wall. Pair with Red Guards and a Commissar."
     },
     {
       "id": "red_guard",
@@ -59,11 +152,11 @@
         },
         {
           "id": "coal",
-          "amount": 30
+          "amount": 25
         },
         {
           "id": "grain",
-          "amount": 30
+          "amount": 25
         }
       ],
       "hp": 70,
@@ -74,31 +167,123 @@
       "sight": 8,
       "population": 1,
       "trainTime": 12,
-      "trainedAt": "heavy_foundry",
+      "trainedAt": "enlistment_office",
       "requiresTech": "",
+      "faction": "any",
       "bonuses": [
         {
           "vs": "at_infantry",
-          "multiplier": 2.0
+          "multiplier": 1.6
         },
         {
-          "vs": "vehicle",
-          "multiplier": 0.4
+          "vs": "light_vehicle",
+          "multiplier": 0.6
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 0.2
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 0.1
+        },
+        {
+          "vs": "artillery",
+          "multiplier": 1.3
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.3
         }
       ],
       "strengths": [
-        "at_rifleman",
-        "trudovik"
+        "at_infantry",
+        "artillery"
       ],
       "weaknesses": [
         "t34",
+        "is2",
         "katyusha"
       ],
-      "description": "Cheap militia rifleman. Deals double damage to anti-tank infantry but only 40% damage to vehicles. Use Red Guards to screen your Broneb\u00f3yshchiks and to hunt enemy anti-tank teams."
+      "description": "Standard rifleman of the collective. Strong against anti-tank infantry and artillery crews, helpless against armour (20% damage to medium tanks). Screen your anti-tank men with them."
+    },
+    {
+      "id": "bronebojshchik",
+      "name": "Bronebóyshchik",
+      "role": "anti_armor",
+      "roleLabel": "anti-tank infantry",
+      "tags": [
+        "infantry",
+        "ranged",
+        "anti_vehicle"
+      ],
+      "armorClass": "at_infantry",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 30
+        },
+        {
+          "id": "coal",
+          "amount": 20
+        },
+        {
+          "id": "grain",
+          "amount": 25
+        }
+      ],
+      "hp": 55,
+      "damage": 9,
+      "range": 6.0,
+      "cooldown": 1.6,
+      "speed": 3.0,
+      "sight": 8,
+      "population": 1,
+      "trainTime": 14,
+      "trainedAt": "enlistment_office",
+      "requiresTech": "",
+      "faction": "east",
+      "bonuses": [
+        {
+          "vs": "infantry",
+          "multiplier": 0.5
+        },
+        {
+          "vs": "at_infantry",
+          "multiplier": 0.5
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 2.0
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 2.5
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 1.6
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.5
+        }
+      ],
+      "strengths": [
+        "light_vehicle",
+        "medium_tank",
+        "heavy_tank"
+      ],
+      "weaknesses": [
+        "red_guard",
+        "commissar",
+        "katyusha"
+      ],
+      "description": "Anti-tank rifleman with a long PTRS rifle: 2.5x damage to medium tanks, 2x to light vehicles and 1.6x to heavy tanks. Fragile, so keep infantry in front of them. Armor-Piercing Rounds add 25% damage."
     },
     {
       "id": "at_rifleman",
-      "name": "Broneb\u00f3yshchik",
+      "name": "Anti-Tank Rifleman",
       "role": "anti_armor",
       "roleLabel": "anti-tank infantry",
       "tags": [
@@ -129,84 +314,206 @@
       "sight": 8,
       "population": 1,
       "trainTime": 14,
-      "trainedAt": "heavy_foundry",
+      "trainedAt": "enlistment_office",
       "requiresTech": "",
       "bonuses": [
         {
-          "vs": "vehicle",
-          "multiplier": 3.0
-        },
-        {
           "vs": "infantry",
-          "multiplier": 0.6
+          "multiplier": 0.5
         },
         {
           "vs": "at_infantry",
-          "multiplier": 0.6
-        }
-      ],
-      "strengths": [
-        "t34",
-        "scout_moto",
-        "katyusha"
-      ],
-      "weaknesses": [
-        "red_guard"
-      ],
-      "description": "Anti-tank rifle team. Triple damage against vehicles (T-34, scout motorcycle, Katyusha) but weak against infantry. The standard answer to an enemy tank push."
-    },
-    {
-      "id": "t34",
-      "name": "T-34 Diesel Tank",
-      "role": "armor",
-      "roleLabel": "mechanized assault",
-      "tags": [
-        "vehicle",
-        "tank"
-      ],
-      "armorClass": "vehicle",
-      "cost": [
-        {
-          "id": "steel",
-          "amount": 120
+          "multiplier": 0.5
         },
         {
-          "id": "oil",
-          "amount": 80
+          "vs": "light_vehicle",
+          "multiplier": 2.0
         },
         {
-          "id": "rare_metals",
-          "amount": 15
-        }
-      ],
-      "hp": 220,
-      "damage": 16,
-      "range": 6.5,
-      "cooldown": 1.4,
-      "speed": 5.0,
-      "sight": 9,
-      "population": 2,
-      "trainTime": 22,
-      "trainedAt": "heavy_foundry",
-      "requiresTech": "five_year_plan",
-      "bonuses": [
+          "vs": "medium_tank",
+          "multiplier": 2.5
+        },
         {
-          "vs": "infantry",
-          "multiplier": 1.5
+          "vs": "heavy_tank",
+          "multiplier": 1.6
         },
         {
           "vs": "building",
-          "multiplier": 0.8
+          "multiplier": 0.5
         }
       ],
       "strengths": [
-        "red_guard",
-        "trudovik"
+        "medium_tank",
+        "light_vehicle"
       ],
       "weaknesses": [
-        "at_rifleman"
+        "red_guard",
+        "t34"
       ],
-      "description": "Fast diesel tank. Crushes line infantry and workers (150% damage) but is destroyed quickly by Broneb\u00f3yshchik anti-tank rifles. Requires the Five-Year Plan technology and oil."
+      "description": "Anti-tank infantry (placeholder of the Western roster until phase 8c). Long range, 2.5x damage to medium tanks, poor against infantry.",
+      "faction": "west"
+    },
+    {
+      "id": "sapper",
+      "name": "Sapper",
+      "role": "engineer",
+      "roleLabel": "combat engineer",
+      "tags": [
+        "infantry",
+        "engineer",
+        "support"
+      ],
+      "armorClass": "infantry",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 30
+        },
+        {
+          "id": "coal",
+          "amount": 20
+        },
+        {
+          "id": "grain",
+          "amount": 30
+        }
+      ],
+      "hp": 60,
+      "damage": 6,
+      "range": 1.5,
+      "cooldown": 1.2,
+      "speed": 3.2,
+      "sight": 8,
+      "population": 1,
+      "trainTime": 14,
+      "trainedAt": "enlistment_office",
+      "requiresTech": "",
+      "faction": "east",
+      "abilities": [
+        {
+          "kind": "repair",
+          "rate": 6,
+          "range": 2,
+          "targets": [
+            "building"
+          ]
+        }
+      ],
+      "bonuses": [
+        {
+          "vs": "infantry",
+          "multiplier": 0.4
+        },
+        {
+          "vs": "at_infantry",
+          "multiplier": 0.4
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 0.8
+        },
+        {
+          "vs": "building",
+          "multiplier": 4.0
+        }
+      ],
+      "strengths": [
+        "building"
+      ],
+      "weaknesses": [
+        "t34",
+        "is2",
+        "katyusha"
+      ],
+      "description": "Combat engineer with satchel charges: four times damage to buildings. Repairs your finished buildings (6 hp/s, never vehicles) for a share of their price. Right click a damaged building to repair it."
+    },
+    {
+      "id": "commissar",
+      "name": "Commissar",
+      "role": "support",
+      "roleLabel": "political officer",
+      "tags": [
+        "infantry",
+        "support",
+        "aura"
+      ],
+      "armorClass": "infantry",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 25
+        },
+        {
+          "id": "coal",
+          "amount": 20
+        },
+        {
+          "id": "grain",
+          "amount": 30
+        },
+        {
+          "id": "currency",
+          "amount": 15
+        }
+      ],
+      "hp": 60,
+      "damage": 6,
+      "range": 4.0,
+      "cooldown": 1.2,
+      "speed": 3.2,
+      "sight": 8,
+      "population": 1,
+      "trainTime": 16,
+      "trainedAt": "party_committee",
+      "requiresTech": "",
+      "faction": "east",
+      "abilities": [
+        {
+          "kind": "aura",
+          "stat": "damage",
+          "value": 0.15,
+          "range": 7,
+          "targets": [
+            "infantry"
+          ]
+        }
+      ],
+      "bonuses": [
+        {
+          "vs": "at_infantry",
+          "multiplier": 1.6
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 0.6
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 0.2
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 0.1
+        },
+        {
+          "vs": "artillery",
+          "multiplier": 1.3
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.3
+        }
+      ],
+      "strengths": [
+        "at_infantry",
+        "artillery"
+      ],
+      "weaknesses": [
+        "t34",
+        "is2",
+        "katyusha"
+      ],
+      "description": "Political officer. Friendly infantry within 7 units deal 15% more damage (the best aura counts, they do not add up). Trained at the Party Committee and costs a little currency. Keep him alive behind the line."
     },
     {
       "id": "scout_moto",
@@ -215,17 +522,18 @@
       "roleLabel": "reconnaissance",
       "tags": [
         "vehicle",
-        "fast"
+        "fast",
+        "scout"
       ],
-      "armorClass": "vehicle",
+      "armorClass": "light_vehicle",
       "cost": [
         {
           "id": "steel",
-          "amount": 40
+          "amount": 35
         },
         {
           "id": "oil",
-          "amount": 30
+          "amount": 25
         }
       ],
       "hp": 45,
@@ -238,14 +546,265 @@
       "trainTime": 8,
       "trainedAt": "heavy_foundry",
       "requiresTech": "",
-      "bonuses": [],
-      "strengths": [],
-      "weaknesses": [
-        "at_rifleman",
-        "red_guard",
-        "t34"
+      "faction": "any",
+      "bonuses": [
+        {
+          "vs": "infantry",
+          "multiplier": 1.2
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 0.5
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 0.1
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 0.05
+        },
+        {
+          "vs": "artillery",
+          "multiplier": 0.8
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.2
+        }
       ],
-      "description": "Very fast scout with the largest sight radius in the game (14). Use it to lift the fog of war and find the enemy Assembly; it loses every fight."
+      "strengths": [
+        "building"
+      ],
+      "weaknesses": [
+        "bronebojshchik",
+        "su100"
+      ],
+      "description": "Fast motorcycle with sidecar and a very long sight radius. Finds enemy bases and rare-metal veins; fights poorly. Trained at the Heavy Factory."
+    },
+    {
+      "id": "t34",
+      "name": "T-34 Diesel Tank",
+      "role": "armor",
+      "roleLabel": "mechanized assault",
+      "tags": [
+        "vehicle",
+        "tank"
+      ],
+      "armorClass": "medium_tank",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 100
+        },
+        {
+          "id": "oil",
+          "amount": 60
+        },
+        {
+          "id": "rare_metals",
+          "amount": 10
+        }
+      ],
+      "hp": 230,
+      "damage": 16,
+      "range": 6.5,
+      "cooldown": 1.4,
+      "speed": 5.0,
+      "sight": 9,
+      "population": 2,
+      "trainTime": 22,
+      "trainedAt": "heavy_foundry",
+      "requiresTech": "five_year_plan",
+      "faction": "any",
+      "bonuses": [
+        {
+          "vs": "infantry",
+          "multiplier": 1.6
+        },
+        {
+          "vs": "at_infantry",
+          "multiplier": 1.4
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 1.3
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 0.7
+        },
+        {
+          "vs": "artillery",
+          "multiplier": 1.3
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.8
+        }
+      ],
+      "strengths": [
+        "infantry",
+        "at_infantry",
+        "light_vehicle",
+        "artillery"
+      ],
+      "weaknesses": [
+        "bronebojshchik",
+        "su100"
+      ],
+      "description": "Backbone medium tank: fast and sturdy, strong against infantry (1.6x) and artillery. Anti-tank infantry and tank destroyers beat it. Needs the Five-Year Plan."
+    },
+    {
+      "id": "su100",
+      "name": "SU-100",
+      "role": "tank_destroyer",
+      "roleLabel": "tank destroyer",
+      "tags": [
+        "vehicle",
+        "tank",
+        "anti_vehicle"
+      ],
+      "armorClass": "medium_tank",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 110
+        },
+        {
+          "id": "oil",
+          "amount": 70
+        },
+        {
+          "id": "rare_metals",
+          "amount": 14
+        }
+      ],
+      "hp": 190,
+      "damage": 38,
+      "range": 8.5,
+      "cooldown": 3.0,
+      "speed": 4.0,
+      "sight": 9,
+      "population": 2,
+      "trainTime": 24,
+      "trainedAt": "heavy_foundry",
+      "requiresTech": "second_five_year_plan",
+      "faction": "east",
+      "bonuses": [
+        {
+          "vs": "infantry",
+          "multiplier": 0.6
+        },
+        {
+          "vs": "at_infantry",
+          "multiplier": 0.6
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 1.6
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 2.0
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 1.8
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.6
+        }
+      ],
+      "strengths": [
+        "light_vehicle",
+        "medium_tank",
+        "heavy_tank"
+      ],
+      "weaknesses": [
+        "bronebojshchik"
+      ],
+      "description": "Tank destroyer on a T-34 chassis with a fixed 100 mm gun: 38 damage at 8.5 range, 2x against medium tanks and 1.8x against heavy tanks, but a long reload and weak against infantry. Needs the Second Five-Year Plan."
+    },
+    {
+      "id": "is2",
+      "name": "IS-2",
+      "role": "heavy_armor",
+      "roleLabel": "heavy armor",
+      "tags": [
+        "vehicle",
+        "tank",
+        "heavy"
+      ],
+      "armorClass": "heavy_tank",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 220
+        },
+        {
+          "id": "oil",
+          "amount": 130
+        },
+        {
+          "id": "rare_metals",
+          "amount": 35
+        }
+      ],
+      "hp": 500,
+      "damage": 55,
+      "range": 7.0,
+      "cooldown": 2.6,
+      "speed": 3.2,
+      "sight": 9,
+      "population": 4,
+      "trainTime": 34,
+      "trainedAt": "heavy_foundry",
+      "requiresTech": "second_five_year_plan",
+      "faction": "east",
+      "bonuses": [
+        {
+          "vs": "infantry",
+          "multiplier": 1.5
+        },
+        {
+          "vs": "at_infantry",
+          "multiplier": 1.4
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 1.4
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 1.3
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 1.2
+        },
+        {
+          "vs": "artillery",
+          "multiplier": 1.4
+        },
+        {
+          "vs": "building",
+          "multiplier": 1.4
+        }
+      ],
+      "strengths": [
+        "infantry",
+        "at_infantry",
+        "light_vehicle",
+        "medium_tank",
+        "artillery"
+      ],
+      "weaknesses": [
+        "bronebojshchik",
+        "su100"
+      ],
+      "description": "Heavy tank: 500 hp and a 122 mm gun that is good against everything (1.2x-1.5x). Slow, four population and expensive in rare metals; tank destroyers and anti-tank infantry are its counters. Needs the Second Five-Year Plan."
     },
     {
       "id": "katyusha",
@@ -256,7 +815,7 @@
         "vehicle",
         "artillery"
       ],
-      "armorClass": "vehicle",
+      "armorClass": "artillery",
       "cost": [
         {
           "id": "steel",
@@ -264,7 +823,7 @@
         },
         {
           "id": "oil",
-          "amount": 120
+          "amount": 110
         },
         {
           "id": "rare_metals",
@@ -281,25 +840,41 @@
       "trainTime": 28,
       "trainedAt": "heavy_foundry",
       "requiresTech": "five_year_plan",
+      "faction": "any",
       "bonuses": [
+        {
+          "vs": "infantry",
+          "multiplier": 1.5
+        },
+        {
+          "vs": "at_infantry",
+          "multiplier": 1.5
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 0.8
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 0.5
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 0.35
+        },
         {
           "vs": "building",
           "multiplier": 3.0
-        },
-        {
-          "vs": "vehicle",
-          "multiplier": 0.5
         }
       ],
       "strengths": [
-        "building"
+        "infantry",
+        "at_infantry"
       ],
       "weaknesses": [
-        "t34",
-        "at_rifleman",
-        "red_guard"
+        "artillery"
       ],
-      "description": "Long-range rocket artillery. Triple damage against buildings, slow and fragile. Needs an escort; the best unit for destroying the enemy Comrades' Assembly."
+      "description": "Siege artillery and the best unit to destroy buildings: eleven range, triple damage to buildings and 1.5x to infantry, nearly useless against moving tanks. Needs escorts. Needs the Five-Year Plan."
     }
   ]
 }

@@ -46,8 +46,8 @@ namespace Zvezda.SimTests
         public void Another_players_buildings_and_technologies_do_not_count()
         {
             var world = new FakeWorld();
-            world.Buildings.Add((1, "heavy_foundry")); world.Techs.Add((1, Catalog.Tech("five_year_plan").index));
-            Assert.Equal("Required building missing: heavy_foundry", Rules.CheckTrain(Catalog, world, 0, Stock(999, 999, 999, 9), Catalog.Unit("red_guard"), 1));
+            world.Buildings.Add((1, "enlistment_office")); world.Techs.Add((1, Catalog.Tech("five_year_plan").index));
+            Assert.Equal("Required building missing: enlistment_office", Rules.CheckTrain(Catalog, world, 0, Stock(999, 999, 999, 9), Catalog.Unit("red_guard"), 1));
             Assert.Null(Rules.CheckTrain(Catalog, world, 1, Stock(999, 999, 999, 9), Catalog.Unit("red_guard"), 1));
         }
 
@@ -76,7 +76,7 @@ namespace Zvezda.SimTests
             var id = Data.AddUnits(d, 1, "uranium")[0];
             var c = Data.Build(d);
             var unit = c.Unit(id);                                      // 10 uranium + 5 coal
-            var world = WorldWith("assembly", "heavy_foundry");
+            var world = WorldWith("assembly", "heavy_foundry", "enlistment_office");
             var poor = new Budget(c.NewResourceSet(), 9); poor.stock[1] = 500;
             Assert.Equal("Insufficient resources", Rules.CheckTrain(c, world, 0, poor, unit, 1));
             var rich = new Budget(c.NewResourceSet(), 9); rich.stock[1] = 500; rich.stock[c.ResourceIndex("uranium")] = 10;
@@ -95,7 +95,7 @@ namespace Zvezda.SimTests
             foreach (var cs in golden["cases"].AsArray())
             {
                 var snap = golden["snapshots"][(string)cs["fixture"]];
-                var world = new FakeWorld();
+                var world = new FakeWorld { Faction = (string)snap["faction"] };
                 foreach (var b in snap["own_buildings"].AsArray()) if (!(bool)b["under_construction"]) world.Buildings.Add((0, (string)b["type"]));
                 foreach (var t in snap["researched_tech"].AsArray()) world.Techs.Add((0, Catalog.Tech((string)t).index));
                 foreach (var r in snap["researching"].AsArray()) world.Researching.Add((0, Catalog.Tech((string)r["tech"]).index));

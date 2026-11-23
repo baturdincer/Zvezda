@@ -123,14 +123,14 @@ namespace Zvezda.SimTests
         public void It_answers_the_seen_enemy_armour_class_with_the_unit_that_counters_it()
         {
             var sim = Base();
-            sim.AddBuilding("heavy_foundry", -30f, -24f);
+            sim.AddBuilding("enlistment_office", -30f, -24f);
             for (int i = 0; i < 12; i++) AddWorker(sim, -30f, -20f + i * 0.3f);
             sim.Stock[0] = 900; sim.Stock[1] = 900; sim.Stock[2] = 900;
             sim.AddBuilding("kommunalka", -20f, -20f);
             sim.AddUnit("scout_moto", -30f, -30f);                                         // the bot wants its scout first
-            sim.AddEnemy("katyusha", -26f, -30f); sim.AddEnemy("t34", -27f, -30f);          // vehicles, seen next to the base
+            sim.AddEnemy("t34", -26f, -30f); sim.AddEnemy("t34", -27f, -30f);               // medium tanks, seen next to the base
             var p = Normal(); p.counterShare = 1.0f;
-            var foundry = sim.Buildings.First(b => Catalog.BuildingAt(b.Type).id == "heavy_foundry");
+            var foundry = sim.Buildings.First(b => Catalog.BuildingAt(b.Type).id == "enlistment_office");
             var train = Of(Think(new BotBrain(p, 1), sim), CommandKind.Train).Where(c => c.A == foundry.Id).ToArray();
             Assert.NotEmpty(train);
             Assert.Equal("anti_armor", Catalog.UnitAt(train[0].B).role);                   // the unit with the best bonus against vehicles
@@ -347,6 +347,7 @@ namespace Zvezda.SimTests
         public void Every_command_the_bot_sends_passes_the_game_rules_over_ten_minutes(string personality)
         {
             var sim = BotSim.Start(Catalog);
+            sim.FactionId = personality.StartsWith("east") ? "east" : "west";                // the bloc filter is on, as in the game
             var brain = new BotBrain(Data.Bot(personality), 42);
             for (int i = 0; i < 2400; i++)                                                  // 600 s in quarter seconds
             {
@@ -357,6 +358,54 @@ namespace Zvezda.SimTests
             Assert.True(sim.Log.Count > 50);
             Assert.Contains(sim.Log, c => c.Kind == CommandKind.Train);
             Assert.Contains(sim.Log, c => c.Kind == CommandKind.Build);
+        }
+
+        [Theory]
+        [InlineData("east_normal")] [InlineData("east_hard")] [InlineData("east_easy")]
+        public void The_eastern_bot_builds_an_army_with_every_role_of_its_roster_and_never_a_western_unit(string personality)
+        {
+            // A base that already has every Eastern production building, both Five-Year Plans researched, housing and money: what is left to
+            // show is that the bot picks each role of its army list from the roster and trains it.
+            var sim = BotSim.Start(Catalog);
+            sim.FactionId = "east";
+            foreach (var id in new[] { "enlistment_office", "heavy_foundry", "design_bureau", "party_committee" }) sim.AddBuilding(id, -30f + sim.Buildings.Count * 4f, -24f);
+            for (int i = 0; i < 4; i++) sim.AddBuilding("kommunalka", -34f + i * 4f, -16f);
+            foreach (var t in new[] { "five_year_plan", "second_five_year_plan" }) sim.Techs.Add(Catalog.Tech(t).index);
+            for (int r = 0; r < Catalog.ResourceCount; r++) sim.Stock[r] = 3000;
+            var p = Data.Bot(personality);
+            var brain = new BotBrain(p, 7);
+            for (int i = 0; i < 4 * 400; i++)
+            {
+                foreach (var c in brain.Tick(sim)) sim.Apply(c);
+                sim.Step(0.25f);
+            }
+            Assert.Empty(sim.Rejections);
+            var trained = sim.Log.Where(c => c.Kind == CommandKind.Train).Select(c => Catalog.UnitAt(c.B)).ToList();
+            Assert.DoesNotContain(trained, u => u.faction == "west");
+            foreach (var share in p.army)
+                Assert.True(trained.Any(u => u.role == share.role), personality + " never trained role " + share.role + "; trained: " + string.Join(",", trained.Select(u => u.id).Distinct()));
+        }
+
+        [Theory]
+        [InlineData("east_normal", 1500)] [InlineData("east_hard", 1200)]
+        public void The_eastern_bot_starting_from_scratch_builds_both_production_buildings_and_never_a_western_building(string personality, int seconds)
+        {
+            var sim = BotSim.Start(Catalog);
+            sim.FactionId = "east";
+            var brain = new BotBrain(Data.Bot(personality), 7);
+            for (int i = 0; i < 4 * seconds; i++)
+            {
+                foreach (var c in brain.Tick(sim)) sim.Apply(c);
+                sim.Step(0.25f);
+            }
+            Assert.Empty(sim.Rejections);
+            var built = sim.Log.Where(c => c.Kind == CommandKind.Build).Select(c => Catalog.BuildingAt(c.A)).ToList();
+            Assert.DoesNotContain(built, b => b.faction == "west");
+            Assert.DoesNotContain(sim.Log.Where(c => c.Kind == CommandKind.Train).Select(c => Catalog.UnitAt(c.B)), u => u.faction == "west");
+            Assert.Contains(built, b => b.id == "enlistment_office");
+            Assert.Contains(built, b => b.id == "heavy_foundry");                                // "two production buildings" = one of each kind
+            Assert.Contains(built, b => b.id == "kolkhoz");
+            Assert.Equal(1, built.Count(b => b.id == "enlistment_office"));                      // no duplicate while the other kind is missing
         }
 
         [Fact]

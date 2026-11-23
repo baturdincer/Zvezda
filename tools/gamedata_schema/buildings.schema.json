@@ -52,7 +52,8 @@
               "treasury",
               "defense",
               "market",
-              "wonder"
+              "wonder",
+              "vision"
             ]
           },
           "cost": {
@@ -162,6 +163,41 @@
                   "type": "integer",
                   "minimum": 0,
                   "maximum": 20
+                }
+              }
+            }
+          },
+          "damage": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "A building that shoots (defence): damage per shot; needs range and cooldown"
+          },
+          "range": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "cooldown": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "bonuses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "vs",
+                "multiplier"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "vs": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "maxLength": 40
+                },
+                "multiplier": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
                 }
               }
             }

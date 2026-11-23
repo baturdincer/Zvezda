@@ -278,7 +278,7 @@ def validate(data_dir: Path | str | None = None) -> list[str]:
             problems.append(f"faction '{fid}': it starts without a single worker")
     for kind, table in (("unit", units), ("building", buildings), ("technology", techs)):
         for i, rec in table.items():
-            if rec.get("faction") and rec["faction"] not in factions:
+            if rec.get("faction") and rec["faction"] != "any" and rec["faction"] not in factions:
                 problems.append(f"{kind} '{i}': faction '{rec['faction']}' is not a faction")
     if len(game_map["spawns"]) < 2:
         problems.append("map: at least two spawn points are needed")

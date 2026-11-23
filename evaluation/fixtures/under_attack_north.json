@@ -76,7 +76,7 @@
       "avg_hp_pct": 90
     },
     {
-      "type": "at_rifleman",
+      "type": "bronebojshchik",
       "count": 2,
       "zone": "southwest_complex",
       "avg_hp_pct": 100
@@ -93,6 +93,14 @@
     },
     {
       "type": "heavy_foundry",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "enlistment_office",
       "zone": "southwest_complex",
       "hp_pct": 100,
       "under_construction": false,

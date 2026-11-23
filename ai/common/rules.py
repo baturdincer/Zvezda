@@ -51,6 +51,7 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
     budget = stock(snapshot)
     pop_free = int(snapshot["population_cap"]) - int(snapshot["population"])
     queued_research = {r["tech"] for r in snapshot.get("researching", [])}
+    faction = snapshot.get("faction")
     results = []
 
     def spend(cost: dict) -> None:
@@ -66,6 +67,8 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
                 reason = "Unknown unit type"
             elif not 1 <= count <= 20:
                 reason = "Invalid count"
+            elif not gd.available(unit, faction):
+                reason = "Not available to your bloc"
             elif not _completed(snapshot, unit["trainedAt"]):
                 reason = f"Required building missing: {unit['trainedAt']}"
             elif unit["requiresTech"] and unit["requiresTech"] not in snapshot["researched_tech"]:
@@ -84,6 +87,8 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
             zone = a.get("target_zone")
             if b is None or not b.get("buildable", True):
                 reason = "Building type is not buildable"
+            elif not gd.available(b, faction):
+                reason = "Not available to your bloc"
             elif b["requiresBuilding"] and not _completed(snapshot, b["requiresBuilding"]):
                 reason = f"Required building missing: {b['requiresBuilding']}"
             elif snapshot["workers"]["total"] < 1:
@@ -110,6 +115,8 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
                 reason = "Unknown technology"
             elif not _completed(snapshot, t["researchedAt"]):
                 reason = f"Required building missing: {t['researchedAt']}"
+            elif not gd.available(t, faction):
+                reason = "Not available to your bloc"
             elif t["id"] in snapshot["researched_tech"]:
                 reason = "Technology already researched"
             elif t["id"] in queued_research:
@@ -133,9 +140,9 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
             elif gd.collect_of(res) == "trade_only":
                 reason = f"Workers cannot work on {res}"
             elif gd.collect_of(res) == "produce":
-                makers = {b["id"] for b in gd.producers_of(res)}
+                makers = {b["id"] for b in gd.producers_of(res, faction)}
                 if not any(b["type"] in makers and not b.get("under_construction") for b in snapshot["own_buildings"]):
-                    names = " or ".join(b["name"] for b in gd.producers_of(res))
+                    names = " or ".join(b["name"] for b in gd.producers_of(res, faction))
                     reason = f"No finished building produces {res}: build a {names} first"
             elif not any(n["type"] == res and n["remaining"] > 0 for n in snapshot.get("visible_resources", [])):
                 reason = f"No known {res} deposit"

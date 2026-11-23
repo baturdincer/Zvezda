@@ -45,7 +45,7 @@ def test_compound_question_uses_three_or_more_tools_and_yields_valid_plan(store,
     assert {"get_visible_enemies", "get_army_status", "get_player_resources"} <= set(tools_of(res))
     assert len(set(tools_of(res))) >= 3
     assert res.plan and res.plan["actions"][0] == {
-        "action_type": "TRAIN_UNIT", "unit_type": "at_rifleman", "count": 4,
+        "action_type": "TRAIN_UNIT", "unit_type": "bronebojshchik", "count": 4,
         "reason": res.plan["actions"][0]["reason"]}
     assert all(p["ok"] for p in res.plan_precheck)
     assert res.error == ""
@@ -162,7 +162,7 @@ def multi(*calls):
 
 
 GOOD_PLAN = {"summary": "Counter the tanks.", "confidence": 0.8, "actions": [
-    {"action_type": "TRAIN_UNIT", "unit_type": "at_rifleman", "count": 2, "reason": "Tanks are visible."}]}
+    {"action_type": "TRAIN_UNIT", "unit_type": "bronebojshchik", "count": 2, "reason": "Tanks are visible."}]}
 
 
 def test_an_accepted_directive_ends_the_question_and_its_message_is_the_answer(store, seeded):

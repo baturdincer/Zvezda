@@ -22,7 +22,7 @@ namespace Zvezda
 
         public UnitDef Def => GameDatabase.UnitAt(TypeIndex);
         public override string ArmorClass => Def.armorClass;
-        public override float Radius => ArmorClass == "vehicle" ? 1.1f : 0.5f;
+        public override float Radius => Def.HasTag("vehicle") ? 1.1f : 0.5f;
         public override float Sight => Def.sight;
         public override string DisplayName => Def.name;
         public override string TypeId => Def.id;
@@ -479,7 +479,7 @@ namespace Zvezda
                 var target = World.Get(ShotTargetId);
                 if (target != null && (VisibleToLocal || target.VisibleToLocal))
                     Tracer.Spawn(transform.position + Vector3.up * 0.9f, target.transform.position + Vector3.up * 0.8f,
-                        ArmorClass == "vehicle" ? 0.12f : 0.05f);
+                        Def.HasTag("vehicle") ? 0.12f : 0.05f);
             }
             if (Hp < lastHp - 0.01f && IsMine) GameEvents.AddThrottled("UNDER_ATTACK", GameDatabase.ZoneAt(transform.position).id, Def.id);
             lastHp = Hp;

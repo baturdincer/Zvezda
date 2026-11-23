@@ -76,7 +76,7 @@
       "avg_hp_pct": 100
     },
     {
-      "type": "at_rifleman",
+      "type": "bronebojshchik",
       "count": 4,
       "zone": "south_rail",
       "avg_hp_pct": 95
@@ -99,6 +99,14 @@
     },
     {
       "type": "heavy_foundry",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "enlistment_office",
       "zone": "southwest_complex",
       "hp_pct": 100,
       "under_construction": false,
@@ -141,7 +149,7 @@
   "visible_enemies": [
     {
       "kind": "unit",
-      "type": "at_rifleman",
+      "type": "bronebojshchik",
       "count": 5,
       "zone": "central_junction",
       "avg_hp_pct": 100
@@ -190,7 +198,7 @@
       "type": "ENEMY_SPOTTED",
       "zone": "central_junction",
       "seconds_ago": 12,
-      "detail": "5 at_rifleman"
+      "detail": "5 bronebojshchik"
     }
   ],
   "explored_zones": [

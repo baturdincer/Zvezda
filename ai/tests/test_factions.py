@@ -174,7 +174,7 @@ def test_search_only_returns_shared_records_and_the_players_own_bloc(two_bloc_in
 def test_the_shipped_index_marks_every_record_with_a_bloc():
     index = KnowledgeIndex.load()
     assert index.chunks and all("faction" in c for c in index.chunks)
-    assert {c["faction"] for c in index.chunks} == {"any"}                      # this phase adds no bloc-specific content
+    assert {c["faction"] for c in index.chunks} == {"any", "east", "west"}      # phase 8b: the East roster; the West keeps four legacy records until 8c
 
 
 # ---- no colour names for the sides --------------------------------------------------------------------

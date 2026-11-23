@@ -18,19 +18,19 @@ Resource letters: **S** steel, **C** coal, **O** oil, **G** grain, **R** rare me
 
 #### East: units
 
-| Unit | id | Cost | Worth | HP | Dmg | DPS | Range | Speed | Pop | Role | Armour | Weapon | Strong vs | Weak to | Trained at | Needs tech |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Trudovik | `trudovik` | G40 | 40 | 40 | 3 | 3.0 | 1.5 | 3.5 | 1 | worker | infantry | rifle | - | tank_gun | `9` | - |
-| Opolchenets (conscript) | `opolchenets` | S5 G25 | 30 | 45 | 5 | 5.0 | 4.0 | 3.3 | 1 | militia | infantry | rifle | at_infantry, artillery | tank_gun | `7` | - |
-| Red Guard | `red_guard` | S20 C25 G25 | 70 | 70 | 8 | 8.0 | 5.0 | 3.2 | 1 | line_infantry | infantry | rifle | at_infantry, artillery | tank_gun | `12` | - |
-| Bronebóyshchik | `bronebojshchik` | S30 C20 G25 | 75 | 55 | 9 | 5.6 | 6.0 | 3.0 | 1 | anti_armor | at_infantry | at_weapon | light_vehicle, medium_tank, heavy_tank | rifle | `14` | - |
-| Sapper | `sapper` | S30 C20 G30 | 80 | 60 | 6 | 5.0 | 1.5 | 3.2 | 1 | engineer | infantry | demolition | building | tank_gun | `14` | `repair (buildings only) 6 hp/s` |
-| Commissar | `commissar` | S25 C20 G30 M15 | 120 | 60 | 6 | 5.0 | 4.0 | 3.2 | 1 | support | infantry | rifle | at_infantry, artillery | tank_gun | `16` | `aura: +15% damage to infantry within 7` |
-| Scout Motorcycle | `scout_moto` | S35 O25 | 98 | 45 | 4 | 4.0 | 4.0 | 7.0 | 1 | scout | light_vehicle | mg | - | at_weapon, td_gun | `8` | - |
-| T-34 | `t34` | S100 O60 R10 | 340 | 230 | 16 | 11.4 | 6.5 | 5.0 | 2 | armor | medium_tank | tank_gun | infantry, at_infantry, light_vehicle, artillery | at_weapon, td_gun | `22` | `five_year_plan` |
-| SU-100 | `su100` | S110 O70 R14 | 411 | 190 | 38 | 12.7 | 8.5 | 4.0 | 2 | tank_destroyer | medium_tank | td_gun | light_vehicle, medium_tank, heavy_tank | at_weapon, td_gun | `24` | `second_five_year_plan` |
-| IS-2 | `is2` | S220 O130 R35 | 860 | 500 | 55 | 21.2 | 7.0 | 3.2 | 4 | heavy_armor | heavy_tank | heavy_gun | infantry, at_infantry, light_vehicle, medium_tank, artillery, building | at_weapon, td_gun | `34` | `second_five_year_plan` |
-| Katyusha | `katyusha` | S100 O110 R20 | 555 | 80 | 30 | 7.5 | 11.0 | 2.6 | 2 | siege | artillery | artillery | infantry, at_infantry, building | - | `28` | `five_year_plan` |
+| Unit | id | Cost | Worth | HP | Dmg | DPS | Range | Speed | Pop | Role | Armour | Weapon | Strong vs | Weak to | Trained at | Train s | Needs tech | Ability |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Trudovik | `trudovik` | G40 | 40 | 40 | 3 | 3.0 | 1.5 | 3.5 | 1 | worker | infantry | rifle | - | tank_gun | `assembly` | 9 | - | - |
+| Opolchenets (conscript) | `opolchenets` | S5 G25 | 30 | 45 | 5 | 5.0 | 4.0 | 3.3 | 1 | militia | infantry | rifle | at_infantry, artillery | tank_gun | `enlistment_office` | 7 | - | - |
+| Red Guard | `red_guard` | S20 C25 G25 | 70 | 70 | 8 | 8.0 | 5.0 | 3.2 | 1 | line_infantry | infantry | rifle | at_infantry, artillery | tank_gun | `enlistment_office` | 12 | - | - |
+| Bronebóyshchik | `bronebojshchik` | S30 C20 G25 | 75 | 55 | 9 | 5.6 | 6.0 | 3.0 | 1 | anti_armor | at_infantry | at_weapon | light_vehicle, medium_tank, heavy_tank | rifle | `enlistment_office` | 14 | - | - |
+| Sapper | `sapper` | S30 C20 G30 | 80 | 60 | 6 | 5.0 | 1.5 | 3.2 | 1 | engineer | infantry | demolition | building | tank_gun | `enlistment_office` | 14 | - | repair (buildings only) 6 hp/s |
+| Commissar | `commissar` | S25 C20 G30 M15 | 120 | 60 | 6 | 5.0 | 4.0 | 3.2 | 1 | support | infantry | rifle | at_infantry, artillery | tank_gun | `party_committee` | 16 | - | aura: +15% damage to infantry within 7 |
+| Scout Motorcycle | `scout_moto` | S35 O25 | 98 | 45 | 4 | 4.0 | 4.0 | 7.0 | 1 | scout | light_vehicle | mg | - | at_weapon, td_gun | `heavy_foundry` | 8 | - | - |
+| T-34 | `t34` | S100 O60 R10 | 340 | 230 | 16 | 11.4 | 6.5 | 5.0 | 2 | armor | medium_tank | tank_gun | infantry, at_infantry, light_vehicle, artillery | at_weapon, td_gun | `heavy_foundry` | 22 | `five_year_plan` | - |
+| SU-100 | `su100` | S110 O70 R14 | 411 | 190 | 38 | 12.7 | 8.5 | 4.0 | 2 | tank_destroyer | medium_tank | td_gun | light_vehicle, medium_tank, heavy_tank | at_weapon, td_gun | `heavy_foundry` | 24 | `second_five_year_plan` | fixed gun: slow to turn |
+| IS-2 | `is2` | S220 O130 R35 | 860 | 500 | 55 | 21.2 | 7.0 | 3.2 | 4 | heavy_armor | heavy_tank | heavy_gun | infantry, at_infantry, light_vehicle, medium_tank, artillery, building | at_weapon, td_gun | `heavy_foundry` | 34 | `second_five_year_plan` | - |
+| Katyusha | `katyusha` | S100 O110 R20 | 555 | 80 | 30 | 7.5 | 11.0 | 2.6 | 2 | siege | artillery | artillery | infantry, at_infantry, building | - | `heavy_foundry` | 28 | `five_year_plan` | - |
 
 #### East: buildings
 
@@ -45,23 +45,23 @@ Resource letters: **S** steel, **C** coal, **O** oil, **G** grain, **R** rare me
 | Railway Depot | `railway_depot` | S60 C20 | 80 | 450 | 15 | 3 | - | drop-off (cheap) | - | - | drop-off; the cheap way to reach far veins |
 | Party Committee | `party_committee` | S120 C70 G40 | 230 | 500 | 22 | 3 | - | treasury + political | commissar | heavy_foundry | currency 24/min with nobody working |
 | Radio Tower | `radio_tower` | S50 C30 | 80 | 300 | 14 | 2 | - | vision | - | assembly | sight 18 |
-| Fortified Gun Emplacement | `gun_emplacement` | S90 C40 | 130 | 700 | 18 | 3 | - | defence | - | enlistment_office | needs static-defence attack (open question 3) |
+| Fortified Gun Emplacement | `gun_emplacement` | S90 C40 | 130 | 700 | 18 | 3 | - | defence | - | enlistment_office | attacks: 14 dmg every 1.4 s, range 8.5, tank-gun weapon |
 
 #### West: units
 
-| Unit | id | Cost | Worth | HP | Dmg | DPS | Range | Speed | Pop | Role | Armour | Weapon | Strong vs | Weak to | Trained at | Needs tech |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Laborer | `laborer` | G50 | 50 | 45 | 3 | 3.0 | 1.5 | 3.7 | 1 | worker | infantry | rifle | - | tank_gun | `10` | - |
-| GI Rifleman | `gi_rifleman` | S25 C20 G30 M10 | 105 | 80 | 9 | 9.0 | 5.5 | 3.4 | 1 | line_infantry | infantry | rifle | at_infantry, artillery | tank_gun | `13` | - |
-| Bazooka Team | `bazooka_team` | S40 C15 G30 M10 | 115 | 60 | 11 | 6.9 | 6.5 | 3.2 | 1 | anti_armor | at_infantry | at_weapon | light_vehicle, medium_tank, heavy_tank | rifle | `15` | - |
-| Engineer | `engineer` | S30 C20 G30 M15 | 125 | 60 | 4 | 3.3 | 4.0 | 3.4 | 1 | engineer | infantry | rifle | at_infantry, artillery | tank_gun | `16` | `repair (buildings + vehicles) 10 hp/s; capture 4 pts/s` |
-| Medic | `medic` | S10 G40 M20 | 110 | 50 | 2 | 1.3 | 3.0 | 3.5 | 1 | healer | infantry | rifle | - | tank_gun | `14` | `heal (infantry) 6 hp/s` |
-| Captain | `captain` | S30 C20 G30 M25 | 155 | 70 | 7 | 5.8 | 5.0 | 3.4 | 1 | support | infantry | rifle | at_infantry, artillery | tank_gun | `18` | `aura: +10% speed to all friends within 8` |
-| Jeep | `jeep` | S40 O25 M10 | 132 | 55 | 5 | 5.0 | 4.5 | 8.0 | 1 | scout | light_vehicle | mg | - | at_weapon, td_gun | `8` | - |
-| M4 Sherman | `sherman` | S120 O80 R12 M15 | 473 | 215 | 17 | 13.1 | 6.5 | 5.2 | 2 | armor | medium_tank | tank_gun | infantry, at_infantry, light_vehicle, artillery | at_weapon, td_gun | `22` | `armored_doctrine` |
-| M18 Hellcat | `hellcat` | S100 O70 R14 M20 | 461 | 150 | 38 | 14.6 | 8.0 | 7.0 | 2 | tank_destroyer | light_vehicle | td_gun | light_vehicle, medium_tank, heavy_tank | at_weapon, td_gun | `22` | `advanced_armor` |
-| M26 Pershing | `pershing` | S230 O140 R38 M40 | 1042 | 470 | 52 | 21.7 | 7.0 | 3.5 | 4 | heavy_armor | heavy_tank | heavy_gun | infantry, at_infantry, light_vehicle, medium_tank, artillery, building | at_weapon, td_gun | `34` | `advanced_armor` |
-| M7 Priest | `priest` | S100 O100 R22 M25 | 623 | 90 | 32 | 8.0 | 11.5 | 2.8 | 2 | siege | artillery | artillery | infantry, at_infantry, building | - | `28` | `armored_doctrine` |
+| Unit | id | Cost | Worth | HP | Dmg | DPS | Range | Speed | Pop | Role | Armour | Weapon | Strong vs | Weak to | Trained at | Train s | Needs tech | Ability |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Laborer | `laborer` | G50 | 50 | 45 | 3 | 3.0 | 1.5 | 3.7 | 1 | worker | infantry | rifle | - | tank_gun | `capitol` | 10 | - | - |
+| GI Rifleman | `gi_rifleman` | S25 C20 G30 M10 | 105 | 80 | 9 | 9.0 | 5.5 | 3.4 | 1 | line_infantry | infantry | rifle | at_infantry, artillery | tank_gun | `barracks` | 13 | - | - |
+| Bazooka Team | `bazooka_team` | S40 C15 G30 M10 | 115 | 60 | 11 | 6.9 | 6.5 | 3.2 | 1 | anti_armor | at_infantry | at_weapon | light_vehicle, medium_tank, heavy_tank | rifle | `barracks` | 15 | - | - |
+| Engineer | `engineer` | S30 C20 G30 M15 | 125 | 60 | 4 | 3.3 | 4.0 | 3.4 | 1 | engineer | infantry | rifle | at_infantry, artillery | tank_gun | `barracks` | 16 | - | repair (buildings + vehicles) 10 hp/s; capture 4 pts/s |
+| Medic | `medic` | S10 G40 M20 | 110 | 50 | 2 | 1.3 | 3.0 | 3.5 | 1 | healer | infantry | rifle | - | tank_gun | `barracks` | 14 | - | heal (infantry) 6 hp/s |
+| Captain | `captain` | S30 C20 G30 M25 | 155 | 70 | 7 | 5.8 | 5.0 | 3.4 | 1 | support | infantry | rifle | at_infantry, artillery | tank_gun | `barracks` | 18 | `field_command` | aura: +10% speed to all friends within 8 |
+| Jeep | `jeep` | S40 O25 M10 | 132 | 55 | 5 | 5.0 | 4.5 | 8.0 | 1 | scout | light_vehicle | mg | - | at_weapon, td_gun | `motor_pool` | 8 | - | - |
+| M4 Sherman | `sherman` | S120 O80 R12 M15 | 473 | 215 | 17 | 13.1 | 6.5 | 5.2 | 2 | armor | medium_tank | tank_gun | infantry, at_infantry, light_vehicle, artillery | at_weapon, td_gun | `motor_pool` | 22 | `armored_doctrine` | - |
+| M18 Hellcat | `hellcat` | S100 O70 R14 M20 | 461 | 150 | 38 | 14.6 | 8.0 | 7.0 | 2 | tank_destroyer | light_vehicle | td_gun | light_vehicle, medium_tank, heavy_tank | at_weapon, td_gun | `motor_pool` | 22 | `advanced_armor` | - |
+| M26 Pershing | `pershing` | S230 O140 R38 M40 | 1042 | 470 | 52 | 21.7 | 7.0 | 3.5 | 4 | heavy_armor | heavy_tank | heavy_gun | infantry, at_infantry, light_vehicle, medium_tank, artillery, building | at_weapon, td_gun | `motor_pool` | 34 | `advanced_armor` | - |
+| M7 Priest | `priest` | S100 O100 R22 M25 | 623 | 90 | 32 | 8.0 | 11.5 | 2.8 | 2 | siege | artillery | artillery | infantry, at_infantry, building | - | `motor_pool` | 28 | `armored_doctrine` | - |
 
 #### West: buildings
 
@@ -76,7 +76,7 @@ Resource letters: **S** steel, **C** coal, **O** oil, **G** grain, **R** rare me
 | Stock Exchange | `stock_exchange` | S150 C80 M50 | 380 | 500 | 25 | 3 | - | trade income | - | motor_pool | currency 36/min with nobody working |
 | Trade Station | `trade_station` | S90 C40 | 130 | 450 | 17 | 3 | - | drop-off + trade | - | capitol | drop-off; currency 12/min with nobody working |
 | Radar Station | `radar_station` | S60 C30 M20 | 150 | 300 | 15 | 2 | - | vision | - | capitol | sight 20 |
-| Bunker | `bunker` | S80 C40 | 120 | 700 | 18 | 3 | - | defence | - | barracks | needs static-defence attack (open question 3) |
+| Bunker | `bunker` | S80 C40 | 120 | 700 | 18 | 3 | - | defence | - | barracks | attacks (numbers decided in 8c) |
 | Press Office (Congress) | `press_office` | S100 C60 M40 | 280 | 500 | 22 | 3 | - | political centre | - | research_lab | doctrine techs (open question 4) |
 
 Notes on the tables:
@@ -277,3 +277,13 @@ The table was approved without changes. The open questions are therefore settled
 7. West unit prices keep currency (M10-M40).
 8. Ids are renamed once, in 8b (bots, golden file and RAG regenerated).
 9. Auras: Commissar (damage) and Captain (speed) only.
+
+## 9. Implementation status
+
+* **8b (East): done.** Data, models, knowledge notes, bot orders, evaluation questions. `ai/tests/test_rosters.py` keeps the Eastern JSON equal to the tables above.
+* **8c (West): not started.**
+* Correction made in 8b: the "Trained at", "Train s", "Needs tech" and "Ability" columns of the unit tables were mixed up in the first version (the
+  generator printed the training time where the building belongs and the Sapper, Commissar and West support units' abilities where the technology belongs). The numbers
+  used in the balance checks were not affected; the tables are regenerated.
+* Interim measure for 8b: records that exist in both rosters or that the West needs to keep playing (see `docs/game-data.md`) are `faction: any`, four legacy records are `west`.
+  8c turns them into the West roster and marks the shared ones `east` where the table says East.

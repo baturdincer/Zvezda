@@ -27,7 +27,38 @@
       "effectType": "unlock_units",
       "effectTarget": "t34,katyusha",
       "effectValue": 0,
-      "effect": "Advances the collective to the Heavy Industry age: unlocks T-34 Diesel Tank and Katyusha Rocket Truck at the Heavy Foundry and unlocks the Sloped Armor research."
+      "effect": "Advances the collective to the Heavy Industry age: unlocks the T-34 Diesel Tank and the Katyusha at the Heavy Factory and unlocks Sloped Armor and the Second Five-Year Plan.",
+      "faction": "any"
+    },
+    {
+      "id": "second_five_year_plan",
+      "name": "Second Five-Year Plan",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 250
+        },
+        {
+          "id": "oil",
+          "amount": 150
+        },
+        {
+          "id": "rare_metals",
+          "amount": 30
+        },
+        {
+          "id": "currency",
+          "amount": 80
+        }
+      ],
+      "researchTime": 50,
+      "researchedAt": "design_bureau",
+      "requiresTech": "five_year_plan",
+      "effectType": "unlock_units",
+      "effectTarget": "su100,is2",
+      "effectValue": 0,
+      "faction": "east",
+      "effect": "The collective turns to heavy armour: unlocks the SU-100 tank destroyer and the IS-2 heavy tank at the Heavy Factory. Requires the Five-Year Plan."
     },
     {
       "id": "stakhanovite_movement",
@@ -48,7 +79,8 @@
       "effectType": "gather_rate",
       "effectTarget": "trudovik",
       "effectValue": 0.25,
-      "effect": "Trudoviks gather all resources 25% faster."
+      "effect": "Trudoviks gather all resources 25% faster.",
+      "faction": "any"
     },
     {
       "id": "sloped_armor",
@@ -71,9 +103,10 @@
       "researchedAt": "design_bureau",
       "requiresTech": "five_year_plan",
       "effectType": "hp_bonus",
-      "effectTarget": "vehicle",
+      "effectTarget": "medium_tank,heavy_tank",
       "effectValue": 0.2,
-      "effect": "All vehicles (T-34, Scout Motorcycle, Katyusha) gain +20% maximum health. Requires the Five-Year Plan."
+      "effect": "All medium and heavy tanks (T-34, SU-100, IS-2 and Western tanks) gain +20% maximum health. Requires the Five-Year Plan.",
+      "faction": "any"
     },
     {
       "id": "ap_rounds",
@@ -96,9 +129,10 @@
       "researchedAt": "design_bureau",
       "requiresTech": "",
       "effectType": "damage_bonus",
-      "effectTarget": "at_rifleman",
+      "effectTarget": "bronebojshchik,at_rifleman",
       "effectValue": 0.25,
-      "effect": "Broneb\u00f3yshchik anti-tank riflemen deal +25% damage."
+      "effect": "Bronebóyshchik anti-tank riflemen deal +25% damage.",
+      "faction": "any"
     }
   ]
 }

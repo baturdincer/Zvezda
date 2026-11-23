@@ -106,3 +106,20 @@ refactor (recorded in `ai/tests/golden/`).
   construction site) plus anything still queued; only buildings at or below 50% hp can be captured, needing 40 points + 5% of
   their hit points, with progress falling 8% a second when nobody captures.
 * Rosters of both blocs: `docs/design/rosters.md` (generated numbers: `tools/design/roster_balance.py`).
+
+## The Eastern roster (phase 8b)
+
+* `docs/design/rosters.md` is the approved table; `ai/tests/test_rosters.py` fails when an Eastern record differs from it (the
+  numbers live in `tools/design/roster_balance.py`). Eleven units, ten buildings, five technologies.
+* **Armour classes** are now `infantry`, `at_infantry`, `light_vehicle`, `medium_tank`, `heavy_tank`, `artillery`, `building`.
+  A unit's `bonuses` are exactly its weapon's row of the counter matrix.
+* `TechDef.effectTarget` may be a comma list of unit ids and armour classes (`"medium_tank,heavy_tank"`).
+* A building with `damage`, `range`, `cooldown` (and `bonuses`) shoots the nearest enemy unit in range (`BuildingDef.CanShoot`, the
+  Fortified Gun Emplacement); the new building category `vision` is for the Radio Tower.
+* **Until phase 8c** the West plays what is shared (`faction: any`: Trudovik, Red Guard, T-34, Katyusha, Scout Motorcycle, Assembly,
+  Kommunalka, Enlistment Office, Heavy Factory, Design Bureau and four technologies) plus four legacy records marked `west` that 8c
+  replaces: `at_rifleman`, `farm`, `depot`, `tax_office`. `ai/tests/test_rosters.py` pins exactly those four.
+* The bot builds an unowned building type of a category before a duplicate ("two production buildings" = Enlistment Office and Heavy
+  Factory) and waits for the money for it instead of building a second cheap one.
+* Python (`common/gamedata.available`, `rules.validate_actions`, `economy`, the mock provider) and C# (`Rules`, bot) both honour the
+  bloc: content of the other bloc is "Not available to your bloc".

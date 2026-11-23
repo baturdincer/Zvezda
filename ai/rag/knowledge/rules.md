@@ -39,22 +39,21 @@ existing units.
 
 ## Building prerequisites
 <!-- id: rule_prerequisites_v1 -->
-Buildings are constructed by Trudoviks. The Kommunalka has no prerequisite. The Heavy Foundry
-requires a Comrades' Assembly. The Design Bureau requires a completed Heavy Foundry. All military
-units are trained at the Heavy Foundry; Trudoviks are trained at the Comrades' Assembly. The T-34 and
-the Katyusha additionally require the Five-Year Plan technology. All research is done at the Design
-Bureau, one technology at a time per bureau. A building under construction provides nothing until it
-is finished.
+Buildings are constructed by workers. Housing and farms have no prerequisite. Production buildings require the headquarters;
+the technology building requires a completed vehicle production building. Every unit is trained at exactly one building and
+some units additionally require a technology; every technology is researched at one building, one at a time per building. A
+building under construction provides nothing until it is finished. Content marked for one bloc is not offered to the other.
 
 ## Combat and counter rules
 <!-- id: rule_counters_v1 -->
-Combat uses a counter triangle. Bronebóyshchik anti-tank riflemen deal triple damage to vehicles and
-therefore beat the T-34. The T-34 deals 150% damage to infantry and beats Red Guards. Red Guards deal
-double damage to anti-tank infantry and beat Bronebóyshchiks, but only 40% damage to vehicles. The
-Katyusha deals triple damage to buildings but is fragile, and the Scout Motorcycle loses every fight.
-Rule of thumb: against tanks train Bronebóyshchiks, against anti-tank teams train Red Guards, against
-massed Red Guards train T-34s. A mixed army of Red Guards screening Bronebóyshchiks is safe against
-most attacks. Units automatically attack enemies that come into range.
+Combat uses armour classes: infantry, anti-tank infantry, light vehicles, medium tanks, heavy tanks, artillery and buildings.
+Each weapon type has a damage multiplier against each class. Rifles are good against anti-tank infantry (x1.6) and artillery crews
+(x1.3) and almost useless against tanks (x0.2 medium, x0.1 heavy). Anti-tank weapons deal x2.5 to medium tanks, x2 to light
+vehicles and x1.6 to heavy tanks but only x0.5 to infantry. Tank guns are the all-rounder (x1.6 infantry, x1.3 light vehicles).
+Tank-destroyer guns deal x2 to medium tanks and x1.8 to heavy tanks but x0.6 to infantry. Heavy guns are good against everything.
+Artillery deals x3 to buildings and x1.5 to infantry but only x0.5 to medium tanks. Rule of thumb: against tanks train anti-tank
+infantry or tank destroyers, against anti-tank teams train rifle infantry, against massed infantry train tanks, escort artillery.
+Units automatically attack enemies that come into range.
 
 ## Win condition
 <!-- id: rule_win_condition_v1 -->
@@ -74,7 +73,7 @@ enemies the player can currently see and cannot reveal hidden positions.
 <!-- id: strategy_opening_v1 -->
 A solid opening: keep the Assembly training Trudoviks until there are about 10, put the first four
 on coal and steel evenly, build a Kommunalka before population reaches 10 and a Collective Farm
-within the first two minutes (Trudoviks cost grain), then a Heavy Foundry.
+within the first two minutes (Trudoviks cost grain), then an Enlistment Office for infantry and a Heavy Factory for vehicles.
 Send two Trudoviks to the small oil deposit near the base early, because the Five-Year Plan and all
 vehicles need oil. Train a Scout Motorcycle to find the enemy and to see attacks coming.
 
@@ -100,3 +99,44 @@ To win, the enemy Comrades' Assembly must be destroyed; it has 1500 health. Katy
 efficient siege unit because of their triple damage against buildings, but they need an escort of
 T-34s or Red Guards. Scout first: attacking into unexplored fog risks meeting a counter army.
 Raiding enemy Trudoviks with T-34s slows the enemy economy.
+
+## Repair, healing, capture, demolition and auras
+<!-- id: rule_support_v1 -->
+Some units have special abilities. A repairing unit restores the hit points of a finished building or vehicle of the classes it can
+repair (right click the damaged target); a full repair costs 40 percent of the target's price, paid as the hit points come back, and
+it stops when the player cannot pay. A healing unit restores friendly infantry for free. A capturing unit takes over an enemy
+building that is at or below half health and is not a headquarters; progress falls back when nobody is capturing. The owner can
+demolish any own building except the headquarters: 40 percent of its price comes back (75 percent for a construction site) plus
+anything still in the queue. An aura gives friendly units of certain classes within its range a bonus to damage, speed or armour; the
+best aura of a kind counts, they do not add up.
+
+## Eastern Bloc: how the economy and the army fit together
+<!-- id: strategy_east_economy_v1 -->
+<!-- faction: east -->
+The Eastern Bloc wins by numbers and by planning. A Kolkhoz takes five workers (0.4 grain per second alone plus 0.8 per worker) so
+plan for more Trudoviks than usual; Trudoviks cost only 40 grain. A Kommunalka costs 50 steel and gives ten population, so housing is
+cheap: build it ahead of need. The Railway Depot (60 steel, 20 coal) is the cheapest drop-off in the game: put one next to the oil
+fields and the rare-metal veins. The Party Committee makes 0.4 currency per second by itself; currency pays for the Five-Year Plans
+and for Commissars, so build one before the first Five-Year Plan (50 currency) and the Second Five-Year Plan (80 currency).
+Stakhanovite Movement pays back from about eight Trudoviks.
+
+## Eastern Bloc: armour in two steps
+<!-- id: strategy_east_armor_v1 -->
+<!-- faction: east -->
+Infantry comes from the Enlistment Office, all vehicles from the single Heavy Factory, so protect it and keep a second factory in mind
+if the first is lost. The Five-Year Plan unlocks the T-34 and the Katyusha; the Second Five-Year Plan (needs the first) unlocks the
+SU-100 tank destroyer and the IS-2 heavy tank. Both heavy units need rare metals (SU-100 14, IS-2 35), so send Trudoviks to the far veins
+and put a Railway Depot there. Sloped Armor adds 20 percent hit points to medium and heavy tanks. A strong mid-game army is
+Opolchenets and Red Guards in front, Bronebóyshchiks behind them, a Commissar in the middle, T-34s and SU-100s as the core, an IS-2 or two
+to break the line and Katyushas behind everything.
+
+## Eastern Bloc: choosing the counter
+<!-- id: strategy_east_counters_v1 -->
+<!-- faction: east -->
+Against medium tanks the Bronebóyshchik (x2.5) and the SU-100 (x2, from range 8.5) are the answers; against heavy tanks the same, as the
+IS-2 is slow. Against anti-tank infantry use Red Guards (x1.6) or Opolchenets in numbers. Against massed infantry the T-34 (x1.6) and the
+IS-2 (x1.5). Sappers hit buildings four times as hard, so a handful of them with an escort ends a siege quickly and they repair your own
+buildings (not vehicles). A Commissar gives +15 percent damage to infantry within 7 units: keep him behind the line. The Fortified Gun
+Emplacement (14 damage every 1.4 seconds, range 8.5) holds a choke point or an outlying depot but cannot move. The Eastern Bloc cannot
+repair vehicles or heal infantry, so trade units for the enemy's units; retreating does not restore them.
+

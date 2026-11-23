@@ -81,7 +81,7 @@ namespace Zvezda.SimTests
         {
             var units = d.Units["units"].AsArray();
             var template = units.First(u => (string)u["id"] == "red_guard");
-            var foundry = d.Buildings["buildings"].AsArray().First(b => (string)b["id"] == "heavy_foundry");
+            var foundry = d.Buildings["buildings"].AsArray().First(b => (string)b["id"] == "enlistment_office");
             var ids = new List<string>();
             for (int i = 0; i < n; i++)
             {

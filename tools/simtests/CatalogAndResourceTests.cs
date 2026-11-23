@@ -45,7 +45,7 @@ namespace Zvezda.SimTests
         {
             var c = Data.Real();
             Assert.Equal(new[] { "steel", "coal", "oil", "grain", "rare_metals", "currency" }, c.ResourceIds);
-            Assert.Equal(6, c.Units.Length); Assert.Equal(7, c.Buildings.Length); Assert.Equal(4, c.Techs.Length);
+            Assert.Equal(12, c.Units.Length); Assert.Equal(13, c.Buildings.Length); Assert.Equal(5, c.Techs.Length);
             Assert.Equal("assembly", c.StartingBuilding().id);
             Assert.Equal("trudovik", c.StartingWorker().id);
             Assert.Equal("250/250/50/150/0/100", c.StartingResources().ToString());
@@ -57,7 +57,7 @@ namespace Zvezda.SimTests
             // tests/golden/balance_snapshot.json: recorded from the data by `python tests/golden/make_balance_snapshot.py`; a balance change is deliberate
             var golden = JsonNode.Parse(File.ReadAllText(Path.Combine(Data.Dir, "../../../../ai/tests/golden/balance_snapshot.json")))["costs"].AsObject();
             var c = Data.Real();
-            Assert.Equal(17, golden.Count);
+            Assert.Equal(30, golden.Count);
             foreach (var kv in golden)
             {
                 var parts = kv.Key.Split(':');
@@ -71,8 +71,8 @@ namespace Zvezda.SimTests
         public void Roles_and_categories_are_present_and_drive_the_start()
         {
             var c = Data.Real();
-            Assert.Equal(new[] { "worker", "line_infantry", "anti_armor", "armor", "scout", "siege" }, c.Units.Select(u => u.role).ToArray());
-            Assert.Equal(new[] { "hq", "production", "tech", "housing", "farming", "storage", "treasury" }, c.Buildings.Select(b => b.category).ToArray());
+            Assert.Equal(new[] { "worker", "militia", "line_infantry", "anti_armor", "anti_armor", "engineer", "support", "scout", "armor", "tank_destroyer", "heavy_armor", "siege" }, c.Units.Select(u => u.role).ToArray());
+            Assert.Equal(new[] { "hq", "housing", "farming", "production", "production", "tech", "storage", "treasury", "vision", "defense", "farming", "storage", "treasury" }, c.Buildings.Select(b => b.category).ToArray());
             Assert.True(c.Unit("trudovik").IsWorker && !c.Unit("t34").IsWorker);
             Assert.True(c.Unit("t34").HasTag("tank"));
         }
@@ -85,13 +85,13 @@ namespace Zvezda.SimTests
             var ids = Data.AddUnits(d, 18, "uranium");
             var c = Data.Build(d);
             Assert.Equal(7, c.ResourceCount);
-            Assert.Equal(24, c.Units.Length);
+            Assert.Equal(30, c.Units.Length);
             Assert.Equal("250/250/50/150/0/100/75", c.StartingResources().ToString());
             var unit = c.Unit(ids[17]);
             Assert.Equal(27, unit.CostSet[c.ResourceIndex("uranium")]);
             Assert.Equal(5, unit.CostSet[c.ResourceIndex("coal")]);
             Assert.Equal("5 coal, 27 uranium", c.Describe(unit.CostSet));
-            Assert.Equal(23, unit.index);                                  // beyond the old limit of 15 unit types
+            Assert.Equal(29, unit.index);                                  // beyond the old limit of 15 unit types
         }
 
         [Fact]

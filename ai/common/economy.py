@@ -41,15 +41,16 @@ def options(snapshot: dict) -> list[tuple[str, str, dict[str, int]]]:
     """(kind, id, cost) of everything the player could start if the money were there."""
     gd = gamedata.load()
     have_buildings = _completed(snapshot)
+    faction = snapshot.get("faction")
     done = set(snapshot["researched_tech"]) | {r["tech"] for r in snapshot.get("researching", [])}
     out = []
-    for u in gd.units.values():
+    for u in (u for u in gd.units.values() if gd.available(u, faction)):
         if u["trainedAt"] in have_buildings and (not u["requiresTech"] or u["requiresTech"] in snapshot["researched_tech"]):
             out.append(("unit", u["id"], u["cost"]))
-    for b in gd.buildings.values():
+    for b in (b for b in gd.buildings.values() if gd.available(b, faction)):
         if b.get("buildable") and (not b["requiresBuilding"] or b["requiresBuilding"] in have_buildings):
             out.append(("building", b["id"], b["cost"]))
-    for t in gd.technologies.values():
+    for t in (t for t in gd.technologies.values() if gd.available(t, faction)):
         if t["id"] not in done and t["researchedAt"] in have_buildings and (not t["requiresTech"] or t["requiresTech"] in snapshot["researched_tech"]):
             out.append(("technology", t["id"], t["cost"]))
     return out
@@ -60,14 +61,14 @@ def _advice(resource: str, snapshot: dict, income_now: int) -> str:
     kind = gd.collect_of(resource)
     name = gd.resource_name(resource)
     if kind == "produce":
-        makers = gd.producers_of(resource)
+        makers = gd.producers_of(resource, snapshot.get("faction"))
         names = ", ".join(b["name"] for b in makers) or "a producing building"
         owned = sum(1 for b in snapshot["own_buildings"] if b["type"] in {m["id"] for m in makers} and not b.get("under_construction"))
         if owned == 0:
             return f"{name} is produced, not mined, and you have no {names}: build one and put workers on it."
         return f"{name} comes from your {names}: put more workers on it (idle workers: {snapshot['workers']['idle']}) or build another."
     if kind == "trade_only":
-        makers = gd.producers_of(resource)
+        makers = gd.producers_of(resource, snapshot.get("faction"))
         names = ", ".join(b["name"] for b in makers)
         return f"{name} cannot be gathered: it comes from taxes ({names or 'no building yet'}), trade and your starting stock."
     deposits = [d for d in snapshot.get("visible_resources", []) if d["type"] == resource and d["remaining"] > 0]
