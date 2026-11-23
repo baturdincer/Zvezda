@@ -89,8 +89,8 @@
           },
           "faction": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "maxLength": 40
+            "minLength": 1,
+            "description": "'any' (both blocs, the default) or the id of the one bloc that may use it"
           }
         }
       }

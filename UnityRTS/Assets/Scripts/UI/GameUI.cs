@@ -654,6 +654,9 @@ namespace Zvezda
             {
                 UiFit.Text(u.Def.role + "  |  damage " + u.Def.damage + "  range " + u.Def.range + "  speed " + u.Def.speed + "  |  " + u.UnitState
                            + (u.CarryAmount > 0 ? "  |  carrying " + u.CarryAmount : ""), UiTheme.Small, cw);
+                if (u.IsMine && u.Def.abilities != null)
+                    foreach (var a in u.Def.abilities)
+                        UiFit.Text(AbilityHelp(a), UiTheme.Small, cw);
                 if (u.IsMine && u.Def.IsWorker) DrawBuildMenu(local, sel, cw);
                 return;
             }
@@ -674,6 +677,7 @@ namespace Zvezda
             foreach (string id in b.Def.trains)
             {
                 var unit = GameDatabase.Unit(id);
+                if (!Rules.IsAvailable(unit.faction, local.Faction?.id)) continue;      // the other bloc's units do not show up at all
                 string why = GameRules.CheckTrain(local, GameRules.BudgetOf(local), unit, 1);
                 if (why == null && b.QueueCount >= GameRules.MaxQueue) why = "Production queue is full";
                 commands.Add(Item(local, unit.name, unit.CostSet, why, KindTrain, id));
@@ -681,7 +685,7 @@ namespace Zvezda
             foreach (string id in b.Def.researches)
             {
                 var tech = GameDatabase.Tech(id);
-                if (GameRules.HasTech(local, tech.id)) continue;
+                if (GameRules.HasTech(local, tech.id) || !Rules.IsAvailable(tech.faction, local.Faction?.id)) continue;
                 string why = GameRules.CheckResearch(local, GameRules.BudgetOf(local), tech);
                 if (why == null && b.ResearchTech >= 0) why = "This bureau is already researching";
                 commands.Add(Item(local, tech.name, tech.CostSet, why, KindResearch, id));
@@ -696,6 +700,27 @@ namespace Zvezda
                     local.Send(new GameCommand { Kind = CommandKind.Research, A = b.EntityId, B = GameDatabase.Tech(item.id).index });
             }
             if (b.Def.trains.Length > 0) UiFit.Text("Shift+click trains 5.", UiTheme.Small, cw);
+            if (SupportRules.CheckDemolish(local.PlayerIndex, SupportAdapter.Of(b)) == null)
+            {
+                var back = catalogRefund(b);
+                if (UiFit.Button("Demolish", "Refund: " + back, cw, 28f, UiTheme.Button, "Pull this building down for a part of its price back (and what was in production).\nCannot be undone."))
+                    local.Send(new GameCommand { Kind = CommandKind.Demolish, A = b.EntityId });
+            }
+        }
+
+        static string catalogRefund(BuildingEntity b)
+            => GameDatabase.Catalog.Describe(SupportRules.DemolishRefundFor(b.Def.CostSet, b.Completed), PlayerAgent.Local?.Faction);
+
+        static string AbilityHelp(AbilityDef a)
+        {
+            switch (a.kind)
+            {
+                case AbilityKinds.Repair: return "Repairs buildings and vehicles (right click a damaged one); costs " + Mathf.RoundToInt(SupportRules.RepairCostFraction * 100f) + "% of the price for a full repair.";
+                case AbilityKinds.Heal: return "Heals infantry for free (right click a wounded one).";
+                case AbilityKinds.Capture: return "Captures enemy buildings below half health (right click one).";
+                case AbilityKinds.Aura: return "Aura: +" + Mathf.RoundToInt(a.value * 100f) + "% " + a.stat + " to friends within " + a.range + ".";
+            }
+            return a.kind;
         }
 
         void DrawGroup(SelectionController sel, PlayerAgent local, float cw)
@@ -719,7 +744,7 @@ namespace Zvezda
             commands.Clear();
             foreach (var def in GameDatabase.Buildings)
             {
-                if (!def.buildable) continue;
+                if (!def.buildable || !Rules.IsAvailable(def.faction, local.Faction?.id)) continue;
                 commands.Add(Item(local, def.name, def.CostSet, GameRules.CheckBuild(local, GameRules.BudgetOf(local), def), KindBuild, def.id));
             }
             int clicked = DrawCommandGrid(commands, cw);

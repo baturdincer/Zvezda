@@ -184,8 +184,54 @@
           },
           "faction": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9_]*$",
-            "maxLength": 40
+            "minLength": 1,
+            "description": "'any' (both blocs, the default) or the id of the one bloc that may use it"
+          },
+          "abilities": {
+            "type": "array",
+            "description": "Special abilities (repair, heal, capture, aura); see docs/game-data.md",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "repair",
+                    "heal",
+                    "capture",
+                    "aura"
+                  ]
+                },
+                "stat": {
+                  "enum": [
+                    "damage",
+                    "speed",
+                    "armor"
+                  ]
+                },
+                "rate": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "range": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "value": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "targets": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
           }
         }
       }

@@ -26,6 +26,8 @@ namespace Zvezda.SimTests
         public bool HasCompletedBuilding(int owner, string id) => Buildings.Contains((owner, id));
         public bool HasTech(int owner, int tech) => Techs.Contains((owner, tech));
         public bool IsResearching(int owner, int tech) => Researching.Contains((owner, tech));
+        public string Faction;     // the bloc of every owner; null = the bloc filter is off
+        public string FactionOf(int owner) => Faction;
     }
 
     /// <summary>Loads the real game data files the way the game does, and builds modified copies of them.</summary>

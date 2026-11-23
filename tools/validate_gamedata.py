@@ -159,6 +159,40 @@ def validate(data_dir: Path | str | None = None) -> list[str]:
             for other in u[key]:
                 if other not in units and other not in armor_classes:
                     problems.append(f"unit '{i}': {key} names '{other}', which is neither a unit nor an armour class")
+    # ---- blocs and abilities (phase 8) -------------------------------------------------------
+    def bloc_ok(kind, i, f):
+        if f != "any" and f not in factions:
+            problems.append(f"{kind} '{i}': faction '{f}' is neither 'any' nor a bloc")
+    for i, u in units.items():
+        uf = u.get("faction", "any")
+        bloc_ok("unit", i, uf)
+        site = buildings.get(u["trainedAt"])
+        if site and uf != "any" and site.get("faction", "any") not in ("any", uf):
+            problems.append(f"unit '{i}' (bloc {uf}) is trained at '{site['id']}' of bloc {site['faction']}")
+        tech = techs.get(u["requiresTech"]) if u["requiresTech"] else None
+        if tech and uf != "any" and tech.get("faction", "any") not in ("any", uf):
+            problems.append(f"unit '{i}' (bloc {uf}) needs technology '{tech['id']}' of bloc {tech['faction']}")
+        seen = set()
+        for a in u.get("abilities", []):
+            k = a["kind"]
+            if k in seen:
+                problems.append(f"unit '{i}': ability '{k}' is listed twice")
+            seen.add(k)
+            if k in ("repair", "heal", "capture") and not (a.get("rate", 0) > 0 and a.get("range", 0) > 0):
+                problems.append(f"unit '{i}': ability '{k}' needs rate > 0 and range > 0")
+            if k == "aura" and not (a.get("stat") and a.get("value", 0) > 0 and a.get("range", 0) > 0):
+                problems.append(f"unit '{i}': aura needs stat, value > 0 and range > 0")
+            for t in a.get("targets", []):
+                if t not in armor_classes:
+                    problems.append(f"unit '{i}': ability '{k}' targets '{t}', which is not an armour class")
+    for i, b in buildings.items():
+        bf = b.get("faction", "any")
+        bloc_ok("building", i, bf)
+        req = buildings.get(b["requiresBuilding"]) if b["requiresBuilding"] else None
+        if req and bf != "any" and req.get("faction", "any") not in ("any", bf):
+            problems.append(f"building '{i}' (bloc {bf}) requires '{req['id']}' of bloc {req['faction']}")
+    for i, t in techs.items():
+        bloc_ok("technology", i, t.get("faction", "any"))
     for i, b in buildings.items():
         if b["requiresBuilding"] and b["requiresBuilding"] not in buildings:
             problems.append(f"building '{i}': requiresBuilding '{b['requiresBuilding']}' is not a building")

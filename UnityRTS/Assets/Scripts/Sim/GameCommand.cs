@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Zvezda
 {
-    public enum CommandKind { Move = 1, AttackMove = 2, Attack = 3, Gather = 4, Build = 5, AssistBuild = 6, Train = 7, Research = 8, Stop = 9 }
+    public enum CommandKind { Move = 1, AttackMove = 2, Attack = 3, Gather = 4, Build = 5, AssistBuild = 6, Train = 7, Research = 8, Stop = 9, Repair = 10, Heal = 11, Capture = 12, Demolish = 13 }
 
     /// <summary>
     /// A gameplay request from a player to the host. Compact text encoding so one RPC stays well
@@ -13,6 +13,8 @@ namespace Zvezda
     ///   Move/AttackMove: X,Z + Ids          Attack: A=target id + Ids       Gather: A=node id + Ids
     ///   Build: A=building type, X,Z + Ids   AssistBuild: A=site id + Ids
     ///   Train: A=building id, B=unit type, C=count      Research: A=building id, B=tech      Stop: Ids
+    ///   Repair/Heal/Capture: A=target id + Ids (units that can)      Demolish: A=building id
+    ///   (Aura is passive and has no command.)
     /// </summary>
     public struct GameCommand
     {
@@ -42,7 +44,7 @@ namespace Zvezda
             var parts = payload.Split('|');
             if (parts.Length != 7) return false;
             if (!int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int kind)) return false;
-            if (kind < (int)CommandKind.Move || kind > (int)CommandKind.Stop) return false;
+            if (kind < (int)CommandKind.Move || kind > (int)CommandKind.Demolish) return false;
             cmd.Kind = (CommandKind)kind;
             if (!int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out cmd.A)) return false;
             if (!int.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out cmd.B)) return false;

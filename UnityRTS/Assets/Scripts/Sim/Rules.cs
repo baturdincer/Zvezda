@@ -8,6 +8,8 @@ namespace Zvezda
         bool HasCompletedBuilding(int owner, string buildingId);
         bool HasTech(int owner, int techIndex);
         bool IsResearching(int owner, int techIndex);
+        /// <summary>The owner's bloc id; null = unknown, which turns the bloc filter off (default so older implementers keep working).</summary>
+        string FactionOf(int owner) => null;
     }
 
     /// <summary>
@@ -27,10 +29,15 @@ namespace Zvezda
             return t != null && world.HasTech(owner, t.index);
         }
 
+        /// <summary>True when content marked for `contentFaction` ("any" or a bloc id) may be used by a player of `ownerFaction`.</summary>
+        public static bool IsAvailable(string contentFaction, string ownerFaction)
+            => string.IsNullOrEmpty(contentFaction) || contentFaction == "any" || ownerFaction == null || contentFaction == ownerFaction;
+
         public static string CheckTrain(GameCatalog catalog, IRulesWorld world, int owner, Budget budget, UnitDef unit, int count)
         {
             if (unit == null) return "Unknown unit type";
             if (count < 1 || count > MaxTrainCount) return "Invalid count";
+            if (!IsAvailable(unit.faction, world.FactionOf(owner))) return "Not available to your bloc";
             if (!world.HasCompletedBuilding(owner, unit.trainedAt)) return "Required building missing: " + unit.trainedAt;
             if (!HasTech(catalog, world, owner, unit.requiresTech)) return "Required technology missing: " + unit.requiresTech;
             if (!budget.CanAfford(unit.CostSet.Times(count))) return "Insufficient resources";
@@ -42,6 +49,7 @@ namespace Zvezda
         {
             if (building == null) return "Unknown building type";
             if (!building.buildable) return "Building type is not buildable";
+            if (!IsAvailable(building.faction, world.FactionOf(owner))) return "Not available to your bloc";
             if (!string.IsNullOrEmpty(building.requiresBuilding) && !world.HasCompletedBuilding(owner, building.requiresBuilding))
                 return "Required building missing: " + building.requiresBuilding;
             if (!budget.CanAfford(building.CostSet)) return "Insufficient resources";
@@ -52,6 +60,7 @@ namespace Zvezda
         {
             if (tech == null) return "Unknown technology";
             if (!world.HasCompletedBuilding(owner, tech.researchedAt)) return "Required building missing: " + tech.researchedAt;
+            if (!IsAvailable(tech.faction, world.FactionOf(owner))) return "Not available to your bloc";
             if (world.HasTech(owner, tech.index)) return "Technology already researched";
             if (world.IsResearching(owner, tech.index)) return "Technology already being researched";
             if (!HasTech(catalog, world, owner, tech.requiresTech)) return "Required technology missing: " + tech.requiresTech;

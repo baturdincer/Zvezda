@@ -33,6 +33,7 @@ namespace Zvezda
         public bool HasCompletedBuilding(int owner, string buildingId) => GameRules.HasCompletedBuilding(owner, buildingId);
         public bool HasTech(int owner, int techIndex) => me.HasTech(techIndex);
         public bool IsResearching(int owner, int techIndex) => GameRules.IsResearching(owner, techIndex);
+        public string FactionOf(int owner) => me.Faction?.id;
 
         public bool IsVisible(float x, float z) => Sight.Sees(eyes, x, z);
 

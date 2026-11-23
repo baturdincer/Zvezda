@@ -88,3 +88,21 @@ refactor (recorded in `ai/tests/golden/`).
 * **The currency** is named per bloc (`factions.json` `currencyName`, `currencyShortName`): Ruble / Dollar. It starts at 100, a Tax Office
   adds about 21 a minute, and the Five-Year Plan costs 50. Trade and village tribute arrive in later phases.
 * **AI:** `get_player_resources` also returns `income_per_min` and a `bottleneck` (the resource blocking the most purchases, with advice).
+
+## Support abilities and bloc content (phase 8a)
+
+* `faction` (units, buildings, technologies; optional, default `"any"`): `any` or a bloc id. `Rules.CheckTrain/CheckBuild/CheckResearch`
+  refuse other blocs' content ("Not available to your bloc") and the build menu and production buttons do not show it. The
+  validator rejects an unknown bloc, a unit of one bloc trained at or unlocked by another bloc's building or technology.
+* `abilities` (units, optional): a list of `{kind, rate, range, value, stat, targets}`. `kind` is `repair`, `heal`, `capture` or
+  `aura`; `rate` is hp/s (repair, heal) or capture points/s; `range` is how close the unit must be (or the aura's reach);
+  `aura` needs `stat` (`damage`, `speed`, `armor`) and `value` (0.15 = 15%); `targets` lists the armour classes it works on
+  (empty = all). A kind may appear once per unit.
+* Commands (`GameCommand`): `Repair`, `Heal`, `Capture` (`A` = target id + unit ids) and `Demolish` (`A` = building id). The pure
+  rules (`Sim/SupportRules.cs`) say who may do what; `CommandProcessor` repeats the check on the host, including fog of war.
+  Right-clicking a hurt friendly building or unit sends Repair/Heal for the selected units that can; right-clicking an enemy
+  building sends Capture for the ones that can (the rest attack). Aura has no command.
+* Numbers (`SupportRules`): a full repair costs 40% of the price (paid as the hp comes back); demolishing returns 40% (75% for a
+  construction site) plus anything still queued; only buildings at or below 50% hp can be captured, needing 40 points + 5% of
+  their hit points, with progress falling 8% a second when nobody captures.
+* Rosters of both blocs: `docs/design/rosters.md` (generated numbers: `tools/design/roster_balance.py`).
