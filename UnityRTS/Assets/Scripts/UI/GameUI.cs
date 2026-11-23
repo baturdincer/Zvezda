@@ -158,7 +158,7 @@ namespace Zvezda
                      : singleDifficulty == 1 ? "Normal: a steady economy, answers what it sees, attacks in waves."
                      : "Hard: fast opening, picks counters, attacks early and keeps the pressure on.", UiTheme.Small, w);
             GUILayout.Space(6f);
-            UiFit.Label("SEED (the computer's random choices; the map is fixed)", UiTheme.Small, w, 2);
+            UiFit.Label("SEED (the map and the computer's random choices; a number, or RANDOM)", UiTheme.Small, w, 2);
             GUILayout.BeginHorizontal();
             GUI.SetNextControlName("txtSeed");
             seedText = GUILayout.TextField(seedText, 9, UiTheme.Field, GUILayout.Width(w - 90f - Gap), GUILayout.Height(26f));
@@ -281,7 +281,7 @@ namespace Zvezda
             }
             GUILayout.EndHorizontal();
             GUILayout.Space(4f);
-            UiFit.Label("SEED (placeholder)", UiTheme.Small, w, 1);
+            UiFit.Label("SEED (the map of the match; empty or 0 = a random map)", UiTheme.Small, w, 1);
             GUI.SetNextControlName("txtRoomSeed");
             newRoomSeed = GUILayout.TextField(newRoomSeed, 9, UiTheme.Field, GUILayout.Width(w), GUILayout.Height(26f));
             GUILayout.Space(4f);
@@ -575,14 +575,16 @@ namespace Zvezda
             UiState.Block(r);
             UiTheme.Fill(new Rect(r.x - 2f, r.y - 2f, r.width + 4f, r.height + 4f), UiTheme.Band);
             UiTheme.Fill(r, new Color(0.22f, 0.24f, 0.2f));
+            if (TerrainView.Minimap != null) GUI.DrawTexture(r, TerrainView.Minimap);          // lakes, rocks, forests and the railway of this map
             float half = GameDatabase.HalfMap, k = mini / (half * 2f);
             foreach (var kv in World.ById)
             {
                 var e = kv.Value;
                 if (e == null || !e.Alive || !e.VisibleToLocal) continue;
                 Vector3 p = e.transform.position;
-                float s = e is BuildingEntity ? 6f : e is ResourceNode ? 4f : 3f;
-                Color c = e is ResourceNode ? UiTheme.Gold : Visuals.TeamColor(e.OwnerIndex) * 1.5f;
+                float s = e is BuildingEntity ? 6f : e is Village || e is TradeColony ? 6f : e is ResourceNode ? 4f : 3f;
+                Color c = e is ResourceNode ? UiTheme.Gold : e is TradeColony ? new Color(0.95f, 0.95f, 0.95f)
+                        : e is Village ? (e.OwnerIndex < 0 ? new Color(0.92f, 0.78f, 0.28f) : Visuals.TeamColor(e.OwnerIndex) * 1.5f) : Visuals.TeamColor(e.OwnerIndex) * 1.5f;
                 UiTheme.Fill(new Rect(r.x + (p.x + half) * k - s / 2f, r.yMax - (p.z + half) * k - s / 2f, s, s), c);
             }
             // The fog texture has (0,0) at the south-west corner, as GUI textures are drawn bottom-up.
@@ -648,6 +650,13 @@ namespace Zvezda
         void DrawSingle(Entity e, PlayerAgent local, SelectionController sel, float cw)
         {
             if (e is ResourceNode node) { UiFit.Text("Remaining: " + node.Amount + " " + node.TypeId, UiTheme.Label, cw); return; }
+            if (e is Village village) { DrawVillage(village, local, sel, cw); return; }
+            if (e is TradeColony colony)
+            {
+                UiFit.Text("A neutral trade colony in the " + GameDatabase.Zone(colony.Zone)?.name + ". It cannot be attacked or owned.", UiTheme.Wrap, cw);
+                UiFit.Text("It is a railway halt on the coast, as far from one player as from the other. In a later phase trade convoys will run to it.", UiTheme.Small, cw);
+                return;
+            }
             UiFit.Text("Health " + Mathf.CeilToInt(e.Hp) + " / " + Mathf.CeilToInt(e.MaxHp), UiTheme.Label, cw);
 
             if (e is UnitEntity u)
@@ -725,6 +734,39 @@ namespace Zvezda
                 case AbilityKinds.Aura: return "Aura: +" + Mathf.RoundToInt(a.value * 100f) + "% " + a.stat + " to friends within " + a.range + ".";
             }
             return a.kind;
+        }
+
+        /// <summary>The panel of a neutral village: who holds it, what it yields, the tribute and the button that pays it.</summary>
+        void DrawVillage(Village v, PlayerAgent local, SelectionController sel, float cw)
+        {
+            var catalog = GameDatabase.Catalog;
+            var def = Village.Def;
+            var cost = VillageRules.TributeCost(def, catalog);
+            var give = VillageRules.Yield(def, catalog);
+            string who = v.OwnerIndex < 0 ? "Neutral: its militia fires at any unit that comes near." : v.IsMine ? "Yours." : "Held by " + Visuals.TeamName(v.OwnerIndex) + ".";
+            UiFit.Text(who, UiTheme.Label, cw);
+            UiFit.Text("Yields " + catalog.Describe(give, local.Faction) + " every " + Mathf.RoundToInt(def.interval) + " seconds to its owner and sees around itself.", UiTheme.Small, cw);
+            UiFit.Text("Tribute: " + catalog.Describe(cost, local.Faction) + " - pay it with one of your units standing next to the village. A village whose owner has units beside it cannot be bought away.", UiTheme.Small, cw);
+            // the units of mine that stand close enough (selected ones first)
+            bool near = false, ownersNear = false;
+            foreach (var u in World.Units)
+            {
+                if (!u.Alive) continue;
+                float d = World.FlatDistance(u.transform.position, v.transform.position);
+                if (u.IsMine && d <= def.tributeRange + v.Radius) near = true;
+                if (v.OwnerIndex >= 0 && u.OwnerIndex == v.OwnerIndex && d <= def.holdRange + v.Radius) ownersNear = true;
+            }
+            string why = VillageRules.CheckTribute(local.PlayerIndex, v.OwnerIndex, near, ownersNear, cost, GameRules.BudgetOf(local));
+            var item = Item(local, v.OwnerIndex < 0 ? "Pay tribute" : "Buy the village", cost, why, KindBuild, "tribute");
+            commands.Clear(); commands.Add(item);
+            if (v.IsMine) { UiFit.Text("This village is yours.", UiTheme.Small, cw); return; }
+            if (DrawCommandGrid(commands, cw) >= 0)
+            {
+                var ids = new List<int>();
+                foreach (var u in World.Units) if (u.Alive && u.IsMine && World.FlatDistance(u.transform.position, v.transform.position) <= def.tributeRange + v.Radius) ids.Add(u.EntityId);
+                if (ids.Count > GameCommand.MaxIds) ids.RemoveRange(GameCommand.MaxIds, ids.Count - GameCommand.MaxIds);
+                local.Send(new GameCommand { Kind = CommandKind.Tribute, A = v.EntityId, Ids = ids.ToArray() });
+            }
         }
 
         void DrawGroup(SelectionController sel, PlayerAgent local, float cw)

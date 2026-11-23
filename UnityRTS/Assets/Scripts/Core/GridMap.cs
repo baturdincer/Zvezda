@@ -12,19 +12,32 @@ namespace Zvezda
     {
         public static int Size { get; private set; }
         static bool[] blocked;
+        static bool[] terrain;                       // lakes, rocks and forests of the map in use: the same on every machine (integer grid from the seed)
         static bool dirty = true;
+        static int mapVersion = -1;
 
         public static void MarkDirty() { dirty = true; }
+
+        /// <summary>Forgets the grid and the search arrays (another map, hence maybe another size, is in use).</summary>
+        public static void Reset() { blocked = null; terrain = null; gScore = null; mapVersion = -1; dirty = true; }
 
         static void EnsureBuilt()
         {
             GameDatabase.EnsureLoaded();
-            if (blocked == null) { Size = GameDatabase.Map.mapSize; blocked = new bool[Size * Size]; dirty = true; }
+            if (blocked == null || mapVersion != GameDatabase.Catalog.MapVersion)
+            {
+                mapVersion = GameDatabase.Catalog.MapVersion;
+                Size = GameDatabase.Map.mapSize; blocked = new bool[Size * Size]; terrain = new bool[Size * Size]; gScore = null; dirty = true;
+                var obstacles = GameDatabase.Catalog.Generated.Obstacles;
+                for (int i = 0; i < terrain.Length; i++) terrain[i] = obstacles[i] != GeneratedMap.None;
+            }
             if (!dirty) return;
             dirty = false;
-            System.Array.Clear(blocked, 0, blocked.Length);
+            System.Array.Copy(terrain, blocked, blocked.Length);
             foreach (var b in World.Buildings) if (b != null) Stamp(b.transform.position, b.Def.size, true);
             foreach (var n in World.Nodes) if (n != null) Stamp(n.transform.position, 2, true);
+            foreach (var v in World.Villages) if (v != null) Stamp(v.transform.position, 3, true);
+            foreach (var c in World.Colonies) if (c != null) Stamp(c.transform.position, 3, true);
         }
 
         static void Stamp(Vector3 center, int size, bool value)
@@ -151,7 +164,8 @@ namespace Zvezda
             gScore[start] = 0; cameFrom[start] = -1; stamp[start] = searchId;
             fScore[start] = Heuristic(sx, sz, gx, gz);
             HeapPush(start);
-            int budget = 6000; bool found = false;
+            // 6000 nodes were plenty on the 96 map; a long route round a lake on the 192 map needs a bigger budget (half the cells at most)
+            int budget = Mathf.Max(6000, Size * Size / 2); bool found = false;
             while (heap.Count > 0 && budget-- > 0)
             {
                 int cur = HeapPop();

@@ -322,3 +322,100 @@ namespace Zvezda.SimTests
         }
     }
 }
+
+namespace Zvezda.SimTests
+{
+    /// <summary>The ground, lakes, rocks, trees and railway are drawn from the generated map by pure C# (TerrainMesh).</summary>
+    public class TerrainTests
+    {
+        static readonly Data.Docs Docs = Data.ReadAll();
+        static GeneratedMap Make(int seed, string preset = "large") { var c = Data.Build(Docs); return MapGenerator.Generate(c.Map, c.ZoneNames, preset, seed, 2); }
+
+        static string Fingerprint(MeshData m)
+        {
+            ulong h = 1469598103934665603UL;
+            foreach (float f in m.Pos) h = (h ^ (uint)BitConverter.SingleToInt32Bits(f)) * 1099511628211UL;
+            foreach (byte b in m.Rgba) h = (h ^ b) * 1099511628211UL;
+            foreach (int t in m.Tri) h = (h ^ (uint)t) * 1099511628211UL;
+            return h.ToString("x");
+        }
+
+        [Fact]
+        public void The_same_map_gives_the_same_terrain_and_another_seed_a_different_one()
+        {
+            var a = TerrainMesh.Build(Make(5)); var b = TerrainMesh.Build(Make(5)); var c = TerrainMesh.Build(Make(6));
+            Assert.Equal(Fingerprint(a.Ground), Fingerprint(b.Ground)); Assert.Equal(Fingerprint(a.Obstacles), Fingerprint(b.Obstacles)); Assert.Equal(Fingerprint(a.Rails), Fingerprint(b.Rails));
+            Assert.NotEqual(Fingerprint(a.Ground), Fingerprint(c.Ground)); Assert.NotEqual(Fingerprint(a.Obstacles), Fingerprint(c.Obstacles));
+        }
+
+        [Theory]
+        [InlineData("small", 96)] [InlineData("standard", 144)] [InlineData("large", 192)]
+        public void The_ground_has_a_vertex_every_unit_covering_the_whole_map(string preset, int size)
+        {
+            var g = TerrainMesh.Build(Make(2, preset)).Ground;
+            Assert.Equal((size + 1) * (size + 1), g.VertexCount);
+            Assert.Equal(size * size * 6, g.Tri.Count);
+            Assert.Equal(-size / 2f, g.Pos[0]); Assert.Equal(size / 2f, g.Pos[g.Pos.Count - 3]);
+            Assert.All(g.Tri, i => Assert.InRange(i, 0, g.VertexCount - 1));
+        }
+
+        [Fact]
+        public void Every_ground_triangle_faces_up_and_every_normal_has_unit_length()
+        {
+            var t = TerrainMesh.Build(Make(3));
+            var g = t.Ground;
+            for (int k = 0; k < g.Tri.Count; k += 3)
+            {
+                int a = g.Tri[k], b = g.Tri[k + 1], c = g.Tri[k + 2];
+                float ux = g.Pos[b * 3] - g.Pos[a * 3], uz = g.Pos[b * 3 + 2] - g.Pos[a * 3 + 2], vx = g.Pos[c * 3] - g.Pos[a * 3], vz = g.Pos[c * 3 + 2] - g.Pos[a * 3 + 2];
+                Assert.True(uz * vx - ux * vz > 0f, "a ground triangle faces down");        // y component of u x v for (x, z) -> up is positive uz*vx-ux*vz
+            }
+            foreach (var m in new[] { t.Ground, t.Obstacles, t.Rails })
+                for (int i = 0; i < m.VertexCount; i++)
+                    Assert.InRange(Math.Sqrt(m.Nrm[i * 3] * m.Nrm[i * 3] + m.Nrm[i * 3 + 1] * m.Nrm[i * 3 + 1] + m.Nrm[i * 3 + 2] * m.Nrm[i * 3 + 2]), 0.98, 1.02);
+        }
+
+        [Fact]
+        public void Decoration_triangles_are_wound_to_agree_with_their_normals_and_stay_on_the_map()
+        {
+            var t = TerrainMesh.Build(Make(4));
+            foreach (var m in new[] { t.Obstacles, t.Rails })
+            {
+                Assert.True(m.Tri.Count > 0);
+                for (int k = 0; k < m.Tri.Count; k += 3)
+                {
+                    int a = m.Tri[k], b = m.Tri[k + 1], c = m.Tri[k + 2];
+                    float ux = m.Pos[b * 3] - m.Pos[a * 3], uy = m.Pos[b * 3 + 1] - m.Pos[a * 3 + 1], uz = m.Pos[b * 3 + 2] - m.Pos[a * 3 + 2];
+                    float vx = m.Pos[c * 3] - m.Pos[a * 3], vy = m.Pos[c * 3 + 1] - m.Pos[a * 3 + 1], vz = m.Pos[c * 3 + 2] - m.Pos[a * 3 + 2];
+                    float nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+                    Assert.True(nx * m.Nrm[a * 3] + ny * m.Nrm[a * 3 + 1] + nz * m.Nrm[a * 3 + 2] > 0f, "a triangle is wound against its normal");
+                }
+                for (int i = 0; i < m.VertexCount; i++)
+                {
+                    Assert.InRange(m.Pos[i * 3], -97f, 97f); Assert.InRange(m.Pos[i * 3 + 2], -97f, 97f); Assert.InRange(m.Pos[i * 3 + 1], -0.01f, 6f);
+                }
+            }
+        }
+
+        [Fact]
+        public void The_mesh_sizes_stay_within_a_budget_a_phone_class_gpu_could_draw()
+        {
+            for (int seed = 1; seed <= 10; seed++)
+            {
+                var t = TerrainMesh.Build(Make(seed));
+                Assert.True(t.Ground.Tri.Count / 3 < 80000 && t.Obstacles.Tri.Count / 3 < 120000 && t.Rails.Tri.Count / 3 < 40000,
+                            $"seed {seed}: ground {t.Ground.Tri.Count / 3} obstacles {t.Obstacles.Tri.Count / 3} rails {t.Rails.Tri.Count / 3}");
+            }
+        }
+
+        [Fact]
+        public void Lakes_are_drawn_where_the_obstacle_grid_has_water_and_nowhere_else()
+        {
+            var map = Make(7); var t = TerrainMesh.Build(map);
+            int lakeCells = map.CountObstacleCells(GeneratedMap.Lake);
+            int bluish = 0;
+            for (int i = 0; i < t.Obstacles.VertexCount; i++) if (t.Obstacles.Rgba[i * 4 + 2] > t.Obstacles.Rgba[i * 4] * 2 && t.Obstacles.Pos[i * 3 + 1] < 0.1f) bluish++;
+            Assert.Equal(lakeCells * 6, bluish);                           // two triangles of three vertices per water cell
+        }
+    }
+}

@@ -12,6 +12,8 @@ namespace Zvezda
         public static readonly List<UnitEntity> Units = new List<UnitEntity>();
         public static readonly List<BuildingEntity> Buildings = new List<BuildingEntity>();
         public static readonly List<ResourceNode> Nodes = new List<ResourceNode>();
+        public static readonly List<Village> Villages = new List<Village>();
+        public static readonly List<TradeColony> Colonies = new List<TradeColony>();
         public static readonly List<PlayerAgent> Players = new List<PlayerAgent>();
         public static readonly Dictionary<int, Entity> ById = new Dictionary<int, Entity>();
         public static MatchState Match;
@@ -27,6 +29,8 @@ namespace Zvezda
             if (e is UnitEntity u) Units.Add(u);
             else if (e is BuildingEntity b) { Buildings.Add(b); GridMap.MarkDirty(); }
             else if (e is ResourceNode n) { Nodes.Add(n); GridMap.MarkDirty(); }
+            else if (e is Village v) { Villages.Add(v); GridMap.MarkDirty(); }
+            else if (e is TradeColony c) { Colonies.Add(c); GridMap.MarkDirty(); }
         }
 
         public static void Unregister(Entity e, int entityId)
@@ -35,6 +39,8 @@ namespace Zvezda
             if (e is UnitEntity u) Units.Remove(u);
             else if (e is BuildingEntity b) { Buildings.Remove(b); GridMap.MarkDirty(); }
             else if (e is ResourceNode n) { Nodes.Remove(n); GridMap.MarkDirty(); }
+            else if (e is Village v) { Villages.Remove(v); GridMap.MarkDirty(); }
+            else if (e is TradeColony c) { Colonies.Remove(c); GridMap.MarkDirty(); }
         }
 
         public static Entity Get(int id)
@@ -52,7 +58,7 @@ namespace Zvezda
 
         public static void Clear()
         {
-            Units.Clear(); Buildings.Clear(); Nodes.Clear(); Players.Clear(); ById.Clear(); DeathQueue.Clear();
+            Units.Clear(); Buildings.Clear(); Nodes.Clear(); Villages.Clear(); Colonies.Clear(); Players.Clear(); ById.Clear(); DeathQueue.Clear();
             Match = null; NextEntityId = 1; PlayerAgent.Local = null;
             GridMap.MarkDirty();
         }

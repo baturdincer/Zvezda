@@ -55,6 +55,14 @@ namespace Zvezda
             Selected.Clear();
         }
 
+        /// <summary>The average position of the selected units of mine (where "the group" is).</summary>
+        Vector3 SelectedCenter()
+        {
+            Vector3 sum = Vector3.zero; int n = 0;
+            foreach (int id in SelectedOwnUnitIds()) { var u = World.Get(id); if (u != null) { sum += u.transform.position; n++; } }
+            return n > 0 ? sum / n : Vector3.zero;
+        }
+
         public List<int> SelectedOwnUnitIds(bool workersOnly = false)
         {
             var ids = new List<int>();
@@ -160,6 +168,23 @@ namespace Zvezda
             var ids = SelectedOwnUnitIds();
             if (ids.Count == 0) return;
             Entity target = EntityUnderCursor();
+            if (target is Village village && !village.IsMine)
+            {
+                // right click on a village: pay the tribute when one of the selected units already stands next to it, else walk there
+                var def = Village.Def; bool near = false;
+                foreach (int id in ids)
+                {
+                    var u = World.Get(id);
+                    if (u != null && World.FlatDistance(u.transform.position, village.transform.position) <= def.tributeRange + village.Radius) { near = true; break; }
+                }
+                if (near) Send(new GameCommand { Kind = CommandKind.Tribute, A = village.EntityId }, ids);
+                else
+                {
+                    Vector3 stand = village.transform.position + (SelectedCenter() - village.transform.position).normalized * (village.Radius + 2f);
+                    Send(new GameCommand { Kind = CommandKind.Move, X = stand.x, Z = stand.z }, ids);
+                }
+                return;
+            }
             if (target is ResourceNode)
             {
                 var workers = SelectedOwnUnitIds(true);

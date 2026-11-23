@@ -30,6 +30,13 @@ namespace Zvezda
         public string SingleDifficulty { get; private set; } = "normal";
         public int SingleSeed { get; private set; }
         public bool SurrenderedLocally { get; set; }
+        /// <summary>The map the host of a room chose (an index into map.json presets, and a seed; 0 = pick one at the start of the match).</summary>
+        public int RoomMapPreset { get; private set; } = -1;
+        public int RoomMapSeed { get; private set; }
+        /// <summary>The map of the match about to start (read by WorldSpawner on the host): a single-player game is always on the Large map.</summary>
+        public int ChosenMapPreset() => IsSingle ? MapRuntime.PresetIndex("large") : RoomMapPreset >= 0 ? RoomMapPreset : MapRuntime.PresetIndex(null);
+        public int ChosenMapSeed() => IsSingle ? SingleSeed : RoomMapSeed;
+        public int PlayersForMap() => 2;
         /// <summary>This machine decides the match (host, or single player).</summary>
         public bool HasAuthority => Runner != null && Runner.IsRunning && (Runner.IsServer || IsSingle);
         public bool InSession => Runner != null && Runner.IsRunning;
@@ -85,6 +92,7 @@ namespace Zvezda
         /// </summary>
         public async void HostRoom(string displayName, int mapSize, int seed, string password)
         {
+            RoomMapPreset = mapSize; RoomMapSeed = seed;
             if (Busy || InSession) return;
             if (!WorldSpawner.PrefabsPresent()) { Status = "Network prefabs missing - run menu Zvezda > Setup Project"; return; }
             string id = Zvezda.Lobby.RoomRules.NewRoomId(new System.Random());

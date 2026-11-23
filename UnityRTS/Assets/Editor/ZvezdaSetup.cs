@@ -7,7 +7,7 @@ using Zvezda;
 
 /// <summary>
 /// One-click project setup (menu: Zvezda > Setup Project). Run it once after importing the Photon
-/// Fusion 2 SDK. It creates the five network prefabs the game spawns, an (almost empty) scene, the
+/// Fusion 2 SDK. It creates the seven network prefabs the game spawns, an (almost empty) scene, the
 /// build settings and the player settings needed to run two instances on one PC.
 /// </summary>
 public static class ZvezdaSetup
@@ -26,6 +26,8 @@ public static class ZvezdaSetup
         CreatePrefab<ResourceNode>("ResourceNode");
         CreatePrefab<PlayerAgent>("PlayerAgent");
         CreatePrefab<MatchState>("MatchState");
+        CreatePrefab<Village>("Village");
+        CreatePrefab<TradeColony>("TradeColony");
         AssetDatabase.SaveAssets();
         AssetDatabase.Refresh();
 

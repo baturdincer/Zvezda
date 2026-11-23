@@ -25,22 +25,31 @@ namespace Zvezda
         float timer;
         bool revealAll;
         int ownerIndex = -2;
+        int builtVersion = -1;
+        GameObject quad;
 
         void Awake()
         {
             Instance = this;
             GameDatabase.EnsureLoaded();
-            size = GameDatabase.Map.mapSize;
-            cells = new byte[size * size];
-            pixels = new Color32[size * size];
-            Texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-
-            var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
             Destroy(quad.GetComponent<Collider>());
             quad.name = "FogOverlay";
             quad.transform.SetParent(transform, false);
             quad.transform.position = new Vector3(0f, 0.22f, 0f);   // above the rail bed, below everything that matters
             quad.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+            Build();
+        }
+
+        /// <summary>(Re)creates the fog for the map in use: the size of the map decides the size of the fog texture (96 -> 96 x 96, 192 -> 192 x 192).</summary>
+        void Build()
+        {
+            builtVersion = GameDatabase.Catalog.MapVersion;
+            size = GameDatabase.Map.mapSize;
+            cells = new byte[size * size];
+            pixels = new Color32[size * size];
+            if (Texture != null) Destroy(Texture);
+            Texture = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
             quad.transform.localScale = new Vector3(size, size, 1f);
             var mat = new Material(Shader.Find("Sprites/Default")) { mainTexture = Texture };
             quad.GetComponent<Renderer>().material = mat;
@@ -60,6 +69,7 @@ namespace Zvezda
             timer -= Time.deltaTime;
             if (timer > 0f) return;
             timer = Interval;
+            if (builtVersion != GameDatabase.Catalog.MapVersion) Build();          // another map is in use
 
             var local = PlayerAgent.Local;
             int index = local != null ? local.PlayerIndex : -2;
@@ -72,6 +82,7 @@ namespace Zvezda
             {
                 foreach (var u in World.Units) if (u.Alive && u.OwnerIndex == index) Reveal(u.transform.position, u.Sight);
                 foreach (var b in World.Buildings) if (b.Alive && b.OwnerIndex == index) Reveal(b.transform.position, b.Sight);
+                foreach (var v in World.Villages) if (v.Alive && v.OwnerIndex == index) Reveal(v.transform.position, v.Sight);      // a village you own sees around itself
             }
             foreach (var z in GameDatabase.Map.zones)
                 if (!ExploredZones.Contains(z.id) && ZoneSeen(z)) ExploredZones.Add(z.id);
@@ -79,6 +90,8 @@ namespace Zvezda
             foreach (var u in World.Units) Apply(u);
             foreach (var b in World.Buildings) Apply(b);
             foreach (var n in World.Nodes) Apply(n);
+            foreach (var v in World.Villages) Apply(v);
+            foreach (var c in World.Colonies) Apply(c);
             Upload();
         }
 
@@ -120,7 +133,8 @@ namespace Zvezda
         {
             if (e == null || !e.IsSpawned) return false;
             if (revealAll || e.IsMine) return true;
-            if (e is ResourceNode) return IsExplored(e.transform.position);   // terrain features stay known once found
+            // terrain features and neutral settlements stay known once found (what they are and where; who owns a village is only shown while it is in sight)
+            if (e is ResourceNode || e is Village || e is TradeColony) return IsExplored(e.transform.position);
             return IsVisible(e.transform.position);
         }
 
