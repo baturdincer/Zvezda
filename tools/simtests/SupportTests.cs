@@ -179,50 +179,81 @@ namespace Zvezda.SimTests
             Assert.True(Rules.IsAvailable("east", null));            // unknown bloc: filter off
         }
 
+        static Budget Rich(GameCatalog c) { var r = c.NewResourceSet(); for (int i = 0; i < r.Count; i++) r[i] = 9999; return new Budget(r, 99); }
+
         [Fact]
-        public void Training_building_and_researching_are_refused_across_blocs()
+        public void Training_building_and_researching_are_refused_across_blocs_and_allowed_at_home()
         {
-            var docs = Data.ReadAll();
-            foreach (var u in docs.Units["units"].AsArray().Where(n => n["id"].ToString() == "t34")) u["faction"] = "east";
-            foreach (var b in docs.Buildings["buildings"].AsArray().Where(n => n["id"].ToString() == "farm")) b["faction"] = "east";
-            foreach (var t in docs.Techs["technologies"].AsArray().Where(n => n["id"].ToString() == "ap_rounds")) t["faction"] = "east";
-            var catalog = Data.Build(docs);
-            var rich = catalog.NewResourceSet();
-            for (int i = 0; i < rich.Count; i++) rich[i] = 9999;
-
-            var west = new FakeWorld { Faction = "west" };
-            west.Buildings.Add((0, "heavy_foundry")); west.Buildings.Add((0, "enlistment_office")); west.Buildings.Add((0, "design_bureau")); west.Techs.Add((0, catalog.Tech("five_year_plan").index));
-            Assert.Equal("Not available to your bloc", Rules.CheckTrain(catalog, west, 0, new Budget(rich.Clone(), 99), catalog.Unit("t34"), 1));
-            Assert.Equal("Not available to your bloc", Rules.CheckBuild(catalog, west, 0, new Budget(rich.Clone(), 99), catalog.Building("farm")));
-            Assert.Equal("Not available to your bloc", Rules.CheckResearch(catalog, west, 0, new Budget(rich.Clone(), 99), catalog.Tech("ap_rounds")));
-
             var east = new FakeWorld { Faction = "east" };
-            east.Buildings.Add((0, "heavy_foundry")); east.Buildings.Add((0, "enlistment_office")); east.Buildings.Add((0, "design_bureau")); east.Techs.Add((0, catalog.Tech("five_year_plan").index));
-            Assert.Null(Rules.CheckTrain(catalog, east, 0, new Budget(rich.Clone(), 99), catalog.Unit("t34"), 1));
-            Assert.Null(Rules.CheckBuild(catalog, east, 0, new Budget(rich.Clone(), 99), catalog.Building("farm")));
-            // shared content stays open to both
-            Assert.Null(Rules.CheckTrain(catalog, west, 0, new Budget(rich.Clone(), 99), catalog.Unit("red_guard"), 1));
+            foreach (var b in new[] { "assembly", "enlistment_office", "heavy_foundry", "design_bureau" }) east.Buildings.Add((0, b));
+            east.Techs.Add((0, Catalog.Tech("five_year_plan").index));
+            var west = new FakeWorld { Faction = "west" };
+            foreach (var b in new[] { "capitol", "barracks", "motor_pool", "research_lab", "design_bureau" }) west.Buildings.Add((0, b));
+            west.Techs.Add((0, Catalog.Tech("armored_doctrine").index));
+
+            Assert.Null(Rules.CheckTrain(Catalog, east, 0, Rich(Catalog), Catalog.Unit("t34"), 1));
+            Assert.Null(Rules.CheckTrain(Catalog, west, 0, Rich(Catalog), Catalog.Unit("sherman"), 1));
+            Assert.Equal("Not available to your bloc", Rules.CheckTrain(Catalog, west, 0, Rich(Catalog), Catalog.Unit("t34"), 1));
+            Assert.Equal("Not available to your bloc", Rules.CheckTrain(Catalog, east, 0, Rich(Catalog), Catalog.Unit("sherman"), 1));
+            Assert.Null(Rules.CheckBuild(Catalog, east, 0, Rich(Catalog), Catalog.Building("kolkhoz")));
+            Assert.Equal("Not available to your bloc", Rules.CheckBuild(Catalog, west, 0, Rich(Catalog), Catalog.Building("kolkhoz")));
+            Assert.Equal("Not available to your bloc", Rules.CheckBuild(Catalog, east, 0, Rich(Catalog), Catalog.Building("stock_exchange")));
+            Assert.Null(Rules.CheckResearch(Catalog, east, 0, Rich(Catalog), Catalog.Tech("ap_rounds")));
+            Assert.Equal("Not available to your bloc", Rules.CheckResearch(Catalog, west, 0, Rich(Catalog), Catalog.Tech("ap_rounds")));
+            Assert.Null(Rules.CheckResearch(Catalog, west, 0, Rich(Catalog), Catalog.Tech("field_command")));
+        }
+
+        [Theory]
+        [InlineData("east")] [InlineData("west")]
+        public void Each_bloc_has_a_complete_roster_of_its_own_and_nothing_is_shared(string bloc)
+        {
+            bool Usable(string f) => Rules.IsAvailable(f, bloc);
+            Assert.DoesNotContain(Catalog.Units, u => u.faction == "any");
+            Assert.DoesNotContain(Catalog.Buildings, b => b.faction == "any");
+            Assert.DoesNotContain(Catalog.Techs, t => t.faction == "any");
+            var units = Catalog.Units.Where(u => Usable(u.faction)).ToList();
+            Assert.True(units.Count >= 10 && Catalog.Buildings.Count(b => Usable(b.faction)) >= 10);
+            Assert.Contains(units, u => u.IsWorker);
+            foreach (var role in new[] { "line_infantry", "anti_armor", "engineer", "support", "scout", "armor", "tank_destroyer", "heavy_armor", "siege" })
+                Assert.Contains(units, u => u.role == role);
+            foreach (var u in units)
+            {
+                var site = Catalog.Building(u.trainedAt);
+                Assert.True(Usable(site.faction), u.id + " is trained at " + site.id + " of the other bloc");
+                if (u.requiresTech != "") Assert.True(Usable(Catalog.Tech(u.requiresTech).faction), u.id);
+            }
+            foreach (var b in Catalog.Buildings.Where(b => Usable(b.faction) && b.requiresBuilding != ""))
+                Assert.True(Usable(Catalog.Building(b.requiresBuilding).faction), b.id);
+            var faction = Catalog.Faction(bloc);
+            var capital = Catalog.CapitalOf(faction);
+            Assert.True(Usable(capital.faction) && capital.IsHeadquarters && !capital.buildable);
+            Assert.Contains(faction.workerUnit, capital.trains);
         }
 
         [Fact]
-        public void Until_phase_8c_the_western_bloc_still_has_a_complete_roster_of_shared_and_legacy_content()
+        public void The_capital_of_an_unknown_bloc_is_the_first_starting_building()
         {
-            // 8b made the East roster; West plays what is shared ("any") plus four legacy records marked "west" that 8c replaces.
-            var west = new FakeWorld { Faction = "west" };
-            bool Usable(string f) => Rules.IsAvailable(f, "west");
-            Assert.Contains(Catalog.Units, u => u.IsWorker && Usable(u.faction));
-            foreach (var role in new[] { "line_infantry", "anti_armor", "armor", "siege", "scout" })
-                Assert.Contains(Catalog.Units, u => u.role == role && Usable(u.faction));
-            foreach (var u in Catalog.Units.Where(u => Usable(u.faction)))
-            {
-                var site = Catalog.Building(u.trainedAt);
-                Assert.True(Usable(site.faction), u.id + " is trained at " + site.id + " which the West cannot build");
-                if (u.requiresTech != "") Assert.True(Usable(Catalog.Tech(u.requiresTech).faction), u.id);
-            }
-            foreach (var b in Catalog.Buildings.Where(b => b.buildable && Usable(b.faction) && b.requiresBuilding != ""))
-                Assert.True(Usable(Catalog.Building(b.requiresBuilding).faction), b.id);
-            Assert.Equal("any", Catalog.StartingBuilding().faction);
-            Assert.Equal("any", Catalog.StartingWorker().faction);
+            Assert.Equal("assembly", Catalog.CapitalOf(null).id);
+            Assert.Equal("assembly", Catalog.CapitalOf(Catalog.Faction("east")).id);
+            Assert.Equal("capitol", Catalog.CapitalOf(Catalog.Faction("west")).id);
+        }
+
+        [Fact]
+        public void A_shooting_building_uses_its_weapon_row()
+        {
+            var gun = Catalog.Building("gun_emplacement"); var bunker = Catalog.Building("bunker");
+            Assert.True(gun.CanShoot && bunker.CanShoot && !Catalog.Building("kommunalka").CanShoot);
+            Assert.Equal(1.6f, Rules.ArmorBonus(gun.bonuses, "infantry"), 3);          // tank gun vs infantry
+            Assert.Equal(0.1f, Rules.ArmorBonus(bunker.bonuses, "medium_tank"), 3);    // a machine gun does nothing to a tank
+            Assert.Equal(1f, Rules.ArmorBonus((DamageBonus[])null, "infantry"));
+        }
+
+        [Fact]
+        public void A_technology_target_may_be_a_comma_list_of_units_and_classes()
+        {
+            var sloped = Catalog.Tech("sloped_armor");
+            Assert.True(sloped.Targets("t34", "medium_tank") && sloped.Targets("is2", "heavy_tank") && !sloped.Targets("red_guard", "infantry"));
+            Assert.True(Catalog.Tech("five_year_plan").Targets("t34", "medium_tank") && Catalog.Tech("five_year_plan").Targets("katyusha", "artillery"));
         }
     }
 }

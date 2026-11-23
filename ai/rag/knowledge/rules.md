@@ -69,32 +69,36 @@ research are never visible. The Scout Motorcycle has the largest sight radius (1
 cheapest way to explore. The Gosplan AI Commander is bound by the same rule: it only knows about
 enemies the player can currently see and cannot reveal hidden positions.
 
-## Opening strategy
+## Eastern Bloc opening strategy
 <!-- id: strategy_opening_v1 -->
+<!-- faction: east -->
 A solid opening: keep the Assembly training Trudoviks until there are about 10, put the first four
 on coal and steel evenly, build a Kommunalka before population reaches 10 and a Collective Farm
 within the first two minutes (Trudoviks cost grain), then an Enlistment Office for infantry and a Heavy Factory for vehicles.
 Send two Trudoviks to the small oil deposit near the base early, because the Five-Year Plan and all
 vehicles need oil. Train a Scout Motorcycle to find the enemy and to see attacks coming.
 
-## Defending the base
+## Eastern Bloc: defending the base
 <!-- id: strategy_defense_v1 -->
+<!-- faction: east -->
 When the base is attacked, first identify the attackers. Against T-34 tanks, Bronebóyshchiks are the
 cost-efficient answer: roughly two Bronebóyshchiks per tank. Against infantry, T-34s or a larger
 group of Red Guards work. Gather the army at the threatened zone before engaging instead of sending
 units one by one, and pull Trudoviks away from the fight because they die quickly. Never let the
 army leave the base undefended while the enemy army position is unknown.
 
-## Economy and technology timing
+## Eastern Bloc: economy and technology timing
 <!-- id: strategy_economy_tech_v1 -->
+<!-- faction: east -->
 Research is an investment: the Five-Year Plan takes 40 seconds and costs steel, coal, oil and currency,
 during which those resources cannot buy defenders. Do not start it while under attack
 unless the defense is already paid for. The Stakhanovite Movement pays for itself once there are
 eight or more Trudoviks. A balanced mid-game economy has about 6 Trudoviks on steel, 5 on coal, 4 on oil, 4 on a farm and 2 on
 rare metals. If a resource is piling up unused, move Trudoviks off it.
 
-## Attacking and sieging
+## Eastern Bloc: attacking and sieging
 <!-- id: strategy_attack_v1 -->
+<!-- faction: east -->
 To win, the enemy Comrades' Assembly must be destroyed; it has 1500 health. Katyushas are the most
 efficient siege unit because of their triple damage against buildings, but they need an escort of
 T-34s or Red Guards. Scout first: attacking into unexplored fog risks meeting a counter army.
@@ -139,4 +143,32 @@ IS-2 (x1.5). Sappers hit buildings four times as hard, so a handful of them with
 buildings (not vehicles). A Commissar gives +15 percent damage to infantry within 7 units: keep him behind the line. The Fortified Gun
 Emplacement (14 damage every 1.4 seconds, range 8.5) holds a choke point or an outlying depot but cannot move. The Eastern Bloc cannot
 repair vehicles or heal infantry, so trade units for the enemy's units; retreating does not restore them.
+
+## Western Bloc: opening and economy
+<!-- id: strategy_west_economy_v1 -->
+<!-- faction: west -->
+The Western Bloc is limited by population, not money, so every unit must count. Keep the Capitol training Laborers until about ten,
+put four on coal and steel, build Suburban Housing (+8 population) before the cap, a Farm (three Laborers each earn 1.2 grain per second)
+and a Barracks within the first minutes. Most Western units cost currency, so the Stock Exchange (0.6 currency per second by itself, needs a
+Motor Pool) is not optional: build the Motor Pool, then the Stock Exchange, then the Research Laboratory. A Trade Station is a drop-off for
+far deposits and adds 0.2 currency per second. Free Enterprise makes Laborers gather 20 percent faster.
+
+## Western Bloc: armour in two steps
+<!-- id: strategy_west_armor_v1 -->
+<!-- faction: west -->
+Infantry comes from the Barracks and vehicles from the Motor Pool, two separate buildings, so losing one does not stop all production.
+Armored Doctrine (80 currency) unlocks the M4 Sherman and the M7 Priest; Advanced Armor (needs it, 100 currency) unlocks the M18 Hellcat and
+the M26 Pershing. The Pershing and the Hellcat need rare metals (38 and 14), so send Laborers to the far veins and put a Trade Station
+there. Field Command unlocks the Captain. A strong army: GI Riflemen and a Medic in front, Bazooka Teams behind, an Engineer with the tanks,
+a Captain in the middle, Shermans and Hellcats as the core, a Pershing to break the line and Priests behind everything.
+
+## Western Bloc: counters, repair and healing
+<!-- id: strategy_west_counters_v1 -->
+<!-- faction: west -->
+Against medium tanks the Bazooka Team (x2.5) and the Hellcat (x2, range 8, speed 7) are the answers, against heavy tanks the same. Against
+anti-tank infantry use GI Riflemen (x1.6). Against massed infantry use Shermans (x1.6) and the Pershing (x1.5); a Bunker (10 damage a second,
+range 7) holds a choke point but does nothing to tanks. The West wins by staying alive: the Engineer repairs buildings and vehicles (10 hp/s,
+40 percent of the price for a full repair), the Medic heals infantry for free (6 hp/s), so pull wounded units back instead of trading them. The
+Engineer also captures enemy buildings below half health, a cheap way to take an outlying depot or exchange. The Captain gives every friend
+within 8 units +10 percent speed: use it to flank and to retreat. Keep Medics and Engineers behind the line; they are fragile.
 

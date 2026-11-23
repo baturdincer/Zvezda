@@ -116,10 +116,24 @@ refactor (recorded in `ai/tests/golden/`).
 * `TechDef.effectTarget` may be a comma list of unit ids and armour classes (`"medium_tank,heavy_tank"`).
 * A building with `damage`, `range`, `cooldown` (and `bonuses`) shoots the nearest enemy unit in range (`BuildingDef.CanShoot`, the
   Fortified Gun Emplacement); the new building category `vision` is for the Radio Tower.
-* **Until phase 8c** the West plays what is shared (`faction: any`: Trudovik, Red Guard, T-34, Katyusha, Scout Motorcycle, Assembly,
-  Kommunalka, Enlistment Office, Heavy Factory, Design Bureau and four technologies) plus four legacy records marked `west` that 8c
-  replaces: `at_rifleman`, `farm`, `depot`, `tax_office`. `ai/tests/test_rosters.py` pins exactly those four.
+* (Until phase 8c the West played the shared and four legacy records; since 8c nothing is shared, see below.)
 * The bot builds an unowned building type of a category before a duplicate ("two production buildings" = Enlistment Office and Heavy
   Factory) and waits for the money for it instead of building a second cheap one.
 * Python (`common/gamedata.available`, `rules.validate_actions`, `economy`, the mock provider) and C# (`Rules`, bot) both honour the
   bloc: content of the other bloc is "Not available to your bloc".
+
+## The Western roster (phase 8c)
+
+* Eleven units, eleven buildings, five technologies exactly as `docs/design/rosters.md`; `ai/tests/test_rosters.py` now checks both blocs, and
+  that **nothing is shared**: every unit, building and technology is `east` or `west`, the data holds exactly the roster tables.
+* Western `abilities`: Engineer (`repair` 10 hp/s on buildings and all vehicle classes, `capture` 4 points/s), Medic (`heal` 6 hp/s on infantry),
+  Captain (`aura` speed +10%, range 8, every class). The Bunker shoots (10 damage, 1.0 s, range 7, machine-gun row); the Press Office is passive
+  until phase 11; building categories `market` (Stock Exchange) and `political` (Press Office) were added.
+* Each bloc has its own headquarters and worker (`factions.json`): Assembly/Trudovik and Capitol/Laborer. `GameCatalog.CapitalOf(faction)` finds it
+  (the bot and the victory text use it); `StartingBuilding()` is only the fallback for an unknown bloc.
+* Models: bloc content is drawn as modelled (`{id}.bytes` and `{id}_{bloc}.bytes` of its own bloc only); only content shared by both blocs would be
+  re-toned per bloc (there is none now). `tools/modelgen/west.py`: light plaster and glass, navy, khaki and white.
+* Bot: the bot holds back the currency of the structure steps still to come and of the next unit-unlocking technology (`BotMemory.ReservedTrade`);
+  without it the units, which almost all cost currency in the West, ate it all and the Stock Exchange and the armour technologies were never bought.
+* Evaluation: `west_*` fixtures and questions W01-W05; the leak canaries of a Western player name the Eastern Bloc.
+* `docs/design/economy.md` now has a reference ten-minute game per bloc.

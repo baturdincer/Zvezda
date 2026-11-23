@@ -114,10 +114,11 @@ namespace Zvezda.SimTests
         }
 
         /// <summary>The usual start: a headquarters with four workers and deposits of every resource beside it.</summary>
-        public static BotSim Start(GameCatalog catalog)
+        public static BotSim Start(GameCatalog catalog, string factionId = null)
         {
             var sim = new BotSim(catalog);
-            var faction = catalog.Factions[0];
+            var faction = factionId != null ? catalog.Faction(factionId) : catalog.Factions[0];
+            sim.FactionId = factionId;                           // null: the bloc filter is off (the East's capital, every roster visible)
             sim.AddBuilding(faction.capitalBuilding, -34f, -34f);
             for (int i = 0; i < 4; i++) sim.AddUnit(faction.workerUnit, -30f + i, -30f);
             sim.AddNode("steel", -40f, -30f); sim.AddNode("coal", -28f, -41f); sim.AddNode("oil", -41f, -40f);

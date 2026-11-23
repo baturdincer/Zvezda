@@ -32,7 +32,7 @@
         ]
       },
       "tagline": "Planned industry and the mass of the collective.",
-      "playstyle": "Mass production and heavy armour: out-build the enemy, then roll over it. Today the Eastern Bloc plays the original Soviet roster.",
+      "playstyle": "Mass and heavy armour: cheap infantry in numbers, one Heavy Factory for every vehicle, big collective farms and railway depots, Commissars to lift the line. Money is the limit, not population.",
       "modelTone": {
         "saturation": 1.0,
         "value": 1.0,
@@ -60,21 +60,21 @@
         "accent": "#E4F7EC"
       },
       "emblem": "stripes",
-      "capitalBuilding": "assembly",
-      "workerUnit": "trudovik",
+      "capitalBuilding": "capitol",
+      "workerUnit": "laborer",
       "start": {
         "buildings": [
-          "assembly"
+          "capitol"
         ],
         "units": [
           {
-            "id": "trudovik",
+            "id": "laborer",
             "count": 4
           }
         ]
       },
-      "tagline": "Free enterprise and a flexible, well-supplied army.",
-      "playstyle": "A placeholder mirror of the Eastern roster with its own colours and names until the Western content arrives.",
+      "tagline": "Free enterprise: few, good, well-supplied units.",
+      "playstyle": "Quality over quantity: dearer units that heal and repair between fights, a trade economy (Stock Exchange, Trade Station) that pays for them, and production spread over a Barracks and a Motor Pool. Population, not money, is the limit.",
       "modelTone": {
         "saturation": 0.55,
         "value": 1.12,

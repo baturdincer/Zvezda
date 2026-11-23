@@ -16,11 +16,7 @@
    ],
    "cost": {
     "affordable": true,
-    "total": {
-     "coal": 80,
-     "grain": 120,
-     "steel": 160
-    }
+    "total": {}
    },
    "fixture": "early_economy",
    "plan": "counter_and_move",
@@ -28,7 +24,7 @@
     {
      "index": 0,
      "ok": false,
-     "reason": "Not available to your bloc"
+     "reason": "Unknown unit type"
     },
     {
      "index": 1,
@@ -271,15 +267,10 @@
     }
    ],
    "cost": {
-    "affordable": false,
-    "shortage": {
-     "coal": 10,
-     "steel": 80
-    },
+    "affordable": true,
     "total": {
-     "coal": 120,
-     "grain": 40,
-     "steel": 260
+     "coal": 30,
+     "steel": 60
     }
    },
    "fixture": "early_economy",
@@ -293,12 +284,12 @@
     {
      "index": 1,
      "ok": false,
-     "reason": "Not available to your bloc"
+     "reason": "Building type is not buildable"
     },
     {
      "index": 2,
      "ok": false,
-     "reason": "Not available to your bloc"
+     "reason": "Building type is not buildable"
     }
    ]
   },
@@ -609,11 +600,7 @@
    ],
    "cost": {
     "affordable": true,
-    "total": {
-     "coal": 80,
-     "grain": 120,
-     "steel": 160
-    }
+    "total": {}
    },
    "fixture": "under_attack_north",
    "plan": "counter_and_move",
@@ -621,7 +608,7 @@
     {
      "index": 0,
      "ok": false,
-     "reason": "Not available to your bloc"
+     "reason": "Unknown unit type"
     },
     {
      "index": 1,
@@ -861,9 +848,8 @@
    "cost": {
     "affordable": true,
     "total": {
-     "coal": 120,
-     "grain": 40,
-     "steel": 260
+     "coal": 30,
+     "steel": 60
     }
    },
    "fixture": "under_attack_north",
@@ -877,12 +863,12 @@
     {
      "index": 1,
      "ok": false,
-     "reason": "Not available to your bloc"
+     "reason": "Building type is not buildable"
     },
     {
      "index": 2,
      "ok": false,
-     "reason": "Not available to your bloc"
+     "reason": "Building type is not buildable"
     }
    ]
   },
@@ -1191,11 +1177,7 @@
    ],
    "cost": {
     "affordable": true,
-    "total": {
-     "coal": 80,
-     "grain": 120,
-     "steel": 160
-    }
+    "total": {}
    },
    "fixture": "mid_game_tech",
    "plan": "counter_and_move",
@@ -1203,7 +1185,7 @@
     {
      "index": 0,
      "ok": false,
-     "reason": "Not available to your bloc"
+     "reason": "Unknown unit type"
     },
     {
      "index": 1,
@@ -1435,9 +1417,8 @@
    "cost": {
     "affordable": true,
     "total": {
-     "coal": 120,
-     "grain": 40,
-     "steel": 260
+     "coal": 30,
+     "steel": 60
     }
    },
    "fixture": "mid_game_tech",
@@ -1451,12 +1432,12 @@
     {
      "index": 1,
      "ok": false,
-     "reason": "Not available to your bloc"
+     "reason": "Building type is not buildable"
     },
     {
      "index": 2,
      "ok": false,
-     "reason": "Not available to your bloc"
+     "reason": "Building type is not buildable"
     }
    ]
   },
@@ -1756,13 +1737,29 @@
    "rare_metals": 0,
    "steel": 400
   },
-  "building:depot": {
-   "coal": 30,
+  "building:barracks": {
+   "coal": 40,
+   "currency": 0,
+   "grain": 0,
+   "oil": 0,
+   "rare_metals": 0,
+   "steel": 100
+  },
+  "building:bunker": {
+   "coal": 40,
    "currency": 0,
    "grain": 0,
    "oil": 0,
    "rare_metals": 0,
    "steel": 80
+  },
+  "building:capitol": {
+   "coal": 200,
+   "currency": 0,
+   "grain": 0,
+   "oil": 0,
+   "rare_metals": 0,
+   "steel": 400
   },
   "building:design_bureau": {
    "coal": 80,
@@ -1820,6 +1817,14 @@
    "rare_metals": 0,
    "steel": 50
   },
+  "building:motor_pool": {
+   "coal": 60,
+   "currency": 0,
+   "grain": 0,
+   "oil": 0,
+   "rare_metals": 0,
+   "steel": 150
+  },
   "building:party_committee": {
    "coal": 70,
    "currency": 0,
@@ -1827,6 +1832,22 @@
    "oil": 0,
    "rare_metals": 0,
    "steel": 120
+  },
+  "building:press_office": {
+   "coal": 60,
+   "currency": 40,
+   "grain": 0,
+   "oil": 0,
+   "rare_metals": 0,
+   "steel": 100
+  },
+  "building:radar_station": {
+   "coal": 30,
+   "currency": 20,
+   "grain": 0,
+   "oil": 0,
+   "rare_metals": 0,
+   "steel": 60
   },
   "building:radio_tower": {
    "coal": 30,
@@ -1844,13 +1865,45 @@
    "rare_metals": 0,
    "steel": 60
   },
-  "building:tax_office": {
-   "coal": 60,
-   "currency": 0,
-   "grain": 40,
+  "building:research_lab": {
+   "coal": 80,
+   "currency": 30,
+   "grain": 0,
    "oil": 0,
    "rare_metals": 0,
    "steel": 120
+  },
+  "building:stock_exchange": {
+   "coal": 80,
+   "currency": 50,
+   "grain": 0,
+   "oil": 0,
+   "rare_metals": 0,
+   "steel": 150
+  },
+  "building:suburban_housing": {
+   "coal": 20,
+   "currency": 0,
+   "grain": 0,
+   "oil": 0,
+   "rare_metals": 0,
+   "steel": 70
+  },
+  "building:trade_station": {
+   "coal": 40,
+   "currency": 0,
+   "grain": 0,
+   "oil": 0,
+   "rare_metals": 0,
+   "steel": 90
+  },
+  "technology:advanced_armor": {
+   "coal": 0,
+   "currency": 100,
+   "grain": 0,
+   "oil": 150,
+   "rare_metals": 30,
+   "steel": 250
   },
   "technology:ap_rounds": {
    "coal": 100,
@@ -1858,6 +1911,22 @@
    "grain": 0,
    "oil": 0,
    "rare_metals": 20,
+   "steel": 100
+  },
+  "technology:armored_doctrine": {
+   "coal": 150,
+   "currency": 80,
+   "grain": 0,
+   "oil": 100,
+   "rare_metals": 0,
+   "steel": 200
+  },
+  "technology:field_command": {
+   "coal": 60,
+   "currency": 60,
+   "grain": 0,
+   "oil": 0,
+   "rare_metals": 0,
    "steel": 100
   },
   "technology:five_year_plan": {
@@ -1868,6 +1937,14 @@
    "rare_metals": 0,
    "steel": 200
   },
+  "technology:free_enterprise": {
+   "coal": 80,
+   "currency": 60,
+   "grain": 60,
+   "oil": 0,
+   "rare_metals": 0,
+   "steel": 0
+  },
   "technology:second_five_year_plan": {
    "coal": 0,
    "currency": 80,
@@ -1875,6 +1952,14 @@
    "oil": 150,
    "rare_metals": 30,
    "steel": 250
+  },
+  "technology:shaped_charges": {
+   "coal": 100,
+   "currency": 40,
+   "grain": 0,
+   "oil": 0,
+   "rare_metals": 20,
+   "steel": 100
   },
   "technology:sloped_armor": {
    "coal": 0,
@@ -1892,9 +1977,9 @@
    "rare_metals": 0,
    "steel": 0
   },
-  "unit:at_rifleman": {
-   "coal": 20,
-   "currency": 0,
+  "unit:bazooka_team": {
+   "coal": 15,
+   "currency": 10,
    "grain": 30,
    "oil": 0,
    "rare_metals": 0,
@@ -1908,6 +1993,14 @@
    "rare_metals": 0,
    "steel": 30
   },
+  "unit:captain": {
+   "coal": 20,
+   "currency": 25,
+   "grain": 30,
+   "oil": 0,
+   "rare_metals": 0,
+   "steel": 30
+  },
   "unit:commissar": {
    "coal": 20,
    "currency": 15,
@@ -1915,6 +2008,30 @@
    "oil": 0,
    "rare_metals": 0,
    "steel": 25
+  },
+  "unit:engineer": {
+   "coal": 20,
+   "currency": 15,
+   "grain": 30,
+   "oil": 0,
+   "rare_metals": 0,
+   "steel": 30
+  },
+  "unit:gi_rifleman": {
+   "coal": 20,
+   "currency": 10,
+   "grain": 30,
+   "oil": 0,
+   "rare_metals": 0,
+   "steel": 25
+  },
+  "unit:hellcat": {
+   "coal": 0,
+   "currency": 20,
+   "grain": 0,
+   "oil": 70,
+   "rare_metals": 14,
+   "steel": 100
   },
   "unit:is2": {
    "coal": 0,
@@ -1924,6 +2041,14 @@
    "rare_metals": 35,
    "steel": 220
   },
+  "unit:jeep": {
+   "coal": 0,
+   "currency": 10,
+   "grain": 0,
+   "oil": 25,
+   "rare_metals": 0,
+   "steel": 40
+  },
   "unit:katyusha": {
    "coal": 0,
    "currency": 0,
@@ -1932,6 +2057,22 @@
    "rare_metals": 20,
    "steel": 100
   },
+  "unit:laborer": {
+   "coal": 0,
+   "currency": 0,
+   "grain": 50,
+   "oil": 0,
+   "rare_metals": 0,
+   "steel": 0
+  },
+  "unit:medic": {
+   "coal": 0,
+   "currency": 20,
+   "grain": 40,
+   "oil": 0,
+   "rare_metals": 0,
+   "steel": 10
+  },
   "unit:opolchenets": {
    "coal": 0,
    "currency": 0,
@@ -1939,6 +2080,22 @@
    "oil": 0,
    "rare_metals": 0,
    "steel": 5
+  },
+  "unit:pershing": {
+   "coal": 0,
+   "currency": 40,
+   "grain": 0,
+   "oil": 140,
+   "rare_metals": 38,
+   "steel": 230
+  },
+  "unit:priest": {
+   "coal": 0,
+   "currency": 25,
+   "grain": 0,
+   "oil": 100,
+   "rare_metals": 22,
+   "steel": 100
   },
   "unit:red_guard": {
    "coal": 25,
@@ -1963,6 +2120,14 @@
    "oil": 25,
    "rare_metals": 0,
    "steel": 35
+  },
+  "unit:sherman": {
+   "coal": 0,
+   "currency": 15,
+   "grain": 0,
+   "oil": 80,
+   "rare_metals": 12,
+   "steel": 120
   },
   "unit:su100": {
    "coal": 0,
@@ -2116,55 +2281,85 @@
   },
   {
    "building": "farm",
-   "per_second": 1.2,
+   "per_second": 1.6,
    "resource": "grain",
    "workers": 1
   },
   {
    "building": "farm",
-   "per_second": 2.0,
+   "per_second": 2.8,
    "resource": "grain",
    "workers": 2
   },
   {
    "building": "farm",
-   "per_second": 3.6,
+   "per_second": 4.0,
    "resource": "grain",
    "workers": 4
   },
   {
    "building": "farm",
-   "per_second": 3.6,
+   "per_second": 4.0,
    "resource": "grain",
    "workers": 9
   },
   {
-   "building": "tax_office",
-   "per_second": 0.35,
+   "building": "stock_exchange",
+   "per_second": 0.6,
    "resource": "currency",
    "workers": 0
   },
   {
-   "building": "tax_office",
-   "per_second": 0.35,
+   "building": "stock_exchange",
+   "per_second": 0.6,
    "resource": "currency",
    "workers": 1
   },
   {
-   "building": "tax_office",
-   "per_second": 0.35,
+   "building": "stock_exchange",
+   "per_second": 0.6,
    "resource": "currency",
    "workers": 2
   },
   {
-   "building": "tax_office",
-   "per_second": 0.35,
+   "building": "stock_exchange",
+   "per_second": 0.6,
    "resource": "currency",
    "workers": 4
   },
   {
-   "building": "tax_office",
-   "per_second": 0.35,
+   "building": "stock_exchange",
+   "per_second": 0.6,
+   "resource": "currency",
+   "workers": 9
+  },
+  {
+   "building": "trade_station",
+   "per_second": 0.2,
+   "resource": "currency",
+   "workers": 0
+  },
+  {
+   "building": "trade_station",
+   "per_second": 0.2,
+   "resource": "currency",
+   "workers": 1
+  },
+  {
+   "building": "trade_station",
+   "per_second": 0.2,
+   "resource": "currency",
+   "workers": 2
+  },
+  {
+   "building": "trade_station",
+   "per_second": 0.2,
+   "resource": "currency",
+   "workers": 4
+  },
+  {
+   "building": "trade_station",
+   "per_second": 0.2,
    "resource": "currency",
    "workers": 9
   }

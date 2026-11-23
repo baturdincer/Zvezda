@@ -1,0 +1,237 @@
+{
+  "match_id": "eval-match-01",
+  "player_index": 0,
+  "faction": "west",
+  "game_time": 780.0,
+  "resources": [
+    {
+      "id": "steel",
+      "amount": 540
+    },
+    {
+      "id": "coal",
+      "amount": 410
+    },
+    {
+      "id": "oil",
+      "amount": 260
+    },
+    {
+      "id": "grain",
+      "amount": 260
+    },
+    {
+      "id": "rare_metals",
+      "amount": 60
+    },
+    {
+      "id": "currency",
+      "amount": 150
+    }
+  ],
+  "population": 27,
+  "population_cap": 34,
+  "workers": {
+    "total": 14,
+    "idle": 0,
+    "building": 0,
+    "on_resource": [
+      {
+        "id": "steel",
+        "amount": 6
+      },
+      {
+        "id": "coal",
+        "amount": 4
+      },
+      {
+        "id": "oil",
+        "amount": 4
+      },
+      {
+        "id": "grain",
+        "amount": 0
+      },
+      {
+        "id": "rare_metals",
+        "amount": 0
+      },
+      {
+        "id": "currency",
+        "amount": 0
+      }
+    ]
+  },
+  "own_units": [
+    {
+      "type": "laborer",
+      "count": 14,
+      "zone": "southwest_complex",
+      "avg_hp_pct": 100
+    },
+    {
+      "type": "gi_rifleman",
+      "count": 6,
+      "zone": "south_rail",
+      "avg_hp_pct": 100
+    },
+    {
+      "type": "bazooka_team",
+      "count": 4,
+      "zone": "south_rail",
+      "avg_hp_pct": 95
+    },
+    {
+      "type": "jeep",
+      "count": 1,
+      "zone": "central_junction",
+      "avg_hp_pct": 100
+    }
+  ],
+  "own_buildings": [
+    {
+      "type": "capitol",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "motor_pool",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "barracks",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "research_lab",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "suburban_housing",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "suburban_housing",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "suburban_housing",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    }
+  ],
+  "visible_enemies": [
+    {
+      "kind": "unit",
+      "type": "bazooka_team",
+      "count": 5,
+      "zone": "central_junction",
+      "avg_hp_pct": 100
+    },
+    {
+      "kind": "unit",
+      "type": "gi_rifleman",
+      "count": 3,
+      "zone": "central_junction",
+      "avg_hp_pct": 100
+    }
+  ],
+  "visible_resources": [
+    {
+      "type": "steel",
+      "zone": "southwest_complex",
+      "remaining": 2100
+    },
+    {
+      "type": "coal",
+      "zone": "southwest_complex",
+      "remaining": 2050
+    },
+    {
+      "type": "oil",
+      "zone": "south_rail",
+      "remaining": 700
+    },
+    {
+      "type": "steel",
+      "zone": "west_mine",
+      "remaining": 3500
+    },
+    {
+      "type": "oil",
+      "zone": "central_junction",
+      "remaining": 1500
+    }
+  ],
+  "researched_tech": [
+    "free_enterprise"
+  ],
+  "researching": [],
+  "recent_events": [
+    {
+      "type": "ENEMY_SPOTTED",
+      "zone": "central_junction",
+      "seconds_ago": 12,
+      "detail": "5 bronebojshchik"
+    }
+  ],
+  "explored_zones": [
+    "southwest_complex",
+    "south_rail",
+    "west_mine",
+    "central_junction",
+    "southeast_oilfield"
+  ],
+  "income_per_min": [
+    {
+      "id": "steel",
+      "amount": 260
+    },
+    {
+      "id": "coal",
+      "amount": 230
+    },
+    {
+      "id": "oil",
+      "amount": 120
+    },
+    {
+      "id": "grain",
+      "amount": 200
+    },
+    {
+      "id": "rare_metals",
+      "amount": 40
+    },
+    {
+      "id": "currency",
+      "amount": 21
+    }
+  ]
+}

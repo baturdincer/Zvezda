@@ -43,6 +43,16 @@
       "minWorkers": 6
     },
     {
+      "category": "production",
+      "count": 2,
+      "minWorkers": 8
+    },
+    {
+      "category": "market",
+      "count": 1,
+      "minWorkers": 9
+    },
+    {
       "category": "tech",
       "count": 1,
       "minWorkers": 10
@@ -53,9 +63,14 @@
       "minWorkers": 11
     },
     {
-      "category": "production",
-      "count": 2,
-      "minWorkers": 14
+      "category": "vision",
+      "count": 1,
+      "minWorkers": 13
+    },
+    {
+      "category": "defense",
+      "count": 1,
+      "minWorkers": 15
     }
   ],
   "counterShare": 0.85,
@@ -78,15 +93,35 @@
   "army": [
     {
       "role": "line_infantry",
-      "share": 0.3
+      "share": 0.2
     },
     {
       "role": "anti_armor",
-      "share": 0.35
+      "share": 0.15
+    },
+    {
+      "role": "engineer",
+      "share": 0.05
+    },
+    {
+      "role": "healer",
+      "share": 0.08
+    },
+    {
+      "role": "support",
+      "share": 0.05
     },
     {
       "role": "armor",
-      "share": 0.25
+      "share": 0.19
+    },
+    {
+      "role": "tank_destroyer",
+      "share": 0.09
+    },
+    {
+      "role": "heavy_armor",
+      "share": 0.09
     },
     {
       "role": "siege",

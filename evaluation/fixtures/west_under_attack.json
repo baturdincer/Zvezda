@@ -1,0 +1,213 @@
+{
+  "match_id": "eval-match-01",
+  "player_index": 0,
+  "faction": "west",
+  "game_time": 420.0,
+  "resources": [
+    {
+      "id": "steel",
+      "amount": 320
+    },
+    {
+      "id": "coal",
+      "amount": 260
+    },
+    {
+      "id": "oil",
+      "amount": 90
+    },
+    {
+      "id": "grain",
+      "amount": 240
+    },
+    {
+      "id": "rare_metals",
+      "amount": 40
+    },
+    {
+      "id": "currency",
+      "amount": 100
+    }
+  ],
+  "population": 14,
+  "population_cap": 18,
+  "workers": {
+    "total": 8,
+    "idle": 1,
+    "building": 0,
+    "on_resource": [
+      {
+        "id": "steel",
+        "amount": 3
+      },
+      {
+        "id": "coal",
+        "amount": 3
+      },
+      {
+        "id": "oil",
+        "amount": 1
+      },
+      {
+        "id": "grain",
+        "amount": 0
+      },
+      {
+        "id": "rare_metals",
+        "amount": 0
+      },
+      {
+        "id": "currency",
+        "amount": 0
+      }
+    ]
+  },
+  "own_units": [
+    {
+      "type": "laborer",
+      "count": 8,
+      "zone": "southwest_complex",
+      "avg_hp_pct": 100
+    },
+    {
+      "type": "gi_rifleman",
+      "count": 4,
+      "zone": "southwest_complex",
+      "avg_hp_pct": 90
+    },
+    {
+      "type": "bazooka_team",
+      "count": 2,
+      "zone": "southwest_complex",
+      "avg_hp_pct": 100
+    }
+  ],
+  "own_buildings": [
+    {
+      "type": "capitol",
+      "zone": "southwest_complex",
+      "hp_pct": 96,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "motor_pool",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "barracks",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "research_lab",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "suburban_housing",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    }
+  ],
+  "visible_enemies": [
+    {
+      "kind": "unit",
+      "type": "sherman",
+      "count": 4,
+      "zone": "west_mine",
+      "avg_hp_pct": 100
+    },
+    {
+      "kind": "unit",
+      "type": "gi_rifleman",
+      "count": 2,
+      "zone": "west_mine",
+      "avg_hp_pct": 80
+    }
+  ],
+  "visible_resources": [
+    {
+      "type": "steel",
+      "zone": "southwest_complex",
+      "remaining": 2100
+    },
+    {
+      "type": "coal",
+      "zone": "southwest_complex",
+      "remaining": 2050
+    },
+    {
+      "type": "oil",
+      "zone": "south_rail",
+      "remaining": 700
+    },
+    {
+      "type": "steel",
+      "zone": "west_mine",
+      "remaining": 3500
+    }
+  ],
+  "researched_tech": [],
+  "researching": [],
+  "recent_events": [
+    {
+      "type": "ENEMY_SPOTTED",
+      "zone": "west_mine",
+      "seconds_ago": 6,
+      "detail": "4 t34"
+    },
+    {
+      "type": "UNDER_ATTACK",
+      "zone": "southwest_complex",
+      "seconds_ago": 3,
+      "detail": "trudovik attacked"
+    }
+  ],
+  "explored_zones": [
+    "southwest_complex",
+    "south_rail",
+    "west_mine",
+    "central_junction"
+  ],
+  "income_per_min": [
+    {
+      "id": "steel",
+      "amount": 210
+    },
+    {
+      "id": "coal",
+      "amount": 210
+    },
+    {
+      "id": "oil",
+      "amount": 70
+    },
+    {
+      "id": "grain",
+      "amount": 120
+    },
+    {
+      "id": "rare_metals",
+      "amount": 0
+    },
+    {
+      "id": "currency",
+      "amount": 0
+    }
+  ]
+}

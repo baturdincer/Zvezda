@@ -28,14 +28,15 @@ def built(tmp_path_factory):
     return out, build_models
 
 
-def test_every_unit_and_building_has_a_file_for_every_bloc(built):
+def test_every_unit_and_building_has_a_file_for_its_bloc(built):
+    """Bloc content has `{model}.bytes` and `{model}_{bloc}.bytes` of its own bloc only; content shared by both blocs has both."""
     out, bm = built
     factions = [f["id"] for f in bm.factions()]
     assert factions == ["east", "west"]
-    for name in bm.PER_BLOC:
+    for name, owner in bm.BLOC_OF.items():
         assert (out / f"{name}.bytes").exists()
         for f in factions:
-            assert (out / f"{name}_{f}.bytes").exists(), f"{name}_{f}"
+            assert (out / f"{name}_{f}.bytes").exists() == (owner in ("any", f)), f"{name}_{f}"
     assert not (out / "deposit_steel_east.bytes").exists()          # deposits and terrain are shared
 
 
@@ -46,21 +47,31 @@ def test_per_bloc_models_come_from_the_game_data():
     assert {r["id"] for r in data} == set(build_models.PER_BLOC)
 
 
-def test_the_eastern_tone_is_the_original_and_the_western_one_is_not(built):
+def test_bloc_content_keeps_its_own_colours_and_shared_content_is_re_toned_per_bloc(built):
     out, bm = built
-    for name in bm.PER_BLOC:
-        assert (out / f"{name}_east.bytes").read_bytes() == (out / f"{name}.bytes").read_bytes(), name
-        assert (out / f"{name}_west.bytes").read_bytes() != (out / f"{name}.bytes").read_bytes(), name
+    for name, owner in bm.BLOC_OF.items():
+        if owner == "any":
+            assert (out / f"{name}_east.bytes").read_bytes() == (out / f"{name}.bytes").read_bytes(), name       # the Eastern tone is the original
+            assert (out / f"{name}_west.bytes").read_bytes() != (out / f"{name}.bytes").read_bytes(), name
+        else:
+            assert (out / f"{name}_{owner}.bytes").read_bytes() == (out / f"{name}.bytes").read_bytes(), name     # modelled as it is
 
 
-def test_only_untinted_surfaces_change_and_the_shapes_do_not(built):
-    out, bm = built
+def test_only_untinted_surfaces_change_and_the_shapes_do_not(built, tmp_path):
+    """The per-bloc re-tone of shared content changes only untinted colours. No unit or building is shared any more, so the check runs on a
+    shared copy of two models written the way the generator writes shared content."""
+    import meshkit
+    import build_models
+    models = dict(build_models.all_models())
     for name in ("t34", "assembly", "trudovik"):
-        n0, i0, base = read(out / f"{name}.bytes")
-        n1, i1, west = read(out / f"{name}_west.bytes")
+        base = models[name]
+        base.save(tmp_path / f"{name}.bytes")
+        base.recolored(**build_models.tone_of(build_models.factions()[1])).save(tmp_path / f"{name}_west.bytes")
+        n0, i0, b0 = read(tmp_path / f"{name}.bytes")
+        n1, i1, w0 = read(tmp_path / f"{name}_west.bytes")
         assert (n0, i0) == (n1, i1)
         changed_untinted = 0
-        for b, w in zip(base, west):
+        for b, w in zip(b0, w0):
             assert b[:6] == w[:6]                                       # same position and normal
             if b[9] == 255:
                 assert b[6:] == w[6:]                                   # team-tinted vertices keep colour and flag

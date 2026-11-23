@@ -46,14 +46,24 @@
         "opolchenets",
         "red_guard",
         "bronebojshchik",
-        "at_rifleman",
         "sapper",
         "commissar",
         "scout_moto",
         "t34",
         "su100",
         "is2",
-        "katyusha"
+        "katyusha",
+        "laborer",
+        "gi_rifleman",
+        "bazooka_team",
+        "engineer",
+        "medic",
+        "captain",
+        "jeep",
+        "sherman",
+        "hellcat",
+        "pershing",
+        "priest"
       ]
     },
     "building_type": {
@@ -67,9 +77,16 @@
         "party_committee",
         "radio_tower",
         "gun_emplacement",
+        "suburban_housing",
         "farm",
-        "depot",
-        "tax_office"
+        "barracks",
+        "motor_pool",
+        "research_lab",
+        "stock_exchange",
+        "trade_station",
+        "radar_station",
+        "bunker",
+        "press_office"
       ]
     },
     "tech_id": {
@@ -78,7 +95,12 @@
         "second_five_year_plan",
         "stakhanovite_movement",
         "sloped_armor",
-        "ap_rounds"
+        "ap_rounds",
+        "armored_doctrine",
+        "advanced_armor",
+        "field_command",
+        "free_enterprise",
+        "shaped_charges"
       ]
     },
     "zone": {

@@ -195,7 +195,7 @@ def test_the_model_sees_a_compact_plan_schema_but_arguments_are_checked_against_
     spec = next(t for t in provider.seen[0][2] if t.name == "submit_action_plan")
     shown = json.dumps(spec.input_schema)
     assert "oneOf" not in shown and "$defs" not in shown and "title" not in shown
-    assert len(shown) < 0.5 * len(json.dumps(plan_schema.schema()))
+    assert len(shown) < 0.6 * len(json.dumps(plan_schema.schema()))       # the compact schema leaves out the descriptions; 65 ids make both bigger
     # a plan the compact schema would allow but the strict one forbids is still rejected by the agent
     sneaky = {"summary": "s", "confidence": 0.5, "actions": [{"action_type": "BUILD", "building_type": "kommunalka",
                                                             "unit_type": "t34", "reason": "r"}]}

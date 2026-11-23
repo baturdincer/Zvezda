@@ -17,20 +17,29 @@ from common import economy, gamedata  # noqa: E402
 
 OUT = ROOT / "docs" / "design" / "economy.md"
 
-# A reference plan for the first ten minutes (what a sensible player or the Normal bot buys), to see what the economy must deliver.
-REFERENCE_BUY = [
-    ("unit", "trudovik", 14), ("building", "farm", 2), ("building", "kommunalka", 3), ("building", "heavy_foundry", 1), ("building", "depot", 1),
-    ("building", "design_bureau", 1), ("technology", "five_year_plan", 1), ("technology", "stakhanovite_movement", 1),
-    ("unit", "red_guard", 8), ("unit", "at_rifleman", 6), ("unit", "t34", 2), ("technology", "sloped_armor", 1),
-]
-# Workers per resource at minute 1, 3, 5, 8, 10 (grain: workers on farms) and the typical one-way walk to a drop-off, in map units.
+# A reference plan for the first ten minutes per bloc (what a sensible player or the Normal bot buys), to see what the economy must deliver.
 STAGES = [1, 3, 5, 8, 10]
+BLOCS = {
+    "east": dict(
+        name="Eastern Bloc",
+        buy=[("unit", "trudovik", 14), ("building", "kolkhoz", 2), ("building", "kommunalka", 3), ("building", "enlistment_office", 1), ("building", "heavy_foundry", 1),
+             ("building", "railway_depot", 1), ("building", "design_bureau", 1), ("building", "party_committee", 1), ("technology", "five_year_plan", 1),
+             ("technology", "stakhanovite_movement", 1), ("unit", "red_guard", 8), ("unit", "bronebojshchik", 6), ("unit", "t34", 2), ("technology", "sloped_armor", 1)],
+        grain=[0, 4, 4, 8, 8],                                   # workers on farms
+        standing={"kolkhoz": [0, 1, 1, 2, 2], "party_committee": [0, 0, 0, 1, 1]}),
+    "west": dict(
+        name="Western Bloc",
+        buy=[("unit", "laborer", 12), ("building", "farm", 2), ("building", "suburban_housing", 4), ("building", "barracks", 1), ("building", "motor_pool", 1),
+             ("building", "stock_exchange", 2), ("building", "trade_station", 1), ("building", "research_lab", 1), ("technology", "armored_doctrine", 1),
+             ("unit", "gi_rifleman", 8), ("unit", "bazooka_team", 6), ("unit", "sherman", 3), ("unit", "priest", 1), ("unit", "medic", 1)],
+        grain=[0, 3, 3, 6, 6],
+        standing={"farm": [0, 1, 1, 2, 2], "stock_exchange": [0, 0, 1, 1, 2], "trade_station": [0, 0, 1, 1, 1]}),
+}
+# Workers per resource at minute 1, 3, 5, 8, 10 (grain: workers on farms; see BLOCS) and the typical one-way walk to a drop-off, in map units.
 ALLOCATION = {
-    "steel": [2, 4, 5, 6, 6], "coal": [2, 3, 4, 5, 5], "oil": [0, 0, 3, 4, 4], "grain": [0, 4, 4, 8, 8], "rare_metals": [0, 0, 0, 2, 2],
+    "steel": [2, 4, 5, 6, 6], "coal": [2, 3, 4, 5, 5], "oil": [0, 0, 3, 4, 4], "rare_metals": [0, 0, 0, 2, 2],
 }
 DISTANCE = {"steel": 12, "coal": 12, "oil": 28, "rare_metals": 55}
-FARMS = [0, 1, 1, 2, 2]
-TAX_OFFICES = [0, 0, 0, 1, 1]
 
 
 def table(header, rows):
@@ -39,35 +48,40 @@ def table(header, rows):
     return "\n".join(out)
 
 
-def per_minute(gd, resource: str, stage: int) -> float:
-    m, worker = gd.map, next(u for u in gd.units.values() if u["role"] == "worker")
+def worker_of(gd, bloc: str) -> dict:
+    return next(u for u in gd.units.values() if u["role"] == "worker" and gd.available(u, bloc))
+
+
+def allocation(bloc: str, resource: str) -> list[int]:
+    return BLOCS[bloc]["grain"] if resource == "grain" else ALLOCATION.get(resource, [0] * 5)
+
+
+def per_minute(gd, resource: str, stage: int, bloc: str = "east") -> float:
+    m, worker = gd.map, worker_of(gd, bloc)
     kind = gd.collect_of(resource)
     if kind == "gather":
         return ALLOCATION[resource][stage] * economy.gather_per_minute(m["gatherAmount"], m["gatherTime"], DISTANCE[resource], worker["speed"])
     total = 0.0
-    for b in gd.producers_of(resource):
-        count = FARMS[stage] if b["id"] == "farm" else TAX_OFFICES[stage] if b["id"] == "tax_office" else 0
-        workers_each = ALLOCATION.get(resource, [0] * 5)[stage] / max(1, count) if count else 0
+    for b in gd.producers_of(resource, bloc):
+        count = BLOCS[bloc]["standing"].get(b["id"], [0] * 5)[stage]
+        workers_each = allocation(bloc, resource)[stage] / max(1, count) if count else 0
         for p in b["produces"]:
             if p["resource"] == resource:
                 total += count * 60 * economy.production_per_second(p, int(round(workers_each)))
     return total
 
 
-def cumulative(gd, resource: str) -> float:
+def cumulative(gd, resource: str, bloc: str = "east") -> float:
     """Units produced by minute 10 under the reference allocation (piecewise constant between the stages)."""
     total, last = 0.0, 0
     for stage, minute in enumerate(STAGES):
-        total += per_minute(gd, resource, stage) * (minute - last)
+        total += per_minute(gd, resource, stage, bloc) * (minute - last)
         last = minute
     return total
 
 
-def spend(gd, resource: str) -> int:
-    n = 0
-    for kind, item, count in REFERENCE_BUY:
-        n += gd.cost_of(kind, item)[resource] * count
-    return n
+def spend(gd, resource: str, bloc: str = "east") -> int:
+    return sum(gd.cost_of(kind, item)[resource] * count for kind, item, count in BLOCS[bloc]["buy"])
 
 
 def render() -> str:
@@ -75,7 +89,7 @@ def render() -> str:
     ids = list(gd.resource_ids)
     names = {r["id"]: r["name"] for r in gd.resources}
     kinds = {"gather": "gathered by workers from deposits", "produce": "produced by buildings (workers raise the output)", "trade_only": "never gathered: starting stock, taxes, trade"}
-    lines = ["# Economy design: six resources", "",
+    lines = ["# Economy design: six resources, two blocs", "",
              "*This file is generated by `python tools/economy_report.py` from `Resources/GameData/*.json`; edit the data, not the tables. "
              "`ai/tests/test_economy_report.py` fails while it is stale.*", "",
              "## The resources", "",
@@ -90,43 +104,47 @@ def render() -> str:
     for kind, table_ in (("unit", gd.units), ("building", gd.buildings), ("technology", gd.technologies)):
         for i, rec in table_.items():
             c = rec["cost"]
-            rows.append((kind, f"`{i}`", *[c[r] or "" for r in ids], sum(1 for r in ids if c[r])))
-    lines += [table(["Kind", "Item", *[names[r] for r in ids], "Resources used"], rows), ""]
-    lines += ["## What a worker earns", "",
-              f"A trip carries {gd.map['gatherAmount']} units, the harvest takes {gd.map['gatherTime']} s, and the worker then walks to the nearest drop-off "
-              "(the headquarters or a Supply Depot) and back at its walking speed. A depot beside a far deposit is therefore worth a lot:", ""]
-    worker = next(u for u in gd.units.values() if u["role"] == "worker")
-    lines += [table(["Walk to the drop-off (map units)", "Units per minute per worker"],
-                    [(d, round(economy.gather_per_minute(gd.map["gatherAmount"], gd.map["gatherTime"], d, worker["speed"]), 1)) for d in (5, 10, 15, 30, 60)]), ""]
+            rows.append((kind, f"`{i}`", rec.get("faction", "any"), *[c[r] or "" for r in ids], sum(1 for r in ids if c[r])))
+    lines += [table(["Kind", "Item", "Bloc", *[names[r] for r in ids], "Resources used"], rows), ""]
     prod_rows = []
     for b in gd.buildings.values():
         for p in b.get("produces", []):
-            prod_rows.append((f"`{b['id']}`", names[p["resource"]], f"{p['perSecond'] * 60:.0f}", f"{p['perWorker'] * 60:.0f}", p["maxWorkers"],
+            prod_rows.append((f"`{b['id']}`", b.get("faction", "any"), names[p["resource"]], f"{p['perSecond'] * 60:.0f}", f"{p['perWorker'] * 60:.0f}", p["maxWorkers"],
                               f"{60 * economy.production_per_second(p, p['maxWorkers']):.0f}"))
-    lines += ["Buildings that produce (per minute):", "",
-              table(["Building", "Resource", "Alone", "Per worker", "Max workers", "Fully staffed"], prod_rows), "",
-              "## Flow targets of a reference ten-minute game", "",
-              "Workers per resource at each minute (grain: workers on farms), the walk to the drop-off assumed for each gathered resource "
-              f"({', '.join(f'{names[k]} {v}' for k, v in DISTANCE.items())}), farms and tax offices standing, and the income that gives per minute:", ""]
-    head = ["Minute", "Farms", "Tax offices"] + [f"{names[r]} (workers → /min)" for r in ids]
-    rows = []
-    for s, minute in enumerate(STAGES):
-        rows.append([minute, FARMS[s], TAX_OFFICES[s]] + [f"{ALLOCATION.get(r, [0] * 5)[s]} → {per_minute(gd, r, s):.0f}" for r in ids])
-    lines += [table(head, rows), "",
-              "Reference purchases by minute ten: " + ", ".join(f"{n} × {i}" for _, i, n in REFERENCE_BUY) + ".", ""]
-    rows = []
-    for r in ids:
-        made, used = cumulative(gd, r) + gd.starting_resources[r], spend(gd, r)
-        rows.append((names[r], round(gd.starting_resources[r]), round(cumulative(gd, r)), round(made), used, f"{made / used:.1f}" if used else "-"))
-    lines += [table(["Resource", "Start", "Produced by minute 10", "Available", "Reference plan spends", "Available / spent"], rows), "",
-              "## Design", "",
+    lines += ["## Buildings that produce (per minute)", "",
+              table(["Building", "Bloc", "Resource", "Alone", "Per worker", "Max workers", "Fully staffed"], prod_rows), ""]
+    for bloc, cfg in BLOCS.items():
+        worker = worker_of(gd, bloc)
+        lines += [f"## The {cfg['name']}", "",
+                  f"### What a {worker['name']} earns", "",
+                  f"A trip carries {gd.map['gatherAmount']} units, the harvest takes {gd.map['gatherTime']} s, and the worker (speed {worker['speed']}) then walks to the nearest drop-off "
+                  "(the headquarters or the bloc's depot) and back. A depot beside a far deposit is therefore worth a lot:", "",
+                  table(["Walk to the drop-off (map units)", "Units per minute per worker"],
+                        [(d, round(economy.gather_per_minute(gd.map["gatherAmount"], gd.map["gatherTime"], d, worker["speed"]), 1)) for d in (5, 10, 15, 30, 60)]), "",
+                  "### Flow targets of a reference ten-minute game", "",
+                  "Workers per resource at each minute (grain: workers on farms), the walk to the drop-off assumed for each gathered resource "
+                  f"({', '.join(f'{names[k]} {v}' for k, v in DISTANCE.items())}), the standing producers shown, and the income that gives per minute:", ""]
+        standing = cfg["standing"]
+        head = ["Minute", *[f"`{b}`" for b in standing]] + [f"{names[r]} (workers → /min)" for r in ids]
+        rows = []
+        for st, minute in enumerate(STAGES):
+            rows.append([minute, *[standing[b][st] for b in standing]] + [f"{allocation(bloc, r)[st]} → {per_minute(gd, r, st, bloc):.0f}" for r in ids])
+        lines += [table(head, rows), "",
+                  "Reference purchases by minute ten: " + ", ".join(f"{n} × {i}" for _, i, n in cfg["buy"]) + ".", ""]
+        rows = []
+        for r in ids:
+            made, used = cumulative(gd, r, bloc) + gd.starting_resources[r], spend(gd, r, bloc)
+            rows.append((names[r], round(gd.starting_resources[r]), round(cumulative(gd, r, bloc)), round(made), used, f"{made / used:.1f}" if used else "-"))
+        lines += [table(["Resource", "Start", "Produced by minute 10", "Available", "Reference plan spends", "Available / spent"], rows), ""]
+    lines += ["## Design", "",
               "* **Opening (minutes 0-3):** only steel, coal and grain matter. A worker costs grain, so a farm comes early; the starting stock buys three workers, "
-              "a farm and a foundry at once.",
-              "* **Oil (minutes 3-5):** vehicles and the Five-Year Plan need it; only a small deposit lies near each base, the big fields are far.",
+              "a farm and a production building at once.",
+              "* **Oil (minutes 3-5):** vehicles and the first technology need it; only a small deposit lies near each base, the big fields are far.",
               "* **Rare metals (after minute 8):** two contested corner veins and one far vein per side; only second-tier units and technologies cost them. "
               "A depot beside a vein is what makes them worth the trip.",
-              "* **Currency:** starts at 100, a Tax Office adds about 21 a minute, the Five-Year Plan costs 50. Trade (phase 10) and village tribute (phase 9) will spend and earn it.",
-              "* **No resource is wasted or missing:** every resource is covered by the reference plan (available / spent between 1 and 5). The reference is a modest ten-minute "
+              "* **Currency:** starts at 100. The East makes it only at the Party Committee (about 24 a minute) and spends it on technologies and Commissars; the West "
+              "makes it at the Stock Exchange (36) and the Trade Station (12) and most of its units cost some. Trade (phase 10) and village tribute (phase 9) will spend and earn more.",
+              "* **No resource is wasted or missing:** every resource is covered by each bloc's reference plan (available / spent between 1 and 5). The reference is a modest ten-minute "
               "build; a player who spends more simply turns the surplus into more units.", ""]
     return "\n".join(lines)
 

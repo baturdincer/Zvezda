@@ -627,7 +627,7 @@ namespace Zvezda
             GUILayout.Space(2f);
             selectionScroll = UiFit.BeginScroll(selectionScroll, panel.InnerHeight - HeaderH - 4f);
             if (UiStress.Active) DrawStressBody(cw);
-            else if (none) UiFit.Text("Select Trudoviks to build and gather, the Assembly, Enlistment Office or Heavy Factory to train, the Design Bureau to research.", UiTheme.Wrap, cw);
+            else if (none) UiFit.Text("Select workers to build and gather, a headquarters or production building to train, a technology building to research.", UiTheme.Wrap, cw);
             else if (single != null) DrawSingle(single, local, sel, cw);
             else DrawGroup(sel, local, cw);
             UiFit.EndScroll();
@@ -847,13 +847,14 @@ namespace Zvezda
             string word = won ? "VICTORY" : "DEFEAT";
             string mine = local.Faction != null ? local.Faction.name : "your bloc";
             string theirs = "enemy";
+            string myCapital = GameDatabase.Catalog.CapitalOf(local.Faction).name;
+            string theirCapital = myCapital;
             foreach (var other in World.Players)
-                if (other != null && other.IsSpawned && other != local && other.Faction != null) { theirs = other.Faction.name; break; }
-            string capital = GameDatabase.Catalog.StartingBuilding().name;
+                if (other != null && other.IsSpawned && other != local && other.Faction != null) { theirs = other.Faction.name; theirCapital = GameDatabase.Catalog.CapitalOf(other.Faction).name; break; }
             string msg = net.SurrenderedLocally && !won ? "You surrendered. The " + theirs + " wins the match."
                        : match.WinnerIndex < 0 ? "Nobody is left standing."
-                       : won ? "The " + mine + " is victorious: the " + theirs + " " + capital + " has fallen."
-                             : "The " + mine + " " + capital + " was destroyed. The " + theirs + " prevails.";
+                       : won ? "The " + mine + " is victorious: the " + theirs + " " + theirCapital + " has fallen."
+                             : "The " + mine + " " + myCapital + " was destroyed. The " + theirs + " prevails.";
             float w = Mathf.Min(UiScale.W - 40f, 520f);
             var style = UiTheme.CenterWrap;
             string safe = UiFit.Safe(msg, style, w - 24f);

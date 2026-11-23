@@ -168,7 +168,8 @@ def test_search_only_returns_shared_records_and_the_players_own_bloc(two_bloc_in
     assert "unit_west_special_v1" in ids("west") and "unit_east_special_v1" not in ids("west")
     assert not {i for i in ids(None) if "special" in i}                         # unknown bloc: shared records only
     assert all(c["faction"] in ("any", "east", "west") for c in two_bloc_index.chunks)
-    assert {c["faction"] for c in two_bloc_index.chunks if c["id"] == "unit_red_guard_v1"} == {"any"}
+    assert {c["faction"] for c in two_bloc_index.chunks if c["id"] == "unit_red_guard_v1"} == {"east"}
+    assert {c["faction"] for c in two_bloc_index.chunks if c["id"] == "unit_laborer_v1"} == {"west"}
 
 
 def test_the_shipped_index_marks_every_record_with_a_bloc():

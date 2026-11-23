@@ -27,7 +27,7 @@
       "trainTime": 9,
       "trainedAt": "assembly",
       "requiresTech": "",
-      "faction": "any",
+      "faction": "east",
       "bonuses": [
         {
           "vs": "at_infantry",
@@ -169,7 +169,7 @@
       "trainTime": 12,
       "trainedAt": "enlistment_office",
       "requiresTech": "",
-      "faction": "any",
+      "faction": "east",
       "bonuses": [
         {
           "vs": "at_infantry",
@@ -280,78 +280,6 @@
         "katyusha"
       ],
       "description": "Anti-tank rifleman with a long PTRS rifle: 2.5x damage to medium tanks, 2x to light vehicles and 1.6x to heavy tanks. Fragile, so keep infantry in front of them. Armor-Piercing Rounds add 25% damage."
-    },
-    {
-      "id": "at_rifleman",
-      "name": "Anti-Tank Rifleman",
-      "role": "anti_armor",
-      "roleLabel": "anti-tank infantry",
-      "tags": [
-        "infantry",
-        "ranged",
-        "anti_vehicle"
-      ],
-      "armorClass": "at_infantry",
-      "cost": [
-        {
-          "id": "steel",
-          "amount": 40
-        },
-        {
-          "id": "coal",
-          "amount": 20
-        },
-        {
-          "id": "grain",
-          "amount": 30
-        }
-      ],
-      "hp": 55,
-      "damage": 7,
-      "range": 6.0,
-      "cooldown": 1.6,
-      "speed": 3.0,
-      "sight": 8,
-      "population": 1,
-      "trainTime": 14,
-      "trainedAt": "enlistment_office",
-      "requiresTech": "",
-      "bonuses": [
-        {
-          "vs": "infantry",
-          "multiplier": 0.5
-        },
-        {
-          "vs": "at_infantry",
-          "multiplier": 0.5
-        },
-        {
-          "vs": "light_vehicle",
-          "multiplier": 2.0
-        },
-        {
-          "vs": "medium_tank",
-          "multiplier": 2.5
-        },
-        {
-          "vs": "heavy_tank",
-          "multiplier": 1.6
-        },
-        {
-          "vs": "building",
-          "multiplier": 0.5
-        }
-      ],
-      "strengths": [
-        "medium_tank",
-        "light_vehicle"
-      ],
-      "weaknesses": [
-        "red_guard",
-        "t34"
-      ],
-      "description": "Anti-tank infantry (placeholder of the Western roster until phase 8c). Long range, 2.5x damage to medium tanks, poor against infantry.",
-      "faction": "west"
     },
     {
       "id": "sapper",
@@ -546,7 +474,7 @@
       "trainTime": 8,
       "trainedAt": "heavy_foundry",
       "requiresTech": "",
-      "faction": "any",
+      "faction": "east",
       "bonuses": [
         {
           "vs": "infantry",
@@ -616,7 +544,7 @@
       "trainTime": 22,
       "trainedAt": "heavy_foundry",
       "requiresTech": "five_year_plan",
-      "faction": "any",
+      "faction": "east",
       "bonuses": [
         {
           "vs": "infantry",
@@ -840,7 +768,7 @@
       "trainTime": 28,
       "trainedAt": "heavy_foundry",
       "requiresTech": "five_year_plan",
-      "faction": "any",
+      "faction": "east",
       "bonuses": [
         {
           "vs": "infantry",
@@ -875,6 +803,869 @@
         "artillery"
       ],
       "description": "Siege artillery and the best unit to destroy buildings: eleven range, triple damage to buildings and 1.5x to infantry, nearly useless against moving tanks. Needs escorts. Needs the Five-Year Plan."
+    },
+    {
+      "id": "laborer",
+      "name": "Laborer",
+      "role": "worker",
+      "roleLabel": "worker",
+      "tags": [
+        "infantry",
+        "economy",
+        "builder"
+      ],
+      "armorClass": "infantry",
+      "cost": [
+        {
+          "id": "grain",
+          "amount": 50
+        }
+      ],
+      "hp": 45,
+      "damage": 3,
+      "range": 1.5,
+      "cooldown": 1.0,
+      "speed": 3.7,
+      "sight": 8,
+      "population": 1,
+      "trainTime": 10,
+      "trainedAt": "capitol",
+      "requiresTech": "",
+      "faction": "west",
+      "bonuses": [
+        {
+          "vs": "at_infantry",
+          "multiplier": 1.6
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 0.6
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 0.2
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 0.1
+        },
+        {
+          "vs": "artillery",
+          "multiplier": 1.3
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.3
+        }
+      ],
+      "strengths": [
+        "building"
+      ],
+      "weaknesses": [
+        "sherman",
+        "pershing",
+        "priest"
+      ],
+      "description": "Free-market worker (grain 50). Gathers steel, coal, oil and rare metals, works the farms and builds every structure. Faster on his feet than a Trudovik; keep him out of fights."
+    },
+    {
+      "id": "gi_rifleman",
+      "name": "GI Rifleman",
+      "role": "line_infantry",
+      "roleLabel": "line infantry",
+      "tags": [
+        "infantry",
+        "ranged"
+      ],
+      "armorClass": "infantry",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 25
+        },
+        {
+          "id": "coal",
+          "amount": 20
+        },
+        {
+          "id": "grain",
+          "amount": 30
+        },
+        {
+          "id": "currency",
+          "amount": 10
+        }
+      ],
+      "hp": 80,
+      "damage": 9,
+      "range": 5.5,
+      "cooldown": 1.0,
+      "speed": 3.4,
+      "sight": 8,
+      "population": 1,
+      "trainTime": 13,
+      "trainedAt": "barracks",
+      "requiresTech": "",
+      "faction": "west",
+      "bonuses": [
+        {
+          "vs": "at_infantry",
+          "multiplier": 1.6
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 0.6
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 0.2
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 0.1
+        },
+        {
+          "vs": "artillery",
+          "multiplier": 1.3
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.3
+        }
+      ],
+      "strengths": [
+        "at_infantry",
+        "artillery"
+      ],
+      "weaknesses": [
+        "sherman",
+        "pershing",
+        "priest"
+      ],
+      "description": "Well-fed rifleman: 80 hit points and 9 damage, about 15% better per head than Eastern infantry but dearer (10 currency). Strong against anti-tank teams and artillery crews, helpless against armour."
+    },
+    {
+      "id": "bazooka_team",
+      "name": "Bazooka Team",
+      "role": "anti_armor",
+      "roleLabel": "anti-tank infantry",
+      "tags": [
+        "infantry",
+        "ranged",
+        "anti_vehicle"
+      ],
+      "armorClass": "at_infantry",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 40
+        },
+        {
+          "id": "coal",
+          "amount": 15
+        },
+        {
+          "id": "grain",
+          "amount": 30
+        },
+        {
+          "id": "currency",
+          "amount": 10
+        }
+      ],
+      "hp": 60,
+      "damage": 11,
+      "range": 6.5,
+      "cooldown": 1.6,
+      "speed": 3.2,
+      "sight": 8,
+      "population": 1,
+      "trainTime": 15,
+      "trainedAt": "barracks",
+      "requiresTech": "",
+      "faction": "west",
+      "bonuses": [
+        {
+          "vs": "infantry",
+          "multiplier": 0.5
+        },
+        {
+          "vs": "at_infantry",
+          "multiplier": 0.5
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 2.0
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 2.5
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 1.6
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.5
+        }
+      ],
+      "strengths": [
+        "light_vehicle",
+        "medium_tank",
+        "heavy_tank"
+      ],
+      "weaknesses": [
+        "gi_rifleman",
+        "captain",
+        "priest"
+      ],
+      "description": "Anti-tank infantry with a bazooka: 11 damage at 6.5 range, 2.5x against medium tanks, 2x against light vehicles. Fragile; screen it with riflemen. Shaped Charges add 25% damage."
+    },
+    {
+      "id": "engineer",
+      "name": "Engineer",
+      "role": "engineer",
+      "roleLabel": "combat engineer",
+      "tags": [
+        "infantry",
+        "engineer",
+        "support"
+      ],
+      "armorClass": "infantry",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 30
+        },
+        {
+          "id": "coal",
+          "amount": 20
+        },
+        {
+          "id": "grain",
+          "amount": 30
+        },
+        {
+          "id": "currency",
+          "amount": 15
+        }
+      ],
+      "hp": 60,
+      "damage": 4,
+      "range": 4.0,
+      "cooldown": 1.2,
+      "speed": 3.4,
+      "sight": 8,
+      "population": 1,
+      "trainTime": 16,
+      "trainedAt": "barracks",
+      "requiresTech": "",
+      "faction": "west",
+      "abilities": [
+        {
+          "kind": "repair",
+          "rate": 10,
+          "range": 2,
+          "targets": [
+            "building",
+            "light_vehicle",
+            "medium_tank",
+            "heavy_tank",
+            "artillery"
+          ]
+        },
+        {
+          "kind": "capture",
+          "rate": 4,
+          "range": 2
+        }
+      ],
+      "bonuses": [
+        {
+          "vs": "at_infantry",
+          "multiplier": 1.6
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 0.6
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 0.2
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 0.1
+        },
+        {
+          "vs": "artillery",
+          "multiplier": 1.3
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.3
+        }
+      ],
+      "strengths": [
+        "at_infantry",
+        "artillery"
+      ],
+      "weaknesses": [
+        "sherman",
+        "pershing",
+        "priest"
+      ],
+      "description": "Repairs buildings AND vehicles (10 hp/s, 40% of the price for a full repair) and captures enemy buildings below half health. Right click a damaged friend to repair it, an enemy building to capture it."
+    },
+    {
+      "id": "medic",
+      "name": "Medic",
+      "role": "healer",
+      "roleLabel": "field medic",
+      "tags": [
+        "infantry",
+        "support",
+        "healer"
+      ],
+      "armorClass": "infantry",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 10
+        },
+        {
+          "id": "grain",
+          "amount": 40
+        },
+        {
+          "id": "currency",
+          "amount": 20
+        }
+      ],
+      "hp": 50,
+      "damage": 2,
+      "range": 3.0,
+      "cooldown": 1.5,
+      "speed": 3.5,
+      "sight": 8,
+      "population": 1,
+      "trainTime": 14,
+      "trainedAt": "barracks",
+      "requiresTech": "",
+      "faction": "west",
+      "abilities": [
+        {
+          "kind": "heal",
+          "rate": 6,
+          "range": 3,
+          "targets": [
+            "infantry",
+            "at_infantry"
+          ]
+        }
+      ],
+      "bonuses": [
+        {
+          "vs": "at_infantry",
+          "multiplier": 1.6
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 0.6
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 0.2
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 0.1
+        },
+        {
+          "vs": "artillery",
+          "multiplier": 1.3
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.3
+        }
+      ],
+      "strengths": [
+        "building"
+      ],
+      "weaknesses": [
+        "sherman",
+        "pershing",
+        "priest"
+      ],
+      "description": "Heals friendly infantry for free (6 hp/s, range 3). Right click a wounded soldier. Armies that retreat to a medic come back stronger. Almost no weapon of his own."
+    },
+    {
+      "id": "captain",
+      "name": "Captain",
+      "role": "support",
+      "roleLabel": "staff officer",
+      "tags": [
+        "infantry",
+        "support",
+        "aura"
+      ],
+      "armorClass": "infantry",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 30
+        },
+        {
+          "id": "coal",
+          "amount": 20
+        },
+        {
+          "id": "grain",
+          "amount": 30
+        },
+        {
+          "id": "currency",
+          "amount": 25
+        }
+      ],
+      "hp": 70,
+      "damage": 7,
+      "range": 5.0,
+      "cooldown": 1.2,
+      "speed": 3.4,
+      "sight": 8,
+      "population": 1,
+      "trainTime": 18,
+      "trainedAt": "barracks",
+      "requiresTech": "field_command",
+      "faction": "west",
+      "abilities": [
+        {
+          "kind": "aura",
+          "stat": "speed",
+          "value": 0.1,
+          "range": 8
+        }
+      ],
+      "bonuses": [
+        {
+          "vs": "at_infantry",
+          "multiplier": 1.6
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 0.6
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 0.2
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 0.1
+        },
+        {
+          "vs": "artillery",
+          "multiplier": 1.3
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.3
+        }
+      ],
+      "strengths": [
+        "at_infantry",
+        "artillery"
+      ],
+      "weaknesses": [
+        "sherman",
+        "pershing",
+        "priest"
+      ],
+      "description": "Staff officer: every friendly unit within 8 gets +10% speed (the best aura counts, they do not add up). Gives the West its flexible movement. Needs the Field Command technology and costs currency."
+    },
+    {
+      "id": "jeep",
+      "name": "Jeep",
+      "role": "scout",
+      "roleLabel": "reconnaissance",
+      "tags": [
+        "vehicle",
+        "fast",
+        "scout"
+      ],
+      "armorClass": "light_vehicle",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 40
+        },
+        {
+          "id": "oil",
+          "amount": 25
+        },
+        {
+          "id": "currency",
+          "amount": 10
+        }
+      ],
+      "hp": 55,
+      "damage": 5,
+      "range": 4.5,
+      "cooldown": 1.0,
+      "speed": 8.0,
+      "sight": 14,
+      "population": 1,
+      "trainTime": 8,
+      "trainedAt": "motor_pool",
+      "requiresTech": "",
+      "faction": "west",
+      "bonuses": [
+        {
+          "vs": "infantry",
+          "multiplier": 1.2
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 0.5
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 0.1
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 0.05
+        },
+        {
+          "vs": "artillery",
+          "multiplier": 0.8
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.2
+        }
+      ],
+      "strengths": [
+        "building"
+      ],
+      "weaknesses": [
+        "bazooka_team",
+        "hellcat"
+      ],
+      "description": "The fastest unit in the game (speed 8) with a very long sight radius. Finds enemy bases and rare-metal veins; fights poorly. Trained at the Motor Pool."
+    },
+    {
+      "id": "sherman",
+      "name": "M4 Sherman",
+      "role": "armor",
+      "roleLabel": "mechanized assault",
+      "tags": [
+        "vehicle",
+        "tank"
+      ],
+      "armorClass": "medium_tank",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 120
+        },
+        {
+          "id": "oil",
+          "amount": 80
+        },
+        {
+          "id": "rare_metals",
+          "amount": 12
+        },
+        {
+          "id": "currency",
+          "amount": 15
+        }
+      ],
+      "hp": 215,
+      "damage": 17,
+      "range": 6.5,
+      "cooldown": 1.3,
+      "speed": 5.2,
+      "sight": 9,
+      "population": 2,
+      "trainTime": 22,
+      "trainedAt": "motor_pool",
+      "requiresTech": "armored_doctrine",
+      "faction": "west",
+      "bonuses": [
+        {
+          "vs": "infantry",
+          "multiplier": 1.6
+        },
+        {
+          "vs": "at_infantry",
+          "multiplier": 1.4
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 1.3
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 0.7
+        },
+        {
+          "vs": "artillery",
+          "multiplier": 1.3
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.8
+        }
+      ],
+      "strengths": [
+        "infantry",
+        "at_infantry",
+        "light_vehicle",
+        "artillery"
+      ],
+      "weaknesses": [
+        "bazooka_team",
+        "hellcat"
+      ],
+      "description": "Medium tank, a little faster than the T-34 and repairable in the field by Engineers. Strong against infantry (1.6x) and artillery. Anti-tank infantry and tank destroyers beat it. Needs Armored Doctrine."
+    },
+    {
+      "id": "hellcat",
+      "name": "M18 Hellcat",
+      "role": "tank_destroyer",
+      "roleLabel": "tank destroyer",
+      "tags": [
+        "vehicle",
+        "fast",
+        "anti_vehicle"
+      ],
+      "armorClass": "light_vehicle",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 100
+        },
+        {
+          "id": "oil",
+          "amount": 70
+        },
+        {
+          "id": "rare_metals",
+          "amount": 14
+        },
+        {
+          "id": "currency",
+          "amount": 20
+        }
+      ],
+      "hp": 150,
+      "damage": 38,
+      "range": 8.0,
+      "cooldown": 2.6,
+      "speed": 7.0,
+      "sight": 9,
+      "population": 2,
+      "trainTime": 22,
+      "trainedAt": "motor_pool",
+      "requiresTech": "advanced_armor",
+      "faction": "west",
+      "bonuses": [
+        {
+          "vs": "infantry",
+          "multiplier": 0.6
+        },
+        {
+          "vs": "at_infantry",
+          "multiplier": 0.6
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 1.6
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 2.0
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 1.8
+        },
+        {
+          "vs": "building",
+          "multiplier": 0.6
+        }
+      ],
+      "strengths": [
+        "light_vehicle",
+        "medium_tank",
+        "heavy_tank"
+      ],
+      "weaknesses": [
+        "bazooka_team"
+      ],
+      "description": "Fast open-topped tank destroyer: 38 damage at 8 range and speed 7, 2x against medium tanks and 1.8x against heavy tanks. Thin armour (light vehicle). Needs Advanced Armor."
+    },
+    {
+      "id": "pershing",
+      "name": "M26 Pershing",
+      "role": "heavy_armor",
+      "roleLabel": "heavy armor",
+      "tags": [
+        "vehicle",
+        "tank",
+        "heavy"
+      ],
+      "armorClass": "heavy_tank",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 230
+        },
+        {
+          "id": "oil",
+          "amount": 140
+        },
+        {
+          "id": "rare_metals",
+          "amount": 38
+        },
+        {
+          "id": "currency",
+          "amount": 40
+        }
+      ],
+      "hp": 470,
+      "damage": 52,
+      "range": 7.0,
+      "cooldown": 2.4,
+      "speed": 3.5,
+      "sight": 9,
+      "population": 4,
+      "trainTime": 34,
+      "trainedAt": "motor_pool",
+      "requiresTech": "advanced_armor",
+      "faction": "west",
+      "bonuses": [
+        {
+          "vs": "infantry",
+          "multiplier": 1.5
+        },
+        {
+          "vs": "at_infantry",
+          "multiplier": 1.4
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 1.4
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 1.3
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 1.2
+        },
+        {
+          "vs": "artillery",
+          "multiplier": 1.4
+        },
+        {
+          "vs": "building",
+          "multiplier": 1.4
+        }
+      ],
+      "strengths": [
+        "infantry",
+        "at_infantry",
+        "light_vehicle",
+        "medium_tank",
+        "artillery"
+      ],
+      "weaknesses": [
+        "bazooka_team",
+        "hellcat"
+      ],
+      "description": "Heavy tank: 470 hit points and a 90 mm gun that is good against everything. Slow, 4 population and costs 38 rare metals and 40 currency. Tank destroyers and bazookas are its counters. Needs Advanced Armor."
+    },
+    {
+      "id": "priest",
+      "name": "M7 Priest",
+      "role": "siege",
+      "roleLabel": "siege artillery",
+      "tags": [
+        "vehicle",
+        "artillery"
+      ],
+      "armorClass": "artillery",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 100
+        },
+        {
+          "id": "oil",
+          "amount": 100
+        },
+        {
+          "id": "rare_metals",
+          "amount": 22
+        },
+        {
+          "id": "currency",
+          "amount": 25
+        }
+      ],
+      "hp": 90,
+      "damage": 32,
+      "range": 11.5,
+      "cooldown": 4.0,
+      "speed": 2.8,
+      "sight": 8,
+      "population": 2,
+      "trainTime": 28,
+      "trainedAt": "motor_pool",
+      "requiresTech": "armored_doctrine",
+      "faction": "west",
+      "bonuses": [
+        {
+          "vs": "infantry",
+          "multiplier": 1.5
+        },
+        {
+          "vs": "at_infantry",
+          "multiplier": 1.5
+        },
+        {
+          "vs": "light_vehicle",
+          "multiplier": 0.8
+        },
+        {
+          "vs": "medium_tank",
+          "multiplier": 0.5
+        },
+        {
+          "vs": "heavy_tank",
+          "multiplier": 0.35
+        },
+        {
+          "vs": "building",
+          "multiplier": 3.0
+        }
+      ],
+      "strengths": [
+        "infantry",
+        "at_infantry"
+      ],
+      "weaknesses": [
+        "artillery"
+      ],
+      "description": "Self-propelled howitzer and the best unit to destroy buildings: range 11.5, triple damage to buildings, 1.5x to infantry, nearly useless against moving tanks. Needs escorts. Needs Armored Doctrine."
     }
   ]
 }

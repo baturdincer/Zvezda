@@ -15,6 +15,25 @@ namespace Zvezda.Bot
         public float Tokens;
         public readonly Dictionary<int, int> PlannedQueue = new Dictionary<int, int>();
         // production remembers what it has been saving for (it persists between rounds)
+        // what is held back for the next structure step while units and research are paid for (see BotMemory.ReservedTrade)
+        ResourceSet applied;
+        public void ApplyReserve()
+        {
+            var r = Memory.ReservedTrade;
+            if (r == null || applied != null) return;
+            applied = new ResourceSet(r.Count);
+            for (int i = 0; i < r.Count; i++)
+            {
+                applied[i] = Math.Min(r[i], Math.Max(0, Budget.stock[i]));
+                Budget.stock[i] -= applied[i];
+            }
+        }
+        public void ReleaseReserve()
+        {
+            if (applied == null) return;
+            Budget.stock.Add(applied);
+            applied = null;
+        }
         public int BlockedUnit = -1;
         public float BlockedSince;
         public int BuildsThisRound;                                     // buildings ordered this round (their spots are not on the map yet)
@@ -61,7 +80,7 @@ namespace Zvezda.Bot
                 else if (def.role == "scout") Scouts.Add(u);
                 else Army.Add(u);
             }
-            var home = C.StartingBuilding();
+            var home = C.CapitalOf(C.Faction(V.FactionOf(V.Me)));      // the bloc's own headquarters (East: Assembly, West: Capitol)
             foreach (var b in V.OwnBuildings)
                 if (b.Completed && (home == null || b.Type == home.index)) { Capital = b; break; }
             if (Capital == null)

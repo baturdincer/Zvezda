@@ -16,6 +16,9 @@ namespace Zvezda.Bot
         public readonly HashSet<int> VisitedZones = new HashSet<int>();
         /// <summary>Armour class of the most numerous enemy units seen lately, with the time it was seen.</summary>
         public string RecentEnemyClass; public float RecentEnemyClassAt = -1000f;
+        /// <summary>Currency (a resource nobody gathers) that the next building step needs; units and research leave it alone, so the
+        /// Stock Exchange that would earn more of it can be built even though every Western unit costs a little.</summary>
+        public ResourceSet ReservedTrade;
 
         readonly List<int> scratch = new List<int>();
 
