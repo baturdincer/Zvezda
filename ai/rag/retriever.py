@@ -92,11 +92,14 @@ class KnowledgeIndex:
             extra.extend(self.aliases.get(word, []))
         return query + " " + " ".join(extra) if extra else query
 
-    def search(self, query: str, top_k: int = 3) -> list[SearchResult]:
+    def search(self, query: str, top_k: int = 3, faction: str | None = None) -> list[SearchResult]:
+        """Top records for a query. A record carries the bloc it belongs to ("any" = shared): the search only sees
+        shared records and those of `faction`, so one bloc's player never retrieves the other bloc's specifics."""
         top_k = max(1, min(int(top_k), 5))
         expanded = self.expand(query)
         q_tokens = tokenize(expanded)
         q_tri = trigrams(expanded)
+        visible = [c.get("faction", "any") in ("any", faction) for c in self.chunks]
         bm25 = []
         for chunk, tf in zip(self.chunks, self._tf):
             dl = len(chunk["tokens"])
@@ -106,9 +109,11 @@ class KnowledgeIndex:
                 if f:
                     s += self.idf.get(t, 0.0) * f * (BM25_K1 + 1) / (f + BM25_K1 * (1 - BM25_B + BM25_B * dl / self.avgdl))
             bm25.append(s)
-        top = max(bm25) or 1.0
+        top = max((b for b, v in zip(bm25, visible) if v), default=0.0) or 1.0
         scored = []
         for i, chunk in enumerate(self.chunks):
+            if not visible[i]:
+                continue
             score = W_BM25 * (bm25[i] / top) + W_TRIGRAM * _cosine(q_tri, self._tri[i])
             scored.append((score, chunk["id"], i))
         scored.sort(key=lambda x: (-x[0], x[1]))   # deterministic tie-break on id

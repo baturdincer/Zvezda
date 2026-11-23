@@ -87,6 +87,9 @@ class RecentEvent(_Strict):
 class AiSafeSnapshot(_Strict):
     match_id: str = Field(min_length=1, max_length=64)
     player_index: int = Field(ge=0, le=7)
+    # The player's OWN bloc. There is deliberately no field for the opponent's bloc: it is hidden information until
+    # the opponent is seen, and nothing in the game reveals it yet.
+    faction: str = Field(min_length=1, max_length=32)
     game_time: float = Field(ge=0)
     resources: list[ResourceAmount] = Field(max_length=16)
     population: int = Field(ge=0, le=500)
@@ -110,6 +113,8 @@ class AiSafeSnapshot(_Strict):
             if not (z in zones or (allow_empty and z == "")):
                 raise ValueError(f"unknown zone '{z}'")
 
+        if self.faction not in gd.faction_ids:
+            raise ValueError(f"unknown faction '{self.faction}'")
         resource_ids = list(gd.resource_ids)
         if sorted(e.id for e in self.resources) != sorted(resource_ids):
             raise ValueError(f"resources must list each of {resource_ids} exactly once")

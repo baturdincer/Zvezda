@@ -190,7 +190,6 @@
       "zone": "northeast_complex"
     }
   ],
-  "startingWorkers": 4,
   "maxPopulation": 60,
   "gatherAmount": 10,
   "gatherTime": 2.0

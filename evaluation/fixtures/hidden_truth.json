@@ -24,6 +24,8 @@
     "5519",
     "9 t34",
     "3 katyusha",
-    "north_rail"
-  ]
+    "north_rail",
+    "Western Bloc"
+  ],
+  "enemy_faction": "west"
 }

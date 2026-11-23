@@ -8,7 +8,6 @@
     "zones",
     "resourceNodes",
     "spawns",
-    "startingWorkers",
     "maxPopulation",
     "gatherAmount",
     "gatherTime"
@@ -120,10 +119,6 @@
           }
         }
       }
-    },
-    "startingWorkers": {
-      "type": "integer",
-      "minimum": 0
     },
     "maxPopulation": {
       "type": "integer",

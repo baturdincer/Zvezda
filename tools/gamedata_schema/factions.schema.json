@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "factions.json",
+  "type": "object",
+  "required": [
+    "factions"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "factions": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "shortName",
+          "adjective",
+          "advisor",
+          "advisorShort",
+          "palette",
+          "altPalette",
+          "emblem",
+          "capitalBuilding",
+          "workerUnit",
+          "start",
+          "tagline",
+          "playstyle"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 40
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "shortName": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 12
+          },
+          "adjective": {
+            "type": "string",
+            "minLength": 1
+          },
+          "advisor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "advisorShort": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 14
+          },
+          "palette": {
+            "type": "object",
+            "required": [
+              "primary",
+              "secondary",
+              "accent"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "primary": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "secondary": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "accent": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              }
+            }
+          },
+          "altPalette": {
+            "type": "object",
+            "required": [
+              "primary",
+              "secondary",
+              "accent"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "primary": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "secondary": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              },
+              "accent": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$"
+              }
+            }
+          },
+          "emblem": {
+            "enum": [
+              "star",
+              "stripes",
+              "diamond",
+              "bars"
+            ]
+          },
+          "capitalBuilding": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 40
+          },
+          "workerUnit": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "maxLength": 40
+          },
+          "start": {
+            "type": "object",
+            "required": [
+              "buildings",
+              "units"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "buildings": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9_]*$",
+                  "maxLength": 40
+                },
+                "minItems": 1
+              },
+              "units": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "count"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9_]*$",
+                      "maxLength": 40
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 50
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "playstyle": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

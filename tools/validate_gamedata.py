@@ -17,7 +17,7 @@ from jsonschema import Draft202012Validator
 HERE = Path(__file__).resolve().parent
 SCHEMAS = HERE / "gamedata_schema"
 DEFAULT_DIR = HERE.parent / "UnityRTS" / "Assets" / "Resources" / "GameData"
-FILES = {"resources": "resources", "units": "units", "buildings": "buildings", "technologies": "technologies", "map": None}
+FILES = {"resources": "resources", "factions": "factions", "units": "units", "buildings": "buildings", "technologies": "technologies", "map": None}
 UNLOCK_TYPES = {"unlock_units"}
 STAT_TYPES = {"hp_bonus", "damage_bonus", "gather_rate"}
 
@@ -87,6 +87,8 @@ def validate(data_dir: Path | str | None = None) -> list[str]:
     buildings = {b["id"]: b for b in docs["buildings"]["buildings"]}
     techs = {t["id"]: t for t in docs["technologies"]["technologies"]}
     game_map = docs["map"]
+    factions = {f["id"]: f for f in docs["factions"]["factions"]}
+    problems += _dupes("factions", "faction", [f["id"] for f in docs["factions"]["factions"]])
     problems += _dupes("resources", "resource", [r["id"] for r in docs["resources"]["resources"]])
     problems += _dupes("units", "unit", [u["id"] for u in docs["units"]["units"]])
     problems += _dupes("buildings", "building", [b["id"] for b in docs["buildings"]["buildings"]])
@@ -174,6 +176,38 @@ def validate(data_dir: Path | str | None = None) -> list[str]:
         problems.append("buildings: no starting building (buildable: false): nobody could ever train or build")
     if not any(u["role"] == "worker" for u in units.values()):
         problems.append("units: no unit has role 'worker'")
+
+    # ---- factions ---------------------------------------------------------------------------------------
+    for fid, f in factions.items():
+        cap = buildings.get(f["capitalBuilding"])
+        if cap is None:
+            problems.append(f"faction '{fid}': capitalBuilding '{f['capitalBuilding']}' is not a building")
+        else:
+            if cap["buildable"]:
+                problems.append(f"faction '{fid}': capitalBuilding '{cap['id']}' must not be buildable (it is the starting building)")
+            if f["workerUnit"] not in cap["trains"]:
+                problems.append(f"faction '{fid}': capital '{cap['id']}' does not train its worker '{f['workerUnit']}'")
+        w = units.get(f["workerUnit"])
+        if w is None:
+            problems.append(f"faction '{fid}': workerUnit '{f['workerUnit']}' is not a unit")
+        elif w["role"] != "worker":
+            problems.append(f"faction '{fid}': workerUnit '{w['id']}' does not have role 'worker'")
+        for b in f["start"]["buildings"]:
+            if b not in buildings:
+                problems.append(f"faction '{fid}': starting building '{b}' does not exist")
+        if f["capitalBuilding"] not in f["start"]["buildings"]:
+            problems.append(f"faction '{fid}': the capital building is not among its starting buildings")
+        for u in f["start"]["units"]:
+            if u["id"] not in units:
+                problems.append(f"faction '{fid}': starting unit '{u['id']}' does not exist")
+        if not any(u["id"] == f["workerUnit"] for u in f["start"]["units"]):
+            problems.append(f"faction '{fid}': it starts without a single worker")
+    for kind, table in (("unit", units), ("building", buildings), ("technology", techs)):
+        for i, rec in table.items():
+            if rec.get("faction") and rec["faction"] not in factions:
+                problems.append(f"{kind} '{i}': faction '{rec['faction']}' is not a faction")
+    if len(game_map["spawns"]) < 2:
+        problems.append("map: at least two spawn points are needed")
 
     # ---- no dependency loops -------------------------------------------------------------------
     needs: dict[str, set[str]] = {}

@@ -42,7 +42,7 @@ def unit_chunks(gd: gamedata.GameData) -> list[dict]:
                 f"in {u['trainTime']}s. Requires technology: {tech}. Damage modifiers: {bonus}. "
                 f"Strong against: {_names(u['strengths'], gd)}. Weak against: {_names(u['weaknesses'], gd)}. "
                 f"Role id: {u['role']}; tags: {', '.join(u.get('tags', [])) or 'none'}. {u['description']}")
-        out.append({"id": f"unit_{u['id']}_{VERSION}", "type": "unit", "title": u["name"], "text": text})
+        out.append({"id": f"unit_{u['id']}_{VERSION}", "type": "unit", "title": u["name"], "text": text, "faction": u.get("faction", "any")})
     return out
 
 
@@ -57,7 +57,7 @@ def building_chunks(gd: gamedata.GameData) -> list[dict]:
                 f"Researches: {techs}. Population provided: {b['populationProvided']}. "
                 f"Resource drop-off: {'yes' if b['isDropOff'] else 'no'}. "
                 f"Can be built by {builders}: {'yes' if b['buildable'] else 'no'}. Category: {b.get('category', 'none')}. {b['description']}")
-        out.append({"id": f"building_{b['id']}_{VERSION}", "type": "building", "title": b["name"], "text": text})
+        out.append({"id": f"building_{b['id']}_{VERSION}", "type": "building", "title": b["name"], "text": text, "faction": b.get("faction", "any")})
     return out
 
 
@@ -68,7 +68,7 @@ def tech_chunks(gd: gamedata.GameData) -> list[dict]:
         text = (f"{t['name']} (technology id {t['id']}). Cost: {_cost(t['cost'])}. Research time "
                 f"{t['researchTime']}s at the {gd.buildings[t['researchedAt']]['name']}. "
                 f"Prerequisite technology: {req}. Effect: {t['effect']}")
-        out.append({"id": f"tech_{t['id']}_{VERSION}", "type": "technology", "title": t["name"], "text": text})
+        out.append({"id": f"tech_{t['id']}_{VERSION}", "type": "technology", "title": t["name"], "text": text, "faction": t.get("faction", "any")})
     return out
 
 
@@ -80,8 +80,9 @@ def rule_chunks(path: Path) -> list[dict]:
         if not m:
             raise ValueError(f"section '{title}' in {path.name} has no <!-- id: ... --> marker")
         text = " ".join(re.sub(r"<!--.*?-->", "", body, flags=re.S).split())
+        faction = re.search(r"<!--\s*faction:\s*([a-z0-9_]+)\s*-->", body)
         out.append({"id": m.group(1), "type": "strategy" if m.group(1).startswith("strategy") else "rule",
-                    "title": title.strip(), "text": text})
+                    "title": title.strip(), "text": text, "faction": faction.group(1) if faction else "any"})
     return out
 
 

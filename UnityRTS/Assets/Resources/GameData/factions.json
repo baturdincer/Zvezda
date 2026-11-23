@@ -1,0 +1,72 @@
+{
+  "factions": [
+    {
+      "id": "east",
+      "name": "Eastern Bloc",
+      "shortName": "EAST",
+      "adjective": "Eastern",
+      "advisor": "Gosplan, the central-planning adviser of the Eastern Bloc",
+      "advisorShort": "GOSPLAN",
+      "palette": {
+        "primary": "#C71A12",
+        "secondary": "#7A0E0A",
+        "accent": "#F2C53D"
+      },
+      "altPalette": {
+        "primary": "#E0701A",
+        "secondary": "#8A3F0B",
+        "accent": "#FFE08A"
+      },
+      "emblem": "star",
+      "capitalBuilding": "assembly",
+      "workerUnit": "trudovik",
+      "start": {
+        "buildings": [
+          "assembly"
+        ],
+        "units": [
+          {
+            "id": "trudovik",
+            "count": 4
+          }
+        ]
+      },
+      "tagline": "Planned industry and the mass of the collective.",
+      "playstyle": "Mass production and heavy armour: out-build the enemy, then roll over it. Today the Eastern Bloc plays the original Soviet roster."
+    },
+    {
+      "id": "west",
+      "name": "Western Bloc",
+      "shortName": "WEST",
+      "adjective": "Western",
+      "advisor": "the General Staff planning adviser of the Western Bloc",
+      "advisorShort": "STAFF",
+      "palette": {
+        "primary": "#2A5CA8",
+        "secondary": "#173560",
+        "accent": "#DADCE3"
+      },
+      "altPalette": {
+        "primary": "#23A0A0",
+        "secondary": "#126060",
+        "accent": "#E8F5F5"
+      },
+      "emblem": "stripes",
+      "capitalBuilding": "assembly",
+      "workerUnit": "trudovik",
+      "start": {
+        "buildings": [
+          "assembly"
+        ],
+        "units": [
+          {
+            "id": "trudovik",
+            "count": 4
+          }
+        ]
+      },
+      "tagline": "Free enterprise and a flexible, well-supplied army.",
+      "playstyle": "A placeholder mirror of the Eastern roster with its own colours and names until the Western content arrives."
+    }
+  ]
+}

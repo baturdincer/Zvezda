@@ -23,6 +23,7 @@ from . import config
 @dataclass(frozen=True)
 class GameData:
     resources: tuple[dict, ...]
+    factions: tuple[dict, ...]
     units: dict[str, dict]
     buildings: dict[str, dict]
     technologies: dict[str, dict]
@@ -31,6 +32,13 @@ class GameData:
     @property
     def resource_ids(self) -> tuple[str, ...]:
         return tuple(r["id"] for r in self.resources)
+
+    @property
+    def faction_ids(self) -> tuple[str, ...]:
+        return tuple(f["id"] for f in self.factions)
+
+    def faction(self, faction_id: str | None) -> dict | None:
+        return next((f for f in self.factions if f["id"] == faction_id), None)
 
     @property
     def zone_ids(self) -> list[str]:
@@ -110,10 +118,13 @@ def load(data_dir: str | None = None) -> GameData:
     with open(d / "resources.json", encoding="utf-8") as fh:
         resources = tuple(json.load(fh)["resources"])
     ids = tuple(r["id"] for r in resources)
+    with open(d / "factions.json", encoding="utf-8") as fh:
+        factions = tuple(json.load(fh)["factions"])
     with open(d / "map.json", encoding="utf-8") as fh:
         game_map = json.load(fh)
     return GameData(
         resources=resources,
+        factions=factions,
         units=_load(d / "units.json", "units", ids),
         buildings=_load(d / "buildings.json", "buildings", ids),
         technologies=_load(d / "technologies.json", "technologies", ids),

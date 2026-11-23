@@ -14,6 +14,7 @@ GOLDEN = json.loads((Path(__file__).parent / "golden" / "legacy_costs_and_preche
 def to_wire(legacy: dict) -> dict:
     """Old snapshot (resources {steel,coal,oil}; workers on_steel...) -> current wire format (lists)."""
     s = json.loads(json.dumps(legacy))
+    s["faction"] = "east"                          # the faction field is new; it changes no cost or pre-check
     res = s["resources"]
     s["resources"] = [{"id": r, "amount": res[r]} for r in ("steel", "coal", "oil")]
     w = s["workers"]
