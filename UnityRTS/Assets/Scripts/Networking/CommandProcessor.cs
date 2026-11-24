@@ -199,7 +199,7 @@ namespace Zvezda
                         float distance = World.FlatDistance(home.transform.position, colony.transform.position);
                         string error = TradeRules.CheckStartRoute(catalog, World.Market.Sim, player.FactionIndex, caravan.Def.index, colony.DiscoveredBy(player.PlayerIndex), budget,
                                                                   colony.KindIndex, cmd.B, cmd.C, 1);
-                        if (error != null) { firstError = firstError ?? error; break; }
+                        if (error != null) { firstError = firstError ?? error; continue; }      // this caravan cannot (too close from its depot, ...): the others may
                         int units = cmd.C * catalog.Trade.LotSize;
                         budget.stock[cmd.B] -= units;
                         player.AddResource(cmd.B, -units);
