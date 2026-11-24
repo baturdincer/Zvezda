@@ -7306,7 +7306,7 @@
    "id": "rule_caravans_v1",
    "type": "rule",
    "title": "Trade: caravans and colonies",
-   "text": "The Supply Truck (East, trained at the Railway Depot) carries 80 units and the Trade Convoy (West, trained at the Trade Station) carries 100 to a trade colony you have found. The goods leave your stockpile when it sets out; it drives to the colony, sells them there, and brings the money home (the money arrives only when it is back at a depot). A colony pays a multiple of the base price (about 1.2 to 1.5 for the goods it wants) that falls to 40 percent of that as it fills up with your goods and recovers slowly (about one unit a second), and the longer the road the better the price (0.3 percent per unit of distance, at most 40 percent). A route must be between 30 and 150 long. Harbour colonies want steel, coal and grain; garrison towns grain, oil and coal; rail junctions rare metals, oil and steel. The same road again and again pays less each trip and finally less than selling at home, so spread trips over several colonies and goods. Caravans are unarmed: an enemy that catches one takes its load in proportion to the damage and all of it when the caravan dies. A caravan can be set to repeat its trip.",
+   "text": "The Supply Truck (East, trained at the Railway Depot) carries 80 units and the Trade Convoy (West, trained at the Trade Station) carries 100 to a trade colony you have found. The goods leave your stockpile when it sets out; it drives to the colony, sells them there, and brings the money home (the money arrives only when it is back at a depot). A colony pays a multiple of the base price (about 1.2 to 1.5 for the goods it wants) that falls to 40 percent of that as it fills up with your goods and recovers slowly (about one unit a second), and the longer the road the better the price (0.3 percent per unit of distance, at most 40 percent). A route must be at most 150 long (there is no minimum: a depot next to a colony can trade with it). Harbour colonies want steel, coal and grain; garrison towns grain, oil and coal; rail junctions rare metals, oil and steel. The same road again and again pays less each trip and finally less than selling at home, so spread trips over several colonies and goods. Caravans are unarmed: an enemy that catches one takes its load in proportion to the damage and all of it when the caravan dies. A caravan can be set to repeat its trip.",
    "faction": "any",
    "tokens": [
     "trade",
@@ -7386,10 +7386,14 @@
     "percent",
     "route",
     "must",
-    "between",
-    "30",
+    "most",
     "150",
     "long",
+    "minimum",
+    "depot",
+    "next",
+    "colony",
+    "trade",
     "harbour",
     "coloni",
     "want",
@@ -7593,7 +7597,7 @@
   "2s": 2.7379,
   "2x": 2.7379,
   "2x-1": 4.03719,
-  "30": 1.42223,
+  "30": 1.47224,
   "300": 3.52636,
   "30s": 3.52636,
   "32": 4.03719,
@@ -7705,7 +7709,7 @@
   "beside": 3.18989,
   "best": 2.7379,
   "better": 3.52636,
-  "between": 3.52636,
+  "between": 4.03719,
   "big": 4.03719,
   "bloc": 1.7685,
   "block": 3.18989,
@@ -8038,6 +8042,7 @@
   "mind": 4.03719,
   "mine": 4.03719,
   "mined": 2.93857,
+  "minimum": 4.03719,
   "minut": 2.93857,
   "minute": 2.93857,
   "mm": 3.18989,
@@ -8065,7 +8070,7 @@
   "needed": 2.42775,
   "neutral": 3.52636,
   "never": 2.42775,
-  "next": 3.18989,
+  "next": 2.93857,
   "nobody": 2.93857,
   "none": 0.58192,
   "northwest": 4.03719,
@@ -8397,7 +8402,7 @@
   "yield": 2.93857,
   "zone": 3.52636
  },
- "avgdl": 80.786,
+ "avgdl": 80.833,
  "aliases": {
   "tank": [
    "t34",
@@ -8584,5 +8589,5 @@
    "currency"
   ]
  },
- "content_hash": "ebbb7d97af18eabf"
+ "content_hash": "a74276f49290e839"
 }

@@ -628,6 +628,7 @@ namespace Zvezda
             foreach (var other in World.Units)
             {
                 if (other == this || !other.Alive) continue;
+                if (Def.IsCaravan || other.Def.IsCaravan) continue;      // caravans drive through and past people: they neither push workers off their job nor get pushed
                 float min = Radius + other.Radius;
                 float dx = pos.x - other.transform.position.x, dz = pos.z - other.transform.position.z;
                 float sq = dx * dx + dz * dz;

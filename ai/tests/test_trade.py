@@ -159,7 +159,7 @@ def test_two_routes_in_one_plan_need_two_caravans_and_the_snapshot_is_left_alone
 def test_the_precheck_never_allows_what_the_host_rules_would_refuse_for_a_far_or_close_colony():
     snap = fx()
     snap["trade_colonies"][0]["distance"] = 5
-    assert "too close" in check(snap, act("START_ROUTE", resource="steel", target_zone="west_mine", count=2))[0]["reason"]
+    assert check(snap, act("START_ROUTE", resource="steel", target_zone="west_mine", count=2))[0]["ok"]      # no minimum: a depot beside a colony may trade with it
     snap["trade_colonies"][0]["distance"] = 400
     assert "too far" in check(snap, act("START_ROUTE", resource="steel", target_zone="west_mine", count=2))[0]["reason"]
 

@@ -233,7 +233,7 @@ namespace Zvezda.SimTests
             Assert.Contains("does not buy", sim.CheckRoute(Harbor, oil, 40, 80, 90f));
             Assert.Contains("at most 80", sim.CheckRoute(Harbor, Steel, 100, 80, 90f));
             Assert.Contains("whole number", sim.CheckRoute(Harbor, Steel, 30, 80, 90f));
-            Assert.Contains("too close", sim.CheckRoute(Harbor, Steel, 40, 80, 5f));
+            Assert.Null(sim.CheckRoute(Harbor, Steel, 40, 80, 5f));                  // no minimum distance: a depot next to a colony may trade with it
             Assert.Contains("too far", sim.CheckRoute(Harbor, Steel, 40, 80, 400f));
             Assert.Null(sim.CheckRoute(Harbor, Steel, 80, 80, 90f));
             Assert.False(sim.QuoteRoute(Harbor, East, 1f, oil, 40, 100f, 90f).Ok);

@@ -34,7 +34,7 @@ currency or covers a shortage, it is not a profit machine. Tests: `MarketTests.B
 * Price per unit = base price × the colony's multiple (1.2 to 1.5) × **stock factor** × (1 + **distance bonus**).
   * The stock factor goes from 1 (the colony is hungry) down to `floorMul` 0.4 (it is full of your goods); each delivery uses up room, the colony recovers about
     one unit per second. The price is taken half way through the delivery, so a big load is paid at a falling price.
-  * The distance bonus is 0.3% per unit of road, at most 40%. A route must be 30 to 150 long (from the depot the caravan starts from).
+  * The distance bonus is 0.3% per unit of road, at most 40%. A route may be at most 150 long (no minimum) (from the depot the caravan starts from).
 * **Profit** = revenue at the colony − what the same goods fetch at the home market now. Example (80 steel to a Harbour colony 90 away, a fresh colony): 56 at the colony against
   27 at the Eastern market (30 at the Western one). Driving the same road with the same good again and again (a 30 second round trip, the colony recovering in between) stops
   paying after about eight trips (`The_same_road_again_and_again_pays_less_each_time_until_it_is_not_worth_it`); averaged over ten minutes one caravan earns 5-40 a minute

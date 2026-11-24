@@ -206,7 +206,7 @@ The Supply Truck (East, trained at the Railway Depot) carries 80 units and the T
 have found. The goods leave your stockpile when it sets out; it drives to the colony, sells them there, and brings the money home (the money arrives only when it is
 back at a depot). A colony pays a multiple of the base price (about 1.2 to 1.5 for the goods it wants) that falls to 40 percent of that as it fills up with your goods
 and recovers slowly (about one unit a second), and the longer the road the better the price (0.3 percent per unit of distance, at most 40 percent). A route must be
-between 30 and 150 long. Harbour colonies want steel, coal and grain; garrison towns grain, oil and coal; rail junctions rare metals, oil and steel. The same road
+at most 150 long (there is no minimum: a depot next to a colony can trade with it). Harbour colonies want steel, coal and grain; garrison towns grain, oil and coal; rail junctions rare metals, oil and steel. The same road
 again and again pays less each trip and finally less than selling at home, so spread trips over several colonies and goods. Caravans are unarmed: an enemy that
 catches one takes its load in proportion to the damage and all of it when the caravan dies. A caravan can be set to repeat its trip.
 

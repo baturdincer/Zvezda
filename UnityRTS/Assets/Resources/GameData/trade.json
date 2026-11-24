@@ -84,7 +84,7 @@
     { "unit": "trade_convoy", "capacity": 100 }
   ],
   "route": {
-    "minDistance": 30,
+    "minDistance": 0,
     "maxDistance": 150,
     "distanceBonusPerUnit": 0.003,
     "maxDistanceBonus": 0.4,
