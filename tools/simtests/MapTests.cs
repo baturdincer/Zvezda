@@ -511,7 +511,7 @@ namespace Zvezda.SimTests
             var cmd = new GameCommand { Kind = CommandKind.Tribute, A = 77, Ids = new[] { 5, 6 } };
             Assert.True(GameCommand.TryDecode(cmd.Encode(), out var back));
             Assert.Equal(CommandKind.Tribute, back.Kind); Assert.Equal(77, back.A);
-            Assert.False(GameCommand.TryDecode("17|1|0|0|0.0|0.0|", out _));
+            Assert.False(GameCommand.TryDecode("19|1|0|0|0.0|0.0|", out _));
         }
 
         [Fact]

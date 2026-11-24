@@ -33,6 +33,7 @@ namespace Zvezda
             var button = new Rect(m, y, UiFit.ButtonWidth("MARKET (M)", 96f), 24f);
             UiState.Block(button);
             if (GUI.Button(button, "MARKET (M)", UiTheme.Button)) Open = !Open;
+            MissionPanel.DrawButton(local, button.xMax + 6f, y);
             if (!Open) return;
 
             var market = World.Market.MarketOf(local);

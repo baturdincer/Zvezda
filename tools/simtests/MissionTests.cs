@@ -317,3 +317,30 @@ namespace Zvezda.SimTests
         }
     }
 }
+
+namespace Zvezda.SimTests
+{
+    public class MissionTextTests
+    {
+        static readonly GameCatalog Catalog = Data.Real();
+
+        [Fact]
+        public void Every_mission_of_both_blocs_can_be_described_in_words()
+        {
+            foreach (var t in Catalog.MissionTrees)
+            {
+                var faction = Catalog.Faction(t.FactionId);
+                foreach (var m in t.Missions)
+                {
+                    Assert.False(string.IsNullOrWhiteSpace(MissionText.Objective(Catalog, m, faction)), m.id);
+                    Assert.False(string.IsNullOrWhiteSpace(MissionText.Reward(Catalog, m, faction)), m.id);
+                }
+            }
+            var east = Catalog.MissionTreeOf("east");
+            Assert.StartsWith("Build 3 x Kommunalka", MissionText.Objective(Catalog, east.Get("e_ind_1"), Catalog.Faction("east")));
+            Assert.Contains("+10% hit points to", MissionText.Reward(Catalog, east.Get("e_arm_3"), Catalog.Faction("east")));
+            Assert.Equal("40 coal", MissionText.Penalty(Catalog, east.Get("e_ind_1"), Catalog.Faction("east")));
+            Assert.Equal("", MissionText.Penalty(Catalog, Catalog.MissionTreeOf("west").Get("w_ecn_1"), Catalog.Faction("west")));
+        }
+    }
+}

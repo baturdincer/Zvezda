@@ -318,7 +318,7 @@ namespace Zvezda
                     if (World.FlatDistance(transform.position, drop.transform.position) <= drop.Radius + 1.7f)
                     {
                         var owner = World.Player(OwnerIndex);
-                        if (owner != null) owner.AddResource(gatherType, CarryAmount);
+                        if (owner != null) { owner.AddResource(gatherType, CarryAmount); MissionSystem.Gathered(OwnerIndex, gatherType, CarryAmount); }
                         CarryAmount = 0;
                         gatherPhase = GatherPhase.ToNode;
                         if (node != null) BeginApproachNode(node);
@@ -526,7 +526,8 @@ namespace Zvezda
             var market = trade.MarketOfFaction(owner.FactionIndex);
             var quote = World.Market.Sim.QuoteRoute(colony.Kind, market, market != null ? World.Market.Sim.MulOf(market, routeTradable) : 1f, routeTradable, units, colony.DemandLeft(routeTradable), routeDistance);
             if (!quote.Ok) { Proceeds = 0; return; }
-            Proceeds = quote.Revenue; routeHomeValue = quote.HomeValue;
+            float bonus = 1f + MissionSystem.Modifier(OwnerIndex, "trade_bonus", Def.id, Def.armorClass);          // a claimed mission raises what a caravan is paid
+            Proceeds = Mathf.FloorToInt(quote.Revenue * bonus); routeHomeValue = quote.HomeValue;
             colony.Deliver(routeTradable, units);
         }
 
@@ -540,6 +541,7 @@ namespace Zvezda
             {
                 int profit = Proceeds - routeHomeValue;
                 owner.AddResource(currency, Proceeds);
+                MissionSystem.TradeProfit(OwnerIndex, profit);
                 owner.NotifyTrade("TRADE_ROUTE", "Caravan home: +" + Proceeds + " " + money + " (" + (profit >= 0 ? "+" : "") + profit + " against selling at home)");
                 Proceeds = 0;
             }

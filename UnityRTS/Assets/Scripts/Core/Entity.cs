@@ -84,7 +84,7 @@ namespace Zvezda
         {
             if (!HasStateAuthority || !Alive) return;
             Hp = Mathf.Max(0f, Hp - amount);
-            if (Hp <= 0f) Kill();
+            if (Hp <= 0f) { MissionSystem.Killed(attacker, this); Kill(); }
         }
 
         /// <summary>Host only. The actual despawn happens at the start of the next tick.</summary>

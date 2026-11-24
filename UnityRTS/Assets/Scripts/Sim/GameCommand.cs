@@ -4,7 +4,7 @@ using System.Text;
 
 namespace Zvezda
 {
-    public enum CommandKind { Move = 1, AttackMove = 2, Attack = 3, Gather = 4, Build = 5, AssistBuild = 6, Train = 7, Research = 8, Stop = 9, Repair = 10, Heal = 11, Capture = 12, Demolish = 13, Tribute = 14, MarketTrade = 15, StartRoute = 16 }
+    public enum CommandKind { Move = 1, AttackMove = 2, Attack = 3, Gather = 4, Build = 5, AssistBuild = 6, Train = 7, Research = 8, Stop = 9, Repair = 10, Heal = 11, Capture = 12, Demolish = 13, Tribute = 14, MarketTrade = 15, StartRoute = 16, ActivateMission = 17, ClaimMission = 18 }
 
     /// <summary>
     /// A gameplay request from a player to the host. Compact text encoding so one RPC stays well
@@ -17,6 +17,7 @@ namespace Zvezda
     ///   Tribute: A=village id + Ids (units; one of them must stand next to the village)
     ///   MarketTrade: A=resource index, B=1 buy / 2 sell, C=lots (trade.json lotSize units each)
     ///   StartRoute: A=trade colony id, B=resource index, C=lots per caravan, X=1 to repeat the trip + Ids (caravans)
+    ///   ActivateMission / ClaimMission: A=mission index in the player's own bloc tree
     ///   (Aura is passive and has no command.)
     /// </summary>
     public struct GameCommand
@@ -47,7 +48,7 @@ namespace Zvezda
             var parts = payload.Split('|');
             if (parts.Length != 7) return false;
             if (!int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int kind)) return false;
-            if (kind < (int)CommandKind.Move || kind > (int)CommandKind.StartRoute) return false;
+            if (kind < (int)CommandKind.Move || kind > (int)CommandKind.ClaimMission) return false;
             cmd.Kind = (CommandKind)kind;
             if (!int.TryParse(parts[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out cmd.A)) return false;
             if (!int.TryParse(parts[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out cmd.B)) return false;
