@@ -11,6 +11,8 @@ namespace Zvezda
     public static class TradePanel
     {
         public static bool Open;
+        /// <summary>M toggles the market panel. Read in Update (Input.GetKeyDown is unreliable inside OnGUI).</summary>
+        public static void HandleHotkey() { if (!UiState.TextFocused && Input.GetKeyDown(KeyCode.M)) Open = !Open; }
         /// <summary>The good new trips are loaded with (index in trade.json), how many lots, and whether the caravan keeps going back and forth.</summary>
         public static int Good, Lots = 1;
         public static bool Repeat;
@@ -27,7 +29,6 @@ namespace Zvezda
         public static void DrawMarket(PlayerAgent local)
         {
             if (Book == null || local == null || World.Market == null || World.Market.Sim == null || !World.IsPlaying) return;
-            if (!UiState.TextFocused && Input.GetKeyDown(KeyCode.M)) Open = !Open;
             float m = UiLayout.Margin, y = UiLayout.TopBarH + m;
             var button = new Rect(m, y, UiFit.ButtonWidth("MARKET (M)", 96f), 24f);
             UiState.Block(button);
@@ -202,6 +203,31 @@ namespace Zvezda
             Repeat = GUILayout.Toggle(Repeat, "Keep going back and forth (stops when the colony is full or you run out)", UiTheme.Toggle, GUILayout.Width(cw));
         }
 
+        /// <summary>Sends the idle (selected first) caravans with `tradable` to the nearest found colony that buys it; says why when none can go.</summary>
+        static void AutoSend(PlayerAgent local, int tradable)
+        {
+            var idle = IdleCaravans(local);
+            var fog = FogOfWar.Instance;
+            if (idle.Count == 0 || fog == null || World.Market == null || World.Market.Sim == null) { GameEvents.Toast("No idle caravan"); return; }
+            var res = Book.Tradable(tradable);
+            var home = UnitEntity.FindHomeFor(idle[0]);
+            if (home == null) { GameEvents.Toast("No depot to start from"); return; }
+            TradeColony best = null; float bestD = float.MaxValue; int bestLots = 0; string why = "No colony found yet: explore with a scout";
+            var cap = Book.CaravanOf(idle[0].Def.index);
+            foreach (var c in World.Colonies)
+            {
+                if (c == null || !c.Alive || !fog.IsExplored(c.transform.position) || c.Kind == null || TradeBook.DemandSlot(c.Kind, tradable) < 0) continue;
+                float d = World.FlatDistance(home.transform.position, c.transform.position);
+                int lots = Mathf.Min(Mathf.Min(Book.MaxLots, cap.capacity / Book.LotSize), local.Stock(res.resource) / Book.LotSize);
+                if (lots < 1) { why = "Not enough " + GoodName(tradable) + " (a lot is " + Book.LotSize + ")"; continue; }
+                string err = TradeRules.CheckStartRoute(GameDatabase.Catalog, World.Market.Sim, local.FactionIndex, idle[0].Def.index, true, GameRules.BudgetOf(local), c.KindIndex, res.resource, lots, d);
+                if (err != null) { why = err; continue; }
+                if (d < bestD) { bestD = d; best = c; bestLots = lots; }
+            }
+            if (best == null) { GameEvents.Toast(why); return; }
+            SendRoute(local, best, res.resource, bestLots, Repeat, idle);
+        }
+
         public static List<UnitEntity> IdleCaravans(PlayerAgent local)
         {
             var list = new List<UnitEntity>();
@@ -229,18 +255,19 @@ namespace Zvezda
             {
                 var cap = Book.CaravanOf(u.Def.index);
                 UiFit.Text("Idle. Carries up to " + (cap != null ? cap.capacity : 0) + " units. Pick a good and the number of lots, then select a trade colony and press Send - or right click a colony now.", UiTheme.Small, cw);
+                UiFit.Text("Pick a good: the caravan loads as much as it can carry and drives to the nearest colony you have found that buys it.", UiTheme.Small, cw);
                 int cols = UiFit.Columns(cw, 96f, Gap);
                 float bw = UiFit.ItemWidth(cw, cols, Gap);
                 var flow = UiFit.Flow.Begin(cw, Gap);
                 for (int t = 0; t < Book.TradableCount; t++)
                 {
                     flow.Next(bw);
-                    var old = GUI.color; if (Good != t) GUI.color = new Color(1f, 1f, 1f, 0.6f);
-                    if (UiFit.Button(GoodName(t), local.Stock(Book.Tradable(t).resource) + " in stock", bw, 38f, null, "Load " + GoodName(t) + " on the next trip")) Good = t;
-                    GUI.color = old;
+                    bool pressed = UiFit.Button(GoodName(t), local.Stock(Book.Tradable(t).resource) + " in stock", bw, 38f, null, "Send " + GoodName(t) + " to the nearest colony that buys it");
+                    if (Good == t) UiTheme.Frame(GUILayoutUtility.GetLastRect(), new Color(0.85f, 0.1f, 0.08f), 3f);      // the chosen good: red band around it
+                    if (pressed) { Good = t; AutoSend(local, t); }
                 }
                 flow.End();
-                DrawLotsAndRepeat(cw);
+                Repeat = GUILayout.Toggle(Repeat, "Keep going back and forth (stops when the colony is full or you run out)", UiTheme.Toggle, GUILayout.Width(cw));
                 return;
             }
             string state = u.RouteState == RouteStates.ToColony ? "On the way to the colony" : u.RouteState == RouteStates.Selling ? "Selling at the colony" : u.RouteState == RouteStates.Returning ? "Driving home" : "Waiting";

@@ -28,6 +28,7 @@ namespace Zvezda
         {
             fps = Mathf.Lerp(fps, 1f / Mathf.Max(0.0001f, Time.unscaledDeltaTime), 0.05f);
             if (!UiState.TextFocused && Input.GetKeyDown(KeyCode.F3)) showFps = !showFps;
+            TradePanel.HandleHotkey();
         }
 
         void OnGUI()
