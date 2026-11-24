@@ -35,3 +35,9 @@ AI and the computer opponent:
 - [ ] Ask about colonies you have not found: it only mentions found ones (and never coordinates).
 - [ ] Computer opponent (Normal/Hard): after about 5 minutes it sells a surplus at its market and, once it has a depot and has seen a colony, trains one caravan and keeps it on a road. Easy sells only a big surplus and never sends a caravan. Raid its caravan to see it replaced.
 - [ ] Nothing that worked before broke: tribute, villages, fog of war, minimap.
+
+Scouting (added after the first trial):
+
+- [ ] The **Assembly** (East) and the **Capitol / City Hall** (West) now train the scout (Scout Motorcycle / Jeep); the Heavy Factory and the Motor Pool no longer do.
+- [ ] Select a scout (or several): a button **Explore the whole map** appears in the selection panel. Press it: the scouts drive by themselves, one after another, to the nearest unexplored place until the fog is gone ("The map is explored." toast). Two scouts share the work.
+- [ ] The button changes to "Exploring the map... click to stop"; any other order (move, stop, attack) also ends it. Unreachable spots are skipped after two tries.

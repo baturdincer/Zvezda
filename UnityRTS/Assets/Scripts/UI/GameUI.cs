@@ -29,6 +29,7 @@ namespace Zvezda
             fps = Mathf.Lerp(fps, 1f / Mathf.Max(0.0001f, Time.unscaledDeltaTime), 0.05f);
             if (!UiState.TextFocused && Input.GetKeyDown(KeyCode.F3)) showFps = !showFps;
             TradePanel.HandleHotkey();
+            AutoExplore.Tick();
         }
 
         void OnGUI()
@@ -649,8 +650,24 @@ namespace Zvezda
             else if (none) UiFit.Text("Select workers to build and gather, a headquarters or production building to train, a technology building to research.", UiTheme.Wrap, cw);
             else if (single != null) DrawSingle(single, local, sel, cw);
             else DrawGroup(sel, local, cw);
+            if (!none && !UiStress.Active) DrawExploreButton(sel, cw);
             UiFit.EndScroll();
             panel.End();
+        }
+
+        /// <summary>With scouts selected: one button that sends them to uncover the whole map by themselves (AutoExplore).</summary>
+        void DrawExploreButton(SelectionController sel, float cw)
+        {
+            var scouts = new List<int>(); bool allExploring = true;
+            foreach (var e in sel.Selected)
+                if (e is UnitEntity u && u.Alive && u.IsMine && u.Def.role == "scout") { scouts.Add(u.EntityId); allExploring &= AutoExplore.IsExploring(u.EntityId); }
+            if (scouts.Count == 0) return;
+            if (allExploring)
+            {
+                if (UiFit.Button("Exploring the map...", "click to stop", cw, 40f, UiTheme.Button, "The scouts keep going to the nearest unexplored place until the map is uncovered.\nAny other order also stops it.")) { AutoExplore.Cancel(scouts); foreach (int id in scouts) PlayerAgent.Local.Send(new GameCommand { Kind = CommandKind.Stop, Ids = new[] { id } }); }
+            }
+            else if (UiFit.Button("Explore the whole map", scouts.Count + " scout(s) go by themselves", cw, 40f, UiTheme.Button, "Sends the selected scouts, one after another, to the nearest place you have not explored yet, until the whole map is uncovered."))
+                AutoExplore.Start(scouts);
         }
 
         void DrawStressBody(float cw)

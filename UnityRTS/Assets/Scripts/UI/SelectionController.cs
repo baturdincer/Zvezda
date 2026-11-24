@@ -274,6 +274,7 @@ namespace Zvezda
         {
             var local = PlayerAgent.Local;
             if (local == null) return;
+            AutoExplore.Cancel(ids);                       // any other order ends the exploring of those units
             foreach (var c in GameCommand.Split(template, ids)) local.Send(c);
         }
     }

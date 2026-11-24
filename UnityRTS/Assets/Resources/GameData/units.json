@@ -472,7 +472,7 @@
       "sight": 14,
       "population": 1,
       "trainTime": 8,
-      "trainedAt": "heavy_foundry",
+      "trainedAt": "assembly",
       "requiresTech": "",
       "faction": "east",
       "bonuses": [
@@ -508,7 +508,7 @@
         "bronebojshchik",
         "su100"
       ],
-      "description": "Fast motorcycle with sidecar and a very long sight radius. Finds enemy bases and rare-metal veins; fights poorly. Trained at the Heavy Factory."
+      "description": "Fast motorcycle with sidecar and a very long sight radius. Finds enemy bases and rare-metal veins; fights poorly. Trained at the Assembly, so you can scout from the first minute; give it the explore order to uncover the whole map."
     },
     {
       "id": "t34",
@@ -1319,7 +1319,7 @@
       "sight": 14,
       "population": 1,
       "trainTime": 8,
-      "trainedAt": "motor_pool",
+      "trainedAt": "capitol",
       "requiresTech": "",
       "faction": "west",
       "bonuses": [
@@ -1355,7 +1355,7 @@
         "bazooka_team",
         "hellcat"
       ],
-      "description": "The fastest unit in the game (speed 8) with a very long sight radius. Finds enemy bases and rare-metal veins; fights poorly. Trained at the Motor Pool."
+      "description": "The fastest unit in the game (speed 8) with a very long sight radius. Finds enemy bases and rare-metal veins; fights poorly. Trained at the Capitol (City Hall), so you can scout from the first minute; give it the explore order to uncover the whole map."
     },
     {
       "id": "sherman",

@@ -19,7 +19,8 @@
       "populationProvided": 10,
       "isDropOff": true,
       "trains": [
-        "trudovik"
+        "trudovik",
+        "scout_moto"
       ],
       "researches": [],
       "requiresBuilding": "",
@@ -138,7 +139,6 @@
       "populationProvided": 0,
       "isDropOff": false,
       "trains": [
-        "scout_moto",
         "t34",
         "su100",
         "is2",
@@ -357,7 +357,8 @@
       "populationProvided": 10,
       "isDropOff": true,
       "trains": [
-        "laborer"
+        "laborer",
+        "jeep"
       ],
       "researches": [],
       "requiresBuilding": "",
@@ -481,7 +482,6 @@
       "populationProvided": 0,
       "isDropOff": false,
       "trains": [
-        "jeep",
         "sherman",
         "hellcat",
         "pershing",
