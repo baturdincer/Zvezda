@@ -142,7 +142,7 @@ namespace Zvezda
 
             var idle = IdleCaravans(local);
             var first = idle.Count > 0 ? idle[0] : null;
-            var home = first != null ? UnitEntity.FindHomeFor(first) : null;
+            var home = first != null ? UnitEntity.FindHomeFor(first, c.transform.position) : null;
             float distance = home != null ? World.FlatDistance(home.transform.position, c.transform.position) : 0f;
             if (home != null) UiFit.Text("Road from your " + home.Def.name + ": " + Mathf.RoundToInt(distance) + " (the longer, the better the price).", UiTheme.Small, cw);
             else UiFit.Text("You have no trade caravan. Train one at " + CaravanDepotName(local) + ".", UiTheme.Small, cw);
@@ -210,13 +210,13 @@ namespace Zvezda
             var fog = FogOfWar.Instance;
             if (idle.Count == 0 || fog == null || World.Market == null || World.Market.Sim == null) { GameEvents.Toast("No idle caravan"); return; }
             var res = Book.Tradable(tradable);
-            var home = UnitEntity.FindHomeFor(idle[0]);
-            if (home == null) { GameEvents.Toast("No depot to start from"); return; }
+            if (UnitEntity.FindHomeFor(idle[0]) == null) { GameEvents.Toast("No depot to start from"); return; }
             TradeColony best = null; float bestD = float.MaxValue; int bestLots = 0; string why = "No colony found yet: explore with a scout";
             var cap = Book.CaravanOf(idle[0].Def.index);
             foreach (var c in World.Colonies)
             {
                 if (c == null || !c.Alive || !fog.IsExplored(c.transform.position) || c.Kind == null || TradeBook.DemandSlot(c.Kind, tradable) < 0) continue;
+                var home = UnitEntity.FindHomeFor(idle[0], c.transform.position);
                 float d = World.FlatDistance(home.transform.position, c.transform.position);
                 int lots = Mathf.Min(Mathf.Min(Book.MaxLots, cap.capacity / Book.LotSize), local.Stock(res.resource) / Book.LotSize);
                 if (lots < 1) { why = "Not enough " + GoodName(tradable) + " (a lot is " + Book.LotSize + ")"; continue; }

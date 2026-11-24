@@ -446,17 +446,24 @@ namespace Zvezda
         }
 
         /// <summary>The building a caravan starts from and returns to: the nearest finished building that trains its type, else the nearest drop-off.</summary>
-        public static BuildingEntity FindHomeFor(UnitEntity caravan)
+        public static BuildingEntity FindHomeFor(UnitEntity caravan, Vector3? toward = null)
         {
-            BuildingEntity best = null, drop = null; float bestD = float.MaxValue, dropD = float.MaxValue;
+            // Without a destination: the nearest depot to the caravan. With one (a colony): among the depots whose road to it is a legal length the nearest to the
+            // caravan, so a depot built next to a far colony (where the trucks may even have been made) does not make the trip "too close" when another depot is far enough.
+            var route = GameDatabase.Catalog.Trade != null ? GameDatabase.Catalog.Trade.Route : null;
+            BuildingEntity best = null, drop = null, okBest = null, okDrop = null;
+            float bestD = float.MaxValue, dropD = float.MaxValue, okBestD = float.MaxValue, okDropD = float.MaxValue;
             foreach (var b in World.Buildings)
             {
                 if (!b.Alive || b.OwnerIndex != caravan.OwnerIndex || !b.Completed) continue;
                 float d = World.FlatDistance(caravan.transform.position, b.transform.position);
-                if (System.Array.IndexOf(b.Def.trains, caravan.Def.id) >= 0 && d < bestD) { bestD = d; best = b; }
-                if (b.Def.isDropOff && d < dropD) { dropD = d; drop = b; }
+                bool trains = System.Array.IndexOf(b.Def.trains, caravan.Def.id) >= 0;
+                bool legal = true;
+                if (toward.HasValue && route != null) { float r = World.FlatDistance(b.transform.position, toward.Value); legal = r >= route.minDistance && r <= route.maxDistance; }
+                if (trains) { if (d < bestD) { bestD = d; best = b; } if (legal && d < okBestD) { okBestD = d; okBest = b; } }
+                if (b.Def.isDropOff) { if (d < dropD) { dropD = d; drop = b; } if (legal && d < okDropD) { okDropD = d; okDrop = b; } }
             }
-            return best ?? drop;
+            return okBest ?? okDrop ?? best ?? drop;
         }
 
         BuildingEntity ResolveHome()

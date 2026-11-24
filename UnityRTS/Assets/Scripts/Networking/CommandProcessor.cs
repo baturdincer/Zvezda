@@ -194,7 +194,7 @@ namespace Zvezda
                     int started = 0; string firstError = null;
                     foreach (var caravan in caravans)
                     {
-                        var home = UnitEntity.FindHomeFor(caravan);
+                        var home = UnitEntity.FindHomeFor(caravan, colony.transform.position);
                         if (home == null) { firstError = firstError ?? "No depot to start from"; continue; }
                         float distance = World.FlatDistance(home.transform.position, colony.transform.position);
                         string error = TradeRules.CheckStartRoute(catalog, World.Market.Sim, player.FactionIndex, caravan.Def.index, colony.DiscoveredBy(player.PlayerIndex), budget,

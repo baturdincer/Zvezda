@@ -121,7 +121,7 @@ namespace Zvezda.AI
             int res = GameDatabase.ResourceIndex(action.resource);
             var colony = AiPlanExecutor.FindColony(fog, action.target_zone, catalog.Trade != null ? catalog.Trade.TradableOf(res) : -1);
             if (colony == null) return ValidationResult.Fail("No trade colony found in that zone that buys " + action.resource);
-            var home = UnitEntity.FindHomeFor(caravan);
+            var home = UnitEntity.FindHomeFor(caravan, colony.transform.position);
             if (home == null) return ValidationResult.Fail("No depot to start from");
             float distance = World.FlatDistance(home.transform.position, colony.transform.position);
             string error = TradeRules.CheckStartRoute(catalog, World.Market.Sim, player.FactionIndex, caravan.Def.index, colony.DiscoveredBy(player.PlayerIndex), budget, colony.KindIndex, res, action.count, distance);
