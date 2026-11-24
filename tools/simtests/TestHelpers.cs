@@ -41,9 +41,17 @@ namespace Zvezda.SimTests
         public sealed class Docs
         {
             public JsonObject Resources, Factions, Units, Buildings, Techs, Map, Zones, Trade;
+            public readonly List<JsonObject> Missions = new List<JsonObject>();
         }
 
-        public static Docs ReadAll() => new Docs
+        public static Docs ReadAll()
+        {
+            var d = ReadAllBase();
+            foreach (var f in Directory.GetFiles(Path.Combine(Dir, "missions"), "*.json").OrderBy(x => x)) d.Missions.Add(JsonNode.Parse(File.ReadAllText(f)).AsObject());
+            return d;
+        }
+
+        static Docs ReadAllBase() => new Docs
         {
             Resources = ReadJson("resources"), Factions = ReadJson("factions"), Units = ReadJson("units"), Buildings = ReadJson("buildings"),
             Techs = ReadJson("technologies"), Map = ReadJson("map"), Zones = ReadJson("zones"), Trade = ReadJson("trade"),
@@ -64,7 +72,8 @@ namespace Zvezda.SimTests
             JsonSerializer.Deserialize<TechFile>(d.Techs.ToJsonString(), Options).technologies,
             JsonSerializer.Deserialize<MapDef>(d.Map.ToJsonString(), Options),
             JsonSerializer.Deserialize<ZoneFile>(d.Zones.ToJsonString(), Options).zones,
-            JsonSerializer.Deserialize<TradeDef>(d.Trade.ToJsonString(), Options));
+            JsonSerializer.Deserialize<TradeDef>(d.Trade.ToJsonString(), Options),
+            d.Missions.Select(m => JsonSerializer.Deserialize<MissionFile>(m.ToJsonString(), Options)).ToArray());
 
         public static GameCatalog Real() => Build(ReadAll());
 

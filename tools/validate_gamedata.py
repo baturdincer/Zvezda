@@ -71,6 +71,130 @@ def _find_cycle(edges: dict[str, set[str]]) -> list[str] | None:
     return None
 
 
+MISSION_MAX = 24            # GameLimits.MaxMissions (network arrays)
+
+
+def _validate_missions(d: Path, factions: dict, units: dict, buildings: dict, techs: dict, resources: set, zones_doc: dict) -> list[str]:
+    """One tree per bloc in missions/{bloc}.json: schema, ids, no cycles, every mission reachable, exclusion consistent, rewards and targets exist."""
+    problems: list[str] = []
+    mdir = d / "missions"
+    zone_ids = {z["id"] for z in zones_doc["zones"]}
+    roles = {u["role"] for u in units.values()}
+    classes = {u["armorClass"] for u in units.values()} | {"building"}
+    categories = {b["category"] for b in buildings.values()}
+    schema = json.loads((SCHEMAS / "missions.schema.json").read_text(encoding="utf-8"))
+    seen: set[str] = set()
+    ids_all: set[str] = set()
+    for fid in factions:
+        path = mdir / f"{fid}.json"
+        if not path.exists():
+            problems.append(f"missions/{fid}.json: the bloc '{fid}' has no mission tree")
+    for path in sorted(mdir.glob("*.json")) if mdir.exists() else []:
+        name = f"missions/{path.name}"
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+        except ValueError as exc:
+            problems.append(f"{name}: not valid JSON ({exc})"); continue
+        errs = [f"{name} {'/'.join(str(p) for p in e.absolute_path) or '(root)'}: {e.message[:140]}" for e in Draft202012Validator(schema).iter_errors(doc)]
+        problems += errs
+        if errs:
+            continue
+        tree, missions = doc["tree"], doc["missions"]
+        if tree["faction"] != path.stem or tree["faction"] not in factions:
+            problems.append(f"{name}: tree.faction '{tree['faction']}' must be the bloc named by the file")
+        if tree["faction"] in seen:
+            problems.append(f"{name}: two trees for one bloc")
+        seen.add(tree["faction"])
+        cb = buildings.get(tree["centerBuilding"])
+        if cb is None:
+            problems.append(f"{name}: centre building '{tree['centerBuilding']}' does not exist")
+        elif cb.get("faction") not in ("any", tree["faction"]):
+            problems.append(f"{name}: centre building '{tree['centerBuilding']}' belongs to another bloc")
+        if len(missions) > MISSION_MAX:
+            problems.append(f"{name}: {len(missions)} missions; the network state holds {MISSION_MAX}")
+        by = {m["id"]: m for m in missions}
+        problems += _dupes(name, "mission", [m["id"] for m in missions])
+        dup = ids_all & set(by)
+        for i in sorted(dup):
+            problems.append(f"{name}: mission id '{i}' is also used by the other bloc's tree")
+        ids_all |= set(by)
+        branches = {b["id"] for b in tree["branches"]}
+        for m in missions:
+            at = f"{name}: mission '{m['id']}'"
+            if m["branch"] not in branches:
+                problems.append(f"{at}: unknown branch '{m['branch']}'")
+            for r in m["requires"]:
+                if r not in by:
+                    problems.append(f"{at}: requires unknown mission '{r}'")
+            for x in m["exclusiveWith"]:
+                if x not in by:
+                    problems.append(f"{at}: excludes unknown mission '{x}'")
+                elif m["id"] not in by[x]["exclusiveWith"]:
+                    problems.append(f"{at}: excludes '{x}' but '{x}' does not exclude it back")
+                if x == m["id"]:
+                    problems.append(f"{at}: excludes itself")
+            o = m["objective"]
+            t, tg = o["type"], o["target"]
+            ok = {"build": tg in buildings or tg in categories,
+                  "own": tg in units or tg in buildings or tg in ("army", "village", "population", "caravan"),
+                  "train": tg in units or tg in roles or tg in classes or tg == "any",
+                  "gather_total": tg in resources,
+                  "capture_village": tg == "any",
+                  "trade_profit": tg == "any",
+                  "kill": tg in units or tg in classes or tg in ("any", "unit", "building"),
+                  "hold_zone": tg in zone_ids,
+                  "survive": tg == "any",
+                  "research": tg in techs or tg == "any"}[t]
+            if not ok:
+                problems.append(f"{at}: objective {t} has no valid target '{tg}'")
+            if o["timeLimit"] and o["timeLimit"] < 30:
+                problems.append(f"{at}: a time limit under 30 seconds is not playable")
+            if t == "build" and tg in buildings and buildings[tg].get("faction") not in ("any", tree["faction"]):
+                problems.append(f"{at}: builds '{tg}', which belongs to the other bloc")
+            if t in ("train", "own") and tg in units and units[tg].get("faction") not in ("any", tree["faction"]):
+                problems.append(f"{at}: names '{tg}', a unit of the other bloc")
+            rw = m["reward"]
+            for e in rw["resources"] + m.get("penalty", {}).get("resources", []):
+                if e["id"] not in resources:
+                    problems.append(f"{at}: reward or penalty names unknown resource '{e['id']}'")
+            for u in rw["unlock"]:
+                if u not in techs:
+                    problems.append(f"{at}: unlocks '{u}', which is not a technology")
+                elif techs[u].get("faction") not in ("any", tree["faction"]):
+                    problems.append(f"{at}: unlocks '{u}', a technology of the other bloc")
+            if not (rw["resources"] or rw["unlock"] or rw["modifiers"]):
+                problems.append(f"{at}: the reward is empty")
+            for mod in rw["modifiers"]:
+                if mod["effectType"] != "trade_bonus" and not any(part in units or part in classes for part in mod["effectTarget"].split(",")):
+                    problems.append(f"{at}: modifier target '{mod['effectTarget']}' is neither a unit nor an armour class")
+            for r in m["requires"]:
+                if r in by and r in m["exclusiveWith"]:
+                    problems.append(f"{at}: requires and excludes '{r}'")
+        # no cycles
+        cycle = _find_cycle({m["id"]: {r for r in m["requires"] if r in by} for m in missions})
+        if cycle:
+            problems.append(f"{name}: requirement cycle " + " -> ".join(cycle))
+            continue
+        # reachable: claimable at all, given that a mission closes the ones it excludes. A mission is reachable when all its
+        # requirements are reachable and no two of them (or their own requirements) exclude each other.
+        def closure(i: str, memo: dict) -> set:
+            if i not in memo:
+                out = {i}
+                for r in by[i]["requires"]:
+                    out |= closure(r, memo)
+                memo[i] = out
+            return memo[i]
+        closure_memo: dict = {}
+        for m in missions:
+            need = closure(m["id"], closure_memo)
+            clash = next(((a, b) for a in need for b in by[a]["exclusiveWith"] if b in need), None)
+            if clash:
+                problems.append(f"{name}: mission '{m['id']}' can never be completed: it needs both '{clash[0]}' and '{clash[1]}', which exclude each other")
+        if not [m for m in missions if not m["requires"]]:
+            problems.append(f"{name}: no mission without a requirement to start from")
+    return problems
+
+
 def validate(data_dir: Path | str | None = None) -> list[str]:
     d = Path(data_dir) if data_dir else DEFAULT_DIR
     problems: list[str] = []
@@ -340,6 +464,9 @@ def validate(data_dir: Path | str | None = None) -> list[str]:
             problems.append(f"unit '{u['id']}': role 'trader' but trade.json lists no caravan for it")
     if trade["route"]["minDistance"] >= trade["route"]["maxDistance"]:
         problems.append("trade.json: route.minDistance must be below route.maxDistance")
+
+    # ---- mission trees (phase 11) ---------------------------------------------------------------------------------
+    problems += _validate_missions(d, factions, units, buildings, techs, resources, docs["zones"])
 
     # ---- bot personalities ---------------------------------------------------------------------------------
     roles = {u["role"] for u in units.values()}

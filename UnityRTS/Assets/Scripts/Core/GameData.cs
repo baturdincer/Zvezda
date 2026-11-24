@@ -39,7 +39,15 @@ namespace Zvezda
                 JsonUtility.FromJson<TechFile>(Text("technologies")).technologies,
                 JsonUtility.FromJson<MapDef>(Text("map")),
                 JsonUtility.FromJson<ZoneFile>(Text("zones")).zones,
-                JsonUtility.FromJson<TradeDef>(Text("trade")));
+                JsonUtility.FromJson<TradeDef>(Text("trade")),
+                LoadMissions());
+        }
+
+        static MissionFile[] LoadMissions()
+        {
+            var list = new System.Collections.Generic.List<MissionFile>();
+            foreach (var asset in Resources.LoadAll<TextAsset>("GameData/missions")) list.Add(JsonUtility.FromJson<MissionFile>(asset.text));
+            return list.ToArray();
         }
 
         static string Text(string name)
