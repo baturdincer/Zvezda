@@ -222,7 +222,8 @@ namespace Zvezda
                 if (lots < 1) { why = "Not enough " + GoodName(tradable) + " (a lot is " + Book.LotSize + ")"; continue; }
                 string err = TradeRules.CheckStartRoute(GameDatabase.Catalog, World.Market.Sim, local.FactionIndex, idle[0].Def.index, true, GameRules.BudgetOf(local), c.KindIndex, res.resource, lots, d);
                 if (err != null) { why = err; continue; }
-                if (d < bestD) { bestD = d; best = c; bestLots = lots; }
+                float near = World.FlatDistance(idle[0].transform.position, c.transform.position);       // the colony closest to the caravan itself
+                if (near < bestD) { bestD = near; best = c; bestLots = lots; }
             }
             if (best == null) { GameEvents.Toast(why); return; }
             SendRoute(local, best, res.resource, bestLots, Repeat, idle);
@@ -255,14 +256,14 @@ namespace Zvezda
             {
                 var cap = Book.CaravanOf(u.Def.index);
                 UiFit.Text("Idle. Carries up to " + (cap != null ? cap.capacity : 0) + " units. Pick a good and the number of lots, then select a trade colony and press Send - or right click a colony now.", UiTheme.Small, cw);
-                UiFit.Text("Pick a good: the caravan loads as much as it can carry and drives to the nearest colony you have found that buys it.", UiTheme.Small, cw);
+                UiFit.Text("Pick a good: the caravan loads as much as it can carry and drives to the colony nearest to it that you have found and that buys it.", UiTheme.Small, cw);
                 int cols = UiFit.Columns(cw, 96f, Gap);
                 float bw = UiFit.ItemWidth(cw, cols, Gap);
                 var flow = UiFit.Flow.Begin(cw, Gap);
                 for (int t = 0; t < Book.TradableCount; t++)
                 {
                     flow.Next(bw);
-                    bool pressed = UiFit.Button(GoodName(t), local.Stock(Book.Tradable(t).resource) + " in stock", bw, 38f, null, "Send " + GoodName(t) + " to the nearest colony that buys it");
+                    bool pressed = UiFit.Button(GoodName(t), local.Stock(Book.Tradable(t).resource) + " in stock", bw, 38f, null, "Send " + GoodName(t) + " to the colony nearest to the caravan that buys it");
                     if (Good == t) UiTheme.Frame(GUILayoutUtility.GetLastRect(), new Color(0.85f, 0.1f, 0.08f), 3f);      // the chosen good: red band around it
                     if (pressed) { Good = t; AutoSend(local, t); }
                 }

@@ -662,36 +662,6 @@ namespace Zvezda
             }
             if (Hp < lastHp - 0.01f && IsMine) GameEvents.AddThrottled("UNDER_ATTACK", GameDatabase.ZoneAt(transform.position).id, Def.id);
             lastHp = Hp;
-            if (Def.IsCaravan) DrawRouteLine();
-        }
-
-        // ---- the route line of my own caravans: a gold line from the caravan to where it is heading (colony on the way out, depot on the way home) ----
-        LineRenderer routeLine;
-
-        void DrawRouteLine()
-        {
-            bool show = IsMine && RouteState != RouteStates.None;
-            Vector3 goal = Vector3.zero;
-            if (show)
-            {
-                if (RouteState == RouteStates.Returning) { var home = FindHomeFor(this); show = home != null; if (show) goal = home.transform.position; }
-                else { var colony = World.Get(RouteColonyId) as TradeColony; show = colony != null; if (show) goal = colony.transform.position; }
-            }
-            if (!show) { if (routeLine != null) routeLine.enabled = false; return; }
-            if (routeLine == null)
-            {
-                var go = new GameObject("RouteLine");
-                go.transform.SetParent(transform, false);
-                routeLine = go.AddComponent<LineRenderer>();
-                routeLine.useWorldSpace = true; routeLine.positionCount = 2;
-                routeLine.startWidth = routeLine.endWidth = 0.12f;
-                routeLine.material = new Material(Shader.Find("Sprites/Default"));
-                routeLine.startColor = routeLine.endColor = new Color(0.95f, 0.77f, 0.25f, 0.85f);
-                routeLine.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            }
-            routeLine.enabled = true;
-            routeLine.SetPosition(0, transform.position + Vector3.up * 0.35f);
-            routeLine.SetPosition(1, goal + Vector3.up * 0.35f);
         }
     }
 }
