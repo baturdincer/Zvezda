@@ -29,7 +29,8 @@ namespace Zvezda
                     for (int i = 0; i < units.Count; i++)
                     {
                         Vector3 slot = target + FormationOffset(i + cmd.C, Mathf.Max(columns, 1));
-                        if (cmd.Kind == CommandKind.Move) units[i].OrderMove(slot); else units[i].OrderAttackMove(slot);
+                        if (units[i].IsCaravan && units[i].RouteState != RouteStates.None) units[i].Recall();      // a loaded caravan goes home instead
+                        else if (cmd.Kind == CommandKind.Move) units[i].OrderMove(slot); else units[i].OrderAttackMove(slot);
                     }
                     return null;
                 }
@@ -126,7 +127,7 @@ namespace Zvezda
                 }
                 case CommandKind.Stop:
                 {
-                    foreach (var u in OwnedUnits(player, cmd.Ids)) u.OrderStop();
+                    foreach (var u in OwnedUnits(player, cmd.Ids)) { if (u.IsCaravan) u.Recall(); else u.OrderStop(); }
                     return null;
                 }
                 case CommandKind.Repair:
@@ -171,6 +172,41 @@ namespace Zvezda
                     player.Spend(cost);
                     village.SetOwner(player.PlayerIndex);
                     return null;
+                }
+                case CommandKind.MarketTrade:
+                {
+                    if (World.Market == null) return "Trading is not available";
+                    if (cmd.B != 1 && cmd.B != 2) return "Choose buy or sell";
+                    return World.Market.HostTrade(player, cmd.A, cmd.B == 1, cmd.C);
+                }
+                case CommandKind.StartRoute:
+                {
+                    var colony = World.Get(cmd.A) as TradeColony;
+                    if (colony == null) return "Invalid trade colony";
+                    if (World.Market == null || World.Market.Sim == null) return "Trading is not available";
+                    var caravans = OwnedUnits(player, cmd.Ids);
+                    caravans.RemoveAll(u => !u.IsCaravan);
+                    if (caravans.Count == 0) return "No trade caravan selected";
+                    caravans.RemoveAll(u => u.RouteState != RouteStates.None || u.CargoAmount > 0 || u.Proceeds > 0);
+                    if (caravans.Count == 0) return "The caravan is already on a trip";
+                    var catalog = GameDatabase.Catalog;
+                    var budget = GameRules.BudgetOf(player);
+                    int started = 0; string firstError = null;
+                    foreach (var caravan in caravans)
+                    {
+                        var home = UnitEntity.FindHomeFor(caravan, colony.transform.position);
+                        if (home == null) { firstError = firstError ?? "No depot to start from"; continue; }
+                        float distance = World.FlatDistance(home.transform.position, colony.transform.position);
+                        string error = TradeRules.CheckStartRoute(catalog, World.Market.Sim, player.FactionIndex, caravan.Def.index, colony.DiscoveredBy(player.PlayerIndex), budget,
+                                                                  colony.KindIndex, cmd.B, cmd.C, 1);
+                        if (error != null) { firstError = firstError ?? error; continue; }      // this caravan cannot (too close from its depot, ...): the others may
+                        int units = cmd.C * catalog.Trade.LotSize;
+                        budget.stock[cmd.B] -= units;
+                        player.AddResource(cmd.B, -units);
+                        caravan.OrderRoute(colony, cmd.B, cmd.C, cmd.X > 0.5f, home, distance);
+                        started++;
+                    }
+                    return started > 0 ? null : (firstError ?? "No caravan could start");
                 }
                 case CommandKind.Demolish:
                 {

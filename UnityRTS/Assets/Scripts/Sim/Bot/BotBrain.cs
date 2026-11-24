@@ -52,6 +52,7 @@ namespace Zvezda.Bot
             BuildManager.Run(ctx);                       // may build with the held-back money, and decides what to hold back next
             ctx.ApplyReserve();
             VillageManager.Run(ctx);                     // only with currency beyond what the structure steps hold back
+            TradeManager.Run(ctx);                       // sells a surplus, keeps one caravan on a road
             ResearchManager.Run(ctx);
             ScoutManager.Run(ctx);
             ctx.ReleaseReserve();

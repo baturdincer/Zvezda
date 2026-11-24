@@ -21,7 +21,7 @@
 
 Boyutlar göreli: S bir oturumun küçük işi, M bir oturum, L birkaç oturum, XL birkaç oturum ve sen onay vermeden ilerlenmeyen tasarım adımları.
 
-**Durum:** faz 1–7 tamamlandı (`main`'de); faz 8a (tasarım tablosu + ortak mekanikler) `main`'de; faz 8b (Doğu içeriği) `main`'de; faz 8c (Batı içeriği) `main`'de; faz 9 (192 harita, köyler, koloniler) `phase-09-harita` dalında, playtest bekliyor. Eski not: faz 1 tamamlandı (`main`'de). Sıradakiler: faz 2 (AI hızlandırma) ve faz 3 (veri odaklı temel); ikisi birbirinden bağımsız.
+**Durum:** faz 1–7 tamamlandı (`main`'de); faz 8a (tasarım tablosu + ortak mekanikler) `main`'de; faz 8b (Doğu içeriği) `main`'de; faz 8c (Batı içeriği) `main`'de; faz 9 (192 harita, köyler, koloniler) `main`'de; faz 10 (ticaret) `phase-10-ticaret` dalında, playtest bekliyor. Eski not: faz 1 tamamlandı (`main`'de). Sıradakiler: faz 2 (AI hızlandırma) ve faz 3 (veri odaklı temel); ikisi birbirinden bağımsız.
 
 Her fazın başında okunacak ortak kurallar: [00-ortak-kurallar.md](00-ortak-kurallar.md).
 

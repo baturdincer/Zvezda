@@ -43,6 +43,8 @@ namespace Zvezda
         [NonSerialized] public int index;
         [NonSerialized] public ResourceSet CostSet;
         public bool IsWorker => role == "worker";
+        /// <summary>A trade caravan (phase 10): unarmed, carries goods to colonies; never part of the army.</summary>
+        public bool IsCaravan => role == "trader";
         public bool HasTag(string tag) => tags != null && Array.IndexOf(tags, tag) >= 0;
     }
 

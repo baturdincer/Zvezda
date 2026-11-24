@@ -185,6 +185,17 @@ namespace Zvezda
                 }
                 return;
             }
+            if (target is TradeColony tradeColony)
+            {
+                // right click on a trade colony: the selected caravans start a trip with the good chosen in the trade panel; anyone else just walks there
+                var caravans = new List<int>();
+                foreach (int id in ids) if (World.Get(id) is UnitEntity cu && cu.IsCaravan && cu.RouteState == RouteStates.None && cu.CargoAmount == 0) caravans.Add(id);
+                if (caravans.Count > 0 && TradePanel.GoodResource >= 0)
+                {
+                    Send(new GameCommand { Kind = CommandKind.StartRoute, A = tradeColony.EntityId, B = TradePanel.GoodResource, C = Mathf.Max(1, TradePanel.Lots), X = TradePanel.Repeat ? 1f : 0f }, caravans);
+                    return;
+                }
+            }
             if (target is ResourceNode)
             {
                 var workers = SelectedOwnUnitIds(true);
@@ -263,6 +274,7 @@ namespace Zvezda
         {
             var local = PlayerAgent.Local;
             if (local == null) return;
+            AutoExplore.Cancel(ids);                       // any other order ends the exploring of those units
             foreach (var c in GameCommand.Split(template, ids)) local.Send(c);
         }
     }

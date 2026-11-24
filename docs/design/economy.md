@@ -6,12 +6,12 @@
 
 | Resource | How it is obtained | Start | Spent on (units / buildings / technologies) |
 |---|---|---|---|
-| **Steel** (`steel`) | gathered by workers from deposits | 250 | 20 / 21 / 8 |
+| **Steel** (`steel`) | gathered by workers from deposits | 250 | 22 / 21 / 8 |
 | **Coal** (`coal`) | gathered by workers from deposits | 250 | 8 / 20 / 7 |
-| **Oil** (`oil`) | gathered by workers from deposits | 50 | 10 / 0 / 5 |
+| **Oil** (`oil`) | gathered by workers from deposits | 50 | 12 / 0 / 5 |
 | **Grain** (`grain`) | produced by buildings (workers raise the output) | 150 | 12 / 1 / 2 |
 | **Rare Metals** (`rare_metals`) | gathered by workers from deposits | 0 | 8 / 0 / 5 |
-| **Currency** (`currency`) | never gathered: starting stock, taxes, trade | 100 | 11 / 4 / 7 |
+| **Currency** (`currency`) | never gathered: starting stock, taxes, trade | 100 | 12 / 4 / 7 |
 
 The currency is called Ruble in the Eastern Bloc and Dollar in the Western Bloc (`factions.json`).
 
@@ -43,6 +43,8 @@ No item asks for more than four resources and none for all six (`tools/validate_
 | unit | `hellcat` | west | 100 |  | 70 |  | 14 | 20 | 4 |
 | unit | `pershing` | west | 230 |  | 140 |  | 38 | 40 | 4 |
 | unit | `priest` | west | 100 |  | 100 |  | 22 | 25 | 4 |
+| unit | `supply_truck` | east | 40 |  | 30 |  |  |  | 2 |
+| unit | `trade_convoy` | west | 50 |  | 30 |  |  | 20 | 3 |
 | building | `assembly` | east | 400 | 200 |  |  |  |  | 2 |
 | building | `kommunalka` | east | 50 |  |  |  |  |  | 1 |
 | building | `kolkhoz` | east | 60 | 30 |  |  |  |  | 2 |

@@ -187,7 +187,8 @@ def get_army_status() -> dict:
     snap, meta = _snapshot()
     if snap is None:
         return meta
-    workers = gamedata.load().worker_ids
+    gd_ = gamedata.load()
+    workers = gd_.worker_ids | gd_.caravan_unit_ids         # workers and trade caravans are not army
     groups = [g for g in snap["own_units"] if g["type"] not in workers]
     totals: dict[str, int] = {}
     for g in groups:
@@ -237,6 +238,53 @@ def get_known_locations(
                               "yield": {names[e["id"]]: e["amount"] for e in village["yield"]}, "every_seconds": village["interval"],
                               "how": "a unit of yours must stand next to the village; its owner must have no unit next to it"},
             "note": "Only found places are listed; unexplored zones may hold more.", **meta}
+
+
+@tool("read")
+def get_market_prices() -> dict:
+    """The player's own market (their bloc's): buy and sell price per unit of every tradable good in currency, the trend (up/down/flat), the daily quota
+    left (planned market) or the commission (free market), what one lot is, and whether the market building is finished. Prices are public."""
+    snap, meta = _snapshot()
+    if snap is None:
+        return meta
+    market = snap.get("market")
+    gd = gamedata.load()
+    mdef = gd.market_of(snap.get("faction"))
+    if market is None or mdef is None:
+        return {"error": "no market for this bloc", **meta}
+    currency = next(r for r in gd.resources if r["collect"] == "trade_only")
+    names = {f["id"]: f.get("currencyName") for f in gd.factions}
+    return {"market": mdef["name"], "mode": market["mode"], "currency": names.get(snap["faction"]) or currency["name"],
+            "lot_size": market["lot_size"], "max_lots": market["max_lots"], "commission_pct": market["commission_pct"],
+            "building_ready": market["building_ready"], "building": mdef["building"],
+            "prices": [{"resource": r["resource"], "buy": r["buy_price"], "sell": r["sell_price"], "trend": r["trend"], "quota_lots_left": r["quota_left"]}
+                       for r in market["rows"]],
+            "how": ("TRADE: direction buy or sell and count = lots. Planned market: fixed rates, no commission, daily quota. "
+                    "Free market: every lot moves the price against you; the price drifts back to the average."), **meta}
+
+
+@tool("read")
+def get_trade_routes() -> dict:
+    """The trade colonies the player has FOUND (zone, kind, distance of the road, what each buys and for how much, how much more it will take) and the
+    player's own caravans (idle or on a trip, cargo, where). Colonies in the fog are never listed; an empty list means none found yet."""
+    snap, meta = _snapshot()
+    if snap is None:
+        return meta
+    gd = gamedata.load()
+    trade = gd.trade
+    caravans = snap.get("caravans", [])
+    idle = [c for c in caravans if c["state"] == "idle"]
+    cap = (gd.caravan_of(idle[0]["unit_type"]) or {}).get("capacity") if idle else None
+    colonies = []
+    for col in snap.get("trade_colonies", []):
+        kind = gd.colony_kind(col["kind"])
+        colonies.append({**col, "kind_name": kind["name"] if kind else col["kind"]})
+    return {"colonies": colonies, "caravans": caravans, "idle_caravans": len(idle), "caravan_capacity_units": cap,
+            "lot_size": trade["lotSize"], "route_distance": {"min": trade["route"]["minDistance"], "max": trade["route"]["maxDistance"]},
+            "explored_zones": snap.get("explored_zones", []),
+            "how": ("START_ROUTE: resource, target_zone (the colony's zone) and count = lots for ONE idle caravan. The colony pays a multiple of the base price that falls "
+                    "as it fills with your goods and recovers over time; longer roads pay a bonus. Caravans are unarmed: an enemy that catches one takes its load."),
+            "note": "Only found colonies are listed; unexplored zones may hold more.", **meta}
 
 
 @tool("read")
@@ -341,7 +389,7 @@ def submit_action_plan(
     executed; the game re-validates after approval. Workers can only be assigned to a produced resource (grain) when a finished farm
     stands: build it first (BUILD) - a plan where nothing can be done now is sent back. Per action (plus action_type and reason): TRAIN_UNIT unit_type,
     count; BUILD building_type, target_zone?; MOVE_GROUP target_zone, unit_type?; RESEARCH tech_id; ASSIGN_WORKERS
-    resource, count. The result reports the plan's cost and which actions are legal now."""
+    resource, count; TRADE resource, direction (buy|sell), count (lots); START_ROUTE resource, target_zone (a found trade colony), count (lots, one idle caravan). The result reports the plan's cost and which actions are legal now."""
     if isinstance(plan, dict) and isinstance(plan.get("evidence"), list):
         # some models label evidence "functions.get_army_status"; keep the bare tool name
         plan = {**plan, "evidence": [e.split(".", 1)[1] if isinstance(e, str) and e.startswith("functions.") else e

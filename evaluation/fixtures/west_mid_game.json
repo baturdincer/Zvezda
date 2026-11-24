@@ -86,6 +86,12 @@
       "count": 1,
       "zone": "central_junction",
       "avg_hp_pct": 100
+    },
+    {
+      "type": "trade_convoy",
+      "count": 1,
+      "zone": "south_rail",
+      "avg_hp_pct": 100
     }
   ],
   "own_buildings": [
@@ -140,6 +146,22 @@
     {
       "type": "suburban_housing",
       "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "stock_exchange",
+      "zone": "south_rail",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "trade_station",
+      "zone": "south_rail",
       "hp_pct": 100,
       "under_construction": false,
       "queue": [],
@@ -254,6 +276,85 @@
       "zone": "west_mine",
       "owner": "unknown",
       "count": 1
+    }
+  ],
+  "market": {
+    "mode": "floating",
+    "lot_size": 20,
+    "max_lots": 20,
+    "commission_pct": 4,
+    "building_ready": true,
+    "rows": [
+      {
+        "resource": "steel",
+        "buy_price": 0.34,
+        "sell_price": 0.31,
+        "trend": "down",
+        "quota_left": null
+      },
+      {
+        "resource": "coal",
+        "buy_price": 0.47,
+        "sell_price": 0.43,
+        "trend": "up",
+        "quota_left": null
+      },
+      {
+        "resource": "grain",
+        "buy_price": 0.35,
+        "sell_price": 0.32,
+        "trend": "flat",
+        "quota_left": null
+      },
+      {
+        "resource": "oil",
+        "buy_price": 1.04,
+        "sell_price": 0.96,
+        "trend": "flat",
+        "quota_left": null
+      },
+      {
+        "resource": "rare_metals",
+        "buy_price": 4.37,
+        "sell_price": 4.03,
+        "trend": "flat",
+        "quota_left": null
+      }
+    ]
+  },
+  "trade_colonies": [
+    {
+      "kind": "harbor",
+      "zone": "west_mine",
+      "distance": 84,
+      "buys": [
+        {
+          "resource": "steel",
+          "price_per_unit": 0.58,
+          "room_pct": 72
+        },
+        {
+          "resource": "coal",
+          "price_per_unit": 0.54,
+          "room_pct": 100
+        },
+        {
+          "resource": "grain",
+          "price_per_unit": 0.44,
+          "room_pct": 100
+        }
+      ]
+    }
+  ],
+  "caravans": [
+    {
+      "unit_type": "trade_convoy",
+      "state": "idle",
+      "resource": "",
+      "amount": 0,
+      "colony_zone": "",
+      "proceeds": 0,
+      "hp_pct": 100
     }
   ]
 }

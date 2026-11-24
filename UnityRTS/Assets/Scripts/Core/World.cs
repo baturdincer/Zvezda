@@ -17,6 +17,8 @@ namespace Zvezda
         public static readonly List<PlayerAgent> Players = new List<PlayerAgent>();
         public static readonly Dictionary<int, Entity> ById = new Dictionary<int, Entity>();
         public static MatchState Match;
+        /// <summary>The replicated market (prices, quotas); null until the host has spawned it.</summary>
+        public static MarketState Market;
 
         /// <summary>Host only: entities that died this tick; despawned by MatchState next tick.</summary>
         public static readonly List<Entity> DeathQueue = new List<Entity>();
@@ -59,7 +61,7 @@ namespace Zvezda
         public static void Clear()
         {
             Units.Clear(); Buildings.Clear(); Nodes.Clear(); Villages.Clear(); Colonies.Clear(); Players.Clear(); ById.Clear(); DeathQueue.Clear();
-            Match = null; NextEntityId = 1; PlayerAgent.Local = null;
+            Match = null; Market = null; NextEntityId = 1; PlayerAgent.Local = null;
             GridMap.MarkDirty();
         }
 

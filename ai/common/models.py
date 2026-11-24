@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from . import gamedata
 
@@ -78,6 +78,54 @@ class VisibleNeutral(_Strict):
     count: int = Field(ge=1, le=24)
 
 
+class MarketRow(_Strict):
+    """The price of one good at the player's own market. Prices are public information (the market is shared), so nothing here is fogged."""
+    resource: str
+    buy_price: float = Field(ge=0, le=1000)       # currency per unit a buyer pays now (spread and commission included)
+    sell_price: float = Field(ge=0, le=1000)      # currency per unit a seller gets now
+    trend: Literal["up", "down", "flat"]
+    quota_left: int | None = Field(default=None, ge=0, le=1000)    # lots left today at a planned market; None = no quota (Unity sends -1: JsonUtility has no null)
+
+    @field_validator("quota_left", mode="before")
+    @classmethod
+    def _minus_one_is_none(cls, v):
+        return None if v == -1 else v
+
+
+class MarketInfo(_Strict):
+    mode: Literal["planned", "floating"]
+    lot_size: int = Field(ge=1, le=1000)
+    max_lots: int = Field(ge=1, le=100)
+    commission_pct: int = Field(ge=0, le=100)
+    building_ready: bool                           # the market building (Railway Depot / Stock Exchange) is finished
+    rows: list[MarketRow] = Field(max_length=16)
+
+
+class ColonyDemand(_Strict):
+    resource: str
+    price_per_unit: float = Field(ge=0, le=1000)   # what the colony pays for one unit now, before the distance bonus
+    room_pct: int = Field(ge=0, le=100)            # how much more it will take at a good price (100 = hungry, 0 = full)
+
+
+class KnownColony(_Strict):
+    """A trade colony the player has FOUND (never one in the fog). `distance` is the road length from the player's nearest depot."""
+    kind: str
+    zone: str
+    distance: int = Field(ge=0, le=1000)
+    buys: list[ColonyDemand] = Field(max_length=8)
+
+
+class OwnCaravan(_Strict):
+    """One of the player's own trade caravans (own units are always known to their owner)."""
+    unit_type: str
+    state: Literal["idle", "outbound", "selling", "returning"]
+    resource: str = ""
+    amount: int = Field(default=0, ge=0, le=10_000)
+    colony_zone: str = ""
+    proceeds: int = Field(default=0, ge=0, le=100_000)
+    hp_pct: int = Field(ge=0, le=100)
+
+
 class ResearchInProgress(_Strict):
     tech: str
     progress_pct: int = Field(ge=0, le=100)
@@ -87,6 +135,7 @@ class RecentEvent(_Strict):
     type: Literal[
         "UNDER_ATTACK", "UNIT_LOST", "BUILDING_LOST", "ENEMY_SPOTTED", "UNIT_TRAINED",
         "BUILDING_COMPLETED", "RESEARCH_COMPLETED", "RESOURCE_DEPLETED", "COMMAND_REJECTED",
+        "TRADE_MARKET", "TRADE_ROUTE", "CARAVAN_LOST",
     ]
     zone: str = ""
     seconds_ago: float = Field(ge=0, le=36_000)
@@ -109,6 +158,10 @@ class AiSafeSnapshot(_Strict):
     visible_enemies: list[VisibleEnemy] = Field(default_factory=list, max_length=200)
     visible_resources: list[VisibleResource] = Field(default_factory=list, max_length=100)
     visible_neutrals: list[VisibleNeutral] = Field(default_factory=list, max_length=64)
+    # trade (phase 10): the market of the player's own bloc, the trade colonies found so far, and the player's own caravans
+    market: MarketInfo | None = None
+    trade_colonies: list[KnownColony] = Field(default_factory=list, max_length=16)
+    caravans: list[OwnCaravan] = Field(default_factory=list, max_length=60)
     researched_tech: list[str] = Field(default_factory=list, max_length=256)
     researching: list[ResearchInProgress] = Field(default_factory=list, max_length=8)
     recent_events: list[RecentEvent] = Field(default_factory=list, max_length=60)
@@ -164,6 +217,26 @@ class AiSafeSnapshot(_Strict):
             zone_ok(n.zone)
             if n.zone not in self.explored_zones:      # defence in depth: Unity only reports places it has seen, which makes their zone explored
                 raise ValueError(f"neutral settlement reported in zone '{n.zone}', which the player has not explored")
+        tradable = set(gd.tradable_ids)
+        if self.market is not None:
+            for row in self.market.rows:
+                if row.resource not in tradable:
+                    raise ValueError(f"market row for '{row.resource}', which cannot be traded")
+        for col in self.trade_colonies:
+            zone_ok(col.zone)
+            if col.zone not in self.explored_zones:      # defence in depth: a colony is only reported once its ground has been seen
+                raise ValueError(f"trade colony reported in zone '{col.zone}', which the player has not explored")
+            if gd.colony_kind(col.kind) is None:
+                raise ValueError(f"unknown colony kind '{col.kind}'")
+            for d in col.buys:
+                if d.resource not in tradable:
+                    raise ValueError(f"colony buys '{d.resource}', which cannot be traded")
+        for c in self.caravans:
+            if c.unit_type not in gd.caravan_unit_ids:
+                raise ValueError(f"unknown caravan unit '{c.unit_type}'")
+            if c.resource and c.resource not in tradable:
+                raise ValueError(f"unknown cargo '{c.resource}'")
+            zone_ok(c.colony_zone, allow_empty=True)
         for t in self.researched_tech:
             if t not in gd.technologies:
                 raise ValueError(f"unknown technology '{t}'")

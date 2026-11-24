@@ -72,7 +72,7 @@ namespace Zvezda.Bot
                     foreach (var e in c.V.VisibleEnemyUnits)
                     {
                         var def = c.C.UnitAt(e.Type);
-                        if (def != null && !def.IsWorker && BotMath.Dist(e.X, e.Z, cx, cz) <= 18f) nearEnemies++;
+                        if (def != null && !def.IsWorker && !def.IsCaravan && BotMath.Dist(e.X, e.Z, cx, cz) <= 18f) nearEnemies++;
                     }
                     bool losing = army.Count <= st.WaveStart * (1f - c.P.retreatLossRatio);
                     bool outnumbered = nearEnemies > army.Count * c.P.retreatOutnumbered;

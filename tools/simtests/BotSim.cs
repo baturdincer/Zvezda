@@ -61,6 +61,17 @@ namespace Zvezda.SimTests
         public readonly List<BotNeutral> Neutrals = new List<BotNeutral>();               // every village and colony of the world (hidden until seen)
         readonly Dictionary<int, float> villageTimer = new Dictionary<int, float>();
         public IReadOnlyList<BotNeutral> VisibleNeutrals => Neutrals.Where(n => n.Owner == Me || IsVisible(n.X, n.Z)).ToList();
+        /// <summary>The market of the make-believe world (the bot trades with the real rules); null = no market, the bot does not trade.</summary>
+        public MarketSim Market { get; set; }
+        readonly HashSet<int> colonyFound = new HashSet<int>();      // a colony once seen stays found (the host remembers it for the player)
+        readonly Dictionary<int, (float left, int revenue)> trips = new Dictionary<int, (float, int)>();     // caravan id -> seconds until it is home, money it brings
+
+        public BotNeutral AddColony(float x, float z, int kind)
+        {
+            var k = Catalog.Trade.Kind(kind);
+            var n = new BotNeutral { Id = NextId++, Kind = "trade_colony", X = x, Z = z, Owner = -1, ColonyKind = k.index, Room = k.demand.Select(_ => k.stockCap).ToArray() };
+            Neutrals.Add(n); return n;
+        }
 
         public IReadOnlyList<Sight.Eye> Eyes() =>
             Units.Select(u => new Sight.Eye { X = u.X, Z = u.Z, Radius = Catalog.UnitAt(u.Type).sight })
@@ -242,6 +253,40 @@ namespace Zvezda.SimTests
                     if (error == null) { Stock.Spend(cost); village.Owner = Me; villageTimer[village.Id] = 0f; }
                     break;
                 }
+                case CommandKind.MarketTrade:
+                {
+                    int faction = Catalog.FactionIndex(FactionId);
+                    var market = Catalog.Trade.MarketOfFaction(faction);
+                    if (Market == null || market == null) { error = "no market"; break; }
+                    error = TradeRules.CheckMarketTrade(Catalog, Market, faction, Me, HasCompletedBuilding(Me, Catalog.BuildingAt(market.buildingIndex).id),
+                                                        new Budget(Stock.Clone(), PopCap - Pop), cmd.A, cmd.B == 1, cmd.C, out var quote);
+                    if (error != null) break;
+                    Market.Apply(market, Me, Catalog.Trade.TradableOf(cmd.A), quote);
+                    int currency = TradeRules.CurrencyIndex(Catalog);
+                    if (cmd.B == 1) { Stock[currency] -= quote.Total; Stock[cmd.A] += quote.Units; } else { Stock[cmd.A] -= quote.Units; Stock[currency] += quote.Total; }
+                    break;
+                }
+                case CommandKind.StartRoute:
+                {
+                    var colony = Neutrals.FirstOrDefault(n => n.Id == cmd.A && n.Kind == "trade_colony");
+                    var caravan = Units.FirstOrDefault(u => cmd.Ids != null && cmd.Ids.Contains(u.Id) && Catalog.UnitAt(u.Type).IsCaravan);
+                    if (colony == null || caravan == null || Market == null) { error = "Invalid trade colony or no caravan"; break; }
+                    if (!colonyFound.Contains(colony.Id) && !IsVisible(colony.X, colony.Z)) { error = "That trade colony has not been discovered"; break; }
+                    var unit = Catalog.UnitAt(caravan.Type);
+                    var depot = Buildings.Where(b => b.Completed && Catalog.BuildingAt(b.Type).id == unit.trainedAt).OrderBy(b => BotMath.Dist(b.X, b.Z, caravan.X, caravan.Z)).FirstOrDefault();
+                    if (depot == null) { error = "No depot to start from"; break; }
+                    float distance = BotMath.Dist(depot.X, depot.Z, colony.X, colony.Z);
+                    int faction = Catalog.FactionIndex(FactionId);
+                    error = TradeRules.CheckStartRoute(Catalog, Market, faction, unit.index, true, new Budget(Stock.Clone(), PopCap - Pop), colony.ColonyKind, cmd.B, cmd.C, distance);
+                    if (error != null || caravan.Route != RouteStates.None) { error = error ?? "already on a trip"; break; }
+                    var kind = Catalog.Trade.Kind(colony.ColonyKind); var market = Catalog.Trade.MarketOfFaction(faction);
+                    int t = Catalog.Trade.TradableOf(cmd.B), units = cmd.C * Catalog.Trade.LotSize, slot = TradeBook.DemandSlot(kind, t);
+                    var q = Market.QuoteRoute(kind, market, Market.MulOf(market, t), t, units, colony.Room[slot], distance);
+                    Stock[cmd.B] -= units; colony.Room[slot] = System.Math.Max(0f, colony.Room[slot] - units);
+                    caravan.Route = RouteStates.ToColony; caravan.Cargo = units;
+                    trips[caravan.Id] = (2f * distance / unit.speed + Catalog.Trade.Route.loadingSeconds, q.Revenue);
+                    break;
+                }
                 default: error = "command kind not used by the bot: " + cmd.Kind; break;
             }
             if (error != null) Rejections.Add(cmd.Kind + ": " + error);
@@ -251,6 +296,22 @@ namespace Zvezda.SimTests
         public void Step(float dt)
         {
             Time += dt;
+            Market?.Tick(dt);
+            foreach (var n in Neutrals.Where(n => n.Kind == "trade_colony" && IsVisible(n.X, n.Z))) colonyFound.Add(n.Id);
+            foreach (var n in Neutrals.Where(n => n.Kind == "trade_colony" && n.Room != null))
+            {
+                var k = Catalog.Trade.Kind(n.ColonyKind);
+                for (int i = 0; i < n.Room.Length; i++) n.Room[i] = MarketSim.Regen(k, n.Room[i], dt);
+            }
+            foreach (var id in trips.Keys.ToList())                                  // caravans on a trip come home and pay
+            {
+                var (left, revenue) = trips[id]; left -= dt;
+                if (left > 0f) { trips[id] = (left, revenue); continue; }
+                trips.Remove(id);
+                var c = Units.FirstOrDefault(u => u.Id == id);
+                if (c != null) { c.Route = RouteStates.None; c.Cargo = 0; }
+                Stock[TradeRules.CurrencyIndex(Catalog)] += revenue;
+            }
             foreach (var b in Buildings) b.Workers = WorkersAt(b);
             // gathering: every worker brings in what the real trip arithmetic says (the distance from its deposit to the nearest drop-off)
             var dropOffs = Buildings.Where(b => b.Completed && Catalog.BuildingAt(b.Type).isDropOff).Select(b => (b.X, b.Z)).ToList();

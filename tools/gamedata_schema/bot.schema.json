@@ -243,6 +243,35 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 20
+    },
+    "sellAbove": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5000,
+      "description": "Sell a good of which it holds more than this at the market (0 = never)"
+    },
+    "sellMaxLots": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "runCaravans": {
+      "type": "boolean",
+      "description": "Keep one trade caravan on a road to a colony it has found"
+    },
+    "caravanNotBefore": {
+      "type": "number",
+      "minimum": 0
+    },
+    "caravanLots": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "caravanKeep": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 5000
     }
   }
 }

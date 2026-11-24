@@ -472,7 +472,7 @@
       "sight": 14,
       "population": 1,
       "trainTime": 8,
-      "trainedAt": "heavy_foundry",
+      "trainedAt": "assembly",
       "requiresTech": "",
       "faction": "east",
       "bonuses": [
@@ -508,7 +508,7 @@
         "bronebojshchik",
         "su100"
       ],
-      "description": "Fast motorcycle with sidecar and a very long sight radius. Finds enemy bases and rare-metal veins; fights poorly. Trained at the Heavy Factory."
+      "description": "Fast motorcycle with sidecar and a very long sight radius. Finds enemy bases and rare-metal veins; fights poorly. Trained at the Assembly, so you can scout from the first minute; give it the explore order to uncover the whole map."
     },
     {
       "id": "t34",
@@ -1319,7 +1319,7 @@
       "sight": 14,
       "population": 1,
       "trainTime": 8,
-      "trainedAt": "motor_pool",
+      "trainedAt": "capitol",
       "requiresTech": "",
       "faction": "west",
       "bonuses": [
@@ -1355,7 +1355,7 @@
         "bazooka_team",
         "hellcat"
       ],
-      "description": "The fastest unit in the game (speed 8) with a very long sight radius. Finds enemy bases and rare-metal veins; fights poorly. Trained at the Motor Pool."
+      "description": "The fastest unit in the game (speed 8) with a very long sight radius. Finds enemy bases and rare-metal veins; fights poorly. Trained at the Capitol (City Hall), so you can scout from the first minute; give it the explore order to uncover the whole map."
     },
     {
       "id": "sherman",
@@ -1666,6 +1666,82 @@
         "artillery"
       ],
       "description": "Self-propelled howitzer and the best unit to destroy buildings: range 11.5, triple damage to buildings, 1.5x to infantry, nearly useless against moving tanks. Needs escorts. Needs Armored Doctrine."
+    },
+    {
+      "id": "supply_truck",
+      "name": "Supply Truck",
+      "role": "trader",
+      "roleLabel": "trade caravan",
+      "tags": [
+        "vehicle",
+        "caravan"
+      ],
+      "armorClass": "light_vehicle",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 40
+        },
+        {
+          "id": "oil",
+          "amount": 30
+        }
+      ],
+      "hp": 90,
+      "damage": 0,
+      "range": 0.0,
+      "cooldown": 1.0,
+      "speed": 5.0,
+      "sight": 8,
+      "population": 1,
+      "trainTime": 14,
+      "trainedAt": "railway_depot",
+      "requiresTech": "",
+      "faction": "east",
+      "bonuses": [],
+      "strengths": [],
+      "weaknesses": [],
+      "description": "Unarmed lorry for trade routes: carries up to 80 units of steel, coal, grain, oil or rare metals to a trade colony and brings the money home. Trained at the Railway Depot. Defenceless on the road: escort it or pick a safe route."
+    },
+    {
+      "id": "trade_convoy",
+      "name": "Trade Convoy",
+      "role": "trader",
+      "roleLabel": "trade caravan",
+      "tags": [
+        "vehicle",
+        "caravan"
+      ],
+      "armorClass": "light_vehicle",
+      "cost": [
+        {
+          "id": "steel",
+          "amount": 50
+        },
+        {
+          "id": "oil",
+          "amount": 30
+        },
+        {
+          "id": "currency",
+          "amount": 20
+        }
+      ],
+      "hp": 110,
+      "damage": 0,
+      "range": 0.0,
+      "cooldown": 1.0,
+      "speed": 5.4,
+      "sight": 8,
+      "population": 1,
+      "trainTime": 16,
+      "trainedAt": "trade_station",
+      "requiresTech": "",
+      "faction": "west",
+      "bonuses": [],
+      "strengths": [],
+      "weaknesses": [],
+      "description": "Unarmed freight truck for trade routes: carries up to 100 units of goods to a trade colony and brings the money home. Trained at the Trade Station. Defenceless on the road: escort it or pick a safe route."
     }
   ]
 }

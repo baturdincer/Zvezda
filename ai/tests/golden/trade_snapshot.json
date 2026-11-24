@@ -1,0 +1,3702 @@
+{
+ "quotes": [
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 1,
+   "total": 6
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 3,
+   "total": 17
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 20,
+   "total": 111
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 1,
+   "total": 4
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 3,
+   "total": 12
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 20,
+   "total": 81
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 1,
+   "total": 8
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 3,
+   "total": 23
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 20,
+   "total": 148
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 1,
+   "total": 5
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 3,
+   "total": 16
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 20,
+   "total": 108
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 1,
+   "total": 10
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 3,
+   "total": 28
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 20,
+   "total": 184
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 1,
+   "total": 6
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 3,
+   "total": 20
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 20,
+   "total": 136
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 1,
+   "total": 12
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 3,
+   "total": 36
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 20,
+   "total": 240
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 1,
+   "total": 8
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 3,
+   "total": 26
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 20,
+   "total": 176
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 1,
+   "total": 15
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 3,
+   "total": 45
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 20,
+   "total": 295
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 1,
+   "total": 10
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 3,
+   "total": 32
+  },
+  {
+   "faction": "east",
+   "resource": "steel",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 20,
+   "total": 217
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 1,
+   "total": 6
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 3,
+   "total": 17
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 20,
+   "total": 111
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 1,
+   "total": 4
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 3,
+   "total": 12
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 20,
+   "total": 81
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 1,
+   "total": 8
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 3,
+   "total": 23
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 20,
+   "total": 148
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 1,
+   "total": 5
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 3,
+   "total": 16
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 20,
+   "total": 108
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 1,
+   "total": 10
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 3,
+   "total": 28
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 20,
+   "total": 184
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 1,
+   "total": 6
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 3,
+   "total": 20
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 20,
+   "total": 136
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 1,
+   "total": 12
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 3,
+   "total": 36
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 20,
+   "total": 240
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 1,
+   "total": 8
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 3,
+   "total": 26
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 20,
+   "total": 176
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 1,
+   "total": 15
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 3,
+   "total": 45
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 20,
+   "total": 295
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 1,
+   "total": 10
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 3,
+   "total": 32
+  },
+  {
+   "faction": "east",
+   "resource": "coal",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 20,
+   "total": 217
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 1,
+   "total": 5
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 3,
+   "total": 15
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 20,
+   "total": 97
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 1,
+   "total": 3
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 3,
+   "total": 10
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 20,
+   "total": 71
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 1,
+   "total": 7
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 3,
+   "total": 20
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 20,
+   "total": 129
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 1,
+   "total": 4
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 3,
+   "total": 14
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 20,
+   "total": 95
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 1,
+   "total": 9
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 3,
+   "total": 25
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 20,
+   "total": 161
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 1,
+   "total": 5
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 3,
+   "total": 17
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 20,
+   "total": 119
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 1,
+   "total": 11
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 3,
+   "total": 32
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 20,
+   "total": 210
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 1,
+   "total": 7
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 3,
+   "total": 23
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 20,
+   "total": 154
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 1,
+   "total": 13
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 3,
+   "total": 39
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 20,
+   "total": 258
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 1,
+   "total": 9
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 3,
+   "total": 28
+  },
+  {
+   "faction": "east",
+   "resource": "grain",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 20,
+   "total": 190
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 1,
+   "total": 14
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 3,
+   "total": 42
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 20,
+   "total": 276
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 1,
+   "total": 10
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 3,
+   "total": 30
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 20,
+   "total": 204
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 1,
+   "total": 19
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 3,
+   "total": 56
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 20,
+   "total": 368
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 1,
+   "total": 13
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 3,
+   "total": 40
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 20,
+   "total": 272
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 1,
+   "total": 23
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 3,
+   "total": 69
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 20,
+   "total": 460
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 1,
+   "total": 17
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 3,
+   "total": 51
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 20,
+   "total": 340
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 1,
+   "total": 30
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 3,
+   "total": 90
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 20,
+   "total": 598
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 1,
+   "total": 22
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 3,
+   "total": 66
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 20,
+   "total": 442
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 1,
+   "total": 37
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 3,
+   "total": 111
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 20,
+   "total": 736
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 1,
+   "total": 27
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 3,
+   "total": 81
+  },
+  {
+   "faction": "east",
+   "resource": "oil",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 20,
+   "total": 544
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 1,
+   "total": 49
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 3,
+   "total": 145
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 20,
+   "total": 966
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 1,
+   "total": 35
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 3,
+   "total": 107
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 20,
+   "total": 714
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 1,
+   "total": 65
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 3,
+   "total": 194
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 20,
+   "total": 1288
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 1,
+   "total": 47
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 3,
+   "total": 142
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 20,
+   "total": 952
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 1,
+   "total": 81
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 3,
+   "total": 242
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 20,
+   "total": 1610
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 1,
+   "total": 59
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 3,
+   "total": 178
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 20,
+   "total": 1190
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 1,
+   "total": 105
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 3,
+   "total": 314
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 20,
+   "total": 2093
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 1,
+   "total": 77
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 3,
+   "total": 232
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 20,
+   "total": 1547
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 1,
+   "total": 129
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 3,
+   "total": 387
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 20,
+   "total": 2576
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 1,
+   "total": 95
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 3,
+   "total": 285
+  },
+  {
+   "faction": "east",
+   "resource": "rare_metals",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 20,
+   "total": 1904
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 1,
+   "total": 5
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 3,
+   "total": 16
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 20,
+   "total": 164
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 1,
+   "total": 4
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 3,
+   "total": 13
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 20,
+   "total": 92
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 1,
+   "total": 7
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 3,
+   "total": 21
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 20,
+   "total": 197
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 1,
+   "total": 6
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 3,
+   "total": 17
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 20,
+   "total": 96
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 1,
+   "total": 9
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 3,
+   "total": 26
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 20,
+   "total": 227
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 1,
+   "total": 7
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 3,
+   "total": 22
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 20,
+   "total": 109
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 1,
+   "total": 11
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 3,
+   "total": 34
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 20,
+   "total": 256
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 1,
+   "total": 9
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 3,
+   "total": 29
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 20,
+   "total": 141
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 1,
+   "total": 14
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 3,
+   "total": 40
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 20,
+   "total": 267
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 1,
+   "total": 12
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 3,
+   "total": 35
+  },
+  {
+   "faction": "west",
+   "resource": "steel",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 20,
+   "total": 187
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 1,
+   "total": 5
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 3,
+   "total": 16
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 20,
+   "total": 164
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 1,
+   "total": 4
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 3,
+   "total": 13
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 20,
+   "total": 92
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 1,
+   "total": 7
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 3,
+   "total": 21
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 20,
+   "total": 197
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 1,
+   "total": 6
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 3,
+   "total": 17
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 20,
+   "total": 96
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 1,
+   "total": 9
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 3,
+   "total": 26
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 20,
+   "total": 227
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 1,
+   "total": 7
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 3,
+   "total": 22
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 20,
+   "total": 109
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 1,
+   "total": 11
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 3,
+   "total": 34
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 20,
+   "total": 256
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 1,
+   "total": 9
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 3,
+   "total": 29
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 20,
+   "total": 141
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 1,
+   "total": 14
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 3,
+   "total": 40
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 20,
+   "total": 267
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 1,
+   "total": 12
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 3,
+   "total": 35
+  },
+  {
+   "faction": "west",
+   "resource": "coal",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 20,
+   "total": 187
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 1,
+   "total": 5
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 3,
+   "total": 14
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 20,
+   "total": 143
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 1,
+   "total": 4
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 3,
+   "total": 12
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 20,
+   "total": 80
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 1,
+   "total": 6
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 3,
+   "total": 19
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 20,
+   "total": 172
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 1,
+   "total": 5
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 3,
+   "total": 15
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 20,
+   "total": 84
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 1,
+   "total": 8
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 3,
+   "total": 23
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 20,
+   "total": 199
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 1,
+   "total": 6
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 3,
+   "total": 19
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 20,
+   "total": 95
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 1,
+   "total": 10
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 3,
+   "total": 30
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 20,
+   "total": 224
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 1,
+   "total": 8
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 3,
+   "total": 25
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 20,
+   "total": 124
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 1,
+   "total": 12
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 3,
+   "total": 35
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 20,
+   "total": 233
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 1,
+   "total": 10
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 3,
+   "total": 31
+  },
+  {
+   "faction": "west",
+   "resource": "grain",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 20,
+   "total": 163
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 1,
+   "total": 13
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 3,
+   "total": 40
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 20,
+   "total": 408
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 1,
+   "total": 11
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 3,
+   "total": 34
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 20,
+   "total": 230
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 1,
+   "total": 17
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 3,
+   "total": 53
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 20,
+   "total": 491
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 1,
+   "total": 15
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 3,
+   "total": 43
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 20,
+   "total": 241
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 1,
+   "total": 21
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 3,
+   "total": 65
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 20,
+   "total": 566
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 1,
+   "total": 19
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 3,
+   "total": 55
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 20,
+   "total": 272
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 1,
+   "total": 28
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 3,
+   "total": 84
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 20,
+   "total": 639
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 1,
+   "total": 24
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 3,
+   "total": 72
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 20,
+   "total": 354
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 1,
+   "total": 34
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 3,
+   "total": 100
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 20,
+   "total": 666
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 1,
+   "total": 30
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 3,
+   "total": 89
+  },
+  {
+   "faction": "west",
+   "resource": "oil",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 20,
+   "total": 468
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 1,
+   "total": 44
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 3,
+   "total": 140
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 0.6,
+   "buy": true,
+   "lots": 20,
+   "total": 1427
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 1,
+   "total": 40
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 3,
+   "total": 120
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 0.6,
+   "buy": false,
+   "lots": 20,
+   "total": 806
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 1,
+   "total": 59
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 3,
+   "total": 184
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 0.8,
+   "buy": true,
+   "lots": 20,
+   "total": 1719
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 1,
+   "total": 53
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 3,
+   "total": 153
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 0.8,
+   "buy": false,
+   "lots": 20,
+   "total": 846
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 1,
+   "total": 73
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 3,
+   "total": 228
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 1.0,
+   "buy": true,
+   "lots": 20,
+   "total": 1981
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 1,
+   "total": 67
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 3,
+   "total": 193
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 1.0,
+   "buy": false,
+   "lots": 20,
+   "total": 954
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 1,
+   "total": 95
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 3,
+   "total": 293
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 1.3,
+   "buy": true,
+   "lots": 20,
+   "total": 2237
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 1,
+   "total": 87
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 3,
+   "total": 254
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 1.3,
+   "buy": false,
+   "lots": 20,
+   "total": 1241
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 1,
+   "total": 117
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 3,
+   "total": 350
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 1.6,
+   "buy": true,
+   "lots": 20,
+   "total": 2330
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 1,
+   "total": 107
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 3,
+   "total": 314
+  },
+  {
+   "faction": "west",
+   "resource": "rare_metals",
+   "mul": 1.6,
+   "buy": false,
+   "lots": 20,
+   "total": 1639
+  }
+ ],
+ "routes": [
+  {
+   "kind": "harbor",
+   "resource": "steel",
+   "units": 20,
+   "room": 0.0,
+   "distance": 30.0,
+   "revenue": 5
+  },
+  {
+   "kind": "harbor",
+   "resource": "steel",
+   "units": 80,
+   "room": 0.0,
+   "distance": 30.0,
+   "revenue": 20
+  },
+  {
+   "kind": "harbor",
+   "resource": "steel",
+   "units": 20,
+   "room": 0.0,
+   "distance": 90.0,
+   "revenue": 5
+  },
+  {
+   "kind": "harbor",
+   "resource": "steel",
+   "units": 80,
+   "room": 0.0,
+   "distance": 90.0,
+   "revenue": 23
+  },
+  {
+   "kind": "harbor",
+   "resource": "steel",
+   "units": 20,
+   "room": 0.0,
+   "distance": 150.0,
+   "revenue": 6
+  },
+  {
+   "kind": "harbor",
+   "resource": "steel",
+   "units": 80,
+   "room": 0.0,
+   "distance": 150.0,
+   "revenue": 25
+  },
+  {
+   "kind": "harbor",
+   "resource": "steel",
+   "units": 20,
+   "room": 125.0,
+   "distance": 30.0,
+   "revenue": 6
+  },
+  {
+   "kind": "harbor",
+   "resource": "steel",
+   "units": 80,
+   "room": 125.0,
+   "distance": 30.0,
+   "revenue": 25
+  },
+  {
+   "kind": "harbor",
+   "resource": "steel",
+   "units": 20,
+   "room": 125.0,
+   "distance": 90.0,
+   "revenue": 7
+  },
+  {
+   "kind": "harbor",
+   "resource": "steel",
+   "units": 80,
+   "room": 125.0,
+   "distance": 90.0,
+   "revenue": 29
+  },
+  {
+   "kind": "harbor",
+   "resource": "steel",
+   "units": 20,
+   "room": 125.0,
+   "distance": 150.0,
+   "revenue": 8
+  },
+  {
+   "kind": "harbor",
+   "resource": "steel",
+   "units": 80,
+   "room": 125.0,
+   "distance": 150.0,
+   "revenue": 32
+  },
+  {
+   "kind": "harbor",
+   "resource": "steel",
+   "units": 20,
+   "room": 500,
+   "distance": 30.0,
+   "revenue": 12
+  },
+  {
+   "kind": "harbor",
+   "resource": "steel",
+   "units": 80,
+   "room": 500,
+   "distance": 30.0,
+   "revenue": 48
+  },
+  {
+   "kind": "harbor",
+   "resource": "steel",
+   "units": 20,
+   "room": 500,
+   "distance": 90.0,
+   "revenue": 14
+  },
+  {
+   "kind": "harbor",
+   "resource": "steel",
+   "units": 80,
+   "room": 500,
+   "distance": 90.0,
+   "revenue": 56
+  },
+  {
+   "kind": "harbor",
+   "resource": "steel",
+   "units": 20,
+   "room": 500,
+   "distance": 150.0,
+   "revenue": 16
+  },
+  {
+   "kind": "harbor",
+   "resource": "steel",
+   "units": 80,
+   "room": 500,
+   "distance": 150.0,
+   "revenue": 61
+  },
+  {
+   "kind": "harbor",
+   "resource": "coal",
+   "units": 20,
+   "room": 0.0,
+   "distance": 30.0,
+   "revenue": 4
+  },
+  {
+   "kind": "harbor",
+   "resource": "coal",
+   "units": 80,
+   "room": 0.0,
+   "distance": 30.0,
+   "revenue": 18
+  },
+  {
+   "kind": "harbor",
+   "resource": "coal",
+   "units": 20,
+   "room": 0.0,
+   "distance": 90.0,
+   "revenue": 5
+  },
+  {
+   "kind": "harbor",
+   "resource": "coal",
+   "units": 80,
+   "room": 0.0,
+   "distance": 90.0,
+   "revenue": 21
+  },
+  {
+   "kind": "harbor",
+   "resource": "coal",
+   "units": 20,
+   "room": 0.0,
+   "distance": 150.0,
+   "revenue": 6
+  },
+  {
+   "kind": "harbor",
+   "resource": "coal",
+   "units": 80,
+   "room": 0.0,
+   "distance": 150.0,
+   "revenue": 24
+  },
+  {
+   "kind": "harbor",
+   "resource": "coal",
+   "units": 20,
+   "room": 125.0,
+   "distance": 30.0,
+   "revenue": 6
+  },
+  {
+   "kind": "harbor",
+   "resource": "coal",
+   "units": 80,
+   "room": 125.0,
+   "distance": 30.0,
+   "revenue": 23
+  },
+  {
+   "kind": "harbor",
+   "resource": "coal",
+   "units": 20,
+   "room": 125.0,
+   "distance": 90.0,
+   "revenue": 7
+  },
+  {
+   "kind": "harbor",
+   "resource": "coal",
+   "units": 80,
+   "room": 125.0,
+   "distance": 90.0,
+   "revenue": 27
+  },
+  {
+   "kind": "harbor",
+   "resource": "coal",
+   "units": 20,
+   "room": 125.0,
+   "distance": 150.0,
+   "revenue": 8
+  },
+  {
+   "kind": "harbor",
+   "resource": "coal",
+   "units": 80,
+   "room": 125.0,
+   "distance": 150.0,
+   "revenue": 30
+  },
+  {
+   "kind": "harbor",
+   "resource": "coal",
+   "units": 20,
+   "room": 500,
+   "distance": 30.0,
+   "revenue": 11
+  },
+  {
+   "kind": "harbor",
+   "resource": "coal",
+   "units": 80,
+   "room": 500,
+   "distance": 30.0,
+   "revenue": 44
+  },
+  {
+   "kind": "harbor",
+   "resource": "coal",
+   "units": 20,
+   "room": 500,
+   "distance": 90.0,
+   "revenue": 13
+  },
+  {
+   "kind": "harbor",
+   "resource": "coal",
+   "units": 80,
+   "room": 500,
+   "distance": 90.0,
+   "revenue": 52
+  },
+  {
+   "kind": "harbor",
+   "resource": "coal",
+   "units": 20,
+   "room": 500,
+   "distance": 150.0,
+   "revenue": 14
+  },
+  {
+   "kind": "harbor",
+   "resource": "coal",
+   "units": 80,
+   "room": 500,
+   "distance": 150.0,
+   "revenue": 57
+  },
+  {
+   "kind": "harbor",
+   "resource": "grain",
+   "units": 20,
+   "room": 0.0,
+   "distance": 30.0,
+   "revenue": 3
+  },
+  {
+   "kind": "harbor",
+   "resource": "grain",
+   "units": 80,
+   "room": 0.0,
+   "distance": 30.0,
+   "revenue": 15
+  },
+  {
+   "kind": "harbor",
+   "resource": "grain",
+   "units": 20,
+   "room": 0.0,
+   "distance": 90.0,
+   "revenue": 4
+  },
+  {
+   "kind": "harbor",
+   "resource": "grain",
+   "units": 80,
+   "room": 0.0,
+   "distance": 90.0,
+   "revenue": 17
+  },
+  {
+   "kind": "harbor",
+   "resource": "grain",
+   "units": 20,
+   "room": 0.0,
+   "distance": 150.0,
+   "revenue": 4
+  },
+  {
+   "kind": "harbor",
+   "resource": "grain",
+   "units": 80,
+   "room": 0.0,
+   "distance": 150.0,
+   "revenue": 19
+  },
+  {
+   "kind": "harbor",
+   "resource": "grain",
+   "units": 20,
+   "room": 125.0,
+   "distance": 30.0,
+   "revenue": 5
+  },
+  {
+   "kind": "harbor",
+   "resource": "grain",
+   "units": 80,
+   "room": 125.0,
+   "distance": 30.0,
+   "revenue": 19
+  },
+  {
+   "kind": "harbor",
+   "resource": "grain",
+   "units": 20,
+   "room": 125.0,
+   "distance": 90.0,
+   "revenue": 5
+  },
+  {
+   "kind": "harbor",
+   "resource": "grain",
+   "units": 80,
+   "room": 125.0,
+   "distance": 90.0,
+   "revenue": 22
+  },
+  {
+   "kind": "harbor",
+   "resource": "grain",
+   "units": 20,
+   "room": 125.0,
+   "distance": 150.0,
+   "revenue": 6
+  },
+  {
+   "kind": "harbor",
+   "resource": "grain",
+   "units": 80,
+   "room": 125.0,
+   "distance": 150.0,
+   "revenue": 24
+  },
+  {
+   "kind": "harbor",
+   "resource": "grain",
+   "units": 20,
+   "room": 500,
+   "distance": 30.0,
+   "revenue": 9
+  },
+  {
+   "kind": "harbor",
+   "resource": "grain",
+   "units": 80,
+   "room": 500,
+   "distance": 30.0,
+   "revenue": 36
+  },
+  {
+   "kind": "harbor",
+   "resource": "grain",
+   "units": 20,
+   "room": 500,
+   "distance": 90.0,
+   "revenue": 10
+  },
+  {
+   "kind": "harbor",
+   "resource": "grain",
+   "units": 80,
+   "room": 500,
+   "distance": 90.0,
+   "revenue": 42
+  },
+  {
+   "kind": "harbor",
+   "resource": "grain",
+   "units": 20,
+   "room": 500,
+   "distance": 150.0,
+   "revenue": 12
+  },
+  {
+   "kind": "harbor",
+   "resource": "grain",
+   "units": 80,
+   "room": 500,
+   "distance": 150.0,
+   "revenue": 46
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "grain",
+   "units": 20,
+   "room": 0.0,
+   "distance": 30.0,
+   "revenue": 4
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "grain",
+   "units": 80,
+   "room": 0.0,
+   "distance": 30.0,
+   "revenue": 18
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "grain",
+   "units": 20,
+   "room": 0.0,
+   "distance": 90.0,
+   "revenue": 5
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "grain",
+   "units": 80,
+   "room": 0.0,
+   "distance": 90.0,
+   "revenue": 21
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "grain",
+   "units": 20,
+   "room": 0.0,
+   "distance": 150.0,
+   "revenue": 5
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "grain",
+   "units": 80,
+   "room": 0.0,
+   "distance": 150.0,
+   "revenue": 23
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "grain",
+   "units": 20,
+   "room": 125.0,
+   "distance": 30.0,
+   "revenue": 6
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "grain",
+   "units": 80,
+   "room": 125.0,
+   "distance": 30.0,
+   "revenue": 22
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "grain",
+   "units": 20,
+   "room": 125.0,
+   "distance": 90.0,
+   "revenue": 7
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "grain",
+   "units": 80,
+   "room": 125.0,
+   "distance": 90.0,
+   "revenue": 26
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "grain",
+   "units": 20,
+   "room": 125.0,
+   "distance": 150.0,
+   "revenue": 7
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "grain",
+   "units": 80,
+   "room": 125.0,
+   "distance": 150.0,
+   "revenue": 29
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "grain",
+   "units": 20,
+   "room": 500,
+   "distance": 30.0,
+   "revenue": 11
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "grain",
+   "units": 80,
+   "room": 500,
+   "distance": 30.0,
+   "revenue": 43
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "grain",
+   "units": 20,
+   "room": 500,
+   "distance": 90.0,
+   "revenue": 13
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "grain",
+   "units": 80,
+   "room": 500,
+   "distance": 90.0,
+   "revenue": 50
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "grain",
+   "units": 20,
+   "room": 500,
+   "distance": 150.0,
+   "revenue": 14
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "grain",
+   "units": 80,
+   "room": 500,
+   "distance": 150.0,
+   "revenue": 55
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "oil",
+   "units": 20,
+   "room": 0.0,
+   "distance": 30.0,
+   "revenue": 11
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "oil",
+   "units": 80,
+   "room": 0.0,
+   "distance": 30.0,
+   "revenue": 47
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "oil",
+   "units": 20,
+   "room": 0.0,
+   "distance": 90.0,
+   "revenue": 13
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "oil",
+   "units": 80,
+   "room": 0.0,
+   "distance": 90.0,
+   "revenue": 54
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "oil",
+   "units": 20,
+   "room": 0.0,
+   "distance": 150.0,
+   "revenue": 15
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "oil",
+   "units": 80,
+   "room": 0.0,
+   "distance": 150.0,
+   "revenue": 60
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "oil",
+   "units": 20,
+   "room": 125.0,
+   "distance": 30.0,
+   "revenue": 15
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "oil",
+   "units": 80,
+   "room": 125.0,
+   "distance": 30.0,
+   "revenue": 59
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "oil",
+   "units": 20,
+   "room": 125.0,
+   "distance": 90.0,
+   "revenue": 18
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "oil",
+   "units": 80,
+   "room": 125.0,
+   "distance": 90.0,
+   "revenue": 68
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "oil",
+   "units": 20,
+   "room": 125.0,
+   "distance": 150.0,
+   "revenue": 20
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "oil",
+   "units": 80,
+   "room": 125.0,
+   "distance": 150.0,
+   "revenue": 75
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "oil",
+   "units": 20,
+   "room": 500,
+   "distance": 30.0,
+   "revenue": 29
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "oil",
+   "units": 80,
+   "room": 500,
+   "distance": 30.0,
+   "revenue": 112
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "oil",
+   "units": 20,
+   "room": 500,
+   "distance": 90.0,
+   "revenue": 33
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "oil",
+   "units": 80,
+   "room": 500,
+   "distance": 90.0,
+   "revenue": 130
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "oil",
+   "units": 20,
+   "room": 500,
+   "distance": 150.0,
+   "revenue": 37
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "oil",
+   "units": 80,
+   "room": 500,
+   "distance": 150.0,
+   "revenue": 143
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "coal",
+   "units": 20,
+   "room": 0.0,
+   "distance": 30.0,
+   "revenue": 4
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "coal",
+   "units": 80,
+   "room": 0.0,
+   "distance": 30.0,
+   "revenue": 16
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "coal",
+   "units": 20,
+   "room": 0.0,
+   "distance": 90.0,
+   "revenue": 4
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "coal",
+   "units": 80,
+   "room": 0.0,
+   "distance": 90.0,
+   "revenue": 19
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "coal",
+   "units": 20,
+   "room": 0.0,
+   "distance": 150.0,
+   "revenue": 5
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "coal",
+   "units": 80,
+   "room": 0.0,
+   "distance": 150.0,
+   "revenue": 21
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "coal",
+   "units": 20,
+   "room": 125.0,
+   "distance": 30.0,
+   "revenue": 5
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "coal",
+   "units": 80,
+   "room": 125.0,
+   "distance": 30.0,
+   "revenue": 21
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "coal",
+   "units": 20,
+   "room": 125.0,
+   "distance": 90.0,
+   "revenue": 6
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "coal",
+   "units": 80,
+   "room": 125.0,
+   "distance": 90.0,
+   "revenue": 24
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "coal",
+   "units": 20,
+   "room": 125.0,
+   "distance": 150.0,
+   "revenue": 7
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "coal",
+   "units": 80,
+   "room": 125.0,
+   "distance": 150.0,
+   "revenue": 26
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "coal",
+   "units": 20,
+   "room": 500,
+   "distance": 30.0,
+   "revenue": 10
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "coal",
+   "units": 80,
+   "room": 500,
+   "distance": 30.0,
+   "revenue": 39
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "coal",
+   "units": 20,
+   "room": 500,
+   "distance": 90.0,
+   "revenue": 12
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "coal",
+   "units": 80,
+   "room": 500,
+   "distance": 90.0,
+   "revenue": 46
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "coal",
+   "units": 20,
+   "room": 500,
+   "distance": 150.0,
+   "revenue": 13
+  },
+  {
+   "kind": "garrison_town",
+   "resource": "coal",
+   "units": 80,
+   "room": 500,
+   "distance": 150.0,
+   "revenue": 51
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "rare_metals",
+   "units": 20,
+   "room": 0.0,
+   "distance": 30.0,
+   "revenue": 44
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "rare_metals",
+   "units": 80,
+   "room": 0.0,
+   "distance": 30.0,
+   "revenue": 177
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "rare_metals",
+   "units": 20,
+   "room": 0.0,
+   "distance": 90.0,
+   "revenue": 51
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "rare_metals",
+   "units": 80,
+   "room": 0.0,
+   "distance": 90.0,
+   "revenue": 206
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "rare_metals",
+   "units": 20,
+   "room": 0.0,
+   "distance": 150.0,
+   "revenue": 56
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "rare_metals",
+   "units": 80,
+   "room": 0.0,
+   "distance": 150.0,
+   "revenue": 227
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "rare_metals",
+   "units": 20,
+   "room": 100.0,
+   "distance": 30.0,
+   "revenue": 59
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "rare_metals",
+   "units": 80,
+   "room": 100.0,
+   "distance": 30.0,
+   "revenue": 216
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "rare_metals",
+   "units": 20,
+   "room": 100.0,
+   "distance": 90.0,
+   "revenue": 68
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "rare_metals",
+   "units": 80,
+   "room": 100.0,
+   "distance": 90.0,
+   "revenue": 252
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "rare_metals",
+   "units": 20,
+   "room": 100.0,
+   "distance": 150.0,
+   "revenue": 76
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "rare_metals",
+   "units": 80,
+   "room": 100.0,
+   "distance": 150.0,
+   "revenue": 278
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "rare_metals",
+   "units": 20,
+   "room": 400,
+   "distance": 30.0,
+   "revenue": 108
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "rare_metals",
+   "units": 80,
+   "room": 400,
+   "distance": 30.0,
+   "revenue": 415
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "rare_metals",
+   "units": 20,
+   "room": 400,
+   "distance": 90.0,
+   "revenue": 126
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "rare_metals",
+   "units": 80,
+   "room": 400,
+   "distance": 90.0,
+   "revenue": 484
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "rare_metals",
+   "units": 20,
+   "room": 400,
+   "distance": 150.0,
+   "revenue": 139
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "rare_metals",
+   "units": 80,
+   "room": 400,
+   "distance": 150.0,
+   "revenue": 534
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "oil",
+   "units": 20,
+   "room": 0.0,
+   "distance": 30.0,
+   "revenue": 11
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "oil",
+   "units": 80,
+   "room": 0.0,
+   "distance": 30.0,
+   "revenue": 45
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "oil",
+   "units": 20,
+   "room": 0.0,
+   "distance": 90.0,
+   "revenue": 13
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "oil",
+   "units": 80,
+   "room": 0.0,
+   "distance": 90.0,
+   "revenue": 52
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "oil",
+   "units": 20,
+   "room": 0.0,
+   "distance": 150.0,
+   "revenue": 14
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "oil",
+   "units": 80,
+   "room": 0.0,
+   "distance": 150.0,
+   "revenue": 58
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "oil",
+   "units": 20,
+   "room": 100.0,
+   "distance": 30.0,
+   "revenue": 15
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "oil",
+   "units": 80,
+   "room": 100.0,
+   "distance": 30.0,
+   "revenue": 55
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "oil",
+   "units": 20,
+   "room": 100.0,
+   "distance": 90.0,
+   "revenue": 17
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "oil",
+   "units": 80,
+   "room": 100.0,
+   "distance": 90.0,
+   "revenue": 64
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "oil",
+   "units": 20,
+   "room": 100.0,
+   "distance": 150.0,
+   "revenue": 19
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "oil",
+   "units": 80,
+   "room": 100.0,
+   "distance": 150.0,
+   "revenue": 71
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "oil",
+   "units": 20,
+   "room": 400,
+   "distance": 30.0,
+   "revenue": 27
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "oil",
+   "units": 80,
+   "room": 400,
+   "distance": 30.0,
+   "revenue": 106
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "oil",
+   "units": 20,
+   "room": 400,
+   "distance": 90.0,
+   "revenue": 32
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "oil",
+   "units": 80,
+   "room": 400,
+   "distance": 90.0,
+   "revenue": 124
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "oil",
+   "units": 20,
+   "room": 400,
+   "distance": 150.0,
+   "revenue": 35
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "oil",
+   "units": 80,
+   "room": 400,
+   "distance": 150.0,
+   "revenue": 136
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "steel",
+   "units": 20,
+   "room": 0.0,
+   "distance": 30.0,
+   "revenue": 4
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "steel",
+   "units": 80,
+   "room": 0.0,
+   "distance": 30.0,
+   "revenue": 16
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "steel",
+   "units": 20,
+   "room": 0.0,
+   "distance": 90.0,
+   "revenue": 4
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "steel",
+   "units": 80,
+   "room": 0.0,
+   "distance": 90.0,
+   "revenue": 19
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "steel",
+   "units": 20,
+   "room": 0.0,
+   "distance": 150.0,
+   "revenue": 5
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "steel",
+   "units": 80,
+   "room": 0.0,
+   "distance": 150.0,
+   "revenue": 21
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "steel",
+   "units": 20,
+   "room": 100.0,
+   "distance": 30.0,
+   "revenue": 5
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "steel",
+   "units": 80,
+   "room": 100.0,
+   "distance": 30.0,
+   "revenue": 20
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "steel",
+   "units": 20,
+   "room": 100.0,
+   "distance": 90.0,
+   "revenue": 6
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "steel",
+   "units": 80,
+   "room": 100.0,
+   "distance": 90.0,
+   "revenue": 23
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "steel",
+   "units": 20,
+   "room": 100.0,
+   "distance": 150.0,
+   "revenue": 7
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "steel",
+   "units": 80,
+   "room": 100.0,
+   "distance": 150.0,
+   "revenue": 26
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "steel",
+   "units": 20,
+   "room": 400,
+   "distance": 30.0,
+   "revenue": 10
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "steel",
+   "units": 80,
+   "room": 400,
+   "distance": 30.0,
+   "revenue": 39
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "steel",
+   "units": 20,
+   "room": 400,
+   "distance": 90.0,
+   "revenue": 12
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "steel",
+   "units": 80,
+   "room": 400,
+   "distance": 90.0,
+   "revenue": 45
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "steel",
+   "units": 20,
+   "room": 400,
+   "distance": 150.0,
+   "revenue": 13
+  },
+  {
+   "kind": "rail_junction",
+   "resource": "steel",
+   "units": 80,
+   "room": 400,
+   "distance": 150.0,
+   "revenue": 50
+  }
+ ]
+}

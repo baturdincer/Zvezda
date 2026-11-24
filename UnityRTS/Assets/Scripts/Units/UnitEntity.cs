@@ -19,6 +19,14 @@ namespace Zvezda
         [Networked] public int WorkSiteId { get; set; }
         [Networked] public int ShotCount { get; set; }          // incremented per shot; clients draw a tracer
         [Networked] public int ShotTargetId { get; set; }
+        // ---- trade caravans (phase 10); all zero for every other unit ----
+        /// <summary>The goods on board: the resource (resources.json index) and how many units; 0 when empty.</summary>
+        [Networked] public int CargoResource { get; set; }
+        [Networked] public int CargoAmount { get; set; }
+        /// <summary>RouteStates: none, on the way to the colony, selling, on the way home. The money it brings back is Proceeds.</summary>
+        [Networked] public int RouteState { get; set; }
+        [Networked] public int RouteColonyId { get; set; }
+        [Networked] public int Proceeds { get; set; }
 
         public UnitDef Def => GameDatabase.UnitAt(TypeIndex);
         public override string ArmorClass => Def.armorClass;
@@ -27,9 +35,10 @@ namespace Zvezda
         public override string DisplayName => Def.name;
         public override string TypeId => Def.id;
         public UnitState UnitState => (UnitState)State;
-        public bool IsMilitary => !Def.IsWorker;
+        public bool IsMilitary => !Def.IsWorker && !Def.IsCaravan;
+        public bool IsCaravan => Def.IsCaravan;
 
-        enum Order { None, Move, AttackMove, Attack, Gather, Build, Work, Repair, Heal, Capture }
+        enum Order { None, Move, AttackMove, Attack, Gather, Build, Work, Repair, Heal, Capture, Route }
         enum GatherPhase { ToNode, Harvest, Return }
 
         // ---- host-only simulation state ----
@@ -84,9 +93,13 @@ namespace Zvezda
 
         public void OrderMove(Vector3 goal) { OrderStop(); order = Order.Move; moveGoal = goal; SetPath(goal); }
 
-        public void OrderAttackMove(Vector3 goal) { OrderStop(); order = Order.AttackMove; moveGoal = goal; SetPath(goal); }
+        public void OrderAttackMove(Vector3 goal)
+        {
+            if (Def.IsCaravan) { OrderMove(goal); return; }              // a caravan has no weapon: it just drives
+            OrderStop(); order = Order.AttackMove; moveGoal = goal; SetPath(goal);
+        }
 
-        public void OrderAttack(int entityId) { OrderStop(); order = Order.Attack; targetId = entityId; repathTimer = 0f; }
+        public void OrderAttack(int entityId) { if (Def.IsCaravan) return; OrderStop(); order = Order.Attack; targetId = entityId; repathTimer = 0f; }
 
         public void OrderGather(int resourceNodeId)
         {
@@ -157,6 +170,7 @@ namespace Zvezda
                 case Order.Build: TickBuild(dt); break;
                 case Order.Work: TickWork(dt); break;
                 case Order.Repair: case Order.Heal: case Order.Capture: TickSupport(dt); break;
+                case Order.Route: TickRoute(dt); break;
             }
             TickAura(dt);
 
@@ -382,7 +396,171 @@ namespace Zvezda
             auraArmor = Mathf.Min(0.75f, SupportRules.AuraValue(auraSources, auraDistances, "armor", cls));
         }
 
-        public override void ApplyDamage(float amount, Entity attacker) => base.ApplyDamage(amount * (1f - auraArmor), attacker);
+        public override void ApplyDamage(float amount, Entity attacker)
+        {
+            if (HasStateAuthority && Def.IsCaravan && (CargoAmount > 0 || Proceeds > 0) && GameDatabase.Catalog.Trade != null)
+            {
+                // a caravan under fire loses its load in proportion to the damage; destroyed, it loses all of it
+                var route = GameDatabase.Catalog.Trade.Route;
+                int cargo = CargoAmount, money = Proceeds;
+                CargoAmount = MarketSim.SurvivingCargo(route, CargoAmount, amount, MaxHp);
+                Proceeds = MarketSim.SurvivingCargo(route, Proceeds, amount, MaxHp);
+                if ((CargoAmount < cargo || Proceeds < money) && Time.time - lastLossNotice > 8f)
+                {
+                    lastLossNotice = Time.time;
+                    World.Player(OwnerIndex)?.NotifyTrade("CARAVAN_LOST", "Your " + Def.name + " is under attack in " + GameDatabase.ZoneAt(transform.position).name + " and is losing its load!");
+                }
+            }
+            base.ApplyDamage(amount * (1f - auraArmor), attacker);
+        }
+
+        protected override void OnKilled()
+        {
+            if (Def.IsCaravan && (CargoAmount > 0 || Proceeds > 0))
+                World.Player(OwnerIndex)?.NotifyTrade("CARAVAN_LOST", "Your " + Def.name + " was destroyed in " + GameDatabase.ZoneAt(transform.position).name + ": " + CargoAmount + " goods and " + Proceeds + " money lost");
+        }
+
+        // =================================================================== trade caravans (host) =====
+        float lastLossNotice = -100f, routeTimer, routeDistance;
+        int homeId, routeLots, routeTradable = -1, routeHomeValue;
+        bool routeRepeat;
+
+        /// <summary>Host: starts a trip (the command was validated and the cargo already paid): load, drive to the colony, sell, drive home with the money.</summary>
+        public void OrderRoute(TradeColony colony, int resource, int lots, bool repeat, BuildingEntity home, float distance)
+        {
+            var trade = GameDatabase.Catalog.Trade;
+            OrderStop(); order = Order.Route;
+            RouteColonyId = colony.EntityId; CargoResource = resource; CargoAmount = lots * trade.LotSize; Proceeds = 0;
+            routeLots = lots; routeTradable = trade.TradableOf(resource); routeRepeat = repeat; routeDistance = distance;
+            homeId = home != null ? home.EntityId : 0;
+            RouteState = RouteStates.ToColony; repathTimer = 0f;
+            SetPath(Approach(colony.transform.position, colony.Radius));
+        }
+
+        /// <summary>Host: the player's Stop or Move on a caravan: a loaded one turns back and brings its goods or money home instead of standing out in the open.</summary>
+        public void Recall()
+        {
+            if (RouteState == RouteStates.None) { OrderStop(); return; }
+            routeRepeat = false;
+            RouteState = RouteStates.Returning; path = null; repathTimer = 0f;
+        }
+
+        /// <summary>The building a caravan starts from and returns to: the nearest finished building that trains its type, else the nearest drop-off.</summary>
+        public static BuildingEntity FindHomeFor(UnitEntity caravan, Vector3? toward = null)
+        {
+            // Without a destination: the nearest depot to the caravan. With one (a colony): among the depots whose road to it is a legal length the nearest to the
+            // caravan, so a depot built next to a far colony (where the trucks may even have been made) does not make the trip "too close" when another depot is far enough.
+            var route = GameDatabase.Catalog.Trade != null ? GameDatabase.Catalog.Trade.Route : null;
+            BuildingEntity best = null, drop = null, okBest = null, okDrop = null;
+            float bestD = float.MaxValue, dropD = float.MaxValue, okBestD = float.MaxValue, okDropD = float.MaxValue;
+            foreach (var b in World.Buildings)
+            {
+                if (!b.Alive || b.OwnerIndex != caravan.OwnerIndex || !b.Completed) continue;
+                float d = World.FlatDistance(caravan.transform.position, b.transform.position);
+                bool trains = System.Array.IndexOf(b.Def.trains, caravan.Def.id) >= 0;
+                bool legal = true;
+                if (toward.HasValue && route != null) { float r = World.FlatDistance(b.transform.position, toward.Value); legal = r >= route.minDistance && r <= route.maxDistance; }
+                if (trains) { if (d < bestD) { bestD = d; best = b; } if (legal && d < okBestD) { okBestD = d; okBest = b; } }
+                if (b.Def.isDropOff) { if (d < dropD) { dropD = d; drop = b; } if (legal && d < okDropD) { okDropD = d; okDrop = b; } }
+            }
+            return okBest ?? okDrop ?? best ?? drop;
+        }
+
+        BuildingEntity ResolveHome()
+        {
+            var home = World.Get(homeId) as BuildingEntity;
+            if (home != null && home.OwnerIndex == OwnerIndex && home.Completed) return home;
+            home = NearestDropOff();
+            homeId = home != null ? home.EntityId : 0;
+            return home;
+        }
+
+        void EndRoute() { RouteState = RouteStates.None; order = Order.None; path = null; State = (int)UnitState.Idle; }
+
+        void TickRoute(float dt)
+        {
+            var owner = World.Player(OwnerIndex);
+            var trade = GameDatabase.Catalog.Trade;
+            if (owner == null || trade == null) { EndRoute(); return; }
+            switch (RouteState)
+            {
+                case RouteStates.ToColony:
+                {
+                    var colony = World.Get(RouteColonyId) as TradeColony;
+                    if (colony == null) { RouteState = RouteStates.Returning; break; }
+                    State = (int)UnitState.Moving;
+                    if (World.FlatDistance(transform.position, colony.transform.position) <= colony.Radius + trade.Route.dropOffRange)
+                    { RouteState = RouteStates.Selling; routeTimer = trade.Route.loadingSeconds; path = null; break; }
+                    if (FollowPath(dt) && repathTimer <= 0f) { repathTimer = 1f; SetPath(Approach(colony.transform.position, colony.Radius)); }
+                    break;
+                }
+                case RouteStates.Selling:
+                {
+                    State = (int)UnitState.Idle;
+                    routeTimer -= dt;
+                    if (routeTimer > 0f) break;
+                    SellAtColony(owner, trade);
+                    RouteState = RouteStates.Returning; path = null; repathTimer = 0f;
+                    break;
+                }
+                case RouteStates.Returning:
+                {
+                    var home = ResolveHome();
+                    if (home == null) { State = (int)UnitState.Idle; break; }          // nowhere to go: keeps the load until a depot exists
+                    State = (int)UnitState.Returning;
+                    if (World.FlatDistance(transform.position, home.transform.position) <= home.Radius + trade.Route.dropOffRange) { ArriveHome(owner, trade, home); break; }
+                    if (path == null || (FollowPath(dt) && repathTimer <= 0f)) { repathTimer = 1f; SetPath(Approach(home.transform.position, home.Radius)); }
+                    break;
+                }
+                default: EndRoute(); break;
+            }
+        }
+
+        void SellAtColony(PlayerAgent owner, TradeBook trade)
+        {
+            var colony = World.Get(RouteColonyId) as TradeColony;
+            int units = CargoAmount;
+            CargoAmount = 0;
+            routeHomeValue = 0;
+            if (colony == null || units <= 0 || World.Market == null || World.Market.Sim == null) { Proceeds = 0; return; }
+            var market = trade.MarketOfFaction(owner.FactionIndex);
+            var quote = World.Market.Sim.QuoteRoute(colony.Kind, market, market != null ? World.Market.Sim.MulOf(market, routeTradable) : 1f, routeTradable, units, colony.DemandLeft(routeTradable), routeDistance);
+            if (!quote.Ok) { Proceeds = 0; return; }
+            Proceeds = quote.Revenue; routeHomeValue = quote.HomeValue;
+            colony.Deliver(routeTradable, units);
+        }
+
+        void ArriveHome(PlayerAgent owner, TradeBook trade, BuildingEntity home)
+        {
+            var catalog = GameDatabase.Catalog;
+            int currency = TradeRules.CurrencyIndex(catalog);
+            string money = catalog.ResourceName(currency, owner.Faction);
+            if (CargoAmount > 0) { owner.AddResource(CargoResource, CargoAmount); CargoAmount = 0; }          // recalled with its goods: they go back to the stockpile
+            if (Proceeds > 0)
+            {
+                int profit = Proceeds - routeHomeValue;
+                owner.AddResource(currency, Proceeds);
+                owner.NotifyTrade("TRADE_ROUTE", "Caravan home: +" + Proceeds + " " + money + " (" + (profit >= 0 ? "+" : "") + profit + " against selling at home)");
+                Proceeds = 0;
+            }
+            if (routeRepeat && TryReload(owner, trade, home)) return;
+            EndRoute();
+        }
+
+        bool TryReload(PlayerAgent owner, TradeBook trade, BuildingEntity home)
+        {
+            var colony = World.Get(RouteColonyId) as TradeColony;
+            if (colony == null || World.Market == null || World.Market.Sim == null) return false;
+            float distance = World.FlatDistance(home.transform.position, colony.transform.position);
+            string error = TradeRules.CheckStartRoute(GameDatabase.Catalog, World.Market.Sim, owner.FactionIndex, Def.index, colony.DiscoveredBy(owner.PlayerIndex), GameRules.BudgetOf(owner),
+                                                      colony.KindIndex, CargoResource, routeLots, distance);
+            if (error != null) { owner.NotifyTrade("TRADE_ROUTE", "Caravan route stopped: " + error); return false; }
+            owner.AddResource(CargoResource, -routeLots * trade.LotSize);
+            CargoAmount = routeLots * trade.LotSize; routeDistance = distance;
+            RouteState = RouteStates.ToColony; path = null; repathTimer = 0f;
+            SetPath(Approach(colony.transform.position, colony.Radius));
+            return true;
+        }
 
         // ---- construction -----------------------------------------------------------------------
         void TickBuild(float dt)
@@ -450,6 +628,7 @@ namespace Zvezda
             foreach (var other in World.Units)
             {
                 if (other == this || !other.Alive) continue;
+                if (Def.IsCaravan || other.Def.IsCaravan) continue;      // caravans drive through and past people: they neither push workers off their job nor get pushed
                 float min = Radius + other.Radius;
                 float dx = pos.x - other.transform.position.x, dz = pos.z - other.transform.position.z;
                 float sq = dx * dx + dz * dz;

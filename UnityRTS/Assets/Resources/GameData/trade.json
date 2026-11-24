@@ -1,0 +1,95 @@
+{
+  "lotSize": 20,
+  "maxLots": 20,
+  "journalSize": 12,
+  "resources": [
+    { "id": "steel", "basePrice": 0.4, "minMul": 0.6, "maxMul": 1.6 },
+    { "id": "coal", "basePrice": 0.4, "minMul": 0.6, "maxMul": 1.6 },
+    { "id": "grain", "basePrice": 0.35, "minMul": 0.6, "maxMul": 1.6 },
+    { "id": "oil", "basePrice": 1.0, "minMul": 0.6, "maxMul": 1.6 },
+    { "id": "rare_metals", "basePrice": 3.5, "minMul": 0.6, "maxMul": 1.6 }
+  ],
+  "markets": [
+    {
+      "faction": "east",
+      "name": "State exchange (planned rates)",
+      "mode": "planned",
+      "spread": 0.15,
+      "commission": 0.0,
+      "impact": 0.0,
+      "reversion": 0.0,
+      "volatility": 0.0,
+      "noiseInterval": 15,
+      "dailyQuotaLots": 8,
+      "dayLength": 240,
+      "building": "railway_depot",
+      "description": "Fixed rates set by the plan: the state buys 15% under and sells 15% over the plan price, no commission and no price swings, but each resource has a daily quota of 8 lots (160 units) per player."
+    },
+    {
+      "faction": "west",
+      "name": "Stock Exchange (free market)",
+      "mode": "floating",
+      "spread": 0.0,
+      "commission": 0.04,
+      "impact": 0.04,
+      "reversion": 0.012,
+      "volatility": 0.03,
+      "noiseInterval": 15,
+      "dailyQuotaLots": 0,
+      "dayLength": 240,
+      "building": "stock_exchange",
+      "description": "Prices swing with supply and demand around the base price (never below 60% or above 160%); a 4% commission on every trade and no quota: every lot you sell pushes the price down and every lot you buy pushes it up."
+    }
+  ],
+  "colonyKinds": [
+    {
+      "id": "harbor",
+      "name": "Harbour colony",
+      "stockCap": 500,
+      "regenPerSecond": 0.9,
+      "floorMul": 0.4,
+      "demand": [
+        { "resource": "steel", "mul": 1.45 },
+        { "resource": "coal", "mul": 1.35 },
+        { "resource": "grain", "mul": 1.25 }
+      ]
+    },
+    {
+      "id": "garrison_town",
+      "name": "Garrison town",
+      "stockCap": 500,
+      "regenPerSecond": 0.9,
+      "floorMul": 0.4,
+      "demand": [
+        { "resource": "grain", "mul": 1.5 },
+        { "resource": "oil", "mul": 1.35 },
+        { "resource": "coal", "mul": 1.2 }
+      ]
+    },
+    {
+      "id": "rail_junction",
+      "name": "Rail junction",
+      "stockCap": 400,
+      "regenPerSecond": 0.8,
+      "floorMul": 0.4,
+      "demand": [
+        { "resource": "rare_metals", "mul": 1.45 },
+        { "resource": "oil", "mul": 1.3 },
+        { "resource": "steel", "mul": 1.2 }
+      ]
+    }
+  ],
+  "caravans": [
+    { "unit": "supply_truck", "capacity": 80 },
+    { "unit": "trade_convoy", "capacity": 100 }
+  ],
+  "route": {
+    "minDistance": 0,
+    "maxDistance": 150,
+    "distanceBonusPerUnit": 0.003,
+    "maxDistanceBonus": 0.4,
+    "lossPerDamage": 1.5,
+    "dropOffRange": 3.5,
+    "loadingSeconds": 3
+  }
+}

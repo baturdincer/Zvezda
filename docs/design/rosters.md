@@ -286,3 +286,7 @@ The table was approved without changes. The open questions are therefore settled
   generator printed the training time where the building belongs and the Sapper, Commissar and West support units' abilities where the technology belongs). The numbers
   used in the balance checks were not affected; the tables are regenerated.
 * The interim measure of 8b (shared records marked `any`, four legacy `west` records) ended with 8c: nothing is shared any more.
+* **Phase 10 (trade) adds one unit to each roster, outside the combat design:** the East's **Supply Truck** (`supply_truck`, trained at the Railway Depot; steel 40, oil 30; 90 hp; speed 5.0; 1 population) and the
+  West's **Trade Convoy** (`trade_convoy`, trained at the Trade Station; steel 50, oil 30, currency 20; 110 hp; speed 5.4; 1 population). Role `trader`, unarmed (damage 0, no bonuses against anything), carry 80 and 100
+  units of goods (`trade.json`). They are in `tools/design/roster_balance.py` (the weapon row `none` is now neutral, all 1.0) so the tables still equal the data; the counter and mirror checks do not involve them.
+  The Railway Depot and the Trade Station now list them under "Trains". See `docs/design/trade.md`.

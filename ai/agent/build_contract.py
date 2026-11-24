@@ -31,6 +31,7 @@ def enums(gd: gamedata.GameData) -> dict[str, list[str]]:
         "building_type": [b["id"] for b in gd.buildings.values() if b.get("buildable")],
         "tech_id": list(gd.technologies),
         "zone": gd.zone_ids,
+        "tradable": gd.tradable_ids,                    # TRADE and START_ROUTE: goods with a market price (never the currency)
         "resource": list(gd.workable_resource_ids),       # ASSIGN_WORKERS: trade-only resources (currency) cannot be worked
     }
 

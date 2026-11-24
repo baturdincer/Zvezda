@@ -30,7 +30,7 @@ MATRIX = {
     "heavy_gun":   [1.5, 1.4,   1.4,  1.3,  1.2,  1.4,  1.4],
     "artillery":   [1.5, 1.5,   0.8,  0.5,  0.35, 1.0,  3.0],
     "demolition":  [0.4, 0.4,   1.0,  1.0,  0.8,  1.0,  4.0],
-    "none":        [0, 0, 0, 0, 0, 0, 0],
+    "none":        [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0],      # unarmed (the trade caravans): no bonus against anything
 }
 
 def U(id, name, bloc, cost, hp, dmg, cd, rng, spd, pop, role, cls, weapon, at, tech, train, ability="", sight=8):
@@ -45,10 +45,11 @@ UNITS = [
     U("bronebojshchik", "Bronebóyshchik", "east", dict(steel=30, coal=20, grain=25), 55, 9, 1.6, 6.0, 3.0, 1, "anti_armor", "at_infantry", "at_weapon", "enlistment_office", "", 14),
     U("sapper", "Sapper", "east", dict(steel=30, coal=20, grain=30), 60, 6, 1.2, 1.5, 3.2, 1, "engineer", "infantry", "demolition", "enlistment_office", "", 14, "repair (buildings only) 6 hp/s"),
     U("commissar", "Commissar", "east", dict(steel=25, coal=20, grain=30, currency=15), 60, 6, 1.2, 4.0, 3.2, 1, "support", "infantry", "rifle", "party_committee", "", 16, "aura: +15% damage to infantry within 7"),
-    U("scout_moto", "Scout Motorcycle", "east", dict(steel=35, oil=25), 45, 4, 1.0, 4.0, 7.0, 1, "scout", "light_vehicle", "mg", "heavy_foundry", "", 8, sight=14),
+    U("scout_moto", "Scout Motorcycle", "east", dict(steel=35, oil=25), 45, 4, 1.0, 4.0, 7.0, 1, "scout", "light_vehicle", "mg", "assembly", "", 8, sight=14),
     U("t34", "T-34", "east", dict(steel=100, oil=60, rare_metals=10), 230, 16, 1.4, 6.5, 5.0, 2, "armor", "medium_tank", "tank_gun", "heavy_foundry", "five_year_plan", 22, sight=9),
     U("su100", "SU-100", "east", dict(steel=110, oil=70, rare_metals=14), 190, 38, 3.0, 8.5, 4.0, 2, "tank_destroyer", "medium_tank", "td_gun", "heavy_foundry", "second_five_year_plan", 24, ability="fixed gun: slow to turn", sight=9),
     U("is2", "IS-2", "east", dict(steel=220, oil=130, rare_metals=35), 500, 55, 2.6, 7.0, 3.2, 4, "heavy_armor", "heavy_tank", "heavy_gun", "heavy_foundry", "second_five_year_plan", 34, sight=9),
+    U("supply_truck", "Supply Truck", "east", dict(steel=40, oil=30), 90, 0, 1.0, 0.0, 5.0, 1, "trader", "light_vehicle", "none", "railway_depot", "", 14, "trade caravan: carries 80 units to a trade colony"),
     U("katyusha", "Katyusha", "east", dict(steel=100, oil=110, rare_metals=20), 80, 30, 4.0, 11.0, 2.6, 2, "siege", "artillery", "artillery", "heavy_foundry", "five_year_plan", 28),
     # ---------------------------------------------------------------- West: few, expensive, repair, healing, trade
     U("laborer", "Laborer", "west", dict(grain=50), 45, 3, 1.0, 1.5, 3.7, 1, "worker", "infantry", "rifle", "capitol", "", 10),
@@ -57,10 +58,11 @@ UNITS = [
     U("engineer", "Engineer", "west", dict(steel=30, coal=20, grain=30, currency=15), 60, 4, 1.2, 4.0, 3.4, 1, "engineer", "infantry", "rifle", "barracks", "", 16, "repair (buildings + vehicles) 10 hp/s; capture 4 pts/s"),
     U("medic", "Medic", "west", dict(steel=10, grain=40, currency=20), 50, 2, 1.5, 3.0, 3.5, 1, "healer", "infantry", "rifle", "barracks", "", 14, "heal (infantry) 6 hp/s"),
     U("captain", "Captain", "west", dict(steel=30, coal=20, grain=30, currency=25), 70, 7, 1.2, 5.0, 3.4, 1, "support", "infantry", "rifle", "barracks", "field_command", 18, "aura: +10% speed to all friends within 8"),
-    U("jeep", "Jeep", "west", dict(steel=40, oil=25, currency=10), 55, 5, 1.0, 4.5, 8.0, 1, "scout", "light_vehicle", "mg", "motor_pool", "", 8, sight=14),
+    U("jeep", "Jeep", "west", dict(steel=40, oil=25, currency=10), 55, 5, 1.0, 4.5, 8.0, 1, "scout", "light_vehicle", "mg", "capitol", "", 8, sight=14),
     U("sherman", "M4 Sherman", "west", dict(steel=120, oil=80, rare_metals=12, currency=15), 215, 17, 1.3, 6.5, 5.2, 2, "armor", "medium_tank", "tank_gun", "motor_pool", "armored_doctrine", 22, sight=9),
     U("hellcat", "M18 Hellcat", "west", dict(steel=100, oil=70, rare_metals=14, currency=20), 150, 38, 2.6, 8.0, 7.0, 2, "tank_destroyer", "light_vehicle", "td_gun", "motor_pool", "advanced_armor", 22, sight=9),
     U("pershing", "M26 Pershing", "west", dict(steel=230, oil=140, rare_metals=38, currency=40), 470, 52, 2.4, 7.0, 3.5, 4, "heavy_armor", "heavy_tank", "heavy_gun", "motor_pool", "advanced_armor", 34, sight=9),
+    U("trade_convoy", "Trade Convoy", "west", dict(steel=50, oil=30, currency=20), 110, 0, 1.0, 0.0, 5.4, 1, "trader", "light_vehicle", "none", "trade_station", "", 16, "trade caravan: carries 100 units to a trade colony"),
     U("priest", "M7 Priest", "west", dict(steel=100, oil=100, rare_metals=22, currency=25), 90, 32, 4.0, 11.5, 2.8, 2, "siege", "artillery", "artillery", "motor_pool", "armored_doctrine", 28),
 ]
 
@@ -68,24 +70,24 @@ def B(id, name, bloc, cost, hp, bt, size, pop, role, trains="", researches="", r
     return dict(id=id, name=name, bloc=bloc, cost=cost, hp=hp, bt=bt, size=size, pop=pop, role=role, trains=trains, researches=researches, requires=requires, extra=extra)
 
 BUILDINGS = [
-    B("assembly", "Assembly (Meclis)", "east", dict(steel=400, coal=200), 1500, 60, 5, 10, "headquarters", "trudovik", extra="start building; drop-off"),
+    B("assembly", "Assembly (Meclis)", "east", dict(steel=400, coal=200), 1500, 60, 5, 10, "headquarters", "trudovik, scout_moto", extra="start building; drop-off"),
     B("kommunalka", "Kommunalka", "east", dict(steel=50), 400, 12, 3, 10, "housing", extra="+10 population (cheap)"),
     B("kolkhoz", "Kolkhoz (collective farm)", "east", dict(steel=60, coal=30), 350, 14, 3, 0, "farm", extra="grain: 24/min + 48/min per worker, up to 5 workers"),
     B("enlistment_office", "Enlistment Office", "east", dict(steel=90, coal=30), 600, 20, 4, 0, "infantry production", "opolchenets, red_guard, bronebojshchik, sapper", requires="assembly"),
-    B("heavy_foundry", "Heavy Factory", "east", dict(steel=150, coal=50), 800, 25, 4, 0, "vehicle production (all vehicles)", "scout_moto, t34, su100, is2, katyusha", requires="assembly"),
+    B("heavy_foundry", "Heavy Factory", "east", dict(steel=150, coal=50), 800, 25, 4, 0, "vehicle production (all vehicles)", "t34, su100, is2, katyusha", requires="assembly"),
     B("design_bureau", "Design Bureau", "east", dict(steel=120, coal=80), 600, 25, 4, 0, "technology", researches="five_year_plan, second_five_year_plan, stakhanovite_movement, sloped_armor, ap_rounds", requires="heavy_foundry"),
-    B("railway_depot", "Railway Depot", "east", dict(steel=60, coal=20), 450, 15, 3, 0, "drop-off (cheap)", extra="drop-off; the cheap way to reach far veins"),
+    B("railway_depot", "Railway Depot", "east", dict(steel=60, coal=20), 450, 15, 3, 0, "drop-off (cheap)", trains="supply_truck", extra="drop-off; the cheap way to reach far veins"),
     B("party_committee", "Party Committee", "east", dict(steel=120, coal=70, grain=40), 500, 22, 3, 0, "treasury + political", "commissar", extra="currency 24/min with nobody working", requires="heavy_foundry"),
     B("radio_tower", "Radio Tower", "east", dict(steel=50, coal=30), 300, 14, 2, 0, "vision", extra="sight 18", requires="assembly"),
     B("gun_emplacement", "Fortified Gun Emplacement", "east", dict(steel=90, coal=40), 700, 18, 3, 0, "defence", extra="attacks: 14 dmg every 1.4 s, range 8.5, tank-gun weapon", requires="enlistment_office"),
-    B("capitol", "Capitol (City Hall)", "west", dict(steel=400, coal=200), 1500, 60, 5, 10, "headquarters", "laborer", extra="start building; drop-off"),
+    B("capitol", "Capitol (City Hall)", "west", dict(steel=400, coal=200), 1500, 60, 5, 10, "headquarters", "laborer, jeep", extra="start building; drop-off"),
     B("suburban_housing", "Suburban Housing", "west", dict(steel=70, coal=20), 450, 14, 3, 8, "housing", extra="+8 population"),
     B("farm", "Farm", "west", dict(steel=60, coal=30), 350, 14, 3, 0, "farm", extra="grain: 24/min + 72/min per worker, up to 3 workers"),
     B("barracks", "Barracks", "west", dict(steel=100, coal=40), 600, 20, 4, 0, "infantry production", "gi_rifleman, bazooka_team, engineer, medic, captain", requires="capitol"),
-    B("motor_pool", "Motor Pool", "west", dict(steel=150, coal=60), 800, 25, 4, 0, "vehicle production (all vehicles)", "jeep, sherman, hellcat, pershing, priest", requires="capitol"),
+    B("motor_pool", "Motor Pool", "west", dict(steel=150, coal=60), 800, 25, 4, 0, "vehicle production (all vehicles)", "sherman, hellcat, pershing, priest", requires="capitol"),
     B("research_lab", "Research Laboratory", "west", dict(steel=120, coal=80, currency=30), 600, 25, 4, 0, "technology", researches="armored_doctrine, advanced_armor, field_command, free_enterprise, shaped_charges", requires="motor_pool"),
     B("stock_exchange", "Stock Exchange", "west", dict(steel=150, coal=80, currency=50), 500, 25, 3, 0, "trade income", extra="currency 36/min with nobody working", requires="motor_pool"),
-    B("trade_station", "Trade Station", "west", dict(steel=90, coal=40), 450, 17, 3, 0, "drop-off + trade", extra="drop-off; currency 12/min with nobody working", requires="capitol"),
+    B("trade_station", "Trade Station", "west", dict(steel=90, coal=40), 450, 17, 3, 0, "drop-off + trade", trains="trade_convoy", extra="drop-off; currency 12/min with nobody working", requires="capitol"),
     B("radar_station", "Radar Station", "west", dict(steel=60, coal=30, currency=20), 300, 15, 2, 0, "vision", extra="sight 20", requires="capitol"),
     B("bunker", "Bunker", "west", dict(steel=80, coal=40), 700, 18, 3, 0, "defence", extra="attacks: 10 dmg every 1.0 s, range 7, machine-gun weapon (strong against infantry, harmless to tanks)", requires="barracks"),
     B("press_office", "Press Office (Congress)", "west", dict(steel=100, coal=60, currency=40), 500, 22, 3, 0, "political centre", extra="doctrine techs (open question 4)", requires="research_lab"),

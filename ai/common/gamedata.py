@@ -28,6 +28,7 @@ class GameData:
     buildings: dict[str, dict]
     technologies: dict[str, dict]
     map: dict
+    trade: dict
 
     @property
     def resource_ids(self) -> tuple[str, ...]:
@@ -52,6 +53,25 @@ class GameData:
         """Buildings that produce a resource (farms for grain, a tax office for currency), those of the bloc only when it is given."""
         return [b for b in self.buildings.values()
                 if any(p["resource"] == resource_id for p in b.get("produces", [])) and self.available(b, faction)]
+
+    # ---- trade (phase 10) -----------------------------------------------------------------
+    @property
+    def tradable_ids(self) -> list[str]:
+        """The resources that can be bought and sold (trade.json); the currency is what they are priced in."""
+        return [r["id"] for r in self.trade["resources"]]
+
+    def market_of(self, faction: str | None) -> dict | None:
+        return next((m for m in self.trade["markets"] if m["faction"] == faction), None)
+
+    def colony_kind(self, kind_id: str) -> dict | None:
+        return next((k for k in self.trade["colonyKinds"] if k["id"] == kind_id), None)
+
+    @property
+    def caravan_unit_ids(self) -> set[str]:
+        return {c["unit"] for c in self.trade["caravans"]}
+
+    def caravan_of(self, unit_id: str) -> dict | None:
+        return next((c for c in self.trade["caravans"] if c["unit"] == unit_id), None)
 
     def resource_name(self, resource_id: str) -> str:
         return next(r["name"] for r in self.resources if r["id"] == resource_id)
@@ -156,6 +176,8 @@ def load(data_dir: str | None = None) -> GameData:
         game_map = json.load(fh)
     with open(d / "zones.json", encoding="utf-8") as fh:
         game_map["zones"] = _zones(game_map, json.load(fh)["zones"])
+    with open(d / "trade.json", encoding="utf-8") as fh:
+        trade = json.load(fh)
     return GameData(
         resources=resources,
         factions=factions,
@@ -163,5 +185,6 @@ def load(data_dir: str | None = None) -> GameData:
         buildings=_load(d / "buildings.json", "buildings", ids),
         technologies=_load(d / "technologies.json", "technologies", ids),
         map=game_map,
+        trade=trade,
     )
 

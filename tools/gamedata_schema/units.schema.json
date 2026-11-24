@@ -48,6 +48,7 @@
           "role": {
             "enum": [
               "worker",
+              "trader",
               "line_infantry",
               "anti_armor",
               "armor",

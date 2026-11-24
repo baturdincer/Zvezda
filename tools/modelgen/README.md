@@ -23,6 +23,7 @@ shader, so models can be checked without opening Unity.
 | `buildings.py` | Comrades' Assembly, Heavy Foundry, Design Bureau, Kommunalka |
 | `deposits.py` | Steel, coal and oil deposits |
 | `neutral.py` | Phase 9: the neutral village and the trade colony |
+| `east.py` `supply_truck`, `west.py` `trade_convoy` | Phase 10: the two unarmed trade caravans (flatbed lorry with a canvas load; box-body freight truck) |
 | `preview.py` | Software renderer for the contact sheet |
 
 Conventions: Unity axes (x right, y up, z forward), models face +z, origin on the ground at the

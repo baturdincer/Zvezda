@@ -31,6 +31,7 @@ namespace Zvezda
         public IReadOnlyList<BotBuilding> VisibleEnemyBuildings => enemyBuildings;
         public IReadOnlyList<BotNode> VisibleNodes => nodes;
         public IReadOnlyList<BotNeutral> VisibleNeutrals => neutrals;
+        public MarketSim Market => World.Market != null ? World.Market.Sim : null;
 
         public bool HasCompletedBuilding(int owner, string buildingId) => GameRules.HasCompletedBuilding(owner, buildingId);
         public bool HasTech(int owner, int techIndex) => me.HasTech(techIndex);
@@ -64,7 +65,7 @@ namespace Zvezda
                 ownUnits.Add(new BotUnit
                 {
                     Id = u.EntityId, Type = u.TypeIndex, X = p.x, Z = p.z, HpFrac = u.Hp / Mathf.Max(1f, u.MaxHp),
-                    State = u.State, Resource = u.AssignedResource, Carry = u.CarryAmount
+                    State = u.State, Resource = u.AssignedResource, Carry = u.CarryAmount, Route = u.RouteState, Cargo = u.CargoAmount + u.Proceeds
                 });
             }
             foreach (var b in World.Buildings)
@@ -122,7 +123,14 @@ namespace Zvezda
                 if (!cn.Alive) continue;
                 var p = cn.transform.position;
                 if (!Sight.Sees(eyes, p.x, p.z)) continue;
-                neutrals.Add(new BotNeutral { Id = cn.EntityId, Kind = "trade_colony", X = p.x, Z = p.z, Owner = -1 });
+                var kind = cn.Kind;
+                var colony = new BotNeutral { Id = cn.EntityId, Kind = "trade_colony", X = p.x, Z = p.z, Owner = -1, ColonyKind = kind != null ? kind.index : -1 };
+                if (kind != null)
+                {
+                    colony.Room = new float[kind.demand.Length];
+                    for (int i = 0; i < kind.demand.Length; i++) colony.Room[i] = cn.DemandLeft(kind.demand[i].tradable);
+                }
+                neutrals.Add(colony);
             }
         }
     }

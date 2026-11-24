@@ -8,6 +8,7 @@ namespace Zvezda
     [Serializable] class UnitFile { public UnitDef[] units; }
     [Serializable] class BuildingFile { public BuildingDef[] buildings; }
     [Serializable] class TechFile { public TechDef[] technologies; }
+    [Serializable] class ZoneFile { public ZoneNameDef[] zones; }
 
     /// <summary>
     /// Balance data, loaded from Resources/GameData/*.json into a pure GameCatalog (Sim assembly). The AI stack reads the
@@ -36,7 +37,9 @@ namespace Zvezda
                 JsonUtility.FromJson<UnitFile>(Text("units")).units,
                 JsonUtility.FromJson<BuildingFile>(Text("buildings")).buildings,
                 JsonUtility.FromJson<TechFile>(Text("technologies")).technologies,
-                JsonUtility.FromJson<MapDef>(Text("map")));
+                JsonUtility.FromJson<MapDef>(Text("map")),
+                JsonUtility.FromJson<ZoneFile>(Text("zones")).zones,
+                JsonUtility.FromJson<TradeDef>(Text("trade")));
         }
 
         static string Text(string name)

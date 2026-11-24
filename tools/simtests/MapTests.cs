@@ -511,7 +511,18 @@ namespace Zvezda.SimTests
             var cmd = new GameCommand { Kind = CommandKind.Tribute, A = 77, Ids = new[] { 5, 6 } };
             Assert.True(GameCommand.TryDecode(cmd.Encode(), out var back));
             Assert.Equal(CommandKind.Tribute, back.Kind); Assert.Equal(77, back.A);
-            Assert.False(GameCommand.TryDecode("15|1|0|0|0.0|0.0|", out _));
+            Assert.False(GameCommand.TryDecode("17|1|0|0|0.0|0.0|", out _));
+        }
+
+        [Fact]
+        public void The_trade_commands_survive_the_wire()
+        {
+            var trade = new GameCommand { Kind = CommandKind.MarketTrade, A = 2, B = 1, C = 5 };
+            Assert.True(GameCommand.TryDecode(trade.Encode(), out var t));
+            Assert.Equal(CommandKind.MarketTrade, t.Kind); Assert.Equal((2, 1, 5), (t.A, t.B, t.C));
+            var route = new GameCommand { Kind = CommandKind.StartRoute, A = 90, B = 3, C = 4, X = 1f, Ids = new[] { 8, 9 } };
+            Assert.True(GameCommand.TryDecode(route.Encode(), out var r));
+            Assert.Equal(CommandKind.StartRoute, r.Kind); Assert.Equal((90, 3, 4), (r.A, r.B, r.C)); Assert.Equal(1f, r.X); Assert.Equal(new[] { 8, 9 }, r.Ids);
         }
     }
 }

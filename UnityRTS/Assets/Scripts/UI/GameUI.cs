@@ -28,6 +28,8 @@ namespace Zvezda
         {
             fps = Mathf.Lerp(fps, 1f / Mathf.Max(0.0001f, Time.unscaledDeltaTime), 0.05f);
             if (!UiState.TextFocused && Input.GetKeyDown(KeyCode.F3)) showFps = !showFps;
+            TradePanel.HandleHotkey();
+            AutoExplore.Tick();
         }
 
         void OnGUI()
@@ -72,6 +74,7 @@ namespace Zvezda
             }
             DrawMinimap();
             DrawSelectionPanel(local);
+            TradePanel.DrawMarket(local);
             DrawToast();
             if (match != null && match.IsSpawned && match.Phase == MatchState.PhaseEnded) DrawResult(net, local, match);
         }
@@ -647,8 +650,24 @@ namespace Zvezda
             else if (none) UiFit.Text("Select workers to build and gather, a headquarters or production building to train, a technology building to research.", UiTheme.Wrap, cw);
             else if (single != null) DrawSingle(single, local, sel, cw);
             else DrawGroup(sel, local, cw);
+            if (!none && !UiStress.Active) DrawExploreButton(sel, cw);
             UiFit.EndScroll();
             panel.End();
+        }
+
+        /// <summary>With scouts selected: one button that sends them to uncover the whole map by themselves (AutoExplore).</summary>
+        void DrawExploreButton(SelectionController sel, float cw)
+        {
+            var scouts = new List<int>(); bool allExploring = true;
+            foreach (var e in sel.Selected)
+                if (e is UnitEntity u && u.Alive && u.IsMine && u.Def.role == "scout") { scouts.Add(u.EntityId); allExploring &= AutoExplore.IsExploring(u.EntityId); }
+            if (scouts.Count == 0) return;
+            if (allExploring)
+            {
+                if (UiFit.Button("Exploring the map...", "click to stop", cw, 40f, UiTheme.Button, "The scouts keep going to the nearest unexplored place until the map is uncovered.\nAny other order also stops it.")) { AutoExplore.Cancel(scouts); foreach (int id in scouts) PlayerAgent.Local.Send(new GameCommand { Kind = CommandKind.Stop, Ids = new[] { id } }); }
+            }
+            else if (UiFit.Button("Explore the whole map", scouts.Count + " scout(s) go by themselves", cw, 40f, UiTheme.Button, "Sends the selected scouts, one after another, to the nearest place you have not explored yet, until the whole map is uncovered."))
+                AutoExplore.Start(scouts);
         }
 
         void DrawStressBody(float cw)
@@ -666,12 +685,7 @@ namespace Zvezda
         {
             if (e is ResourceNode node) { UiFit.Text("Remaining: " + node.Amount + " " + node.TypeId, UiTheme.Label, cw); return; }
             if (e is Village village) { DrawVillage(village, local, sel, cw); return; }
-            if (e is TradeColony colony)
-            {
-                UiFit.Text("A neutral trade colony in the " + GameDatabase.Zone(colony.Zone)?.name + ". It cannot be attacked or owned.", UiTheme.Wrap, cw);
-                UiFit.Text("It is a railway halt on the coast, as far from one player as from the other. In a later phase trade convoys will run to it.", UiTheme.Small, cw);
-                return;
-            }
+            if (e is TradeColony colony) { TradePanel.DrawColony(colony, local, sel, cw); return; }
             UiFit.Text("Health " + Mathf.CeilToInt(e.Hp) + " / " + Mathf.CeilToInt(e.MaxHp), UiTheme.Label, cw);
 
             if (e is UnitEntity u)
@@ -682,6 +696,7 @@ namespace Zvezda
                     foreach (var a in u.Def.abilities)
                         UiFit.Text(AbilityHelp(a), UiTheme.Small, cw);
                 if (u.IsMine && u.Def.IsWorker) DrawBuildMenu(local, sel, cw);
+                if (u.IsMine && u.IsCaravan) TradePanel.DrawCaravan(u, local, cw);
                 return;
             }
             var b = (BuildingEntity)e;

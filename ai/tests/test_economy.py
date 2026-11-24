@@ -196,7 +196,7 @@ def test_the_knowledge_index_explains_the_new_resources_and_buildings(tmp_path):
     depot = {r.source_id for r in index.search("how do I shorten the walk of my workers", top_k=3, faction="east")}
     assert depot & {"building_railway_depot_v1", "rule_economy_v1", "strategy_east_economy_v1"}
     currency = {r.source_id for r in index.search("how do I earn currency", top_k=4, faction="west")}
-    assert currency & {"building_stock_exchange_v1", "building_trade_station_v1", "resource_currency_v1"}
+    assert currency & {"building_stock_exchange_v1", "building_trade_station_v1", "resource_currency_v1", "rule_market_v1", "strategy_trade_v1"}   # trade is an answer too
 
 
 def test_every_short_resource_is_listed_not_only_the_worst():
