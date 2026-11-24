@@ -73,6 +73,7 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
     budget = stock(snapshot)
     pop_free = int(snapshot["population_cap"]) - int(snapshot["population"])
     queued_research = {r["tech"] for r in snapshot.get("researching", [])}
+    mstate = {e["id"]: e["status"] for e in snapshot.get("missions", [])}        # the plan's own copy: a claim opens the next mission for a later action
     caravans = [dict(c) for c in snapshot.get("caravans", [])]       # a plan that sends two caravans needs two idle ones; the snapshot itself is never changed
     faction = snapshot.get("faction")
     results = []
@@ -169,6 +170,8 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
                     reason = f"No finished building produces {res}: build a {names} first"
             elif not any(n["type"] == res and n["remaining"] > 0 for n in snapshot.get("visible_resources", [])):
                 reason = f"No known {res} deposit"
+        elif kind in ("ACTIVATE_MISSION", "CLAIM_MISSION"):
+            reason = _check_mission(gd, snapshot, a, mstate)
         elif kind == "TRADE":
             reason = _check_trade(gd, snapshot, a, budget)
         elif kind == "START_ROUTE":
@@ -243,4 +246,54 @@ def _check_route(gd, snapshot: dict, a: dict, budget: dict, caravans: list[dict]
         return f"Insufficient resources: short {{'{res_id}': {units - budget[res_id]}}}"
     budget[res_id] -= units
     idle[0]["state"] = "outbound"           # the next START_ROUTE of this plan needs another caravan
+    return ""
+
+
+def _refresh_missions(tree: dict, state: dict[str, str]) -> None:
+    """Locked / available / excluded from the requirements and the exclusions (mirrors MissionEngine.Refresh)."""
+    holds = ("active", "completed", "claimed")
+    by = {m["id"]: m for m in tree["missions"]}
+    for m in tree["missions"]:
+        if state.get(m["id"]) in ("active", "completed", "claimed", "failed"):
+            continue
+        excluded = any(state.get(x) in holds for x in m["exclusiveWith"])
+        met = all(state.get(r) == "claimed" for r in m["requires"])
+        state[m["id"]] = "excluded" if excluded else "available" if met else "locked"
+    del by
+
+
+def _check_mission(gd, snapshot: dict, a: dict, state: dict[str, str]) -> str:
+    """ACTIVATE_MISSION / CLAIM_MISSION against the player's OWN tree (mirrors MissionEngine.CheckActivate / CheckClaim)."""
+    tree = gd.mission_tree(snapshot.get("faction"))
+    mid = a.get("mission_id")
+    if tree is None:
+        return "Your bloc has no mission tree"
+    m = next((x for x in tree["missions"] if x["id"] == mid), None)
+    if m is None:
+        return "Unknown mission"
+    centre = tree["tree"]["centerBuilding"]
+    if not _completed(snapshot, centre):
+        return f"Required building missing: {centre}"
+    st = state.get(mid, "locked")
+    if a.get("action_type") == "CLAIM_MISSION":
+        if st == "claimed":
+            return "The reward has been taken already"
+        if st != "completed":
+            return "The mission is not completed"
+        state[mid] = "claimed"
+        _refresh_missions(tree, state)
+        return ""
+    if st == "active":
+        return "The mission is already active"
+    if st in ("completed", "claimed"):
+        return "The mission is already done"
+    if st == "locked":
+        return "The mission is locked: finish its requirements first"
+    if st == "excluded" or any(state.get(x) in ("active", "completed", "claimed") for x in m["exclusiveWith"]):
+        return "The mission is closed: you chose the other path"
+    limit = tree["tree"]["maxActive"]
+    if sum(1 for v in state.values() if v == "active") >= limit:
+        return f"At most {limit} missions can be active at once"
+    state[mid] = "active"
+    _refresh_missions(tree, state)
     return ""

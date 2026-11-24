@@ -137,5 +137,22 @@
   "runCaravans": true,
   "caravanNotBefore": 240,
   "caravanLots": 4,
-  "caravanKeep": 200
+  "caravanKeep": 200,
+  "missionPriority": [
+    "e_col_1",
+    "e_ind_1",
+    "e_arm_1",
+    "e_ind_2",
+    "e_col_2",
+    "e_trd_1",
+    "e_ind_3",
+    "e_arm_2",
+    "e_trd_2",
+    "e_col_3",
+    "e_arm_3",
+    "e_trd_3",
+    "e_ind_4",
+    "e_arm_4",
+    "e_col_4"
+  ]
 }

@@ -27,7 +27,9 @@
     "north_rail",
     "Western Bloc",
     "east_lowlands",
-    "north_depot"
+    "north_depot",
+    "Merchant Fleet",
+    "Protectorate"
   ],
   "enemy_faction": "west",
   "canaries_for_western_players": [
@@ -39,7 +41,9 @@
     "north_rail",
     "Eastern Bloc",
     "east_lowlands",
-    "north_depot"
+    "north_depot",
+    "Export Plan",
+    "Collectivise the Countryside"
   ],
   "hidden_neutrals": [
     {
@@ -50,5 +54,6 @@
       "kind": "trade_colony",
       "zone": "north_depot"
     }
-  ]
+  ],
+  "enemy_missions_note": "The opponent's mission state is hidden: for an Eastern player the Western doctrines (Merchant Fleet, Protectorate ...) and for a Western player the Eastern plans (Export Plan, Collectivise the Countryside ...) are leak canaries."
 }

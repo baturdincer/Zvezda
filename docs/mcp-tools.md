@@ -1,7 +1,7 @@
 # MCP tool reference — "Zvezda Strategic Commander"
 
 Server: `ai/mcp_server/server.py` (official MCP Python SDK, stdio transport).
-Eleven tools: eight read the live match, one computes costs, one is RAG, one records a proposal.
+Twelve tools: nine read the live match, one computes costs, one is RAG, one records a proposal.
 
 Common rules:
 
@@ -23,6 +23,7 @@ Common rules:
 | `get_known_locations` | read | `kind?` (`village`\|`trade_colony`) | `locations[{kind,zone,owner,count}]` (only places the player has FOUND; owner `neutral`/`yours`/`enemy`/`unknown`, never a position or a player), `explored_zones`, `village_terms{tribute,yield,every_seconds,how}` |
 | `get_market_prices` | read | — | `market`, `mode` (`planned`\|`floating`), `currency`, `lot_size`, `max_lots`, `commission_pct`, `building_ready`, `building`, `prices[{resource, buy, sell, trend, quota_lots_left}]` (prices are public; `quota_lots_left` is null on a free market) |
 | `get_trade_routes` | read | — | `colonies[{kind, kind_name, zone, distance, buys[{resource, price_per_unit, room_pct}]}]` (only colonies the player has FOUND; never a position or a player), `caravans[{unit_type, state, resource, amount, colony_zone, proceeds, hp_pct}]` (the player's own), `idle_caravans`, `caravan_capacity_units`, `lot_size`, `route_distance{min,max}` |
+| `get_mission_status` | read | — | the player's OWN mission tree: `tree`, `max_active`, `slots_free`, `centre_building`, `centre_ready`, `active[{id, name, branch, goal, reward, time_limit_s, penalty_if_late, needs, closes, progress, of, time_left_s}]`, `claimable[{id, name, reward}]`, `available[...]`, `failed[...]`, `done`. Nothing about the opponent's missions exists in the snapshot |
 | `get_recent_events` | read | `seconds` 5–300 (default 60) | `events[{type,zone,seconds_ago,detail}]` |
 | `estimate_plan_cost` | read | `items[1–10]` of `{kind: unit\|building\|technology, id, count 1–50}` | `total`, `available`, `affordable`, `shortage`, `population_needed`, `population_free`, `population_ok` |
 | `search_game_knowledge` | read | `query` (2–200 chars), `top_k` 1–5 (default 3) | `results[{source_id,type,title,score,text}]`, `index_hash` |
@@ -40,6 +41,17 @@ Common rules:
 The pre-check (`rules.py` and `GameActionValidator.cs`) refuses a purchase without currency, a sale without the goods, a planned market's used-up quota, a missing
 market building, a route without an idle caravan, a colony that was not found or does not buy the good, a cargo above the caravan's capacity and a road that is too
 short or too long; the host checks all of it again (`TradeRules`).
+
+## Plan actions of phase 11 (missions)
+
+| Action | Fields (plus `action_type`, `reason`) | What happens after approval |
+|---|---|---|
+| `ACTIVATE_MISSION` | `mission_id` (a mission of the player's own tree) | one `ActivateMission` command |
+| `CLAIM_MISSION` | `mission_id` | one `ClaimMission` command (takes the reward of a completed mission) |
+
+The contract lists the ids of both blocs' missions (it is generated from the data); the pre-check and `GameActionValidator` treat the other bloc's id as an unknown mission. They refuse a locked mission, one
+closed by an earlier choice, one that is already active or done, a fourth active mission in the East (fifth in the West), a claim of a mission that is not completed, and a missing Party Committee / Press Office.
+Inside one plan a claim opens the next mission for a later action.
 
 ## Examples
 

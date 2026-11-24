@@ -170,6 +170,8 @@ def _validate_missions(d: Path, factions: dict, units: dict, buildings: dict, te
             for r in m["requires"]:
                 if r in by and r in m["exclusiveWith"]:
                     problems.append(f"{at}: requires and excludes '{r}'")
+        if any(r not in by for m in missions for r in m["requires"] + m["exclusiveWith"]):
+            continue                                            # the unknown names are reported above; the graph checks need a closed graph
         # no cycles
         cycle = _find_cycle({m["id"]: {r for r in m["requires"] if r in by} for m in missions})
         if cycle:
@@ -488,6 +490,11 @@ def validate(data_dir: Path | str | None = None) -> list[str]:
         if bot["faction"] not in factions:
             problems.append(f"bots/{path.name}: faction '{bot['faction']}' is not a faction")
         seen_bots.add((bot["faction"], bot["difficulty"]))
+        tree_path = d / "missions" / f"{bot['faction']}.json"
+        own = {m["id"] for m in json.loads(tree_path.read_text(encoding="utf-8"))["missions"]} if tree_path.exists() else set()
+        for mid in bot.get("missionPriority", []):
+            if mid not in own:
+                problems.append(f"bots/{path.name}: missionPriority names '{mid}', which is not a mission of the bloc's own tree")
         for t in bot["workerTargets"]:
             if t["resource"] not in resources:
                 problems.append(f"bots/{path.name}: workerTargets names unknown resource '{t['resource']}'")

@@ -63,6 +63,10 @@ namespace Zvezda.SimTests
         public IReadOnlyList<BotNeutral> VisibleNeutrals => Neutrals.Where(n => n.Owner == Me || IsVisible(n.X, n.Z)).ToList();
         /// <summary>The market of the make-believe world (the bot trades with the real rules); null = no market, the bot does not trade.</summary>
         public MarketSim Market { get; set; }
+        /// <summary>The bot's mission tree and state in the make-believe world (null = none; call EnableMissions).</summary>
+        public MissionEngine MissionEngine { get; private set; }
+        public MissionState MissionState { get; private set; }
+        public void EnableMissions() { var tree = Catalog.MissionTreeOf(FactionId); MissionEngine = new MissionEngine(tree); MissionState = MissionEngine.NewState(); }
         readonly HashSet<int> colonyFound = new HashSet<int>();      // a colony once seen stays found (the host remembers it for the player)
         readonly Dictionary<int, (float left, int revenue)> trips = new Dictionary<int, (float, int)>();     // caravan id -> seconds until it is home, money it brings
 
@@ -287,6 +291,16 @@ namespace Zvezda.SimTests
                     trips[caravan.Id] = (2f * distance / unit.speed + Catalog.Trade.Route.loadingSeconds, q.Revenue);
                     break;
                 }
+                case CommandKind.ActivateMission:
+                    if (MissionEngine == null) { error = "no mission tree"; break; }
+                    error = MissionEngine.CheckActivate(MissionState, cmd.A, HasCompletedBuilding(Me, MissionEngine.Tree.Def.centerBuilding));
+                    if (error == null) MissionEngine.Activate(MissionState, cmd.A, Time);
+                    break;
+                case CommandKind.ClaimMission:
+                    if (MissionEngine == null) { error = "no mission tree"; break; }
+                    error = MissionEngine.CheckClaim(MissionState, cmd.A, HasCompletedBuilding(Me, MissionEngine.Tree.Def.centerBuilding));
+                    if (error == null) { var m = MissionEngine.Claim(MissionState, cmd.A); for (int r = 0; r < m.RewardSet.Count; r++) Stock[r] += m.RewardSet[r]; }
+                    break;
                 default: error = "command kind not used by the bot: " + cmd.Kind; break;
             }
             if (error != null) Rejections.Add(cmd.Kind + ": " + error);

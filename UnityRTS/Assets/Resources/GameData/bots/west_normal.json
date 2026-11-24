@@ -61,6 +61,11 @@
       "category": "storage",
       "count": 1,
       "minWorkers": 14
+    },
+    {
+      "category": "political",
+      "count": 1,
+      "minWorkers": 16
     }
   ],
   "counterShare": 0.6,
@@ -127,5 +132,18 @@
   "runCaravans": true,
   "caravanNotBefore": 360,
   "caravanLots": 3,
-  "caravanKeep": 250
+  "caravanKeep": 250,
+  "missionPriority": [
+    "w_ecn_1",
+    "w_tec_1",
+    "w_mob_1",
+    "w_ecn_2a",
+    "w_tec_2a",
+    "w_mob_2",
+    "w_dip_1",
+    "w_ecn_3a",
+    "w_tec_3a",
+    "w_dip_2",
+    "w_mob_3"
+  ]
 }

@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 
-from common import config, economy, gamedata, plan as plan_schema, rules, snapshot as snap_util  # noqa: E402
+from common import config, economy, gamedata, missions as mission_text, plan as plan_schema, rules, snapshot as snap_util  # noqa: E402
 from common.store import Store  # noqa: E402
 from rag.retriever import KnowledgeIndex  # noqa: E402
 
@@ -288,6 +288,42 @@ def get_trade_routes() -> dict:
 
 
 @tool("read")
+def get_mission_status() -> dict:
+    """The player's OWN mission tree: which missions are active (progress, time left), completed and waiting to be claimed, available to activate (with goal,
+    reward, time limit, penalty, what they need and which other missions they close) and how many can still be activated. Nobody else's missions exist for you."""
+    snap, meta = _snapshot()
+    if snap is None:
+        return meta
+    gd = gamedata.load()
+    tree = gd.mission_tree(snap.get("faction"))
+    if tree is None:
+        return {"error": "this bloc has no mission tree", **meta}
+    state = {e["id"]: e for e in snap.get("missions", [])}
+    centre = tree["tree"]["centerBuilding"]
+    ready = any(b["type"] == centre and not b.get("under_construction") for b in snap["own_buildings"])
+    out: dict = {"tree": tree["tree"]["name"], "how": tree["tree"]["description"], "centre_building": centre, "centre_ready": ready,
+                 "max_active": tree["tree"]["maxActive"], "active": [], "claimable": [], "available": [], "failed": [], "done": 0}
+    for m in tree["missions"]:
+        e = state.get(m["id"])
+        if e is None:
+            continue
+        info = mission_text.describe(gd, tree, m)
+        if e["status"] == "active":
+            out["active"].append({**info, "progress": e["progress"], "of": m["objective"]["count"], "time_left_s": e["time_left"] if e["time_left"] >= 0 else None})
+        elif e["status"] == "completed":
+            out["claimable"].append({"id": m["id"], "name": m["name"], "reward": info["reward"]})
+        elif e["status"] == "available":
+            out["available"].append(info)
+        elif e["status"] == "failed":
+            out["failed"].append({**info, "note": "time ran out; it may be activated again"})
+        elif e["status"] == "claimed":
+            out["done"] += 1
+    out["slots_free"] = max(0, tree["tree"]["maxActive"] - len(out["active"]))
+    out["note"] = "Missions cost nothing: they ask for results. ACTIVATE_MISSION starts counting, CLAIM_MISSION takes the reward of a completed one."
+    return {**out, **meta}
+
+
+@tool("read")
 def get_technology_status() -> dict:
     """Researched, in-progress and available technologies, with costs and whether prerequisites are met."""
     snap, meta = _snapshot()
@@ -389,7 +425,7 @@ def submit_action_plan(
     executed; the game re-validates after approval. Workers can only be assigned to a produced resource (grain) when a finished farm
     stands: build it first (BUILD) - a plan where nothing can be done now is sent back. Per action (plus action_type and reason): TRAIN_UNIT unit_type,
     count; BUILD building_type, target_zone?; MOVE_GROUP target_zone, unit_type?; RESEARCH tech_id; ASSIGN_WORKERS
-    resource, count; TRADE resource, direction (buy|sell), count (lots); START_ROUTE resource, target_zone (a found trade colony), count (lots, one idle caravan). The result reports the plan's cost and which actions are legal now."""
+    resource, count; TRADE resource, direction (buy|sell), count (lots); START_ROUTE resource, target_zone (a found trade colony), count (lots, one idle caravan); ACTIVATE_MISSION / CLAIM_MISSION mission_id (own tree). The result reports the plan's cost and which actions are legal now."""
     if isinstance(plan, dict) and isinstance(plan.get("evidence"), list):
         # some models label evidence "functions.get_army_status"; keep the bare tool name
         plan = {**plan, "evidence": [e.split(".", 1)[1] if isinstance(e, str) and e.startswith("functions.") else e

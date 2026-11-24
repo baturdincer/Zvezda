@@ -272,6 +272,14 @@
       "type": "integer",
       "minimum": 0,
       "maximum": 5000
+    },
+    "missionPriority": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "maxItems": 24,
+      "description": "Mission ids it works on, in order (phase 11)"
     }
   }
 }

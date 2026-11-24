@@ -29,6 +29,7 @@ class GameData:
     technologies: dict[str, dict]
     map: dict
     trade: dict
+    missions: dict
 
     @property
     def resource_ids(self) -> tuple[str, ...]:
@@ -72,6 +73,23 @@ class GameData:
 
     def caravan_of(self, unit_id: str) -> dict | None:
         return next((c for c in self.trade["caravans"] if c["unit"] == unit_id), None)
+
+    # ---- missions (phase 11) ----------------------------------------------------------------
+    def mission_tree(self, faction: str | None) -> dict | None:
+        """The mission tree file ({tree, missions}) of a bloc, or None."""
+        return self.missions.get(faction) if faction else None
+
+    @property
+    def mission_ids(self) -> list[str]:
+        return [m["id"] for t in self.missions.values() for m in t["missions"]]
+
+    def mission(self, mission_id: str) -> tuple[dict, dict] | None:
+        """(tree, mission) for an id of any bloc."""
+        for t in self.missions.values():
+            for m in t["missions"]:
+                if m["id"] == mission_id:
+                    return t, m
+        return None
 
     def resource_name(self, resource_id: str) -> str:
         return next(r["name"] for r in self.resources if r["id"] == resource_id)
@@ -178,6 +196,11 @@ def load(data_dir: str | None = None) -> GameData:
         game_map["zones"] = _zones(game_map, json.load(fh)["zones"])
     with open(d / "trade.json", encoding="utf-8") as fh:
         trade = json.load(fh)
+    missions = {}
+    for path in sorted((d / "missions").glob("*.json")):
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+        missions[doc["tree"]["faction"]] = doc
     return GameData(
         resources=resources,
         factions=factions,
@@ -186,5 +209,6 @@ def load(data_dir: str | None = None) -> GameData:
         technologies=_load(d / "technologies.json", "technologies", ids),
         map=game_map,
         trade=trade,
+        missions=missions,
     )
 

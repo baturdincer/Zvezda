@@ -37,6 +37,8 @@ namespace Zvezda.AI
                 case "MOVE_GROUP": { var u = GameDatabase.Unit(a.unit_type); return "Move " + (u != null ? "all " + u.name + "s" : "the army") + " to " + ZoneName(a.target_zone); }
                 case "RESEARCH": { var t = GameDatabase.Tech(a.tech_id); return "Research " + (t != null ? t.name : a.tech_id); }
                 case "ASSIGN_WORKERS": return "Assign " + a.count + " Trudovik(s) to " + a.resource;
+                case "ACTIVATE_MISSION": return "Activate the mission " + MissionName(a.mission_id);
+                case "CLAIM_MISSION": return "Take the reward of the mission " + MissionName(a.mission_id);
                 case "TRADE": return (a.direction == "buy" ? "Buy " : "Sell ") + a.count + " lot(s) of " + (a.resource ?? "").Replace('_', ' ') + " at the market";
                 case "START_ROUTE": return "Send a caravan with " + a.count + " lot(s) of " + (a.resource ?? "").Replace('_', ' ') + " to the trade colony in " + ZoneName(a.target_zone);
             }
@@ -60,6 +62,12 @@ namespace Zvezda.AI
                 }
             }
             return null;
+        }
+
+        static string MissionName(string id)
+        {
+            foreach (var t in GameDatabase.Catalog.MissionTrees) { var m = t.Get(id); if (m != null) return m.name; }
+            return id;
         }
 
         static string ZoneName(string id) { var z = GameDatabase.Zone(id); return z != null ? z.name : id; }

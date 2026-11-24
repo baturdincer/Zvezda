@@ -19,6 +19,8 @@ namespace Zvezda.AI
         readonly HashSet<int> plannedResearch = new HashSet<int>();
         readonly Dictionary<int, int> plannedQueue = new Dictionary<int, int>();
         readonly HashSet<int> plannedCaravans = new HashSet<int>();
+        MissionState plannedMissions;
+        MissionEngine missionEngine;
 
         public GameActionValidator(PlayerAgent player, FogOfWar fog)
         {
@@ -77,6 +79,8 @@ namespace Zvezda.AI
                     budget.Spend(tech.CostSet);
                     return ValidationResult.Pass();
                 }
+                case "ACTIVATE_MISSION":
+                case "CLAIM_MISSION": return ValidateMission(action);
                 case "TRADE": return ValidateTrade(action);
                 case "START_ROUTE": return ValidateRoute(action);
                 case "ASSIGN_WORKERS":
@@ -95,6 +99,27 @@ namespace Zvezda.AI
                 }
             }
             return ValidationResult.Fail("Unknown action type");
+        }
+
+        ValidationResult ValidateMission(AiAction action)
+        {
+            var tree = MissionView.TreeOf(player);
+            if (tree == null) return ValidationResult.Fail("Your bloc has no mission tree");
+            var m = tree.Get(action.mission_id);          // only the player's OWN tree: another bloc's mission is simply unknown
+            if (m == null) return ValidationResult.Fail("Unknown mission");
+            if (plannedMissions == null) { plannedMissions = MissionView.StateOf(player, tree); missionEngine = new MissionEngine(tree); }
+            bool ready = GameRules.HasCompletedBuilding(player.PlayerIndex, tree.Def.centerBuilding);
+            if (action.action_type == "CLAIM_MISSION")
+            {
+                string why = missionEngine.CheckClaim(plannedMissions, m.index, ready);
+                if (why != null) return ValidationResult.Fail(why);
+                missionEngine.Claim(plannedMissions, m.index);          // the next missions open for a later action of this plan
+                return ValidationResult.Pass();
+            }
+            string error = missionEngine.CheckActivate(plannedMissions, m.index, ready);
+            if (error != null) return ValidationResult.Fail(error);
+            missionEngine.Activate(plannedMissions, m.index, World.Match != null ? World.Match.GameTime : 0f);
+            return ValidationResult.Pass();
         }
 
         ValidationResult ValidateTrade(AiAction action)

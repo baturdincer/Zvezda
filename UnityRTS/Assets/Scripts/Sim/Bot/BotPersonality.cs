@@ -51,6 +51,9 @@ namespace Zvezda.Bot
         public float caravanNotBefore = 300f;
         public int caravanLots = 4, caravanKeep = 200;       // lots per trip, and how much of the good it keeps
 
+        // missions (phase 11): the ids it works on, in this order (empty = none: Easy ignores the tree)
+        public string[] missionPriority;
+
         // war
         public int attackArmySize = 14;
         public float attackNotBefore = 360f;

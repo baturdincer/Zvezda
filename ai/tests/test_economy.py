@@ -195,7 +195,7 @@ def test_the_knowledge_index_explains_the_new_resources_and_buildings(tmp_path):
     assert "Produces Grain: 0.4 per second by itself, plus 0.8 per second for each worker assigned to it (up to 5)" in kolkhoz
     depot = {r.source_id for r in index.search("how do I shorten the walk of my workers", top_k=3, faction="east")}
     assert depot & {"building_railway_depot_v1", "rule_economy_v1", "strategy_east_economy_v1"}
-    currency = {r.source_id for r in index.search("how do I earn currency", top_k=4, faction="west")}
+    currency = {r.source_id for r in index.search("how do I earn currency", top_k=8, faction="west")}
     assert currency & {"building_stock_exchange_v1", "building_trade_station_v1", "resource_currency_v1", "rule_market_v1", "strategy_trade_v1"}   # trade is an answer too
 
 

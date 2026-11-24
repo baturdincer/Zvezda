@@ -71,6 +71,11 @@
       "category": "defense",
       "count": 1,
       "minWorkers": 15
+    },
+    {
+      "category": "political",
+      "count": 1,
+      "minWorkers": 16
     }
   ],
   "counterShare": 0.85,
@@ -137,5 +142,20 @@
   "runCaravans": true,
   "caravanNotBefore": 240,
   "caravanLots": 4,
-  "caravanKeep": 200
+  "caravanKeep": 200,
+  "missionPriority": [
+    "w_ecn_1",
+    "w_mob_1",
+    "w_tec_1",
+    "w_ecn_2a",
+    "w_mob_2",
+    "w_tec_2a",
+    "w_dip_1",
+    "w_mob_3",
+    "w_tec_3a",
+    "w_ecn_3a",
+    "w_dip_2",
+    "w_mob_4a",
+    "w_dip_3b"
+  ]
 }

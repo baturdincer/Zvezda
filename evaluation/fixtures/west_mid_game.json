@@ -166,6 +166,14 @@
       "under_construction": false,
       "queue": [],
       "researching": ""
+    },
+    {
+      "type": "press_office",
+      "zone": "south_rail",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
     }
   ],
   "visible_enemies": [
@@ -355,6 +363,122 @@
       "colony_zone": "",
       "proceeds": 0,
       "hp_pct": 100
+    }
+  ],
+  "missions": [
+    {
+      "id": "w_ecn_1",
+      "status": "claimed",
+      "progress": 1,
+      "time_left": -1
+    },
+    {
+      "id": "w_ecn_2a",
+      "status": "active",
+      "progress": 1,
+      "time_left": -1
+    },
+    {
+      "id": "w_ecn_2b",
+      "status": "excluded",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_ecn_3a",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_ecn_3b",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_tec_1",
+      "status": "claimed",
+      "progress": 1,
+      "time_left": -1
+    },
+    {
+      "id": "w_tec_2a",
+      "status": "available",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_tec_2b",
+      "status": "available",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_tec_3a",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_tec_3b",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_mob_1",
+      "status": "claimed",
+      "progress": 1,
+      "time_left": -1
+    },
+    {
+      "id": "w_mob_2",
+      "status": "available",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_mob_3",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_mob_4a",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_mob_4b",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_dip_1",
+      "status": "available",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_dip_2",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_dip_3a",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_dip_3b",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
     }
   ]
 }

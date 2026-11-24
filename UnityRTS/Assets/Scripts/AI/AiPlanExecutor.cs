@@ -81,6 +81,15 @@ namespace Zvezda.AI
                     player.Send(new GameCommand { Kind = CommandKind.Research, A = bureau.EntityId, B = tech.index });
                     return true;
                 }
+                case "ACTIVATE_MISSION":
+                case "CLAIM_MISSION":
+                {
+                    var tree = MissionView.TreeOf(player);
+                    var m = tree != null ? tree.Get(a.mission_id) : null;
+                    if (m == null) return false;
+                    player.Send(new GameCommand { Kind = a.action_type == "CLAIM_MISSION" ? CommandKind.ClaimMission : CommandKind.ActivateMission, A = m.index });
+                    return true;
+                }
                 case "TRADE":
                 {
                     int res = GameDatabase.ResourceIndex(a.resource);
