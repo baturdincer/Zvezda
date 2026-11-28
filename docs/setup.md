@@ -9,6 +9,7 @@ the README). Follow the steps in order.
 - A free Photon account and a **Fusion 2** App Id — https://dashboard.photonengine.com
 - Python 3.10 or newer
 - Node.js (only for MCP Inspector)
+- .NET SDK 8 (only for the developer checks in step 1b: `dotnet test`, `dotnet build`; on Debian/Ubuntu `apt-get install -y dotnet-sdk-8.0`)
 - An API key for a tool-calling LLM (the default provider is Claude)
 
 ## 1. AI stack
@@ -72,6 +73,22 @@ python -m pytest -q tests
 
 ```bash
 python -m gateway.app
+```
+
+### 1b. Developer checks (optional, no Unity needed)
+
+These were run from a clean clone of the repository while writing phase 12 (Linux, Python 3.13, .NET 8): every step below worked in the order given.
+
+```bash
+pip install -r ../tools/requirements.txt      # numpy and pillow: only for tools/modelgen and its test (without them that one test is skipped)
+python ../tools/validate_gamedata.py          # "game data ... is valid"
+python -m agent.build_contract --check        # "contract is up to date"
+python -m rag.build_index                     # 130 chunks
+cd ../tools/simtests && dotnet test           # 259 tests, the pure game logic with the real data
+cd ../uitests && dotnet test                  # 30 tests
+cd ../typecheck && dotnet build               # the Unity scripts against Unity and Fusion stubs: 0 errors, 0 warnings
+cd ../modelgen && python build_models.py      # regenerates every 3D model and preview.png
+cd ../../evaluation && python run_eval.py --provider mock    # 55 prompts, no key, no network
 ```
 
 The gateway listens on `http://127.0.0.1:8377`. Check `http://127.0.0.1:8377/health`.
@@ -208,7 +225,7 @@ python run_eval.py --provider anthropic
 ```
 
 Results are written to `evaluation/results/anthropic/` (`results.csv`, `summary.md`,
-`raw_logs.jsonl`). Running against a real model sends about 16 prompts with several tool-calling
+`raw_logs.jsonl`). Running against a real model sends 55 prompts with several tool-calling
 turns each and is billed by your provider.
 
 ## 6. Troubleshooting
@@ -222,6 +239,16 @@ turns each and is billed by your provider.
 | "Insecure connection not allowed" | Run the setup menu again (it sets *Allow downloads over HTTP* to *Always allowed*) |
 | Gateway 422 on ask | The snapshot contained an id the gateway does not know: game data changed without rebuilding; restart the gateway |
 | The second instance freezes when unfocused | *Run In Background* is off; run the setup menu again |
+| After a `git pull` the game says a prefab is missing (`Market`, `Village`, ...) or Fusion reports an unknown member | A phase added a network prefab or a `[Networked]` field: **Zvezda > Setup Project**, then **Tools > Fusion > Rebuild Prefab Table**. The phase's `docs/playtest/NN-*.md` says which |
+| Zones show as `zone_2_3`, the AI answers with odd zone names or the gateway rejects the snapshot (phase 9 to 10) | `zones.json` was not loaded by the game before phase 10 (`GameData.cs`): pull the latest `main` |
+| `Rejected: StartRoute: The colony is too close ...` (fixed in phase 10) | the route is measured from the depot the caravan starts from; there is no minimum distance any more: pull the latest `main`. Still `The colony is too far (at most 150)`: build a depot nearer to it |
+| `The caravan carries at most 80 units` | the lots stepper is above the caravan's capacity: 1 lot = 20 units, a Supply Truck takes 4 lots, a Trade Convoy 5 |
+| `M` does not open the market | fixed in phase 10 (the key is read in `Update`); the MARKET button always works |
+| Many players on one gateway answer slowly | `ZVEZDA_POOL_MAX` (default 16) is smaller than the number of players that ask at the same time: every question then restarts a tool server. Set it to at least two per lobby (`docs/performance.md`) |
+| `dotnet test` fails at random in `PathTests` with an index error | fixed in phase 12: the path search kept its buffers in statics shared by tests that run in parallel (`GridPath` buffers are per thread now) |
+| `pytest` reports 1 skipped test | `numpy`/`pillow` are not installed: `pip install -r ../tools/requirements.txt` |
+| Bot arena writes no CSV | the path is shown in SINGLE PLAYER > BOT ARENA (`Application.persistentDataPath`, e.g. `%USERPROFILE%\AppData\LocalLow\<company>\<product>\` on Windows) |
+| Bot arena matches never end at x4 / x8 | the effect of `Time.timeScale` on Fusion's tick is not verified: use x1 and compare `wall_s` in the CSV |
 
 ## Measuring AI speed
 

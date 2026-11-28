@@ -161,7 +161,6 @@ namespace Zvezda
 
             // branch titles
             int rowsDone = 0;
-            float bx = Pad;
             foreach (var m in tree.Missions) rowsDone = Mathf.Max(rowsDone, m.depth);
             for (int b = 0; b < tree.Def.branches.Length; b++)
             {
