@@ -24,6 +24,7 @@ namespace Zvezda
             root.AddComponent<FogOfWar>();
             root.AddComponent<SelectionController>();
             root.AddComponent<GameUI>();
+            root.AddComponent<BotArena>();                                    // phase 12: bot-vs-bot balance runs (menu: Single player > Bot arena)
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             root.AddComponent<UiStress>();            // F9: UI stress test (editor and development builds only)
 #endif

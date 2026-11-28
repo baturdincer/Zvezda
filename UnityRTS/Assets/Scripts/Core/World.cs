@@ -19,6 +19,8 @@ namespace Zvezda
         public static MatchState Match;
         /// <summary>The replicated market (prices, quotas); null until the host has spawned it.</summary>
         public static MarketState Market;
+        /// <summary>Host only: what each player did this match (for the bot arena's CSV); created when the match starts.</summary>
+        public static MatchStats Stats;
 
         /// <summary>Host only: entities that died this tick; despawned by MatchState next tick.</summary>
         public static readonly List<Entity> DeathQueue = new List<Entity>();
@@ -61,7 +63,7 @@ namespace Zvezda
         public static void Clear()
         {
             Units.Clear(); Buildings.Clear(); Nodes.Clear(); Villages.Clear(); Colonies.Clear(); Players.Clear(); ById.Clear(); DeathQueue.Clear();
-            Match = null; Market = null; NextEntityId = 1; PlayerAgent.Local = null;
+            Match = null; Market = null; Stats = null; NextEntityId = 1; PlayerAgent.Local = null;
             GridMap.MarkDirty();
         }
 

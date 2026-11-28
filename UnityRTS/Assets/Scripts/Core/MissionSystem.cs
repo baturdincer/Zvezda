@@ -16,6 +16,7 @@ namespace Zvezda
         {
             Hub = null;
             GameDatabase.EnsureLoaded();
+            World.Stats = new MatchStats(GameLimits.MaxPlayers, GameDatabase.Catalog.ResourceCount);
             if (GameDatabase.Catalog.MissionTrees.Length == 0) return;
             Hub = new MissionHub(GameDatabase.Catalog, world, GameLimits.MaxPlayers, p => World.Player(p)?.Faction?.id);
             foreach (var p in World.Players) if (p != null && p.IsSpawned) Publish(p.PlayerIndex);
@@ -58,7 +59,7 @@ namespace Zvezda
         {
             if (Hub == null) return "Missions are not available";
             string error = Hub.Claim(player.PlayerIndex, index);
-            if (error == null) RefreshHitPoints(player);
+            if (error == null) { RefreshHitPoints(player); World.Stats?.Claim(player.PlayerIndex); }
             return error;
         }
 
@@ -75,17 +76,19 @@ namespace Zvezda
         }
 
         // ---- events (host) ---------------------------------------------------------------------------------------------------------
-        public static void Built(int owner, BuildingDef def) { Hub?.Emit(new MissionEvent(owner, "build", 1, def.id, def.category)); }
-        public static void Trained(int owner, UnitDef def) { Hub?.Emit(new MissionEvent(owner, "train", 1, def.id, def.role, def.armorClass)); }
-        public static void Gathered(int owner, int resource, int amount) { if (amount > 0) Hub?.Emit(new MissionEvent(owner, "gather_total", amount, GameDatabase.Catalog.Resources[resource].id)); }
+        public static void Built(int owner, BuildingDef def) { World.Stats?.Build(owner); Hub?.Emit(new MissionEvent(owner, "build", 1, def.id, def.category)); }
+        public static void Trained(int owner, UnitDef def) { World.Stats?.Train(owner); Hub?.Emit(new MissionEvent(owner, "train", 1, def.id, def.role, def.armorClass)); }
+        public static void Gathered(int owner, int resource, int amount) { World.Stats?.Gather(owner, resource, amount); if (amount > 0) Hub?.Emit(new MissionEvent(owner, "gather_total", amount, GameDatabase.Catalog.Resources[resource].id)); }
         public static void Researched(int owner, TechDef tech) { Hub?.Emit(new MissionEvent(owner, "research", 1, tech.id)); }
-        public static void VillageCaptured(int owner) { Hub?.Emit(new MissionEvent(owner, "capture_village", 1, "any")); }
-        public static void TradeProfit(int owner, int profit) { if (profit > 0) Hub?.Emit(new MissionEvent(owner, "trade_profit", profit, "any")); }
+        public static void VillageCaptured(int owner) { World.Stats?.Village(owner); Hub?.Emit(new MissionEvent(owner, "capture_village", 1, "any")); }
+        public static void TradeProfit(int owner, int profit) { World.Stats?.Profit(owner, profit); if (profit > 0) Hub?.Emit(new MissionEvent(owner, "trade_profit", profit, "any")); }
 
         /// <summary>The killer's owner gets the credit for destroying an enemy unit or building (never for a neutral or an own one).</summary>
         public static void Killed(Entity killer, Entity victim)
         {
-            if (Hub == null || killer == null || killer.OwnerIndex < 0 || victim.OwnerIndex < 0 || killer.OwnerIndex == victim.OwnerIndex) return;
+            if (killer == null || killer.OwnerIndex < 0 || victim.OwnerIndex < 0 || killer.OwnerIndex == victim.OwnerIndex) return;
+            World.Stats?.Kill(killer.OwnerIndex);
+            if (Hub == null) return;
             if (victim is UnitEntity u) Hub.Emit(new MissionEvent(killer.OwnerIndex, "kill", 1, u.Def.id, u.Def.armorClass, "unit", "any"));
             else if (victim is BuildingEntity b) Hub.Emit(new MissionEvent(killer.OwnerIndex, "kill", 1, b.Def.id, "building", b.Def.category, "any"));
         }

@@ -16,6 +16,7 @@ namespace Zvezda
         UnityBotView view;
         PlayerAgent agent;
         NetworkRunner runner;
+        int slot = -1;                    // the player index this controller plays; -1 = the computer opponent of a single-player match (the first player with IsBot)
 
         public string PersonalityId { get; private set; } = "";
         public int Rejected { get; private set; }
@@ -23,9 +24,9 @@ namespace Zvezda
         public string LastRejection { get; private set; } = "";
 
         /// <summary>Loads the personality for a bloc and difficulty from Resources/GameData/bots. False (with a log line) when it is missing.</summary>
-        public bool Init(NetworkRunner runner, string factionId, string difficultyId, int seed)
+        public bool Init(NetworkRunner runner, string factionId, string difficultyId, int seed, int playerIndex = -1)
         {
-            this.runner = runner;
+            this.runner = runner; slot = playerIndex;
             PersonalityId = Difficulty.PersonalityId(factionId, difficultyId);
             var asset = Resources.Load<TextAsset>("GameData/bots/" + PersonalityId);
             if (asset == null) { Debug.LogError("Zvezda: missing bot personality Resources/GameData/bots/" + PersonalityId + ".json"); return false; }
@@ -41,7 +42,7 @@ namespace Zvezda
             if (agent == null || !agent.IsSpawned)
             {
                 agent = null;
-                foreach (var p in World.Players) if (p != null && p.IsSpawned && p.IsBot != 0) { agent = p; break; }
+                foreach (var p in World.Players) if (p != null && p.IsSpawned && (slot >= 0 ? p.PlayerIndex == slot : p.IsBot != 0)) { agent = p; break; }
                 if (agent == null) return;
             }
             if (agent.Defeated != 0) return;
