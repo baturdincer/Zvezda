@@ -21,7 +21,7 @@
 
 Boyutlar göreli: S bir oturumun küçük işi, M bir oturum, L birkaç oturum, XL birkaç oturum ve sen onay vermeden ilerlenmeyen tasarım adımları.
 
-**Durum:** faz 1–7 tamamlandı (`main`'de); faz 8a (tasarım tablosu + ortak mekanikler) `main`'de; faz 8b (Doğu içeriği) `main`'de; faz 8c (Batı içeriği) `main`'de; faz 9 (192 harita, köyler, koloniler) `main`'de; faz 10 (ticaret) `main`'de; faz 11 (görev ağaçları) `main'de. Eski not: faz 1 tamamlandı (`main`'de). Sıradakiler: faz 2 (AI hızlandırma) ve faz 3 (veri odaklı temel); ikisi birbirinden bağımsız.
+**Durum:** faz 1–12 tamamlandı ve `main`'de (faz 12: entegrasyon, 55 soruluk değerlendirme, bot arena, yük testi, belgeler). Sıradaki: kullanıcının Unity'de son oynayışı, gerçek sağlayıcıyla değerlendirme, bot arena dengesi ve `v1.0` etiketi (`docs/release-v1.0.md`).
 
 Her fazın başında okunacak ortak kurallar: [00-ortak-kurallar.md](00-ortak-kurallar.md).
 
