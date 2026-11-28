@@ -303,3 +303,38 @@ def test_a_cancelled_question_drops_its_server_and_the_next_question_works(store
     dropped, active, after = asyncio.run(go())
     assert dropped and active is None and after.error == "" and "tech_sloped_armor_v1" in after.cited_sources
     assert tool_servers() == []
+
+
+def test_the_cap_holds_for_the_processes_not_only_for_the_handles_under_a_burst(store):
+    """Phase 12 load test finding: evicted servers were closed in the background while new ones started, so 24 players on a pool of 16 had 29 processes alive at the peak.
+    Now an evicted server that is still shutting down counts against the cap: the number of live tool-server processes never goes above max_servers."""
+    sessions = [new_session(store, player=i) for i in range(6)]
+    peak = 0
+
+    async def go():
+        nonlocal peak
+        pool = SessionServerPool(store, max_servers=2, idle_ttl_s=0, slot_wait_s=30)
+        stop = False
+
+        async def watch():
+            nonlocal peak
+            while not stop:
+                peak = max(peak, len(tool_servers()))
+                await asyncio.sleep(0.01)
+
+        watcher = asyncio.create_task(watch())
+        try:
+            async def one(s):
+                for _ in range(2):
+                    async with pool.session(s["session_id"]):
+                        await asyncio.sleep(0.05)
+            await asyncio.gather(*[one(s) for s in sessions])
+        finally:
+            stop = True
+            await watcher
+            await pool.close_all()
+        return pool.stats()
+
+    stats = asyncio.run(go())
+    assert stats["evicted_total"] >= 4, "the burst really did evict (otherwise the test proves nothing)"
+    assert peak <= 2, f"{peak} tool-server processes alive at once on a pool of 2"

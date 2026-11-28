@@ -203,6 +203,10 @@ class SessionServerPool:
             del self._handles[victim.session_id]
             self.evicted_total += 1
             self._close_in_background(victim)
+        # A server that is still shutting down is a process too: wait for it, so that "at most max_servers alive" holds for the processes, not just for the handles
+        # (found by the phase 12 load test: 24 players on a pool of 16 had 29 processes alive at the peak).
+        while self._closing and len(self._handles) + len(self._closing) >= self.max_servers:
+            await asyncio.wait(set(self._closing), timeout=5.0, return_when=asyncio.FIRST_COMPLETED)
 
     async def _start(self, session_id: str) -> ServerHandle:
         await self._make_room()

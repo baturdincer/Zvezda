@@ -12,6 +12,9 @@ Tüm fazlar bir arada tutarlı çalışsın: AI bilgisi, değerlendirme, denge, 
 6. **Dokümanlar ve rapor:** `README.md`, `docs/design-brief.md`, `docs/architecture.md`, `docs/setup.md`, `docs/demo-script.md` (9 zorunlu senaryo + yeni özellikler), `docs/report/outline.md` yeni bölümlerle; model önizleme sayfası güncel; sürüm etiketi (`v1.0`).
 7. **Son build kontrolü:** temiz klonla kurulum adımları (`docs/setup.md`) baştan sona uygulanır, sorun giderme tablosu gerçek hatalarla güncellenir.
 
+## Uygulama durumu (phase-12-entegrasyon)
+RAG ve araç denetimi, 55 soruluk değerlendirme (sahte sağlayıcıyla temiz; gerçek sağlayıcı komutları `docs/ai-performance.md`'de), bot-bot arena (`BotArena`, `tools/arena_summary.py`), gateway yük testi (havuz sınırı hatası bulundu ve düzeltildi), performans notları (`docs/performance.md`), güvenlik matrisi (`evaluation/security-tests.md`, `ai/tests/test_security_matrix.py`), belgeler ve `docs/release-v1.0.md` (sürüm etiketi önerisi) tamam. Unity'de koşulacak olanlar (arena, FPS) kullanıcıya bırakıldı.
+
 ## Kabul kriterleri
 - Değerlendirme gerçek sağlayıcıyla koşulmuş, tablo ve bir başarısızlık vakası yazılı.
 - Bot-bot istatistikleri blok dengesini gösteriyor; aşırı üstün blok yok (±%15 hedefi).

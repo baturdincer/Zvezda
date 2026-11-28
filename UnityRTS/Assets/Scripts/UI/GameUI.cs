@@ -77,6 +77,7 @@ namespace Zvezda
             DrawSelectionPanel(local);
             TradePanel.DrawMarket(local);
             MissionPanel.Draw(local);
+            BotArena.DrawOverlay();
             DrawToast();
             if (match != null && match.IsSpawned && match.Phase == MatchState.PhaseEnded) DrawResult(net, local, match);
         }
@@ -88,7 +89,7 @@ namespace Zvezda
         }
 
         // ------------------------------------------------------------------ menus -------------
-        enum MenuScreen { Main, Single, Multi }
+        enum MenuScreen { Main, Single, Multi, Arena }
         MenuScreen screen = MenuScreen.Main;
         bool wasInSession;
         int singleBot = 1, singleDifficulty = 1;
@@ -122,6 +123,7 @@ namespace Zvezda
             {
                 case MenuScreen.Main: DrawMainMenu(net, w); break;
                 case MenuScreen.Single: DrawSingleMenu(net, w); break;
+                case MenuScreen.Arena: DrawArenaMenu(net, w); break;
                 default: DrawMultiMenu(net, w); break;
             }
 
@@ -185,10 +187,56 @@ namespace Zvezda
             }
             GUI.enabled = true;
             GUILayout.Space(4f);
+            if (UiFit.Button("BOT ARENA", "the computer plays both sides: balance statistics (CSV)", w, 36f)) screen = MenuScreen.Arena;
+            GUILayout.Space(4f);
             if (UiFit.Button("BACK", "", w, 28f)) screen = MenuScreen.Main;
             DrawAiBlock(w);
             GUILayout.Space(6f);
             UiFit.Text(UiStress.Text(net.Status, UiStress.LongStatus), UiTheme.Wrap, w);
+        }
+
+        // ---- bot arena (phase 12) -------------------------------------------------------------------------------------------
+        bool arenaEasy, arenaNormal = true, arenaHard;
+        int arenaRuns = 3, arenaSpeedIndex = 2;
+        static readonly float[] ArenaSpeeds = { 1f, 2f, 4f, 8f };
+
+        void DrawArenaMenu(ZvezdaNetwork net, float w)
+        {
+            UiFit.Label("BOT ARENA", UiTheme.Header, w, 1);
+            UiFit.Text("The computer plays East against West, match after match, both sides in turn, and writes one CSV line per match (winner, duration, goods gathered, units, kills, trade, missions). "
+                       + "Use tools/arena_summary.py on the file for win rates per bloc and difficulty. Both players use the normal rules: no bonuses.", UiTheme.Small, w);
+            GUILayout.Space(6f);
+            UiFit.Label("DIFFICULTIES (both sides play the same one)", UiTheme.Small, w, 1);
+            arenaEasy = GUILayout.Toggle(arenaEasy, "Easy", UiTheme.Toggle, GUILayout.Width(w));
+            arenaNormal = GUILayout.Toggle(arenaNormal, "Normal", UiTheme.Toggle, GUILayout.Width(w));
+            arenaHard = GUILayout.Toggle(arenaHard, "Hard", UiTheme.Toggle, GUILayout.Width(w));
+            GUILayout.BeginHorizontal();
+            UiFit.Label("Maps per difficulty (each is played twice, the blocs swap sides)", UiTheme.Small, w - 120f, 2);
+            if (GUILayout.Button("-", UiTheme.Button, GUILayout.Width(26f))) arenaRuns = Mathf.Max(1, arenaRuns - 1);
+            GUILayout.Label(arenaRuns.ToString(), UiTheme.Center, GUILayout.Width(36f));
+            if (GUILayout.Button("+", UiTheme.Button, GUILayout.Width(26f))) arenaRuns = Mathf.Min(20, arenaRuns + 1);
+            GUILayout.EndHorizontal();
+            UiFit.Label("SPEED (game seconds per second; the effect of this on Fusion is not verified)", UiTheme.Small, w, 2);
+            GUILayout.BeginHorizontal();
+            for (int i = 0; i < ArenaSpeeds.Length; i++)
+            {
+                bool clicked = UiFit.Button("x" + ArenaSpeeds[i], "", (w - Gap * 3f) / 4f - 1f, 30f);
+                if (i == arenaSpeedIndex) UiTheme.Frame(GUILayoutUtility.GetLastRect(), UiTheme.Gold, 3f);
+                if (clicked) arenaSpeedIndex = i;
+            }
+            GUILayout.EndHorizontal();
+            var chosen = new List<string>();
+            if (arenaEasy) chosen.Add("easy"); if (arenaNormal) chosen.Add("normal"); if (arenaHard) chosen.Add("hard");
+            int total = chosen.Count * arenaRuns * 2;
+            GUILayout.Space(8f);
+            GUI.enabled = !net.Busy && chosen.Count > 0 && BotArena.Instance != null;
+            if (UiFit.Button("START ARENA", total + " matches, about " + (total * 12 / (int)ArenaSpeeds[arenaSpeedIndex]) + " minutes at this speed (a match lasts up to 30 game minutes)", w, 50f))
+                BotArena.Instance.Begin(chosen.ToArray(), arenaRuns, ArenaSpeeds[arenaSpeedIndex], 1000);
+            GUI.enabled = true;
+            if (BotArena.Instance != null && !string.IsNullOrEmpty(BotArena.Instance.CsvPath)) UiFit.Text("CSV: " + BotArena.Instance.CsvPath, UiTheme.Small, w);
+            if (BotArena.Instance != null && !string.IsNullOrEmpty(BotArena.Instance.Status)) UiFit.Text(BotArena.Instance.Status, UiTheme.Wrap, w);
+            GUILayout.Space(4f);
+            if (UiFit.Button("BACK", "", w, 28f)) screen = MenuScreen.Single;
         }
 
         // ---- multiplayer: room browser and room creation ---------------------------------------------------------------

@@ -95,6 +95,31 @@ def tech_chunks(gd: gamedata.GameData) -> list[dict]:
     return out
 
 
+def trade_chunks(gd: gamedata.GameData) -> list[dict]:
+    """The market of each bloc, each colony kind and the caravans, written from trade.json (so a number in the file is a number in the answer)."""
+    t = gd.trade
+    lot = t["lotSize"]
+    out = []
+    prices = ", ".join(f"{r['id'].replace('_', ' ')} {r['basePrice']}" for r in t["resources"])
+    for m in t["markets"]:
+        b = gd.buildings[m["building"]]["name"]
+        if m["mode"] == "planned":
+            how = (f"Planned rates: fixed prices, the state buys {round(m['spread'] * 100)} percent under and sells {round(m['spread'] * 100)} percent over the plan price, "
+                   f"no commission, a daily quota of {m['dailyQuotaLots']} lots per good per player ({m['dayLength']:g} seconds a day).")
+        else:
+            how = (f"Free market: prices move {round(m['impact'] * 100)} percent against every lot traded, drift back to the average and swing by themselves "
+                   f"(between {round(t['resources'][0]['minMul'] * 100)} and {round(t['resources'][0]['maxMul'] * 100)} percent of the base price); {round(m['commission'] * 100)} percent commission, no quota.")
+        out.append({"id": f"market_{m['faction']}_{VERSION}", "type": "trade", "title": m["name"], "faction": m["faction"],
+                    "text": f"{m['name']} (market of the {gd.faction(m['faction'])['name']}, needs a finished {b}). Goods are traded in lots of {lot} units, up to {t['maxLots']} lots a trade, for the currency. "
+                            f"Base prices per unit: {prices}. {how}"})
+    for k in t["colonyKinds"]:
+        buys = ", ".join(f"{d['resource'].replace('_', ' ')} at {d['mul']} x the base price" for d in k["demand"])
+        out.append({"id": f"colony_{k['id']}_{VERSION}", "type": "trade", "title": k["name"], "faction": "any",
+                    "text": f"{k['name']} (trade colony kind {k['id']}): buys {buys}. Room for {k['stockCap']:g} units of each good, recovering {k['regenPerSecond']:g} units a second; "
+                            f"the price falls to {round(k['floorMul'] * 100)} percent of that when it is full of your goods. Roads between {t['route']['minDistance']:g} and {t['route']['maxDistance']:g} long."})
+    return out
+
+
 def mission_chunks(gd: gamedata.GameData) -> list[dict]:
     """One overview chunk per bloc tree and one per mission, all written from missions/{bloc}.json and kept for that bloc only."""
     from common import missions as mt
@@ -135,7 +160,7 @@ def rule_chunks(path: Path) -> list[dict]:
 
 def build_index(out_path: Path | None = None) -> dict:
     gd = gamedata.load()
-    chunks = unit_chunks(gd) + building_chunks(gd) + tech_chunks(gd) + resource_chunks(gd) + mission_chunks(gd) + rule_chunks(config.KNOWLEDGE_DIR / "rules.md")
+    chunks = unit_chunks(gd) + building_chunks(gd) + tech_chunks(gd) + resource_chunks(gd) + trade_chunks(gd) + mission_chunks(gd) + rule_chunks(config.KNOWLEDGE_DIR / "rules.md")
     ids = [c["id"] for c in chunks]
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate chunk ids")

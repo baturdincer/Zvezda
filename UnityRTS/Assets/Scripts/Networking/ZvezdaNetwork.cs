@@ -29,6 +29,9 @@ namespace Zvezda
         public int SingleBotFaction { get; private set; }
         public string SingleDifficulty { get; private set; } = "normal";
         public int SingleSeed { get; private set; }
+        /// <summary>Bot arena (phase 12): both players of the single-player match are computer players (slot 0 is the local player object driven by a bot).</summary>
+        public bool IsArena { get; private set; }
+        public string ArenaDifficulty0 { get; private set; } = "normal";
         public bool SurrenderedLocally { get; set; }
         /// <summary>The map the host of a room chose (an index into map.json presets, and a seed; 0 = pick one at the start of the match).</summary>
         public int RoomMapPreset { get; private set; } = -1;
@@ -131,12 +134,13 @@ namespace Zvezda
         /// (the same host-authoritative code path without a connection). GameMode.Single is NOT verified against the SDK; if it
         /// refuses to start, a local host session is tried instead (that one needs the Photon connection, like multiplayer).
         /// </summary>
-        public async void StartSingle(int myFaction, int botFaction, string difficultyId, int seed)
+        public async void StartSingle(int myFaction, int botFaction, string difficultyId, int seed, string arenaDifficulty0 = null)
         {
             if (Busy || InSession) return;
             if (!WorldSpawner.PrefabsPresent()) { Status = "Network prefabs missing - run menu Zvezda > Setup Project"; return; }
             Busy = true;
             IsSingle = true; SurrenderedLocally = false;
+            IsArena = arenaDifficulty0 != null; ArenaDifficulty0 = arenaDifficulty0 ?? "normal";
             PreferredFaction = myFaction; SingleBotFaction = botFaction; SingleDifficulty = difficultyId; SingleSeed = seed;
             SessionName = "single-" + Zvezda.Lobby.RoomRules.NewRoomId(new System.Random()); RoomName = "Single player";
             Status = "Starting a single-player match...";
@@ -154,7 +158,7 @@ namespace Zvezda
             }
             Busy = false;
             if (ok) Status = "Single player vs " + GameDatabase.FactionAt(botFaction).name + " (" + difficultyId + ")";
-            else IsSingle = false;
+            else { IsSingle = false; IsArena = false; }
         }
 
         async System.Threading.Tasks.Task<bool> TryStart(GameMode mode, System.Collections.Generic.Dictionary<string, SessionProperty> properties = null)
@@ -180,7 +184,15 @@ namespace Zvezda
             {
                 var bot = go.AddComponent<BotController>();
                 var faction = GameDatabase.FactionAt(SingleBotFaction);
-                if (!bot.Init(Runner, faction.id, SingleDifficulty, SingleSeed)) Status = "The computer opponent could not be set up (see the console).";
+                if (IsArena)
+                {
+                    // two computer players: slot 0 is the local player object, driven by a bot of its own
+                    var bot0 = go.AddComponent<BotController>();
+                    bool ok0 = bot0.Init(Runner, GameDatabase.FactionAt(PreferredFaction).id, ArenaDifficulty0, SingleSeed + 7, 0);
+                    bool ok1 = bot.Init(Runner, faction.id, SingleDifficulty, SingleSeed, 1);
+                    if (!ok0 || !ok1) Status = "A bot of the arena could not be set up (see the console).";
+                }
+                else if (!bot.Init(Runner, faction.id, SingleDifficulty, SingleSeed)) Status = "The computer opponent could not be set up (see the console).";
                 return true;
             }
             if (result.Ok) return true;
@@ -198,7 +210,7 @@ namespace Zvezda
             wasRunning = false;
             await r.Shutdown();
             World.Clear();
-            IsSingle = false; SurrenderedLocally = false; wasHostedRoom = false;
+            IsSingle = false; IsArena = false; SurrenderedLocally = false; wasHostedRoom = false;
             Status = "Not connected";
         }
 

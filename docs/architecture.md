@@ -113,7 +113,7 @@ Live state comes from MCP live-state tools; stable knowledge comes from retrieva
 built from the same JSON files Unity loads, plus `ai/rag/knowledge/rules.md`:
 
 ```
-units.json / buildings.json / technologies.json / rules.md
+units / buildings / technologies / resources / trade.json / missions/*.json (GameData) + rules.md
         → one chunk per record or section, each with a stable source id
         → normalised word tokens + character trigrams
         → BM25 statistics (index.json, deterministic, content-hashed)
@@ -121,7 +121,8 @@ units.json / buildings.json / technologies.json / rules.md
 ```
 
 Retrieval is a hybrid of BM25 (65%) and character-trigram cosine similarity (35%) with a small
-alias table (`tank → t34`, `barracks → heavy foundry`). No neural embedding model is used: for 24
+alias table (`tank → t34`, `barracks → heavy foundry`) and a bonus when the query contains a record's whole name. Records carry the bloc they belong to and `search(faction=...)` hides the
+other bloc's (units, buildings, technologies, missions, market). No neural embedding model is used: for 130
 short records a lexical index is reproducible bit for bit, has no download, and the trigram channel
 covers spelling variants. This is the "another documented retrieval index" option of the brief.
 
@@ -134,13 +135,35 @@ covers spelling variants. This is the "another documented retrieval index" optio
 | Snapshot, proposals, tool/security/decision logs | gateway SQLite | MCP server (own session only), evaluation |
 | ActionPlan schema | `ai/agent/schemas/action_plan.schema.json` | MCP tool, gateway, mirrored in `ActionPlanSchema.cs` |
 
-## 7. Known limitations
+## 7. The game systems added after the first prototype (phases 3-11)
 
-- Host Mode fog of war is client-enforced (see section 2).
+| System | Where | Notes for the report |
+|---|---|---|
+| Unity-free game logic | `UnityRTS/Assets/Scripts/Sim/` (assembly `Zvezda.Sim`, no engine references) | rules, command encoding, plan validation, the map generator, the market, the mission engine and the bot are plain C#, tested by `tools/simtests` with the real JSON data; Unity code only adapts them to the world |
+| Data-driven content | `GameData/*.json` + `tools/validate_gamedata.py` | no code names a unit, building, technology, resource or mission; the AI contract, the RAG index, the cost tool and the tests are generated from the same files |
+| Generated map | `Sim/Map`, `MapRuntime`, `TerrainView`, `GridPath` | seed + preset + player count are replicated in `MatchState`; each client generates the same ground; deterministic by a SplitMix64 PRNG with one stream per stage |
+| Villages and colonies | `Neutrals/Village.cs`, `TradeColony.cs` | host-spawned network objects; the colony keeps its room for goods and which players found it (host side) |
+| Market and caravans | `Sim/Trade/*`, `Core/MarketState.cs`, `UnitEntity` caravan state | `MarketState` publishes prices, trend and quota in `NetworkArray`s; commands `MarketTrade` and `StartRoute`; `TradeRules` is the one legality check used by the host, the AI validator and the bot |
+| Missions | `Sim/Missions/*`, `Core/MissionSystem.cs`, `MissionPanel` | `MissionHub` (pure) routes host events to the player they belong to; state mirrored into three `NetworkArray`s per player; commands `ActivateMission` and `ClaimMission`; modifiers are added to the technology effects in `Rules.Effect` |
+| Computer opponent | `Sim/Bot/*`, `Bot/BotController.cs`, `bots/*.json` | managers (economy, production, military, scouting, villages, trade, missions) that return `GameCommand`s; executed through `CommandProcessor` like a human's; no bonus, no hidden knowledge (`UnityBotView` passes the sight rule) |
+| Bot arena | `Bot/BotArena.cs`, `Sim/Stats/MatchStats.cs`, `tools/arena_summary.py` | two bots, many matches, a CSV per match; the balance numbers for the report |
+
+### What the AI is told about these systems
+
+`AiSnapshotBuilder` adds only filtered, own-state sections: `visible_neutrals` (villages and colonies the player has found, by zone, never a position - `NeutralReport`), `trade_colonies` (found colonies, kind, road
+length, what they buy - `TradeReport`), `market` (the player's own bloc market; prices are public), `caravans` (own units) and `missions` (own tree). Every one has a strict model on the gateway (extra fields refused,
+zones must be explored, ids must belong to the player's own bloc) and a test; the table is in `evaluation/security-tests.md`.
+
+## 8. Known limitations
+
+- Host Mode fog of war is client-enforced (see section 2). Since phase 11 this includes the replicated mission arrays, the market arrays and the caravan fields, which reach every peer like the stockpile does: the game's own
+  screens, the AI snapshot and the tools read only the owner's, but a modified client could read an opponent's. Closing it needs a dedicated server, interest management, or private per-player state sent only to its owner.
 - Enemy buildings disappear from view when out of sight (no "last seen" ghosts).
-- No unit stances, patrols, rally points, repair or cancel/refund.
+- No unit stances, patrols or rally points; caravans cannot be escorted; a killed caravan's load is not looted by the attacker.
 - One AI question at a time per player; a full answer takes several seconds with a real model.
-- The gateway is designed for localhost. It has bearer tokens and an optional shared key but no TLS.
+- The gateway is designed for localhost. It has bearer tokens and an optional shared key but no TLS. One tool-server process per session: size `ZVEZDA_POOL_MAX` to the number of players (see `docs/performance.md`).
+- The frame rate on the 192 map with large armies, and the behaviour of every feature on two machines, are measured by the owner in Unity (`docs/playtest/`, `docs/performance.md`).
+- The balance between the blocs is measured with the bot arena, not by human players.
 
 ## AI request path (phase 2)
 

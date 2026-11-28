@@ -9,10 +9,13 @@ namespace Zvezda
     /// </summary>
     public static class GridPath
     {
-        static int[] gScore, cameFrom, stamp;
-        static float[] fScore;
-        static int searchId, capacity;
-        static readonly List<int> heap = new List<int>();
+        // The search buffers are reused between searches and belong to the calling thread: the game searches on one thread, but the tests run in parallel (found by the clean-clone run of
+        // phase 12: shared static buffers made PathTests and PerformanceTests crash each other at random).
+        [ThreadStatic] static int[] gScore, cameFrom, stamp;
+        [ThreadStatic] static float[] fScore;
+        [ThreadStatic] static int searchId, capacity;
+        [ThreadStatic] static List<int> heapList;
+        static List<int> heap => heapList ?? (heapList = new List<int>());
         static readonly int[] DX = { 1, -1, 0, 0, 1, 1, -1, -1 };
         static readonly int[] DZ = { 0, 0, 1, -1, 1, -1, 1, -1 };
 
