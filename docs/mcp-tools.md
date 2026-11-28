@@ -1,7 +1,7 @@
 # MCP tool reference — "Zvezda Strategic Commander"
 
 Server: `ai/mcp_server/server.py` (official MCP Python SDK, stdio transport).
-Twelve tools: nine read the live match, one computes costs, one is RAG, one records a proposal.
+Thirteen tools: ten read the live match, one computes costs, one is RAG, one records a proposal.
 
 Common rules:
 
@@ -28,6 +28,21 @@ Common rules:
 | `estimate_plan_cost` | read | `items[1–10]` of `{kind: unit\|building\|technology, id, count 1–50}` | `total`, `available`, `affordable`, `shortage`, `population_needed`, `population_free`, `population_ok` |
 | `search_game_knowledge` | read | `query` (2–200 chars), `top_k` 1–5 (default 3) | `results[{source_id,type,title,score,text}]`, `index_hash` |
 | `submit_action_plan` | propose | `message` (the answer shown to the player), `plan` (ActionPlan) | **Terminal tool.** `accepted`, `message`, `status: PENDING_PLAYER_APPROVAL`, `legal_now[]`, `cost`; or `schema_errors[]` (the loop continues so the model can fix it) |
+
+## Plan actions (the contract)
+
+`submit_action_plan` takes `summary`, `confidence` (0-1), `evidence?` and 1-8 `actions`; every action has `action_type` and `reason` and only the fields of its type. The schema is generated from the game data
+(`cd ai && python -m agent.build_contract`) and checked three times: by the tool, by the agent, by Unity. Nothing is executed before the player approves, and the host validates again.
+
+| Action | Fields | After approval |
+|---|---|---|
+| `TRAIN_UNIT` | `unit_type`, `count` (1-20) | a `Train` command at the least busy building that can train it |
+| `BUILD` | `building_type`, `target_zone?` (an explored zone) | a `Build` command with a free worker at a visible free spot |
+| `MOVE_GROUP` | `target_zone`, `unit_type?` | an attack-move of the matching army units (workers and caravans excluded) |
+| `RESEARCH` | `tech_id` | a `Research` command at an idle bureau |
+| `ASSIGN_WORKERS` | `resource` (a workable one), `count` | the idle (then busy) workers gather it, or work at a farm for a produced resource |
+| `TRADE`, `START_ROUTE` | see phase 10 below | |
+| `ACTIVATE_MISSION`, `CLAIM_MISSION` | see phase 11 below | |
 
 ## Plan actions of phase 10 (trade)
 

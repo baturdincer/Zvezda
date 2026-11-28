@@ -24,6 +24,7 @@ STOPWORDS = frozenset(
     "can i my me we you your should would could will not no if than then there their they them have has".split())
 BM25_K1, BM25_B = 1.4, 0.7
 W_BM25, W_TRIGRAM = 0.65, 0.35
+TITLE_BOOST = 0.35        # added when the query contains a record's whole name
 
 
 def normalize(text: str) -> str:
@@ -86,6 +87,13 @@ class KnowledgeIndex:
         with open(path, encoding="utf-8") as fh:
             return cls(json.load(fh))
 
+    @staticmethod
+    def _names(title: str, query: str) -> bool:
+        """True when the query contains the record's whole name (compared on letters and digits only)."""
+        t = " " + " ".join(re.findall(r"[a-z0-9]+", normalize(title))) + " "
+        q = " " + " ".join(re.findall(r"[a-z0-9]+", normalize(query))) + " "
+        return len(t) > 5 and t in q
+
     def expand(self, query: str) -> str:
         extra = []
         for word in re.findall(r"[a-z0-9]+", normalize(query)):
@@ -115,6 +123,8 @@ class KnowledgeIndex:
             if not visible[i]:
                 continue
             score = W_BM25 * (bm25[i] / top) + W_TRIGRAM * _cosine(q_tri, self._tri[i])
+            if chunk.get("type") != "rule" and chunk.get("type") != "strategy" and self._names(chunk["title"], query):
+                score += TITLE_BOOST          # a question that names the record ("Trudovik") finds that record before the texts that merely mention it
             scored.append((score, chunk["id"], i))
         scored.sort(key=lambda x: (-x[0], x[1]))   # deterministic tie-break on id
         return [SearchResult(self.chunks[i]["id"], self.chunks[i]["type"], self.chunks[i]["title"],
