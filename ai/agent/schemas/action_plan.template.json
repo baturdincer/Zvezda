@@ -78,6 +78,12 @@
         },
         {
           "$ref": "#/$defs/START_ROUTE"
+        },
+        {
+          "$ref": "#/$defs/ACTIVATE_MISSION"
+        },
+        {
+          "$ref": "#/$defs/CLAIM_MISSION"
         }
       ]
     },
@@ -285,6 +291,56 @@
         }
       },
       "additionalProperties": false
+    },
+    "mission_id": {
+      "enum": [],
+      "x-source": "mission_id"
+    },
+    "ACTIVATE_MISSION": {
+      "type": "object",
+      "required": [
+        "action_type",
+        "reason",
+        "mission_id"
+      ],
+      "properties": {
+        "action_type": {
+          "const": "ACTIVATE_MISSION"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "mission_id": {
+          "$ref": "#/$defs/mission_id"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Start counting a mission of the player's own tree."
+    },
+    "CLAIM_MISSION": {
+      "type": "object",
+      "required": [
+        "action_type",
+        "reason",
+        "mission_id"
+      ],
+      "properties": {
+        "action_type": {
+          "const": "CLAIM_MISSION"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "mission_id": {
+          "$ref": "#/$defs/mission_id"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Take the reward of a completed mission of the player's own tree."
     }
   }
 }

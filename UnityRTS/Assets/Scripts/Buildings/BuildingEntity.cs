@@ -83,7 +83,9 @@ namespace Zvezda
         {
             if (Completed) return;
             float delta = dt / Def.buildTime;
+            bool wasDone = Completed;
             BuildProgress = Mathf.Min(1f, BuildProgress + delta);
+            if (!wasDone && Completed) MissionSystem.Built(OwnerIndex, Def);
             Hp = Mathf.Min(MaxHp, Hp + MaxHp * 0.9f * delta);
         }
 
@@ -138,7 +140,7 @@ namespace Zvezda
             {
                 int resource = GameDatabase.ResourceIndex(list[i].resource);
                 int whole = accumulators[i].Add(EconomyMath.ProductionPerSecond(list[i], Workers), dt);
-                if (whole > 0 && resource >= 0) owner.AddResource(resource, whole);
+                if (whole > 0 && resource >= 0) { owner.AddResource(resource, whole); MissionSystem.Gathered(OwnerIndex, resource, whole); }
             }
         }
 
@@ -203,6 +205,7 @@ namespace Zvezda
                 if (QueueProgress >= 1f)
                 {
                     WorldSpawner.SpawnUnit(Runner, unit, OwnerIndex, ExitPoint());
+                    MissionSystem.Trained(OwnerIndex, unit);
                     Dequeue();
                 }
             }
@@ -214,7 +217,7 @@ namespace Zvezda
                 if (ResearchProgress >= 1f)
                 {
                     ResearchTech = -1; ResearchProgress = 0f;
-                    if (owner != null) owner.CompleteTech(tech);
+                    if (owner != null) { owner.CompleteTech(tech); MissionSystem.Researched(OwnerIndex, tech); }
                 }
             }
         }

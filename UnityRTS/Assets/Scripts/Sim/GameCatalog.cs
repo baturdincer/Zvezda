@@ -24,6 +24,8 @@ namespace Zvezda
         public readonly ZoneNameDef[] ZoneNames;
         /// <summary>Markets, colony kinds and caravans (trade.json); null when the data has no trade file.</summary>
         public readonly TradeBook Trade;
+        /// <summary>The mission tree of each bloc (missions/{bloc}.json); empty when the data has none.</summary>
+        public readonly MissionTree[] MissionTrees;
         readonly MapDef mapSettings;
         public readonly string[] ResourceIds;
 
@@ -33,7 +35,7 @@ namespace Zvezda
         readonly Dictionary<string, BuildingDef> buildingById = new Dictionary<string, BuildingDef>();
         readonly Dictionary<string, TechDef> techById = new Dictionary<string, TechDef>();
 
-        public GameCatalog(ResourceDef[] resources, FactionDef[] factions, UnitDef[] units, BuildingDef[] buildings, TechDef[] techs, MapDef map, ZoneNameDef[] zoneNames = null, TradeDef trade = null)
+        public GameCatalog(ResourceDef[] resources, FactionDef[] factions, UnitDef[] units, BuildingDef[] buildings, TechDef[] techs, MapDef map, ZoneNameDef[] zoneNames = null, TradeDef trade = null, MissionFile[] missions = null)
         {
             if (factions == null || factions.Length < 1) throw new InvalidOperationException("factions.json lists no faction");
             if (resources == null || resources.Length < 1) throw new InvalidOperationException("resources.json lists no resource");
@@ -77,6 +79,9 @@ namespace Zvezda
                 techs[i].CostSet = ResourceSet.From(techs[i].cost, resources.Length, ResourceIndex, "technology " + techs[i].id);
             }
             if (trade != null) Trade = new TradeBook(trade, this);
+            var trees = new List<MissionTree>();
+            if (missions != null) foreach (var f in missions) trees.Add(new MissionTree(f, this));
+            MissionTrees = trees.ToArray();
         }
 
         /// <summary>Puts another generated map in use (a match: the preset and seed of the room, the number of players).</summary>
@@ -104,6 +109,13 @@ namespace Zvezda
         public UnitDef UnitAt(int index) => index >= 0 && index < Units.Length ? Units[index] : null;
         public BuildingDef BuildingAt(int index) => index >= 0 && index < Buildings.Length ? Buildings[index] : null;
         public TechDef TechAt(int index) => index >= 0 && index < Techs.Length ? Techs[index] : null;
+
+        /// <summary>The mission tree of a bloc (by bloc id), or null when it has none.</summary>
+        public MissionTree MissionTreeOf(string factionId)
+        {
+            foreach (var t in MissionTrees) if (t.FactionId == factionId) return t;
+            return null;
+        }
 
         public ZoneDef Zone(string id)
         {

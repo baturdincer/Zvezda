@@ -171,6 +171,7 @@ namespace Zvezda
                     if (error != null) return error;
                     player.Spend(cost);
                     village.SetOwner(player.PlayerIndex);
+                    MissionSystem.VillageCaptured(player.PlayerIndex);
                     return null;
                 }
                 case CommandKind.MarketTrade:
@@ -208,6 +209,8 @@ namespace Zvezda
                     }
                     return started > 0 ? null : (firstError ?? "No caravan could start");
                 }
+                case CommandKind.ActivateMission: return MissionSystem.Activate(player, cmd.A);
+                case CommandKind.ClaimMission: return MissionSystem.Claim(player, cmd.A);
                 case CommandKind.Demolish:
                 {
                     var building = World.Get(cmd.A) as BuildingEntity;

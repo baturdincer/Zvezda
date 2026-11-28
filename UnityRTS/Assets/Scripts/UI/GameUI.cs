@@ -29,6 +29,7 @@ namespace Zvezda
             fps = Mathf.Lerp(fps, 1f / Mathf.Max(0.0001f, Time.unscaledDeltaTime), 0.05f);
             if (!UiState.TextFocused && Input.GetKeyDown(KeyCode.F3)) showFps = !showFps;
             TradePanel.HandleHotkey();
+            MissionPanel.HandleHotkey();
             AutoExplore.Tick();
         }
 
@@ -75,6 +76,7 @@ namespace Zvezda
             DrawMinimap();
             DrawSelectionPanel(local);
             TradePanel.DrawMarket(local);
+            MissionPanel.Draw(local);
             DrawToast();
             if (match != null && match.IsSpawned && match.Phase == MatchState.PhaseEnded) DrawResult(net, local, match);
         }
@@ -700,6 +702,8 @@ namespace Zvezda
                 return;
             }
             var b = (BuildingEntity)e;
+            if (b.IsMine && b.Completed && local.Faction != null && GameDatabase.Catalog.MissionTreeOf(local.Faction.id)?.Def.centerBuilding == b.Def.id)
+                if (UiFit.Button("Open the mission tree", "plans, quotas, rewards (G)", cw, 36f, UiTheme.Button, "The mission tree of your bloc: missions ask for results and cost nothing.")) MissionPanel.Open = true;
             if (b.CaptureProgress > 0.005f)
                 UiFit.TextColored((b.IsMine ? "BEING CAPTURED: " : "Capturing: ") + Mathf.RoundToInt(b.CaptureProgress * 100f) + "%", UiTheme.Gold, UiTheme.Label, cw);
             if (b.Def.CanShoot)

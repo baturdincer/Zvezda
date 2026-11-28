@@ -8,7 +8,7 @@ from jsonschema import Draft202012Validator
 
 from . import config
 
-ACTION_TYPES = ("TRAIN_UNIT", "BUILD", "MOVE_GROUP", "RESEARCH", "ASSIGN_WORKERS", "TRADE", "START_ROUTE")
+ACTION_TYPES = ("TRAIN_UNIT", "BUILD", "MOVE_GROUP", "RESEARCH", "ASSIGN_WORKERS", "TRADE", "START_ROUTE", "ACTIVATE_MISSION", "CLAIM_MISSION")
 
 
 @lru_cache(maxsize=1)
@@ -79,7 +79,7 @@ def model_schema() -> dict:
                     "action_type": {"enum": list(ACTION_TYPES)}, "reason": {"type": "string", "maxLength": 250},
                     "unit_type": d["unit_type"], "building_type": d["building_type"], "tech_id": d["tech_id"],
                     "resource": {"enum": sorted(set(d["ASSIGN_WORKERS"]["properties"]["resource"]["enum"]) | set(d["tradable"]["enum"]))},
-                    "direction": d["direction"], "target_zone": d["zone"],
+                    "direction": d["direction"], "target_zone": d["zone"], "mission_id": d["mission_id"],
                     "count": {"type": "integer", "minimum": 1, "maximum": 20}}}},
         },
     }

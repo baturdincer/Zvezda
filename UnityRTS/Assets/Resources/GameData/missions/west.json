@@ -1,0 +1,588 @@
+{
+  "tree": {
+    "id": "initiatives_doctrines",
+    "name": "Initiatives and Doctrines",
+    "faction": "west",
+    "centerBuilding": "press_office",
+    "maxActive": 4,
+    "description": "Open-ended initiatives: no time limits, and at every fork you choose one path - the other is closed for good. Four branches.",
+    "branches": [
+      {
+        "id": "economy",
+        "name": "Economy and Exchange"
+      },
+      {
+        "id": "technology",
+        "name": "Technology"
+      },
+      {
+        "id": "mobile",
+        "name": "Mobile Army"
+      },
+      {
+        "id": "diplomacy",
+        "name": "Diplomacy and Trade"
+      }
+    ]
+  },
+  "missions": [
+    {
+      "id": "w_ecn_1",
+      "name": "Open for Business",
+      "branch": "economy",
+      "description": "Build a Stock Exchange.",
+      "requires": [],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "build",
+        "target": "stock_exchange",
+        "count": 1,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 60
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      }
+    },
+    {
+      "id": "w_ecn_2a",
+      "name": "Credit Expansion",
+      "branch": "economy",
+      "description": "Build three Suburban Housing blocks. Excludes fixed investments.",
+      "requires": [
+        "w_ecn_1"
+      ],
+      "exclusiveWith": [
+        "w_ecn_2b"
+      ],
+      "objective": {
+        "type": "build",
+        "target": "suburban_housing",
+        "count": 3,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 40
+          }
+        ],
+        "unlock": [],
+        "modifiers": [
+          {
+            "effectType": "gather_rate",
+            "effectTarget": "laborer",
+            "effectValue": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_ecn_2b",
+      "name": "Fixed Investments",
+      "branch": "economy",
+      "description": "Build a Trade Station. Excludes credit expansion.",
+      "requires": [
+        "w_ecn_1"
+      ],
+      "exclusiveWith": [
+        "w_ecn_2a"
+      ],
+      "objective": {
+        "type": "build",
+        "target": "trade_station",
+        "count": 1,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 120
+          },
+          {
+            "id": "steel",
+            "amount": 150
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      }
+    },
+    {
+      "id": "w_ecn_3a",
+      "name": "The Steel Boom",
+      "branch": "economy",
+      "description": "Mine 2000 steel.",
+      "requires": [
+        "w_ecn_2a"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "gather_total",
+        "target": "steel",
+        "count": 2000,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 60
+          }
+        ],
+        "unlock": [
+          "free_enterprise"
+        ],
+        "modifiers": []
+      }
+    },
+    {
+      "id": "w_ecn_3b",
+      "name": "Dividends",
+      "branch": "economy",
+      "description": "Earn 200 Dollars of caravan profit.",
+      "requires": [
+        "w_ecn_2b"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "trade_profit",
+        "target": "any",
+        "count": 200,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 150
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      }
+    },
+    {
+      "id": "w_tec_1",
+      "name": "The Laboratory",
+      "branch": "technology",
+      "description": "Build a Research Lab.",
+      "requires": [],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "build",
+        "target": "research_lab",
+        "count": 1,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 40
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      }
+    },
+    {
+      "id": "w_tec_2a",
+      "name": "Doctrine of Armour",
+      "branch": "technology",
+      "description": "Research Armored Doctrine. Excludes the infantry doctrine.",
+      "requires": [
+        "w_tec_1"
+      ],
+      "exclusiveWith": [
+        "w_tec_2b"
+      ],
+      "objective": {
+        "type": "research",
+        "target": "armored_doctrine",
+        "count": 1,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 60
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      }
+    },
+    {
+      "id": "w_tec_2b",
+      "name": "Doctrine of Infantry",
+      "branch": "technology",
+      "description": "Research Shaped Charges. Excludes the armour doctrine.",
+      "requires": [
+        "w_tec_1"
+      ],
+      "exclusiveWith": [
+        "w_tec_2a"
+      ],
+      "objective": {
+        "type": "research",
+        "target": "shaped_charges",
+        "count": 1,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 60
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      }
+    },
+    {
+      "id": "w_tec_3a",
+      "name": "Sherman Line",
+      "branch": "technology",
+      "description": "Train 4 medium tanks.",
+      "requires": [
+        "w_tec_2a"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "train",
+        "target": "medium_tank",
+        "count": 4,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "oil",
+            "amount": 100
+          }
+        ],
+        "unlock": [],
+        "modifiers": [
+          {
+            "effectType": "hp_bonus",
+            "effectTarget": "medium_tank,heavy_tank",
+            "effectValue": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_tec_3b",
+      "name": "Bazooka Brigades",
+      "branch": "technology",
+      "description": "Train 8 Bazooka Teams.",
+      "requires": [
+        "w_tec_2b"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "train",
+        "target": "bazooka_team",
+        "count": 8,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "steel",
+            "amount": 100
+          },
+          {
+            "id": "coal",
+            "amount": 100
+          }
+        ],
+        "unlock": [],
+        "modifiers": [
+          {
+            "effectType": "damage_bonus",
+            "effectTarget": "at_infantry",
+            "effectValue": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_mob_1",
+      "name": "The Motor Pool",
+      "branch": "mobile",
+      "description": "Build a Motor Pool.",
+      "requires": [],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "build",
+        "target": "motor_pool",
+        "count": 1,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "oil",
+            "amount": 60
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      }
+    },
+    {
+      "id": "w_mob_2",
+      "name": "Fast Response",
+      "branch": "mobile",
+      "description": "Train two Jeeps.",
+      "requires": [
+        "w_mob_1"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "train",
+        "target": "jeep",
+        "count": 2,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "steel",
+            "amount": 100
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      }
+    },
+    {
+      "id": "w_mob_3",
+      "name": "Mobile Reserve",
+      "branch": "mobile",
+      "description": "Own an army of 12 units.",
+      "requires": [
+        "w_mob_2"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "own",
+        "target": "army",
+        "count": 12,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 60
+          },
+          {
+            "id": "oil",
+            "amount": 80
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      }
+    },
+    {
+      "id": "w_mob_4a",
+      "name": "Strike Force",
+      "branch": "mobile",
+      "description": "Destroy 15 enemy units or buildings. Excludes the defensive doctrine.",
+      "requires": [
+        "w_mob_3"
+      ],
+      "exclusiveWith": [
+        "w_mob_4b"
+      ],
+      "objective": {
+        "type": "kill",
+        "target": "any",
+        "count": 15,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 100
+          }
+        ],
+        "unlock": [],
+        "modifiers": [
+          {
+            "effectType": "damage_bonus",
+            "effectTarget": "infantry,at_infantry,light_vehicle",
+            "effectValue": 0.1
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_mob_4b",
+      "name": "Defensive Doctrine",
+      "branch": "mobile",
+      "description": "Hold the central junction for 150 seconds. Excludes the strike force.",
+      "requires": [
+        "w_mob_3"
+      ],
+      "exclusiveWith": [
+        "w_mob_4a"
+      ],
+      "objective": {
+        "type": "hold_zone",
+        "target": "central_junction",
+        "count": 150,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 100
+          }
+        ],
+        "unlock": [],
+        "modifiers": [
+          {
+            "effectType": "hp_bonus",
+            "effectTarget": "infantry,at_infantry",
+            "effectValue": 0.15
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_dip_1",
+      "name": "Trade Partners",
+      "branch": "diplomacy",
+      "description": "Train a Trade Convoy.",
+      "requires": [],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "train",
+        "target": "trade_convoy",
+        "count": 1,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 40
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      }
+    },
+    {
+      "id": "w_dip_2",
+      "name": "Village Diplomacy",
+      "branch": "diplomacy",
+      "description": "Take a village by paying its tribute.",
+      "requires": [
+        "w_dip_1"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "capture_village",
+        "target": "any",
+        "count": 1,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 80
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      }
+    },
+    {
+      "id": "w_dip_3a",
+      "name": "The Merchant Fleet",
+      "branch": "diplomacy",
+      "description": "Earn 300 Dollars of caravan profit. Excludes the protectorate.",
+      "requires": [
+        "w_dip_2"
+      ],
+      "exclusiveWith": [
+        "w_dip_3b"
+      ],
+      "objective": {
+        "type": "trade_profit",
+        "target": "any",
+        "count": 300,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 100
+          }
+        ],
+        "unlock": [],
+        "modifiers": [
+          {
+            "effectType": "trade_bonus",
+            "effectTarget": "any",
+            "effectValue": 0.15
+          }
+        ]
+      }
+    },
+    {
+      "id": "w_dip_3b",
+      "name": "The Protectorate",
+      "branch": "diplomacy",
+      "description": "Own three villages at once. Excludes the merchant fleet.",
+      "requires": [
+        "w_dip_2"
+      ],
+      "exclusiveWith": [
+        "w_dip_3a"
+      ],
+      "objective": {
+        "type": "own",
+        "target": "village",
+        "count": 3,
+        "timeLimit": 0
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 100
+          }
+        ],
+        "unlock": [],
+        "modifiers": [
+          {
+            "effectType": "gather_rate",
+            "effectTarget": "laborer",
+            "effectValue": 0.1
+          }
+        ]
+      }
+    }
+  ]
+}

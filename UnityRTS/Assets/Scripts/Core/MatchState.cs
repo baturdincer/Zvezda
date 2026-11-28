@@ -35,6 +35,7 @@ namespace Zvezda
         public override void Despawned(NetworkRunner runner, bool hasState)
         {
             IsSpawned = false;
+            MissionSystem.End();
             if (World.Match == this) World.Match = null;
         }
 
@@ -57,6 +58,7 @@ namespace Zvezda
             if (Phase != PhasePlaying) return;
 
             GameTime += Runner.DeltaTime;
+            MissionSystem.Tick(GameTime, Runner.DeltaTime);
             RecomputePopulation();
         }
 
@@ -90,6 +92,7 @@ namespace Zvezda
             foreach (var p in World.Players)
                 if (p != null && p.IsSpawned) WorldSpawner.SpawnStartingForces(Runner, p);
             Phase = PhasePlaying;
+            MissionSystem.Begin();                                      // the players and their blocs are known now
             if (net_ != null) net_.MarkRoomInGame();               // the room list shows it as "in game" from now on
         }
 

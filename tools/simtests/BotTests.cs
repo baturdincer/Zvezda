@@ -718,3 +718,90 @@ namespace Zvezda.SimTests
         }
     }
 }
+
+namespace Zvezda.SimTests
+{
+    /// <summary>Phase 11: the computer opponent works its mission list with the same rules a player has.</summary>
+    public class BotMissionTests
+    {
+        static readonly GameCatalog Catalog = Data.Real();
+
+        static BotSim Scene(string bloc, string centre = null)
+        {
+            var sim = BotSim.Start(Catalog, bloc);
+            if (centre != null) sim.AddBuilding(centre, -30f, -24f);
+            sim.EnableMissions();
+            return sim;
+        }
+
+        static void Run(BotSim sim, BotPersonality p, int seconds)
+        {
+            var brain = new BotBrain(p, 1);
+            for (int i = 0; i < 4 * seconds; i++) { foreach (var c in brain.Tick(sim)) sim.Apply(c); sim.Step(0.25f); }
+        }
+
+        [Fact]
+        public void Every_personality_names_only_missions_of_its_own_tree_and_easy_names_none()
+        {
+            foreach (var bloc in new[] { "east", "west" })
+                foreach (var d in new[] { "easy", "normal", "hard" })
+                {
+                    var p = Data.Bot(bloc + "_" + d);
+                    var tree = Catalog.MissionTreeOf(bloc);
+                    foreach (var id in p.missionPriority) Assert.NotNull(tree.Get(id));
+                    Assert.Equal(d == "easy", p.missionPriority.Length == 0);
+                }
+        }
+
+        [Theory]
+        [InlineData("east", "east_normal", "party_committee", 3)]
+        [InlineData("west", "west_hard", "press_office", 4)]
+        public void It_starts_missions_from_its_list_in_order_up_to_the_free_slots_and_claims_what_is_completed(string bloc, string personality, string centre, int slots)
+        {
+            var sim = Scene(bloc, centre);
+            var p = Data.Bot(personality);
+            Run(sim, p, 30);
+            var tree = sim.MissionEngine.Tree;
+            var active = tree.Missions.Where(m => sim.MissionState.Status[m.index] == MissionStatus.Active).Select(m => m.id).ToList();
+            var firstAvailable = p.missionPriority.Where(id => tree.Get(id).requiresIdx.Length == 0).Take(slots).ToList();     // only the roots can start at first
+            Assert.Equal(firstAvailable.Count, active.Count);
+            Assert.Equal(firstAvailable.OrderBy(x => x), active.OrderBy(x => x));                  // the roots of its list first
+            Assert.Empty(sim.Rejections);
+            // one of them completes: it takes the reward and the follower opens and starts
+            var done = tree.Get(active[0]);
+            sim.MissionState.Status[done.index] = MissionStatus.Completed;
+            Run(sim, p, 30);
+            Assert.Equal(MissionStatus.Claimed, sim.MissionState.Status[done.index]);
+            Assert.Contains(sim.Log, c => c.Kind == CommandKind.ClaimMission && c.A == done.index);
+            Assert.Empty(sim.Rejections);
+        }
+
+        [Fact]
+        public void Without_the_building_that_shows_the_tree_and_on_easy_it_does_nothing()
+        {
+            var none = Scene("east");                                           // no Party Committee
+            Run(none, Data.Bot("east_normal"), 30);
+            Assert.DoesNotContain(none.Log, c => c.Kind == CommandKind.ActivateMission || c.Kind == CommandKind.ClaimMission);
+            var easy = Scene("west", "press_office");
+            Run(easy, Data.Bot("west_easy"), 30);
+            Assert.DoesNotContain(easy.Log, c => c.Kind == CommandKind.ActivateMission);
+        }
+
+        [Fact]
+        public void It_does_not_try_a_failed_mission_again_and_never_starts_a_closed_one()
+        {
+            var sim = Scene("west", "press_office");
+            var tree = sim.MissionEngine.Tree;
+            var p = Data.Bot("west_hard");
+            foreach (var id in new[] { "w_ecn_1", "w_mob_1", "w_tec_1" }) sim.MissionState.Status[tree.Get(id).index] = MissionStatus.Claimed;
+            sim.MissionEngine.Refresh(sim.MissionState);
+            sim.MissionState.Status[tree.Get("w_ecn_2a").index] = MissionStatus.Failed;
+            Run(sim, p, 30);
+            Assert.Equal(MissionStatus.Failed, sim.MissionState.Status[tree.Get("w_ecn_2a").index]);
+            Assert.DoesNotContain(sim.Log, c => c.Kind == CommandKind.ActivateMission && c.A == tree.Get("w_ecn_2a").index);
+            // it chose the armour doctrine, so the infantry doctrine is closed for good and never asked for
+            Assert.Equal(MissionStatus.Excluded, sim.MissionState.Status[tree.Get("w_tec_2b").index]);
+            Assert.Empty(sim.Rejections);
+        }
+    }
+}

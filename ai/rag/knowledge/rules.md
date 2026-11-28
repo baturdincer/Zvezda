@@ -218,3 +218,19 @@ when the trend is down; at the planned market sell early in the day while the qu
 and prefer the colony that has the most room for the good. The Western player spends more currency on units, so trade pays back sooner there; the Eastern player buys
 the Commissar and technologies with the currency it makes.
 
+## Missions
+<!-- id: rule_missions_v1 -->
+Each bloc has its own mission tree, shown at the Party Committee (East) or the Press Office (West) and opened with G. A mission asks for a result - build, own, train, gather a total, take a
+village, earn caravan profit, destroy enemies, hold a zone, survive, research - and pays a reward: resources, a technology for free, or a permanent modifier (hit points, damage, gathering speed, pay for
+caravans). Missions cost nothing, unlike technologies. A mission is available once everything it needs has been claimed; you ACTIVATE it (only active missions count; the tree allows 3 active at
+once in the East and 4 in the West) and CLAIM the reward when it is completed. Some missions exclude each other: activating one closes the other for good. The East's Five-Year Plans have a time limit from
+activation: miss it and the mission fails with a small penalty (it may be tried again); finishing in time is the bonus. The West's Initiatives and Doctrines have no time limits, but every fork is a choice.
+You only see your own bloc's tree; nothing is known about the opponent's missions.
+
+## Choosing missions
+<!-- id: strategy_missions_v1 -->
+Claim what is completed first: a reward does nothing until it is taken and it unlocks the next missions. Activate the missions you are already doing: gathering totals and building counts progress on their
+own while you play, so start the matching missions early. In the East keep the three slots busy with plans whose limit you can meet (a plan you cannot finish in time costs a penalty), and pick the crown that
+fits your game: the industrial and collectivisation crowns exclude each other, and so do holding the line and the export plan. In the West a fork decides your style: credit or investment, armour or infantry,
+a strike force or a defensive doctrine, a merchant fleet or a protectorate - choose the one your army and economy already point to.
+

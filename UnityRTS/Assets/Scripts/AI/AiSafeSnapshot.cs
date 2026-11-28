@@ -39,6 +39,8 @@ namespace Zvezda.AI
     /// <summary>A trade colony the player has found: kind, zone, the road length from the player's depot and what it buys. No position.</summary>
     [Serializable] public class AiKnownColony { public string kind, zone; public int distance; public List<AiColonyDemand> buys = new List<AiColonyDemand>(); }
     [Serializable] public class AiCaravan { public string unit_type, state, resource = "", colony_zone = ""; public int amount, proceeds, hp_pct; }
+    /// <summary>The player's OWN state of one mission of their own bloc's tree: status word, progress count, seconds left of a time limit (-1 = none).</summary>
+    [Serializable] public class AiMission { public string id, status; public int progress, time_left = -1; }
     [Serializable] public class AiResearch { public string tech; public int progress_pct; }
     [Serializable] public class AiRecentEvent { public string type, zone; public float seconds_ago; public string detail; }
 
@@ -70,6 +72,8 @@ namespace Zvezda.AI
         public AiMarketInfo market = new AiMarketInfo();
         public List<AiKnownColony> trade_colonies = new List<AiKnownColony>();
         public List<AiCaravan> caravans = new List<AiCaravan>();
+        /// <summary>The player's own mission tree state; there is deliberately nothing about anybody else's.</summary>
+        public List<AiMission> missions = new List<AiMission>();
         public List<string> researched_tech = new List<string>();
         public List<AiResearch> researching = new List<AiResearch>();
         public List<AiRecentEvent> recent_events = new List<AiRecentEvent>();

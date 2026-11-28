@@ -17,7 +17,7 @@ namespace Zvezda.AI
         static readonly HashSet<string> AllowedEvents = new HashSet<string>
         {
             "UNDER_ATTACK", "UNIT_LOST", "BUILDING_LOST", "ENEMY_SPOTTED", "UNIT_TRAINED",
-            "BUILDING_COMPLETED", "RESEARCH_COMPLETED", "RESOURCE_DEPLETED", "COMMAND_REJECTED", "TRADE_MARKET", "TRADE_ROUTE", "CARAVAN_LOST"
+            "BUILDING_COMPLETED", "RESEARCH_COMPLETED", "RESOURCE_DEPLETED", "COMMAND_REJECTED", "TRADE_MARKET", "TRADE_ROUTE", "CARAVAN_LOST", "MISSION_COMPLETED", "MISSION_FAILED", "MISSION_CLAIMED"
         };
 
         /// <summary>The gateway's match id: the room's unique id (the session name), cleaned. See RoomRules.MatchId.</summary>
@@ -128,6 +128,17 @@ namespace Zvezda.AI
 
             // ---- trade: the player's own market (public prices), the colonies this player has found, the player's own caravans ----
             BuildTrade(s, me, fog);
+
+            // ---- the player's own missions (only `me`: the arrays of any other player are never read) ----
+            var tree = MissionView.TreeOf(me);
+            if (tree != null)
+            {
+                var state = MissionView.StateOf(me, tree);
+                var engine = new MissionEngine(tree);
+                float now = World.Match != null ? World.Match.GameTime : 0f;
+                foreach (var m in tree.Missions)
+                    s.missions.Add(new AiMission { id = m.id, status = MissionStatus.Names[state.Status[m.index]].ToLowerInvariant(), progress = state.Progress[m.index], time_left = Mathf.CeilToInt(engine.TimeLeft(state, m.index, now)) });
+            }
 
             // ---- technology (own) ----
             foreach (var t in GameDatabase.Techs)

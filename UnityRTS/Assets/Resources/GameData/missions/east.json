@@ -1,0 +1,712 @@
+{
+  "tree": {
+    "id": "five_year_plans",
+    "name": "Five-Year Plans",
+    "faction": "east",
+    "centerBuilding": "party_committee",
+    "maxActive": 3,
+    "description": "Plans with a quota and a time limit: finish in time and claim the reward, miss it and pay a small penalty (you may try again). Four branches; the two crowns of each pair exclude each other.",
+    "branches": [
+      {
+        "id": "industry",
+        "name": "Industry"
+      },
+      {
+        "id": "army",
+        "name": "Army"
+      },
+      {
+        "id": "collective",
+        "name": "Collectivisation"
+      },
+      {
+        "id": "trade",
+        "name": "Foreign Trade"
+      }
+    ]
+  },
+  "missions": [
+    {
+      "id": "e_ind_1",
+      "name": "Foundations of the Plan",
+      "branch": "industry",
+      "description": "Housing for the workers first: three Kommunalkas.",
+      "requires": [],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "build",
+        "target": "kommunalka",
+        "count": 3,
+        "timeLimit": 480
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "steel",
+            "amount": 100
+          },
+          {
+            "id": "coal",
+            "amount": 100
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      },
+      "penalty": {
+        "resources": [
+          {
+            "id": "coal",
+            "amount": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_ind_2",
+      "name": "The Steel Quota",
+      "branch": "industry",
+      "description": "Mine 1500 steel for the plan.",
+      "requires": [
+        "e_ind_1"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "gather_total",
+        "target": "steel",
+        "count": 1500,
+        "timeLimit": 720
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "coal",
+            "amount": 150
+          },
+          {
+            "id": "currency",
+            "amount": 30
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      },
+      "penalty": {
+        "resources": [
+          {
+            "id": "steel",
+            "amount": 50
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_ind_3",
+      "name": "Heavy Industry",
+      "branch": "industry",
+      "description": "Raise a Heavy Factory.",
+      "requires": [
+        "e_ind_2"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "build",
+        "target": "heavy_foundry",
+        "count": 1,
+        "timeLimit": 720
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "steel",
+            "amount": 200
+          },
+          {
+            "id": "oil",
+            "amount": 80
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      },
+      "penalty": {
+        "resources": [
+          {
+            "id": "steel",
+            "amount": 60
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_ind_4",
+      "name": "Black Gold",
+      "branch": "industry",
+      "description": "Pump 600 oil.",
+      "requires": [
+        "e_ind_3"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "gather_total",
+        "target": "oil",
+        "count": 600,
+        "timeLimit": 900
+      },
+      "reward": {
+        "resources": [],
+        "unlock": [
+          "stakhanovite_movement"
+        ],
+        "modifiers": []
+      },
+      "penalty": {
+        "resources": [
+          {
+            "id": "oil",
+            "amount": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_ind_5",
+      "name": "The Industrial Giant",
+      "branch": "industry",
+      "description": "Dig 300 rare metals: the plan's crown. Excludes the collectivisation crown.",
+      "requires": [
+        "e_ind_4"
+      ],
+      "exclusiveWith": [
+        "e_col_4"
+      ],
+      "objective": {
+        "type": "gather_total",
+        "target": "rare_metals",
+        "count": 300,
+        "timeLimit": 1200
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 60
+          },
+          {
+            "id": "steel",
+            "amount": 150
+          }
+        ],
+        "unlock": [],
+        "modifiers": [
+          {
+            "effectType": "gather_rate",
+            "effectTarget": "trudovik",
+            "effectValue": 0.1
+          }
+        ]
+      },
+      "penalty": {
+        "resources": [
+          {
+            "id": "rare_metals",
+            "amount": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_arm_1",
+      "name": "The Call-up",
+      "branch": "army",
+      "description": "Train 8 Red Guards.",
+      "requires": [
+        "e_ind_1"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "train",
+        "target": "red_guard",
+        "count": 8,
+        "timeLimit": 600
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "steel",
+            "amount": 100
+          },
+          {
+            "id": "grain",
+            "amount": 100
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      },
+      "penalty": {
+        "resources": [
+          {
+            "id": "grain",
+            "amount": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_arm_2",
+      "name": "Armour for the Motherland",
+      "branch": "army",
+      "description": "Research the Five-Year Plan technology (it is the mission that counts, the research still costs what it costs).",
+      "requires": [
+        "e_arm_1"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "research",
+        "target": "five_year_plan",
+        "count": 1,
+        "timeLimit": 720
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 60
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      },
+      "penalty": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_arm_3",
+      "name": "The Armoured Spearhead",
+      "branch": "army",
+      "description": "Train 4 medium tanks.",
+      "requires": [
+        "e_arm_2",
+        "e_ind_3"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "train",
+        "target": "medium_tank",
+        "count": 4,
+        "timeLimit": 900
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "oil",
+            "amount": 100
+          }
+        ],
+        "unlock": [],
+        "modifiers": [
+          {
+            "effectType": "hp_bonus",
+            "effectTarget": "medium_tank,heavy_tank",
+            "effectValue": 0.1
+          }
+        ]
+      },
+      "penalty": {
+        "resources": [
+          {
+            "id": "oil",
+            "amount": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_arm_4",
+      "name": "Bleed the Aggressor",
+      "branch": "army",
+      "description": "Destroy 15 enemy units or buildings.",
+      "requires": [
+        "e_arm_3"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "kill",
+        "target": "any",
+        "count": 15,
+        "timeLimit": 1200
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "steel",
+            "amount": 250
+          },
+          {
+            "id": "oil",
+            "amount": 100
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      },
+      "penalty": {
+        "resources": [
+          {
+            "id": "steel",
+            "amount": 50
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_arm_5",
+      "name": "Hold the Line",
+      "branch": "army",
+      "description": "Hold the central junction with your army for 3 minutes. Excludes the export crown.",
+      "requires": [
+        "e_arm_4"
+      ],
+      "exclusiveWith": [
+        "e_trd_4"
+      ],
+      "objective": {
+        "type": "hold_zone",
+        "target": "central_junction",
+        "count": 180,
+        "timeLimit": 1500
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 80
+          }
+        ],
+        "unlock": [],
+        "modifiers": [
+          {
+            "effectType": "damage_bonus",
+            "effectTarget": "infantry,at_infantry",
+            "effectValue": 0.1
+          }
+        ]
+      },
+      "penalty": {
+        "resources": [
+          {
+            "id": "coal",
+            "amount": 50
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_col_1",
+      "name": "Collective Farms",
+      "branch": "collective",
+      "description": "Build two Kolkhozes.",
+      "requires": [],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "build",
+        "target": "kolkhoz",
+        "count": 2,
+        "timeLimit": 420
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "grain",
+            "amount": 150
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      },
+      "penalty": {
+        "resources": [
+          {
+            "id": "grain",
+            "amount": 40
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_col_2",
+      "name": "The Grain Quota",
+      "branch": "collective",
+      "description": "Grow 1500 grain.",
+      "requires": [
+        "e_col_1"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "gather_total",
+        "target": "grain",
+        "count": 1500,
+        "timeLimit": 720
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 40
+          },
+          {
+            "id": "grain",
+            "amount": 100
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      },
+      "penalty": {
+        "resources": [
+          {
+            "id": "grain",
+            "amount": 50
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_col_3",
+      "name": "Win Over the Villages",
+      "branch": "collective",
+      "description": "Take a village by paying its tribute.",
+      "requires": [
+        "e_col_2"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "capture_village",
+        "target": "any",
+        "count": 1,
+        "timeLimit": 900
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 80
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      },
+      "penalty": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 20
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_col_4",
+      "name": "Collectivise the Countryside",
+      "branch": "collective",
+      "description": "Own three villages at once. Excludes the industrial crown.",
+      "requires": [
+        "e_col_3"
+      ],
+      "exclusiveWith": [
+        "e_ind_5"
+      ],
+      "objective": {
+        "type": "own",
+        "target": "village",
+        "count": 3,
+        "timeLimit": 1500
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 100
+          },
+          {
+            "id": "grain",
+            "amount": 200
+          }
+        ],
+        "unlock": [],
+        "modifiers": [
+          {
+            "effectType": "gather_rate",
+            "effectTarget": "trudovik",
+            "effectValue": 0.1
+          }
+        ]
+      },
+      "penalty": {
+        "resources": [
+          {
+            "id": "grain",
+            "amount": 60
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_trd_1",
+      "name": "Controlled Exchange",
+      "branch": "trade",
+      "description": "Build two Railway Depots: the state's trade posts.",
+      "requires": [
+        "e_col_1"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "build",
+        "target": "railway_depot",
+        "count": 2,
+        "timeLimit": 540
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "steel",
+            "amount": 80
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      },
+      "penalty": {
+        "resources": [
+          {
+            "id": "steel",
+            "amount": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_trd_2",
+      "name": "The First Convoy",
+      "branch": "trade",
+      "description": "Train a Supply Truck.",
+      "requires": [
+        "e_trd_1"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "train",
+        "target": "supply_truck",
+        "count": 1,
+        "timeLimit": 600
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 40
+          }
+        ],
+        "unlock": [],
+        "modifiers": []
+      },
+      "penalty": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 15
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_trd_3",
+      "name": "State Trade",
+      "branch": "trade",
+      "description": "Earn 150 Rubles of profit from caravan trips.",
+      "requires": [
+        "e_trd_2"
+      ],
+      "exclusiveWith": [],
+      "objective": {
+        "type": "trade_profit",
+        "target": "any",
+        "count": 150,
+        "timeLimit": 1200
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 100
+          }
+        ],
+        "unlock": [],
+        "modifiers": [
+          {
+            "effectType": "trade_bonus",
+            "effectTarget": "any",
+            "effectValue": 0.1
+          }
+        ]
+      },
+      "penalty": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 30
+          }
+        ]
+      }
+    },
+    {
+      "id": "e_trd_4",
+      "name": "The Export Plan",
+      "branch": "trade",
+      "description": "Earn 500 Rubles of caravan profit. Excludes holding the line.",
+      "requires": [
+        "e_trd_3"
+      ],
+      "exclusiveWith": [
+        "e_arm_5"
+      ],
+      "objective": {
+        "type": "trade_profit",
+        "target": "any",
+        "count": 500,
+        "timeLimit": 1800
+      },
+      "reward": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 200
+          }
+        ],
+        "unlock": [],
+        "modifiers": [
+          {
+            "effectType": "trade_bonus",
+            "effectTarget": "any",
+            "effectValue": 0.15
+          }
+        ]
+      },
+      "penalty": {
+        "resources": [
+          {
+            "id": "currency",
+            "amount": 40
+          }
+        ]
+      }
+    }
+  ]
+}

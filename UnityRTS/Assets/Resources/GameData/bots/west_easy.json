@@ -76,5 +76,6 @@
   "runCaravans": false,
   "caravanNotBefore": 360,
   "caravanLots": 2,
-  "caravanKeep": 300
+  "caravanKeep": 300,
+  "missionPriority": []
 }

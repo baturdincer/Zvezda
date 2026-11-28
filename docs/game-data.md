@@ -13,6 +13,7 @@ plan schema, knowledge index) and the tests read them too. No code names a resou
 | `technologies.json` | technologies: `cost`, `researchedAt`, `requiresTech`, `effectType`, `effectTarget`, `effectValue` |
 | `bots/{bloc}_{difficulty}.json` | how the computer opponent plays (easy, normal, hard for every bloc): pace, worker targets per resource, build steps by building category, army shares by unit role, attack threshold and time, retreat rules, scouting |
 | `trade.json` | trade (phase 10): `lotSize`, `maxLots`, tradable `resources` (base price per unit, price limits), one `markets` entry per bloc (`planned` East: spread, daily quota; `floating` West: commission, impact, reversion, volatility; the market `building`), `colonyKinds` (what each buys at which multiple of the base price, room `stockCap`, `regenPerSecond`, `floorMul`), `caravans` (the `trader` units and their capacity), `route` (distance limits and bonus, loss per damage) |
+| `missions/{bloc}.json` | the bloc's mission tree (phase 11): `tree` (name, `centerBuilding`, `maxActive`, branches) and `missions` (`requires`, `exclusiveWith`, `objective{type,target,count,timeLimit}`, `reward{resources,unlock,modifiers}`, `penalty`); see `docs/design/missions.md` |
 | `map.json` | zones, resource deposits, one `spawns` entry per player slot (2 today, up to 8), population cap |
 
 ## Format decisions

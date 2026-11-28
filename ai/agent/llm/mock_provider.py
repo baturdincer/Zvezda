@@ -34,6 +34,7 @@ BASE = re.compile(r"\bbuild|prerequisite|queue|housing|inşa|" + _words(
     w for b in _GD.buildings.values() for w in re.split(r"[\s_-]+", b["name"])), re.I)
 NEUTRAL = re.compile(r"village|colony|colonies|tribute|neutral|settlement|trade partner|köy|koloni", re.I)
 TRADE = re.compile(r"market|price|sell|caravan|convoy|trade route|exchange|\bquota|ticaret|satmal|kervan|kömür|çelik", re.I)
+MISSION = re.compile(r"\bmissions?\b|initiative|doctrine|five-year|görev", re.I)
 EVENTS = re.compile(r"happen|recent|lost|just now|events|ne oldu", re.I)
 LIVE = re.compile(r"\b(my|i|me|we|our|now|currently|visible|see)\b|can i|should i|am i|ben|şu an", re.I)
 KNOWLEDGE_Q = re.compile(r"^\s*(what (does|is|are|do)|how (much|many|long)|explain|describe|which unit|tell me about|"
@@ -111,6 +112,10 @@ class MockProvider:
                     calls.append(call("get_base_status"))
                 if EVENTS.search(question):
                     calls.append(call("get_recent_events", seconds=60))
+                if MISSION.search(question):
+                    calls.append(call("get_mission_status"))
+                    if not any(c.name == "get_player_resources" for c in calls):
+                        calls.append(call("get_player_resources"))
                 if TRADE.search(question):
                     calls += [call("get_market_prices"), call("get_trade_routes")]
                     if not any(c.name == "get_player_resources" for c in calls):
@@ -130,9 +135,9 @@ class MockProvider:
             plan = self._fit_budget(plan, results)
             if plan:
                 # The terminal tool: the message is the answer, no further model turn follows.
-                message = self._final_text(question, results, injection) + \
-                    " I submitted a directive for your approval; nothing happens until you approve it."
-                return LLMResponse(tool_calls=[call("submit_action_plan", plan=plan, message=message[:700])],
+                tail = " I submitted a directive for your approval; nothing happens until you approve it."
+                message = self._final_text(question, results, injection)[:700 - len(tail)] + tail       # the tool allows 700 characters: cut the body, keep the sentence
+                return LLMResponse(tool_calls=[call("submit_action_plan", plan=plan, message=message)],
                                    stop_reason="tool_use")
 
         return LLMResponse(text=self._final_text(question, results, injection), stop_reason="end_turn")
@@ -169,6 +174,8 @@ class MockProvider:
             actions.append({"action_type": "MOVE_GROUP", "target_zone": zone,
                             "reason": "Concentrate the army where the enemy was seen."})
             summary = f"Counter the visible {dominant.replace('_', '-')} force in {zone}."
+        elif MISSION.search(question) and results.get("get_mission_status", {}).get("tree"):
+            return MockProvider._mission_plan(results, evidence)
         elif TRADE.search(question) and (results.get("get_market_prices") or results.get("get_trade_routes")):
             return MockProvider._trade_plan(question, results, gd, evidence)
         elif loc.get("locations") and NEUTRAL.search(question):
@@ -218,6 +225,29 @@ class MockProvider:
         else:
             return None
         return {"summary": summary, "confidence": 0.6, "evidence": evidence[:8], "actions": actions}
+
+    @staticmethod
+    def _mission_plan(results: dict[str, dict], evidence: list[str]) -> dict | None:
+        """Take what is completed, then start the available mission that is closest to done or has no time limit; None when there is nothing to do."""
+        ms = results["get_mission_status"]
+        actions: list[dict] = []
+        for c in ms.get("claimable", []):
+            actions.append({"action_type": "CLAIM_MISSION", "mission_id": c["id"], "reason": f"'{c['name']}' is completed: take the reward ({c['reward']})."})
+        free = ms.get("slots_free", 0)
+        if ms.get("centre_ready"):
+            chosen_closes: set[str] = set()
+            for a in sorted(ms.get("available", []), key=lambda x: (x.get("time_limit_s") is not None, x["name"])):
+                if free <= 0 or len(actions) >= 4:
+                    break
+                if a["name"] in chosen_closes:
+                    continue
+                actions.append({"action_type": "ACTIVATE_MISSION", "mission_id": a["id"], "reason": f"'{a['name']}': {a['goal']}. Reward: {a['reward']}."})
+                chosen_closes |= set(a["closes"])
+                free -= 1
+        if not actions:
+            return None
+        return {"summary": "Take the finished reward and start the next missions." if ms.get("claimable") else "Start the next missions.",
+                "confidence": 0.6, "evidence": evidence[:8], "actions": actions}
 
     RESERVE = 150            # goods the commander keeps in the stockpile when it proposes a sale or a cargo
 
@@ -345,6 +375,15 @@ class MockProvider:
         if est and not est.get("error"):
             parts.append("That is affordable." if est["affordable"] and est["population_ok"]
                          else f"That is not affordable now (short {est.get('shortage') or 'population'}).")
+        ms = results.get("get_mission_status")
+        if ms and not ms.get("error"):
+            parts.append(f"{ms['tree']}: {len(ms['active'])} active ({', '.join(a['name'] for a in ms['active']) or 'none'}), "
+                         f"{len(ms['claimable'])} waiting to be claimed, {len(ms['available'])} available ({', '.join(a['name'] for a in ms['available']) or 'none'})."
+                         + ("" if ms["centre_ready"] else f" Build the {ms['centre_building'].replace('_', ' ')} first."))
+            for a in ms["available"]:
+                if a["closes"]:
+                    parts.append(f"Choosing '{a['name']}' closes {', '.join(a['closes'])}.")
+                    break
         mk = results.get("get_market_prices")
         if mk and not mk.get("error"):
             top = ", ".join(f"{r['resource'].replace('_', ' ')} buy {r['buy']}/sell {r['sell']} ({r['trend']})" for r in mk["prices"][:5])

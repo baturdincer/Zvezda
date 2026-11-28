@@ -2614,6 +2614,116 @@
     ]
    },
    "match_id": "eval-match-01",
+   "missions": [
+    {
+     "id": "e_ind_1",
+     "progress": 3,
+     "status": "claimed",
+     "time_left": -1
+    },
+    {
+     "id": "e_ind_2",
+     "progress": 800,
+     "status": "active",
+     "time_left": 380
+    },
+    {
+     "id": "e_ind_3",
+     "progress": 0,
+     "status": "locked",
+     "time_left": -1
+    },
+    {
+     "id": "e_ind_4",
+     "progress": 0,
+     "status": "locked",
+     "time_left": -1
+    },
+    {
+     "id": "e_ind_5",
+     "progress": 0,
+     "status": "locked",
+     "time_left": -1
+    },
+    {
+     "id": "e_arm_1",
+     "progress": 8,
+     "status": "completed",
+     "time_left": -1
+    },
+    {
+     "id": "e_arm_2",
+     "progress": 0,
+     "status": "locked",
+     "time_left": -1
+    },
+    {
+     "id": "e_arm_3",
+     "progress": 0,
+     "status": "locked",
+     "time_left": -1
+    },
+    {
+     "id": "e_arm_4",
+     "progress": 0,
+     "status": "locked",
+     "time_left": -1
+    },
+    {
+     "id": "e_arm_5",
+     "progress": 0,
+     "status": "locked",
+     "time_left": -1
+    },
+    {
+     "id": "e_col_1",
+     "progress": 2,
+     "status": "claimed",
+     "time_left": -1
+    },
+    {
+     "id": "e_col_2",
+     "progress": 0,
+     "status": "available",
+     "time_left": -1
+    },
+    {
+     "id": "e_col_3",
+     "progress": 0,
+     "status": "locked",
+     "time_left": -1
+    },
+    {
+     "id": "e_col_4",
+     "progress": 0,
+     "status": "locked",
+     "time_left": -1
+    },
+    {
+     "id": "e_trd_1",
+     "progress": 0,
+     "status": "available",
+     "time_left": -1
+    },
+    {
+     "id": "e_trd_2",
+     "progress": 0,
+     "status": "locked",
+     "time_left": -1
+    },
+    {
+     "id": "e_trd_3",
+     "progress": 0,
+     "status": "locked",
+     "time_left": -1
+    },
+    {
+     "id": "e_trd_4",
+     "progress": 0,
+     "status": "locked",
+     "time_left": -1
+    }
+   ],
    "own_buildings": [
     {
      "hp_pct": 100,
@@ -2676,6 +2786,14 @@
      "queue": [],
      "researching": "",
      "type": "railway_depot",
+     "under_construction": false,
+     "zone": "south_rail"
+    },
+    {
+     "hp_pct": 100,
+     "queue": [],
+     "researching": "",
+     "type": "party_committee",
      "under_construction": false,
      "zone": "south_rail"
     }

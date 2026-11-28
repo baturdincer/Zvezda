@@ -158,6 +158,14 @@
       "under_construction": false,
       "queue": [],
       "researching": ""
+    },
+    {
+      "type": "party_committee",
+      "zone": "south_rail",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
     }
   ],
   "visible_enemies": [
@@ -347,6 +355,116 @@
       "colony_zone": "",
       "proceeds": 0,
       "hp_pct": 100
+    }
+  ],
+  "missions": [
+    {
+      "id": "e_ind_1",
+      "status": "claimed",
+      "progress": 3,
+      "time_left": -1
+    },
+    {
+      "id": "e_ind_2",
+      "status": "active",
+      "progress": 800,
+      "time_left": 380
+    },
+    {
+      "id": "e_ind_3",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "e_ind_4",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "e_ind_5",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "e_arm_1",
+      "status": "completed",
+      "progress": 8,
+      "time_left": -1
+    },
+    {
+      "id": "e_arm_2",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "e_arm_3",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "e_arm_4",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "e_arm_5",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "e_col_1",
+      "status": "claimed",
+      "progress": 2,
+      "time_left": -1
+    },
+    {
+      "id": "e_col_2",
+      "status": "available",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "e_col_3",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "e_col_4",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "e_trd_1",
+      "status": "available",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "e_trd_2",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "e_trd_3",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "e_trd_4",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
     }
   ]
 }

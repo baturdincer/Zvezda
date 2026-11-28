@@ -67,6 +67,9 @@ namespace Zvezda.Bot
         IReadOnlyList<BotNeutral> VisibleNeutrals { get; }
         /// <summary>The market of the match (prices, quotas); null when the view has none (a test that does not trade).</summary>
         MarketSim Market => null;
+        /// <summary>The bot's own mission tree and state (phase 11); null when the view has none.</summary>
+        MissionEngine MissionEngine => null;
+        MissionState MissionState => null;
         /// <summary>True when a point is inside the sight of one of the bot's own units or buildings.</summary>
         bool IsVisible(float x, float z);
         /// <summary>A free, buildable place near a point that the bot can see; false when there is none.</summary>

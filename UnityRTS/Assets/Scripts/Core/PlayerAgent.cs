@@ -31,6 +31,11 @@ namespace Zvezda
         // Fixed-capacity Fusion arrays: the capacities are GameLimits, checked against the data when it loads.
         [Networked, Capacity(GameLimits.MaxResources)] public NetworkArray<int> Stocks => default;
         [Networked, Capacity(GameLimits.TechWords)] public NetworkArray<int> TechBits => default;
+        // Mission tree of the player's bloc (phase 11): status (MissionStatus), progress and activation time (whole seconds of match time) per mission index.
+        // Only the owner's screen and the owner's AI snapshot ever read them.
+        [Networked, Capacity(GameLimits.MaxMissions)] public NetworkArray<int> MissionStatus => default;
+        [Networked, Capacity(GameLimits.MaxMissions)] public NetworkArray<int> MissionProgress => default;
+        [Networked, Capacity(GameLimits.MaxMissions)] public NetworkArray<int> MissionStarted => default;
 
         public bool IsSpawned { get; private set; }
         bool choiceSent;

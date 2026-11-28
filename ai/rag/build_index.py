@@ -95,6 +95,30 @@ def tech_chunks(gd: gamedata.GameData) -> list[dict]:
     return out
 
 
+def mission_chunks(gd: gamedata.GameData) -> list[dict]:
+    """One overview chunk per bloc tree and one per mission, all written from missions/{bloc}.json and kept for that bloc only."""
+    from common import missions as mt
+    out = []
+    for faction, tree in gd.missions.items():
+        t = tree["tree"]
+        by = {m["id"]: m for m in tree["missions"]}
+        branches = "; ".join(f"{br['name']}: " + ", ".join(m["name"] for m in tree["missions"] if m["branch"] == br["id"]) for br in t["branches"])
+        centre = gd.buildings[t["centerBuilding"]]["name"]
+        out.append({"id": f"mission_tree_{faction}_{VERSION}", "type": "mission", "title": t["name"], "faction": faction,
+                    "text": f"{t['name']} (mission tree of the {gd.faction(faction)['name']}, shown at the {centre}; at most {t['maxActive']} missions active at once). {t['description']} "
+                            f"Missions cost no resources: they ask for results and pay a reward. Branches - {branches}."})
+        for m in tree["missions"]:
+            d = mt.describe(gd, tree, m)
+            late = (f" Time limit {d['time_limit_s']} seconds from activation; if it runs out the mission fails, a penalty of {d['penalty_if_late']} is taken and it may be tried again."
+                    if d["time_limit_s"] else " No time limit.")
+            needs = f" Needs: {', '.join(d['needs'])} (claimed)." if d["needs"] else " No requirement: available from the start."
+            closes = f" Choosing it closes: {', '.join(d['closes'])}." if d["closes"] else ""
+            out.append({"id": f"mission_{m['id']}_{VERSION}", "type": "mission", "title": m["name"], "faction": faction,
+                        "text": f"{m['name']} (mission id {m['id']}, branch {d['branch']}). {m['description']} Goal: {d['goal']}. Reward: {d['reward']}.{late}{needs}{closes}"})
+        del by
+    return out
+
+
 def rule_chunks(path: Path) -> list[dict]:
     out = []
     for section in re.split(r"^## ", path.read_text(encoding="utf-8"), flags=re.M)[1:]:
@@ -111,7 +135,7 @@ def rule_chunks(path: Path) -> list[dict]:
 
 def build_index(out_path: Path | None = None) -> dict:
     gd = gamedata.load()
-    chunks = unit_chunks(gd) + building_chunks(gd) + tech_chunks(gd) + resource_chunks(gd) + rule_chunks(config.KNOWLEDGE_DIR / "rules.md")
+    chunks = unit_chunks(gd) + building_chunks(gd) + tech_chunks(gd) + resource_chunks(gd) + mission_chunks(gd) + rule_chunks(config.KNOWLEDGE_DIR / "rules.md")
     ids = [c["id"] for c in chunks]
     if len(ids) != len(set(ids)):
         raise ValueError("duplicate chunk ids")

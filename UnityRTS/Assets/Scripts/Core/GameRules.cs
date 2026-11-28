@@ -23,6 +23,7 @@ namespace Zvezda
             }
             public bool IsResearching(int owner, int techIndex) => GameRules.IsResearching(owner, techIndex);
             public string FactionOf(int owner) => World.Player(owner)?.Faction?.id;
+            public float MissionEffect(int owner, string effectType, string unitId, string armorClass) => MissionSystem.Modifier(owner, effectType, unitId, armorClass);
         }
 
         static readonly IRulesWorld live = new LiveWorld();

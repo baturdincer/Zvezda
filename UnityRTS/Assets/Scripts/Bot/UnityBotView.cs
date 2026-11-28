@@ -32,6 +32,9 @@ namespace Zvezda
         public IReadOnlyList<BotNode> VisibleNodes => nodes;
         public IReadOnlyList<BotNeutral> VisibleNeutrals => neutrals;
         public MarketSim Market => World.Market != null ? World.Market.Sim : null;
+        MissionEngine missionEngine; MissionState missionState;
+        public MissionEngine MissionEngine => missionEngine;
+        public MissionState MissionState => missionState;
 
         public bool HasCompletedBuilding(int owner, string buildingId) => GameRules.HasCompletedBuilding(owner, buildingId);
         public bool HasTech(int owner, int techIndex) => me.HasTech(techIndex);
@@ -54,6 +57,8 @@ namespace Zvezda
             me = agent;
             Time = World.Match != null ? World.Match.GameTime : 0f;
             Stock = agent.StockSet();
+            var tree = MissionView.TreeOf(agent);
+            if (tree != null) { if (missionEngine == null || missionEngine.Tree != tree) missionEngine = new MissionEngine(tree); missionState = MissionView.StateOf(agent, tree); }
             eyes.Clear(); ownUnits.Clear(); enemyUnits.Clear(); ownBuildings.Clear(); enemyBuildings.Clear(); nodes.Clear(); neutrals.Clear();
             int mine = agent.PlayerIndex;
 

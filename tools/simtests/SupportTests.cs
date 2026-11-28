@@ -35,7 +35,7 @@ namespace Zvezda.SimTests
         [Fact]
         public void A_kind_past_the_last_command_is_still_rejected()
         {
-            Assert.False(GameCommand.TryDecode("17|1|0|0|0.0|0.0|", out _));
+            Assert.False(GameCommand.TryDecode("19|1|0|0|0.0|0.0|", out _));
             Assert.False(GameCommand.TryDecode("0|1|0|0|0.0|0.0|", out _));
         }
 

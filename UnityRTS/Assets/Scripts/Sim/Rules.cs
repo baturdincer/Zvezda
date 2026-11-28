@@ -10,6 +10,8 @@ namespace Zvezda
         bool IsResearching(int owner, int techIndex);
         /// <summary>The owner's bloc id; null = unknown, which turns the bloc filter off (default so older implementers keep working).</summary>
         string FactionOf(int owner) => null;
+        /// <summary>Permanent modifiers earned by the owner's claimed missions (phase 11), added to the technology effects of the same type.</summary>
+        float MissionEffect(int owner, string effectType, string unitId, string armorClass) => 0f;
     }
 
     /// <summary>
@@ -78,7 +80,7 @@ namespace Zvezda
                 if (t.effectType != effectType || !world.HasTech(owner, t.index)) continue;
                 if (t.Targets(unitId, armorClass)) total += t.effectValue;
             }
-            return total;
+            return total + world.MissionEffect(owner, effectType, unitId, armorClass);
         }
 
         public static float ArmorBonus(UnitDef attacker, string targetArmorClass) => ArmorBonus(attacker.bonuses, targetArmorClass);

@@ -12,7 +12,7 @@ namespace Zvezda.AI
     /// </summary>
     public static class PlanValidator
     {
-        public static readonly string[] ActionTypes = { "TRAIN_UNIT", "BUILD", "MOVE_GROUP", "RESEARCH", "ASSIGN_WORKERS", "TRADE", "START_ROUTE" };
+        public static readonly string[] ActionTypes = { "TRAIN_UNIT", "BUILD", "MOVE_GROUP", "RESEARCH", "ASSIGN_WORKERS", "TRADE", "START_ROUTE", "ACTIVATE_MISSION", "CLAIM_MISSION" };
         public const int MaxActions = 8, MaxCount = 20, MaxReason = 250, MaxSummary = 400;
 
         public static List<string> Validate(ActionPlan plan, GameCatalog catalog)
@@ -34,7 +34,7 @@ namespace Zvezda.AI
                 if (Array.IndexOf(ActionTypes, a.action_type) < 0) { errors.Add(at + "unknown action type '" + a.action_type + "'"); continue; }
                 if (string.IsNullOrEmpty(a.reason) || a.reason.Length > MaxReason) errors.Add(at + "reason: required, at most " + MaxReason + " characters");
 
-                bool unit = false, building = false, tech = false, resource = false, zone = false, count = false, direction = false;
+                bool unit = false, building = false, tech = false, resource = false, zone = false, count = false, direction = false, mission = false;
                 switch (a.action_type)
                 {
                     case "TRAIN_UNIT":
@@ -70,6 +70,13 @@ namespace Zvezda.AI
                         if (catalog.Trade == null || catalog.Trade.TradableIndex(a.resource) < 0) errors.Add(at + "resource: must be a tradable good");
                         if (a.direction != "buy" && a.direction != "sell") errors.Add(at + "direction: must be buy or sell");
                         break;
+                    case "ACTIVATE_MISSION":
+                    case "CLAIM_MISSION":
+                        mission = true;
+                        bool known = false;
+                        foreach (var tree in catalog.MissionTrees) if (tree.Get(a.mission_id) != null) known = true;
+                        if (!known) errors.Add(at + "mission_id: unknown mission '" + a.mission_id + "'");
+                        break;
                     case "START_ROUTE":
                         resource = count = zone = true;
                         if (catalog.Trade == null || catalog.Trade.TradableIndex(a.resource) < 0) errors.Add(at + "resource: must be a tradable good");
@@ -84,6 +91,7 @@ namespace Zvezda.AI
                 if (!resource && !string.IsNullOrEmpty(a.resource)) errors.Add(at + "unexpected field resource");
                 if (!zone && !string.IsNullOrEmpty(a.target_zone)) errors.Add(at + "unexpected field target_zone");
                 if (!direction && !string.IsNullOrEmpty(a.direction)) errors.Add(at + "unexpected field direction");
+                if (!mission && !string.IsNullOrEmpty(a.mission_id)) errors.Add(at + "unexpected field mission_id");
                 if (!count && a.count != 0) errors.Add(at + "unexpected field count");
             }
             return errors;

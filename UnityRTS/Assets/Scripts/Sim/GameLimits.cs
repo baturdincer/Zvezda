@@ -18,5 +18,7 @@ namespace Zvezda
         public const int MaxPlayers = 8;
         /// <summary>Most units one train command may order.</summary>
         public const int MaxTrainCount = 20;
+        /// <summary>Missions in one bloc's tree (missions/{bloc}.json); three network arrays of this size per player.</summary>
+        public const int MaxMissions = 24;
     }
 }

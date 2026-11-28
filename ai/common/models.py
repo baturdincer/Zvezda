@@ -126,6 +126,14 @@ class OwnCaravan(_Strict):
     hp_pct: int = Field(ge=0, le=100)
 
 
+class MissionEntry(_Strict):
+    """The player's OWN state of one mission of their own bloc's tree. There is deliberately no entry for anybody else's tree."""
+    id: str = Field(min_length=1, max_length=32)
+    status: Literal["locked", "available", "active", "completed", "claimed", "failed", "excluded"]
+    progress: int = Field(ge=0, le=100_000)
+    time_left: int = Field(default=-1, ge=-1, le=7200)        # seconds left of a time limit; -1 = none
+
+
 class ResearchInProgress(_Strict):
     tech: str
     progress_pct: int = Field(ge=0, le=100)
@@ -135,7 +143,7 @@ class RecentEvent(_Strict):
     type: Literal[
         "UNDER_ATTACK", "UNIT_LOST", "BUILDING_LOST", "ENEMY_SPOTTED", "UNIT_TRAINED",
         "BUILDING_COMPLETED", "RESEARCH_COMPLETED", "RESOURCE_DEPLETED", "COMMAND_REJECTED",
-        "TRADE_MARKET", "TRADE_ROUTE", "CARAVAN_LOST",
+        "TRADE_MARKET", "TRADE_ROUTE", "CARAVAN_LOST", "MISSION_COMPLETED", "MISSION_FAILED", "MISSION_CLAIMED",
     ]
     zone: str = ""
     seconds_ago: float = Field(ge=0, le=36_000)
@@ -162,6 +170,8 @@ class AiSafeSnapshot(_Strict):
     market: MarketInfo | None = None
     trade_colonies: list[KnownColony] = Field(default_factory=list, max_length=16)
     caravans: list[OwnCaravan] = Field(default_factory=list, max_length=60)
+    # the player's own mission tree state (phase 11)
+    missions: list[MissionEntry] = Field(default_factory=list, max_length=24)
     researched_tech: list[str] = Field(default_factory=list, max_length=256)
     researching: list[ResearchInProgress] = Field(default_factory=list, max_length=8)
     recent_events: list[RecentEvent] = Field(default_factory=list, max_length=60)
@@ -237,6 +247,13 @@ class AiSafeSnapshot(_Strict):
             if c.resource and c.resource not in tradable:
                 raise ValueError(f"unknown cargo '{c.resource}'")
             zone_ok(c.colony_zone, allow_empty=True)
+        tree = gd.mission_tree(self.faction)
+        own_ids = {x["id"] for x in tree["missions"]} if tree else set()
+        if len({e.id for e in self.missions}) != len(self.missions):
+            raise ValueError("duplicate mission in the snapshot")
+        for e in self.missions:
+            if e.id not in own_ids:          # another bloc's mission (or an invented one) has no place here
+                raise ValueError(f"mission '{e.id}' is not in the tree of the player's own bloc")
         for t in self.researched_tech:
             if t not in gd.technologies:
                 raise ValueError(f"unknown technology '{t}'")

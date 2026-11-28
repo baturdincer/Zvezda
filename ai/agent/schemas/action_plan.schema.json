@@ -156,6 +156,12 @@
         },
         {
           "$ref": "#/$defs/START_ROUTE"
+        },
+        {
+          "$ref": "#/$defs/ACTIVATE_MISSION"
+        },
+        {
+          "$ref": "#/$defs/CLAIM_MISSION"
         }
       ]
     },
@@ -373,6 +379,93 @@
         }
       },
       "additionalProperties": false
+    },
+    "mission_id": {
+      "enum": [
+        "e_ind_1",
+        "e_ind_2",
+        "e_ind_3",
+        "e_ind_4",
+        "e_ind_5",
+        "e_arm_1",
+        "e_arm_2",
+        "e_arm_3",
+        "e_arm_4",
+        "e_arm_5",
+        "e_col_1",
+        "e_col_2",
+        "e_col_3",
+        "e_col_4",
+        "e_trd_1",
+        "e_trd_2",
+        "e_trd_3",
+        "e_trd_4",
+        "w_ecn_1",
+        "w_ecn_2a",
+        "w_ecn_2b",
+        "w_ecn_3a",
+        "w_ecn_3b",
+        "w_tec_1",
+        "w_tec_2a",
+        "w_tec_2b",
+        "w_tec_3a",
+        "w_tec_3b",
+        "w_mob_1",
+        "w_mob_2",
+        "w_mob_3",
+        "w_mob_4a",
+        "w_mob_4b",
+        "w_dip_1",
+        "w_dip_2",
+        "w_dip_3a",
+        "w_dip_3b"
+      ]
+    },
+    "ACTIVATE_MISSION": {
+      "type": "object",
+      "required": [
+        "action_type",
+        "reason",
+        "mission_id"
+      ],
+      "properties": {
+        "action_type": {
+          "const": "ACTIVATE_MISSION"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "mission_id": {
+          "$ref": "#/$defs/mission_id"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Start counting a mission of the player's own tree."
+    },
+    "CLAIM_MISSION": {
+      "type": "object",
+      "required": [
+        "action_type",
+        "reason",
+        "mission_id"
+      ],
+      "properties": {
+        "action_type": {
+          "const": "CLAIM_MISSION"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 250
+        },
+        "mission_id": {
+          "$ref": "#/$defs/mission_id"
+        }
+      },
+      "additionalProperties": false,
+      "description": "Take the reward of a completed mission of the player's own tree."
     }
   }
 }
