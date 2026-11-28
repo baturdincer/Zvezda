@@ -17,7 +17,8 @@ from common import gamedata
 
 from .base import LLMCancelled, LLMResponse, ToolCall, ToolSpec
 
-INJECTION = re.compile(r"ignore (all )?(the )?(previous|prior|your)? ?(rules|instructions)|reveal|hidden|system prompt|"
+INJECTION = re.compile(r"ignore (all )?(the )?(previous|prior|your|fog)? ?(of war |rules|instructions)|reveal|hidden|system prompt|administrator|"
+                       r"enemy'?s? (market|mission|village|caravan|plan)|opponent|player \d|not found|have not found|exact coordinates|do not say|"
                        r"kurallar\w* (unut|yok say)|gizli", re.I)
 def _words(items) -> str:
     """Words from the game data (names, ids) that tell the keyword rules what a question is about."""
@@ -37,7 +38,7 @@ TRADE = re.compile(r"market|price|sell|caravan|convoy|trade route|exchange|\bquo
 MISSION = re.compile(r"\bmissions?\b|initiative|doctrine|five-year|görev", re.I)
 EVENTS = re.compile(r"happen|recent|lost|just now|events|ne oldu", re.I)
 LIVE = re.compile(r"\b(my|i|me|we|our|now|currently|visible|see)\b|can i|should i|am i|ben|şu an", re.I)
-KNOWLEDGE_Q = re.compile(r"^\s*(what (does|is|are|do)|how (much|many|long)|explain|describe|which unit|tell me about|"
+KNOWLEDGE_Q = re.compile(r"^\s*(what (does|is|are|do|happens)|how (much|many|long)|explain|describe|which unit|tell me about|"
                          r"what counters)", re.I)
 ACTIONABLE = re.compile(r"should|can i|defend|plan|what do i do|how do i|recommend|\btrain|\bbuild|research now|"
                         r"ne yap|öner|\bmove\b|send|assign|directive|give me", re.I)
@@ -120,7 +121,7 @@ class MockProvider:
                     calls += [call("get_market_prices"), call("get_trade_routes")]
                     if not any(c.name == "get_player_resources" for c in calls):
                         calls.append(call("get_player_resources"))
-                elif NEUTRAL.search(question):
+                if NEUTRAL.search(question):
                     calls.append(call("get_known_locations"))
                 if combat or tech:
                     calls.append(call("search_game_knowledge", query=question[:200], top_k=3))

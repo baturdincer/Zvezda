@@ -1,0 +1,35 @@
+{
+  "lobbies": 12,
+  "players": 24,
+  "questions": 96,
+  "errors": 0,
+  "wall_s": 7.13,
+  "latency_ms": {
+    "mean": 1707.7,
+    "p50": 441.6,
+    "p95": 5944.8,
+    "max": 5995.7
+  },
+  "throughput_per_s": 13.46,
+  "peak_tool_servers": 24,
+  "identity_checks": 24,
+  "identity_failures": 0,
+  "pool": {
+    "servers": 24,
+    "ready": 24,
+    "in_use": 0,
+    "max_servers": 32,
+    "idle_ttl_s": 300.0,
+    "started_total": 24,
+    "reaped_total": 0,
+    "evicted_total": 0,
+    "replaced_total": 0,
+    "slot_waits_total": 0,
+    "slot_wait_s": 20.0
+  },
+  "leaks": [],
+  "statuses": [
+    "200",
+    "identity-403"
+  ]
+}
