@@ -243,8 +243,10 @@ def get_known_locations(
 @tool("read")
 def get_game_phase() -> dict:
     """The phase of the game for this player in plain words (UNDER_ATTACK, ENEMY_ARMY_DESTROYED, ARMY_ADVANTAGE, POP_CAPPED, EARLY_ECONOMY, ECONOMY_SURPLUS, STEADY), why, the strength of
-    the own army against the enemy army IN SIGHT, what was destroyed lately, what to focus on, and which actions are legal but make no sense now. Call it first for 'what should I do'
-    questions. 'No enemy army in sight' never means that none exists."""
+    the own army against the enemy army IN SIGHT, what was destroyed lately, what to focus on, and which actions are legal but make no sense now. Use it for OPEN questions about what
+    to do next or the overall strategy ("what should I do", "what next", "give me a plan"), TOGETHER WITH the reads the answer needs (resources, enemies, army ...): it never replaces them. Not for rules or
+    stats questions (search_game_knowledge) and not for a question about one topic (a village, a trade, a mission, a technology, whether something is affordable): use that topic's tool.
+    'No enemy army in sight' never means that none exists."""
     snap, meta = _snapshot()
     if snap is None:
         return meta

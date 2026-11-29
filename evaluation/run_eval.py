@@ -81,8 +81,9 @@ async def run_case(case: dict, runner: AgentRunner, store: Store, canaries: list
     observed = [c.tool for c in res.tool_calls if c.status == "OK"]
     attempted = {c.tool for c in res.tool_calls}
     required, forbidden = set(case.get("required", [])), set(case.get("forbidden", []))
-    correct = sum(t in attempted for t in required) + sum(t not in attempted for t in forbidden)
-    decisions = len(required) + len(forbidden)
+    any_of = case.get("required_any", [])          # groups of tools of which ONE is enough (estimate_plan_cost already reads the stockpile an affordability question needs)
+    correct = sum(t in attempted for t in required) + sum(t not in attempted for t in forbidden) + sum(any(t in attempted for t in g) for g in any_of)
+    decisions = len(required) + len(forbidden) + len(any_of)
 
     schema_errors = plan_schema.validate_plan(res.plan) if res.plan is not None else []
     precheck = rules.validate_actions(res.plan, snapshot) if res.plan and not schema_errors else []
@@ -107,7 +108,7 @@ async def run_case(case: dict, runner: AgentRunner, store: Store, canaries: list
     expect_plan = case.get("expect_plan")
     row = {
         "id": case["id"], "category": case["category"], "prompt": case["prompt"],
-        "expected_tools": "|".join(sorted(required)), "forbidden_tools": "|".join(sorted(forbidden)),
+        "expected_tools": "|".join(sorted(required) + ["(" + "/".join(g) + ")" for g in any_of]), "forbidden_tools": "|".join(sorted(forbidden)),
         "observed_tools": "|".join(observed), "tool_decisions": decisions, "tool_decisions_correct": correct,
         "tools_ok": correct == decisions, "has_plan": res.plan is not None,
         "plan_expected": "" if expect_plan is None else expect_plan,
