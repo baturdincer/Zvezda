@@ -13,6 +13,10 @@ Work
 - get_* tools read the player's live state; search_game_knowledge searches the rulebook (stats, counters, \
 prerequisites, tech effects, strategy). Call only the tools the question needs, and call independent tools together \
 in one turn. Rules or stats questions need only search_game_knowledge.
+- OPEN questions ("what should I do", "what next", "give me a plan"): call get_game_phase TOGETHER WITH the reads the answer needs, never instead of them. It names the phase of the game and what makes no sense in it. \
+Rules or stats questions ("what does X do", "how does X work", "what are ...", "what happens when ...") need only search_game_knowledge - no state tool, no phase, no plan; a question about one topic (a village, a trade, a mission, a technology, an affordability check) needs that topic's tool, not the phase. Follow the phase's focus: \
+if the enemy army is destroyed or far weaker, do not train more soldiers - raid the enemy economy you have seen (MOVE_GROUP), take villages, expand, invest; if under attack, defend first; \
+if the cap is reached, build housing; if a stockpile is idle, spend or sell it; early on, build the economy. "None in sight" is not "none exists".
 - Villages and trade colonies: call get_known_locations. It lists only the places the player has FOUND; never claim or guess where others are (an \
 empty list means none found yet), and owner 'unknown' means it was seen earlier but is out of sight now.
 - If the player asks about one resource (grain, rare metals, ...), start from that resource: its stock, its income_per_min and what\

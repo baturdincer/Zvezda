@@ -103,6 +103,10 @@ class MockProvider:
                 calls.append(call("search_game_knowledge", query=question[:200], top_k=3))
             else:
                 combat, econ, tech = COMBAT.search(question), ECON.search(question), TECH.search(question)
+                if ACTIONABLE.search(question) and not MISSION.search(question) and not TRADE.search(question) and (combat or econ or re.search(r"what should i do|what next|next|plan for", question, re.I)):
+                    calls.append(call("get_game_phase"))
+                    if not combat and not econ:                    # a general "what should I do": read the situation the way a real commander would
+                        calls += [call("get_visible_enemies"), call("get_army_status"), call("get_player_resources")]
                 if combat:
                     calls += [call("get_visible_enemies"), call("get_army_status")]
                 if econ or tech or (combat and ACTIONABLE.search(question)) or re.search(r"\btrain|\bbuild|afford", question, re.I):
@@ -154,6 +158,18 @@ class MockProvider:
         res = results.get("get_player_resources", {})
         evidence = [n for n in results if n.startswith("get_")]
         evidence += [r["source_id"] for r in results.get("search_game_knowledge", {}).get("results", [])[:2]]
+        phase = results.get("get_game_phase", {})
+        calm = phase.get("phase") in ("ENEMY_ARMY_DESTROYED", "ARMY_ADVANTAGE") and (phase.get("army_ratio") in (None, "no enemy army in sight") or phase.get("phase") == "ENEMY_ARMY_DESTROYED")
+        if calm and not enemies:
+            # the enemy army is gone: no soldiers. Raid what has been seen, otherwise grow the economy (the branch below).
+            raid = MockProvider._raid_plan(results, evidence)
+            if raid:
+                return raid
+        elif phase.get("phase") == "POP_CAPPED":
+            housing = next((b["id"] for b in gd.buildings_in_category("housing", res.get("bloc_id")) if b.get("buildable")), None)
+            if housing:
+                return {"summary": "Build housing: the population cap is reached.", "confidence": 0.7, "evidence": evidence[:8],
+                        "actions": [{"action_type": "BUILD", "building_type": housing, "reason": "The population cap is reached; nothing else can be trained."}]}
         if enemies:
             by_class: dict[str, int] = {}
             for g in enemies:
@@ -249,6 +265,16 @@ class MockProvider:
             return None
         return {"summary": "Take the finished reward and start the next missions." if ms.get("claimable") else "Start the next missions.",
                 "confidence": 0.6, "evidence": evidence[:8], "actions": actions}
+
+    @staticmethod
+    def _raid_plan(results: dict[str, dict], evidence: list[str]) -> dict | None:
+        """After the enemy army is gone: send the army to a zone where enemy workers or buildings were seen. None when nothing is known (the economy branch then takes over)."""
+        en = results.get("get_visible_enemies", {})
+        target = next((g for g in en.get("groups", []) if g.get("kind") == "building"), None) or next((g for g in en.get("groups", [])), None)
+        if target is None:
+            return None
+        return {"summary": f"Press the advantage: raid the enemy in {target['zone'].replace('_', ' ')}.", "confidence": 0.6, "evidence": evidence[:8],
+                "actions": [{"action_type": "MOVE_GROUP", "target_zone": target["zone"], "reason": "The enemy army is gone; their economy is what is left to hit."}]}
 
     RESERVE = 150            # goods the commander keeps in the stockpile when it proposes a sale or a cargo
 
@@ -361,14 +387,14 @@ class MockProvider:
                          f"{res['population']}/{res['population_cap']}; {res['workers']['idle']} idle worker(s).")
         en = results.get("get_visible_enemies")
         if en and not en.get("error"):
-            if en["groups"]:
+            if en.get("groups"):
                 seen = ", ".join(f"{g['count']} {g['type']} in {g['zone']}" for g in en["groups"])
                 parts.append(f"Visible enemies: {seen}.")
             else:
                 parts.append("No enemies are currently visible.")
         army = results.get("get_army_status")
         if army and not army.get("error"):
-            parts.append(f"Own army: {army['totals_by_type'] or 'no military units'}.")
+            parts.append(f"Own army: {army.get('totals_by_type') or 'no military units'}.")
         tech = results.get("get_technology_status")
         if tech and not tech.get("error"):
             parts.append(f"Researched: {tech['researched'] or 'nothing yet'}.")

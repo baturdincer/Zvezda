@@ -140,6 +140,10 @@ namespace Zvezda.AI
                     s.missions.Add(new AiMission { id = m.id, status = MissionStatus.Names[state.Status[m.index]].ToLowerInvariant(), progress = state.Progress[m.index], time_left = Mathf.CeilToInt(engine.TimeLeft(state, m.index, now)) });
             }
 
+            // ---- the situation facts (phase 13): what this player destroyed lately, and how long ago an enemy soldier was last in sight ----
+            s.enemy_kills_recent = Mathf.Min(500, GameEvents.KillsWithin(120f));
+            s.seconds_since_enemy_seen = fog.LastEnemySoldierSeenAt < 0f ? -1 : Mathf.Clamp(Mathf.RoundToInt(Time.time - fog.LastEnemySoldierSeenAt), 0, 36000);
+
             // ---- technology (own) ----
             foreach (var t in GameDatabase.Techs)
                 if (me.HasTech(t.index)) s.researched_tech.Add(t.id);

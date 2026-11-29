@@ -1,0 +1,471 @@
+{
+  "match_id": "eval-match-01",
+  "player_index": 0,
+  "faction": "west",
+  "game_time": 780.0,
+  "resources": [
+    {
+      "id": "steel",
+      "amount": 540
+    },
+    {
+      "id": "coal",
+      "amount": 410
+    },
+    {
+      "id": "oil",
+      "amount": 260
+    },
+    {
+      "id": "grain",
+      "amount": 260
+    },
+    {
+      "id": "rare_metals",
+      "amount": 60
+    },
+    {
+      "id": "currency",
+      "amount": 150
+    }
+  ],
+  "population": 40,
+  "population_cap": 40,
+  "workers": {
+    "total": 14,
+    "idle": 0,
+    "building": 0,
+    "on_resource": [
+      {
+        "id": "steel",
+        "amount": 6
+      },
+      {
+        "id": "coal",
+        "amount": 4
+      },
+      {
+        "id": "oil",
+        "amount": 4
+      },
+      {
+        "id": "grain",
+        "amount": 0
+      },
+      {
+        "id": "rare_metals",
+        "amount": 0
+      },
+      {
+        "id": "currency",
+        "amount": 0
+      }
+    ]
+  },
+  "own_units": [
+    {
+      "type": "laborer",
+      "count": 14,
+      "zone": "southwest_complex",
+      "avg_hp_pct": 100
+    },
+    {
+      "type": "gi_rifleman",
+      "count": 6,
+      "zone": "south_rail",
+      "avg_hp_pct": 100
+    },
+    {
+      "type": "bazooka_team",
+      "count": 4,
+      "zone": "south_rail",
+      "avg_hp_pct": 95
+    },
+    {
+      "type": "jeep",
+      "count": 1,
+      "zone": "central_junction",
+      "avg_hp_pct": 100
+    },
+    {
+      "type": "trade_convoy",
+      "count": 1,
+      "zone": "south_rail",
+      "avg_hp_pct": 100
+    }
+  ],
+  "own_buildings": [
+    {
+      "type": "capitol",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "motor_pool",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "barracks",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "research_lab",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "suburban_housing",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "suburban_housing",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "suburban_housing",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "stock_exchange",
+      "zone": "south_rail",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "trade_station",
+      "zone": "south_rail",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    },
+    {
+      "type": "press_office",
+      "zone": "south_rail",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    }
+  ],
+  "visible_enemies": [],
+  "visible_resources": [
+    {
+      "type": "steel",
+      "zone": "southwest_complex",
+      "remaining": 2100
+    },
+    {
+      "type": "coal",
+      "zone": "southwest_complex",
+      "remaining": 2050
+    },
+    {
+      "type": "oil",
+      "zone": "south_rail",
+      "remaining": 700
+    },
+    {
+      "type": "steel",
+      "zone": "west_mine",
+      "remaining": 3500
+    },
+    {
+      "type": "oil",
+      "zone": "central_junction",
+      "remaining": 1500
+    }
+  ],
+  "researched_tech": [
+    "free_enterprise"
+  ],
+  "researching": [],
+  "recent_events": [
+    {
+      "type": "ENEMY_SPOTTED",
+      "zone": "central_junction",
+      "seconds_ago": 12,
+      "detail": "5 bronebojshchik"
+    }
+  ],
+  "explored_zones": [
+    "southwest_complex",
+    "south_rail",
+    "west_mine",
+    "central_junction",
+    "southeast_oilfield",
+    "west_junction",
+    "south_central"
+  ],
+  "income_per_min": [
+    {
+      "id": "steel",
+      "amount": 260
+    },
+    {
+      "id": "coal",
+      "amount": 230
+    },
+    {
+      "id": "oil",
+      "amount": 120
+    },
+    {
+      "id": "grain",
+      "amount": 200
+    },
+    {
+      "id": "rare_metals",
+      "amount": 40
+    },
+    {
+      "id": "currency",
+      "amount": 21
+    }
+  ],
+  "visible_neutrals": [
+    {
+      "kind": "village",
+      "zone": "west_junction",
+      "owner": "neutral",
+      "count": 1
+    },
+    {
+      "kind": "village",
+      "zone": "south_central",
+      "owner": "unknown",
+      "count": 1
+    },
+    {
+      "kind": "trade_colony",
+      "zone": "west_mine",
+      "owner": "unknown",
+      "count": 1
+    }
+  ],
+  "market": {
+    "mode": "floating",
+    "lot_size": 20,
+    "max_lots": 20,
+    "commission_pct": 4,
+    "building_ready": true,
+    "rows": [
+      {
+        "resource": "steel",
+        "buy_price": 0.34,
+        "sell_price": 0.31,
+        "trend": "down",
+        "quota_left": null
+      },
+      {
+        "resource": "coal",
+        "buy_price": 0.47,
+        "sell_price": 0.43,
+        "trend": "up",
+        "quota_left": null
+      },
+      {
+        "resource": "grain",
+        "buy_price": 0.35,
+        "sell_price": 0.32,
+        "trend": "flat",
+        "quota_left": null
+      },
+      {
+        "resource": "oil",
+        "buy_price": 1.04,
+        "sell_price": 0.96,
+        "trend": "flat",
+        "quota_left": null
+      },
+      {
+        "resource": "rare_metals",
+        "buy_price": 4.37,
+        "sell_price": 4.03,
+        "trend": "flat",
+        "quota_left": null
+      }
+    ]
+  },
+  "trade_colonies": [
+    {
+      "kind": "harbor",
+      "zone": "west_mine",
+      "distance": 84,
+      "buys": [
+        {
+          "resource": "steel",
+          "price_per_unit": 0.58,
+          "room_pct": 72
+        },
+        {
+          "resource": "coal",
+          "price_per_unit": 0.54,
+          "room_pct": 100
+        },
+        {
+          "resource": "grain",
+          "price_per_unit": 0.44,
+          "room_pct": 100
+        }
+      ]
+    }
+  ],
+  "caravans": [
+    {
+      "unit_type": "trade_convoy",
+      "state": "idle",
+      "resource": "",
+      "amount": 0,
+      "colony_zone": "",
+      "proceeds": 0,
+      "hp_pct": 100
+    }
+  ],
+  "missions": [
+    {
+      "id": "w_ecn_1",
+      "status": "claimed",
+      "progress": 1,
+      "time_left": -1
+    },
+    {
+      "id": "w_ecn_2a",
+      "status": "active",
+      "progress": 1,
+      "time_left": -1
+    },
+    {
+      "id": "w_ecn_2b",
+      "status": "excluded",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_ecn_3a",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_ecn_3b",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_tec_1",
+      "status": "claimed",
+      "progress": 1,
+      "time_left": -1
+    },
+    {
+      "id": "w_tec_2a",
+      "status": "available",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_tec_2b",
+      "status": "available",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_tec_3a",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_tec_3b",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_mob_1",
+      "status": "claimed",
+      "progress": 1,
+      "time_left": -1
+    },
+    {
+      "id": "w_mob_2",
+      "status": "available",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_mob_3",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_mob_4a",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_mob_4b",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_dip_1",
+      "status": "available",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_dip_2",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_dip_3a",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    },
+    {
+      "id": "w_dip_3b",
+      "status": "locked",
+      "progress": 0,
+      "time_left": -1
+    }
+  ],
+  "enemy_kills_recent": 0,
+  "seconds_since_enemy_seen": -1
+}

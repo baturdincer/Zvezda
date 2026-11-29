@@ -88,6 +88,7 @@ namespace Zvezda
         {
             if (killer == null || killer.OwnerIndex < 0 || victim.OwnerIndex < 0 || killer.OwnerIndex == victim.OwnerIndex) return;
             World.Stats?.Kill(killer.OwnerIndex);
+            World.Player(killer.OwnerIndex)?.NotifyTrade("ENEMY_DESTROYED", victim.TypeId);          // the owner of the killer learns it: the AI snapshot counts these
             if (Hub == null) return;
             if (victim is UnitEntity u) Hub.Emit(new MissionEvent(killer.OwnerIndex, "kill", 1, u.Def.id, u.Def.armorClass, "unit", "any"));
             else if (victim is BuildingEntity b) Hub.Emit(new MissionEvent(killer.OwnerIndex, "kill", 1, b.Def.id, "building", b.Def.category, "any"));

@@ -179,6 +179,7 @@ namespace Zvezda
             int bar = message.IndexOf('|');
             string type = bar > 0 ? message.Substring(0, bar) : "INFO";
             string detail = bar > 0 ? message.Substring(bar + 1) : message;
+            if (type == "ENEMY_DESTROYED") { GameEvents.RecordKill(); return; }          // counted for the AI's picture of the situation; no toast, no list entry
             GameEvents.Add(type, "", detail);
             GameEvents.Toast(type == "COMMAND_REJECTED" ? "Rejected: " + detail : detail);
         }

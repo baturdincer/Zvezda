@@ -90,6 +90,9 @@ class OpenAICompatProvider:
                                                         "parameters": t.input_schema}} for t in tools],
             "tool_choice": "auto",
         }
+        temperature = os.environ.get("ZVEZDA_LLM_TEMPERATURE", "").strip()
+        if temperature:                       # 0 makes the same state give the same answer; not sent by default (some models refuse the field)
+            body["temperature"] = float(temperature)
         headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
         url = f"{self.base_url}/chat/completions"
         streaming = on_text is not None or cancel is not None or on_tool_args is not None

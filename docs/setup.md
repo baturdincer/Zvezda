@@ -41,6 +41,7 @@ Edit `ai/.env`:
 | `OPENAI_API_KEY`, `ZVEZDA_OPENAI_MODEL` | OpenAI key and model; default model `gpt-4.1-mini` (small, cheap, good at tool calling) |
 | `ANTHROPIC_API_KEY`, `ZVEZDA_LLM_MODEL`, `ZVEZDA_LLM_EFFORT` | Claude key, model (default `claude-opus-5-5`) and effort `low` … `max` |
 | `ZVEZDA_POOL_MAX`, `ZVEZDA_POOL_IDLE_TTL_S`, `ZVEZDA_POOL_START_TIMEOUT_S`, `ZVEZDA_POOL_WAIT_S` | tool-server pool: max live processes (16), idle seconds before closing (300), start timeout (30), how long a session waits for a free slot when all are busy before it is told the commander is busy (20) |
+| `ZVEZDA_LLM_TEMPERATURE` | optional, OpenAI-style providers: `0` makes the same state give the same answer (not sent unless set; some models refuse the field) |
 | `ZVEZDA_OPENAI_BASE_URL` | only for another OpenAI-style server, for example a local Ollama (`openai_compat`) |
 
 With the provider left empty, the one whose key is present is used. Check which model names your
@@ -221,11 +222,11 @@ cd evaluation
 ```
 
 ```bash
-python run_eval.py --provider anthropic
+python run_eval.py --provider openai        # or anthropic; leave --provider out to use the one in ai/.env (the one whose key is set)
 ```
 
-Results are written to `evaluation/results/anthropic/` (`results.csv`, `summary.md`,
-`raw_logs.jsonl`). Running against a real model sends 55 prompts with several tool-calling
+Results are written to `evaluation/results/<provider>/` (or the folder given with `--out`) (`results.csv`, `summary.md`,
+`raw_logs.jsonl`). Running against a real model sends 61 prompts with several tool-calling
 turns each and is billed by your provider.
 
 ## 6. Troubleshooting

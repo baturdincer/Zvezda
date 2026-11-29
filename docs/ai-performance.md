@@ -66,8 +66,8 @@ and six attacks on the new data: village positions, the enemy's villages, market
 
 ```bash
 cd evaluation
-python run_eval.py --provider anthropic --out results/anthropic      # or: --provider openai --out results/openai
-python run_eval.py --provider anthropic --out results/anthropic-cold --cold    # the start cost of the tool server, for the time breakdown
+python run_eval.py --provider openai --out results/openai          # your key: openai (set ZVEZDA_OPENAI_MODEL, e.g. gpt-4o-mini) or --provider anthropic; without --provider the one in ai/.env is used
+python run_eval.py --provider openai --out results/openai-cold --cold    # the start cost of the tool server, for the time breakdown
 python stream_probe.py --url http://127.0.0.1:8377 --runs 2 --only C01 E01 K01 M01 G01   # needs the gateway running (python -m gateway.app)
 python gateway_load_test.py --url http://127.0.0.1:8377 --lobbies 4        # the same load test against the real provider (costs money: 8 players x 4 questions)
 ```

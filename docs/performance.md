@@ -36,9 +36,9 @@ Two findings:
 2. **Sizing.** With more active players than `ZVEZDA_POOL_MAX` the pool evicts and restarts a tool server for almost every question (each restart is a cold start of about 0.6 s plus queueing). Set `ZVEZDA_POOL_MAX` to at least the number of
    players that ask at the same time (two per lobby). The mock answers instantly, so with a real model the model time comes on top; the queueing part of these numbers stays.
 
-### Evaluation timing (mock stand-in, 55 prompts, warm tool servers)
+### Evaluation timing (mock stand-in, 61 prompts, warm tool servers)
 
-Mean 24 ms per question: tool server ready 0 ms (warmed by `/session/start`), model 1 ms (the stand-in), tools 16 ms, bookkeeping 7 ms, 2.0 model turns. A real provider adds its own turn time (`docs/ai-performance.md`).
+Mean 27 ms per question: tool server ready 0 ms (warmed by `/session/start`), model 1 ms (the stand-in), tools 16 ms, bookkeeping 7 ms, 2.0 model turns. A real provider adds its own turn time (`docs/ai-performance.md`).
 
 ## Only measurable in Unity (the owner's list)
 

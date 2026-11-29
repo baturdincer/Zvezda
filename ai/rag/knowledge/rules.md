@@ -234,3 +234,13 @@ own while you play, so start the matching missions early. In the East keep the t
 fits your game: the industrial and collectivisation crowns exclude each other, and so do holding the line and the export plan. In the West a fork decides your style: credit or investment, armour or infantry,
 a strike force or a defensive doctrine, a merchant fleet or a protectorate - choose the one your army and economy already point to.
 
+## Phases of the game and what to do in each
+<!-- id: strategy_phases_v1 -->
+The commander reads the situation as a phase (tool get_game_phase), worked out only from what the player can see. UNDER_ATTACK: enemy soldiers stand in a zone where the player has buildings, or something was hit in the last 25 seconds:
+defend first with the counter to what attacks, pull the army back, repair, and postpone caravan trips and expansion. ENEMY_ARMY_DESTROYED: the player has destroyed at least three enemy units lately, has seen no enemy soldier for 20 seconds and still has an
+army: do not train more soldiers; press the advantage by raiding the enemy workers and buildings that were seen (MOVE_GROUP to their zone), take villages, expand, invest in the economy, trade and missions. Example: 12 Red Guards, no enemy in sight for
+75 seconds, 9 kills, 900 steel idle - raid the enemy workers, build a second production building or sell the surplus; adding Red Guards is the wrong answer. ARMY_ADVANTAGE: the army is at least twice as strong as the enemy army in sight: attack it, produce only
+what the fight needs. POP_CAPPED: build housing before anything that trains units. EARLY_ECONOMY (first five minutes or a tiny army): workers on every resource, the grain and housing buildings of your own bloc (Kolkhoz and Kommunalka in the East, Farm and Suburban Housing in the West), the production building, a scout; no attack. ECONOMY_SURPLUS: a stockpile of
+600 or more is idle: spend it on the units the army lacks, technology, buildings and missions, or sell it. STEADY: grow the economy, work the active missions, scout. "No enemy in sight" never means that none exists: the enemy army may be elsewhere.
+Legal is not the same as wise: the rules allow training soldiers when the enemy army is gone, but the plan should not.
+

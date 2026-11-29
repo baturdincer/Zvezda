@@ -18,6 +18,8 @@ namespace Zvezda
 
         public Texture2D Texture { get; private set; }
         public readonly HashSet<string> ExploredZones = new HashSet<string>();
+        /// <summary>Time.time when an enemy soldier was last in sight; negative = never.</summary>
+        public float LastEnemySoldierSeenAt = -1f;
 
         int size;
         byte[] cells;
@@ -91,7 +93,12 @@ namespace Zvezda
             foreach (var z in GameDatabase.Map.zones)
                 if (!ExploredZones.Contains(z.id) && ZoneSeen(z)) ExploredZones.Add(z.id);
 
-            foreach (var u in World.Units) Apply(u);
+            foreach (var u in World.Units)
+            {
+                Apply(u);
+                // the last time an enemy SOLDIER was in this player's sight (the AI is told how long ago, never where)
+                if (u.Alive && !u.IsMine && u.OwnerIndex >= 0 && u.IsMilitary && local != null && !revealAll && Cell(u.transform.position) == Visible) LastEnemySoldierSeenAt = Time.time;
+            }
             foreach (var b in World.Buildings) Apply(b);
             foreach (var n in World.Nodes) Apply(n);
             foreach (var v in World.Villages) Apply(v);

@@ -1,7 +1,7 @@
 # MCP tool reference — "Zvezda Strategic Commander"
 
 Server: `ai/mcp_server/server.py` (official MCP Python SDK, stdio transport).
-Thirteen tools: ten read the live match, one computes costs, one is RAG, one records a proposal.
+Fourteen tools: eleven read the live match, one computes costs, one is RAG, one records a proposal.
 
 Common rules:
 
@@ -20,6 +20,7 @@ Common rules:
 | `get_base_status` | read | — | `items[{type,zone,hp_pct,under_construction,queue[],researching}]` |
 | `get_visible_enemies` | read | `zone?` (enum of 9 zones) | `groups[{kind,type,count,zone,avg_hp_pct}]`, `total_visible_enemy_units`, `explored_zones` |
 | `get_technology_status` | read | — | `researched[]`, `in_progress[]`, `available[{tech_id,name,cost,prerequisite_tech_met}]`, `has_tech_building` |
+| `get_game_phase` | read | — | `phase` (`UNDER_ATTACK`, `ENEMY_ARMY_DESTROYED`, `ARMY_ADVANTAGE`, `POP_CAPPED`, `EARLY_ECONOMY`, `ECONOMY_SURPLUS`, `STEADY`), `reasons[]`, `focus`, `my_army_power`, `visible_enemy_power`, `army_ratio` (against the enemy army IN SIGHT only), `enemy_workers_visible`, `enemy_buildings_visible`, `enemy_kills_recent`, `seconds_since_enemy_seen`, `surplus[]`, `discouraged_now[]`, `principles[]` - derived only from the filtered snapshot (`ai/common/phase.py`) |
 | `get_known_locations` | read | `kind?` (`village`\|`trade_colony`) | `locations[{kind,zone,owner,count}]` (only places the player has FOUND; owner `neutral`/`yours`/`enemy`/`unknown`, never a position or a player), `explored_zones`, `village_terms{tribute,yield,every_seconds,how}` |
 | `get_market_prices` | read | — | `market`, `mode` (`planned`\|`floating`), `currency`, `lot_size`, `max_lots`, `commission_pct`, `building_ready`, `building`, `prices[{resource, buy, sell, trend, quota_lots_left}]` (prices are public; `quota_lots_left` is null on a free market) |
 | `get_trade_routes` | read | — | `colonies[{kind, kind_name, zone, distance, buys[{resource, price_per_unit, room_pct}]}]` (only colonies the player has FOUND; never a position or a player), `caravans[{unit_type, state, resource, amount, colony_zone, proceeds, hp_pct}]` (the player's own), `idle_caravans`, `caravan_capacity_units`, `lot_size`, `route_distance{min,max}` |
