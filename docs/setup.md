@@ -109,6 +109,8 @@ option to turn auto-start off. Details:
 - The packages must be installed once (`pip install -r requirements.txt`); the lobby tells you if not.
 - Settings such as the API key are read by the gateway from `ai/.env`, never by the game.
 
+**Easiest way to move a build:** `python tools/package_build.py --build UnityRTS/Builds/Zvezda --out Zvezda-package` (add `--with-env` to take your API key along) makes one folder with the game, the `ai` folder and the game data. Copy it, run `SETUP_AI.bat` once on the new computer (Python 3.11+ must be installed), then start `Zvezda.exe`. The manual steps below are what that script does.
+
 **Running a build on another computer.** The game inside `Zvezda.exe` does not need Python, but the AI does. Copy the whole `ai` folder next to the build (without `.venv` and `data`; a copied `.venv` points at the Python of the old computer and the gateway stops at once), copy `UnityRTS/Assets/Resources/GameData` to `ai/GameData` (a build has no Unity project, and the gateway reads the same JSON files the game was built from), install Python 3.11+, then run `python -m venv .venv` and `.venv\Scripts\pip install -r requirements.txt` inside `ai`, and put your `ai/.env` there. Without `ai/GameData` the gateway answers every question with HTTP 500 (`resources.json` not found in `data/gateway.log`).
 
 Try the agent without Unity:
