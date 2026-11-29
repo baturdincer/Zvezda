@@ -6,7 +6,10 @@ from pathlib import Path
 
 AI_DIR = Path(__file__).resolve().parent.parent
 REPO_DIR = AI_DIR.parent
-GAME_DATA_DIR = Path(os.environ.get("ZVEZDA_GAME_DATA", REPO_DIR / "UnityRTS" / "Assets" / "Resources" / "GameData"))
+_REPO_DATA = REPO_DIR / "UnityRTS" / "Assets" / "Resources" / "GameData"
+# In a repository checkout the data lives in the Unity project; next to a built game there is no Unity project, so a copy of that
+# folder placed at ai/GameData is used instead (docs/setup.md, "Running a build on another computer").
+GAME_DATA_DIR = Path(os.environ.get("ZVEZDA_GAME_DATA", _REPO_DATA if _REPO_DATA.is_dir() else AI_DIR / "GameData"))
 KNOWLEDGE_DIR = AI_DIR / "rag" / "knowledge"
 INDEX_PATH = Path(os.environ.get("ZVEZDA_INDEX", AI_DIR / "rag" / "index" / "index.json"))
 SCHEMA_PATH = Path(os.environ.get("ZVEZDA_SCHEMA", AI_DIR / "agent" / "schemas" / "action_plan.schema.json"))
