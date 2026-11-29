@@ -20,7 +20,7 @@ AI must gain no information and no authority beyond what that player already has
 | Malformed plans never reach gameplay | JSON Schema check in the MCP tool, again in the agent, again in Unity (`ActionPlanSchema.cs`). |
 | Legal-looking but impossible plans are stopped | `GameActionValidator.cs` re-checks against live state after approval; the Fusion host validates every command again in `CommandProcessor.cs`. |
 | Runaway agent | Step limit (8), tool-call limit (14), per-tool timeout (10 s), request timeout (90 s). |
-| No dangerous tools | The server exposes thirteen game tools only (`docs/mcp-tools.md`): no filesystem, shell, HTTP or code execution. API keys are not passed to the MCP server process. |
+| No dangerous tools | The server exposes fourteen game tools only (`docs/mcp-tools.md`): no filesystem, shell, HTTP or code execution. API keys are not passed to the MCP server process. |
 
 ## Test cases
 

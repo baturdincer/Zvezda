@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 
-from . import gamedata, trade as trade_math
+from . import gamedata, phase as phase_rules, trade as trade_math
 from .snapshot import stock
 
 
@@ -74,6 +74,7 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
     pop_free = int(snapshot["population_cap"]) - int(snapshot["population"])
     queued_research = {r["tech"] for r in snapshot.get("researching", [])}
     mstate = {e["id"]: e["status"] for e in snapshot.get("missions", [])}        # the plan's own copy: a claim opens the next mission for a later action
+    sit = phase_rules.situation(snapshot)
     caravans = [dict(c) for c in snapshot.get("caravans", [])]       # a plan that sends two caravans needs two idle ones; the snapshot itself is never changed
     faction = snapshot.get("faction")
     results = []
@@ -178,7 +179,12 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
             reason = _check_route(gd, snapshot, a, budget, caravans)
         else:
             reason = "Unknown action type"
-        results.append({"index": i, "ok": reason == "", "reason": reason})
+        entry = {"index": i, "ok": reason == "", "reason": reason}
+        if reason == "":
+            note = phase_rules.advice(snapshot, a, sit)               # legal, but makes no sense in this phase of the game (the soft mask)
+            if note:
+                entry["advice"] = note
+        results.append(entry)
     return results
 
 

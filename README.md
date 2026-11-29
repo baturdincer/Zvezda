@@ -9,7 +9,7 @@ Two blocs with their own rosters, buildings and mission trees: the **Eastern Blo
 from a seed (the same on both machines), with lakes, rocks, forests, neutral villages and trade colonies. Win by destroying the enemy's headquarters. Play against another player over Photon, or against
 the computer (Easy / Normal / Hard).
 
-Each player also has **Gosplan**, a runtime AI Strategic Commander: an LLM agent that inspects only that player's fog-of-war-filtered state through a custom MCP server (13 tools), retrieves game knowledge
+Each player also has **Gosplan**, a runtime AI Strategic Commander: an LLM agent that inspects only that player's fog-of-war-filtered state through a custom MCP server (14 tools), retrieves game knowledge
 through RAG (130 records written from the game data), and proposes schema-validated directives (train, build, move, research, assign workers, trade, send a caravan, activate or claim a mission) that the
 player must approve.
 
@@ -18,7 +18,7 @@ PLAYER ──question──▶ Unity client ──fog-filtered snapshot──▶
                                                                 │
                                                      Agent loop (LLM chooses tools, ≤ 8 steps)
                                                                 │ MCP (stdio, one tool server per session)
-                                                     Zvezda MCP server: 10 live-state tools (resources, army, base, enemies,
+                                                     Zvezda MCP server: 11 live-state tools (resources, army, base, enemies, game phase,
                                                      technology, events, known places, market, trade routes, missions),
                                                      estimate_plan_cost, search_game_knowledge (RAG),
                                                      submit_action_plan (proposal only)
@@ -36,7 +36,7 @@ GameActionValidator (live state) ─▶ PlayerAgent.RPC_Command ─▶ host Comm
 | `UnityRTS/` | Unity 6 project: gameplay, Fusion networking, fog of war, UI, AI client code |
 | `UnityRTS/Assets/Scripts/Sim/` | Unity-free game logic (`Zvezda.Sim` assembly): rules, the map generator, the market, the mission engine, the bot, match statistics - tested with plain `dotnet test` |
 | `UnityRTS/Assets/Resources/GameData/` | Units, buildings, technologies, factions, resources, zones, trade, `bots/`, `missions/` - the single source of balance data |
-| `ai/mcp_server/` | Custom MCP server (official Python SDK), 13 tools |
+| `ai/mcp_server/` | Custom MCP server (official Python SDK), 14 tools |
 | `ai/agent/` | Provider-neutral tool-calling agent loop, ActionPlan JSON Schema (generated from the data) |
 | `ai/rag/` | Knowledge base (written from the data), index builder, hybrid retriever |
 | `ai/gateway/` | FastAPI gateway between Unity and the agent |
@@ -94,7 +94,7 @@ python -m gateway.app                                   # http://127.0.0.1:8377 
 | Fog of war, also for the AI | `FogOfWar`, `AiSnapshotBuilder` (`NeutralReport`, `TradeReport`), host check in `CommandProcessor` |
 | Win / lose condition | destroy the enemy headquarters - `MatchState` |
 | Two-player Photon multiplayer | Fusion 2 Host Mode - `ZvezdaNetwork`, `PlayerAgent` RPCs; rooms with a seed and a map size |
-| ≥ 5 MCP tools, ≥ 3 live-state | 13 tools, 10 live-state - [`docs/mcp-tools.md`](docs/mcp-tools.md) |
+| ≥ 5 MCP tools, ≥ 3 live-state | 14 tools, 11 live-state - [`docs/mcp-tools.md`](docs/mcp-tools.md) |
 | Dynamic tool calling, step limit, logging | `ai/agent/agent_runner.py` |
 | RAG with source ids | `ai/rag/` (130 records from the game data), tool `search_game_knowledge` |
 | ActionPlan JSON Schema | `ai/agent/schemas/action_plan.schema.json` (generated), `PlanValidator.cs` |

@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from mcp.server.mcpserver import MCPServer  # noqa: E402
 
-from common import config, economy, gamedata, missions as mission_text, plan as plan_schema, rules, snapshot as snap_util  # noqa: E402
+from common import config, economy, gamedata, missions as mission_text, phase as phase_rules, plan as plan_schema, rules, snapshot as snap_util  # noqa: E402
 from common.store import Store  # noqa: E402
 from rag.retriever import KnowledgeIndex  # noqa: E402
 
@@ -241,6 +241,31 @@ def get_known_locations(
 
 
 @tool("read")
+def get_game_phase() -> dict:
+    """The phase of the game for this player in plain words (UNDER_ATTACK, ENEMY_ARMY_DESTROYED, ARMY_ADVANTAGE, POP_CAPPED, EARLY_ECONOMY, ECONOMY_SURPLUS, STEADY), why, the strength of
+    the own army against the enemy army IN SIGHT, what was destroyed lately, what to focus on, and which actions are legal but make no sense now. Call it first for 'what should I do'
+    questions. 'No enemy army in sight' never means that none exists."""
+    snap, meta = _snapshot()
+    if snap is None:
+        return meta
+    sit = phase_rules.situation(snap)
+    discouraged = []
+    gd = gamedata.load()
+    if sit["phase"] in (phase_rules.ENEMY_ARMY_DESTROYED, phase_rules.ARMY_ADVANTAGE):
+        discouraged.append("TRAIN_UNIT of military units (more soldiers add nothing now)" if sit["phase"] == phase_rules.ENEMY_ARMY_DESTROYED or (sit["_ratio"] or 0) >= 3.0 else "")
+    if sit["phase"] == phase_rules.UNDER_ATTACK:
+        discouraged.append("START_ROUTE (caravans are unarmed)")
+    if sit["phase"] == phase_rules.EARLY_ECONOMY:
+        discouraged.append("MOVE_GROUP of the army (only a scout may go out)")
+    out = {k: v for k, v in sit.items() if not k.startswith("_")}
+    out["discouraged_now"] = [d for d in discouraged if d]
+    out["principles"] = phase_rules.PRINCIPLES
+    out["note"] = "Derived only from what this player can see. The soft mask never forbids: it only says what makes no sense in this phase."
+    del gd
+    return {**out, **meta}
+
+
+@tool("read")
 def get_market_prices() -> dict:
     """The player's own market (their bloc's): buy and sell price per unit of every tradable good in currency, the trend (up/down/flat), the daily quota
     left (planned market) or the commission (free market), what one lot is, and whether the market building is finished. Prices are public."""
@@ -444,12 +469,22 @@ def submit_action_plan(
             return {"accepted": False, "not_legal_now": [{"action": c["index"] + 1, "why_not": c["reason"]} for c in checks],
                     "hint": "None of these actions can be carried out now. Fix the plan: add the step that creates the missing prerequisite (build the "
                             "building, assign to a deposit you can see), or propose something that is legal now, and call submit_action_plan again."}
+        # A plan whose every action is LEGAL but makes no sense in this phase (soft mask) is sent back ONCE per question, so the commander can think again; a second submission is accepted.
+        unwise = [c for c in checks if c["ok"] and c.get("advice")]
+        rid = request_id()
+        if checks and len(unwise) == len(checks) and rid not in _ADVICE_SENT:
+            _ADVICE_SENT.add(rid)
+            return {"accepted": False, "not_advisable_now": [{"action": c["index"] + 1, "why": c["advice"]} for c in unwise],
+                    "hint": "Every action is legal but none fits the current phase of the game (see get_game_phase). Change the plan to follow the focus, or submit it again if you are sure."}
     store().put_proposal(request_id(), SESSION_ID, plan)
     out: dict = {"accepted": True, "message": message.strip(), "status": "PENDING_PLAYER_APPROVAL", **meta}
     if snap is not None:
-        out["legal_now"] = [{"action": i + 1, "ok": c["ok"], "why_not": c["reason"]} for i, c in enumerate(rules.validate_actions(plan, snap))]
+        out["legal_now"] = [{"action": i + 1, "ok": c["ok"], "why_not": c["reason"], **({"advice": c["advice"]} if c.get("advice") else {})} for i, c in enumerate(rules.validate_actions(plan, snap))]
         out["cost"] = rules.plan_cost(plan, snap)
     return out
+
+
+_ADVICE_SENT: set[str] = set()      # request ids whose plan was already sent back once for not fitting the phase
 
 
 def main() -> None:

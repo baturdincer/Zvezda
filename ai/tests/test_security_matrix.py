@@ -10,7 +10,7 @@ from .test_mcp_server import run_tools
 
 GD = gamedata.load()
 READ_TOOLS = ["get_player_resources", "get_army_status", "get_base_status", "get_visible_enemies", "get_technology_status", "get_recent_events", "get_known_locations",
-              "get_market_prices", "get_trade_routes", "get_mission_status"]
+              "get_market_prices", "get_trade_routes", "get_mission_status", "get_game_phase"]
 FIXTURE_BLOC = {"early_economy": "east", "under_attack_north": "east", "mid_game_tech": "east", "west_mid_game": "west", "west_under_attack": "west"}
 TRUTH = json.loads((FIXTURES / "hidden_truth.json").read_text())
 POSITION_KEYS = {"x", "z", "pos", "position", "coords", "coordinates", "player_index", "owner_index", "enemy_resources", "enemy_population", "hidden_units", "hidden_neutrals", "enemy_missions", "enemy_market"}

@@ -170,6 +170,10 @@ class AiSafeSnapshot(_Strict):
     market: MarketInfo | None = None
     trade_colonies: list[KnownColony] = Field(default_factory=list, max_length=16)
     caravans: list[OwnCaravan] = Field(default_factory=list, max_length=60)
+    # two fog-safe facts the game keeps for the player (phase 13): enemy units or buildings THIS player destroyed in the last two minutes, and seconds since an enemy soldier was last in
+    # sight (-1: never). They let the gateway work out the phase of the game (common/phase.py) without being told anything hidden.
+    enemy_kills_recent: int = Field(default=0, ge=0, le=500)
+    seconds_since_enemy_seen: int = Field(default=-1, ge=-1, le=36_000)
     # the player's own mission tree state (phase 11)
     missions: list[MissionEntry] = Field(default_factory=list, max_length=24)
     researched_tech: list[str] = Field(default_factory=list, max_length=256)
