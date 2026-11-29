@@ -224,7 +224,7 @@ def get_visible_enemies(
 def get_known_locations(
     kind: Annotated[Literal["village", "trade_colony"] | None, Field(description="Optional: only villages or only trade colonies.")] = None,
 ) -> dict:
-    """Neutral villages and trade colonies the player has FOUND, by zone and owner, with what a village costs and yields. Places in the fog
+    """LIVE state (what a village is or does: search_game_knowledge): neutral villages and trade colonies the player has FOUND, by zone and owner, with what a village costs and yields. Places in the fog
     are never listed: an empty list means none found yet, not none present. Owner 'unknown' = seen earlier, out of sight now."""
     snap, meta = _snapshot()
     if snap is None:
@@ -269,7 +269,7 @@ def get_game_phase() -> dict:
 
 @tool("read")
 def get_market_prices() -> dict:
-    """The player's own market (their bloc's): buy and sell price per unit of every tradable good in currency, the trend (up/down/flat), the daily quota
+    """LIVE state: the player's own market (their bloc's): buy and sell price per unit of every tradable good in currency, the trend (up/down/flat), the daily quota
     left (planned market) or the commission (free market), what one lot is, and whether the market building is finished. Prices are public."""
     snap, meta = _snapshot()
     if snap is None:
@@ -292,7 +292,7 @@ def get_market_prices() -> dict:
 
 @tool("read")
 def get_trade_routes() -> dict:
-    """The trade colonies the player has FOUND (zone, kind, distance of the road, what each buys and for how much, how much more it will take) and the
+    """LIVE state (for how trade works, what a kind of colony buys in general or how a caravan is paid use search_game_knowledge): the trade colonies the player has FOUND (zone, kind, distance of the road, what each buys and for how much, how much more it will take) and the
     player's own caravans (idle or on a trip, cargo, where). Colonies in the fog are never listed; an empty list means none found yet."""
     snap, meta = _snapshot()
     if snap is None:
@@ -316,7 +316,7 @@ def get_trade_routes() -> dict:
 
 @tool("read")
 def get_mission_status() -> dict:
-    """The player's OWN mission tree: which missions are active (progress, time left), completed and waiting to be claimed, available to activate (with goal,
+    """LIVE state (for how missions work use search_game_knowledge): the player's OWN mission tree: which missions are active (progress, time left), completed and waiting to be claimed, available to activate (with goal,
     reward, time limit, penalty, what they need and which other missions they close) and how many can still be activated. Nobody else's missions exist for you."""
     snap, meta = _snapshot()
     if snap is None:

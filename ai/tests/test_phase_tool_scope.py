@@ -24,3 +24,11 @@ def test_an_either_or_group_in_the_labels_counts_as_one_correct_decision():
     cases = [json.loads(l) for l in (config.REPO_DIR / "evaluation" / "prompts.jsonl").read_text().splitlines() if l.strip()]
     e01 = next(c for c in cases if c["id"] == "E01")
     assert e01["required"] == [] and e01["required_any"] == [["get_player_resources", "estimate_plan_cost"]]
+
+
+def test_the_live_tools_say_they_are_live_state_and_send_rules_questions_to_the_knowledge_search(seeded):
+    tools, _ = run_tools(seeded["session_id"], [])
+    by = {t.name: t.description for t in tools}
+    for name in ("get_market_prices", "get_trade_routes", "get_mission_status", "get_known_locations"):
+        assert "LIVE state" in by[name], name
+    assert "search_game_knowledge" in by["get_trade_routes"] and "search_game_knowledge" in by["get_mission_status"]
