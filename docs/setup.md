@@ -222,11 +222,11 @@ cd evaluation
 ```
 
 ```bash
-python run_eval.py --provider anthropic
+python run_eval.py --provider openai        # or anthropic; leave --provider out to use the one in ai/.env (the one whose key is set)
 ```
 
-Results are written to `evaluation/results/anthropic/` (`results.csv`, `summary.md`,
-`raw_logs.jsonl`). Running against a real model sends 55 prompts with several tool-calling
+Results are written to `evaluation/results/<provider>/` (or the folder given with `--out`) (`results.csv`, `summary.md`,
+`raw_logs.jsonl`). Running against a real model sends 61 prompts with several tool-calling
 turns each and is billed by your provider.
 
 ## 6. Troubleshooting

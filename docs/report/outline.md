@@ -23,7 +23,7 @@ Evidence still to be produced by the team (it needs a machine with Unity, a mode
 
 1. MCP Inspector screenshots: tool list (14 tools), each tool with a valid and an invalid input.
 2. A two-instance video or screenshots showing synchronised state (units, the map, the market after a trade, a claimed mission).
-3. Evaluation run with the real LLM (`python run_eval.py --provider anthropic`) and the cold run for the time breakdown.
+3. Evaluation run with the real LLM (`python run_eval.py --out results/real`, with the provider of `ai/.env`) and the cold run for the time breakdown.
 4. One failure case observed in that run, and what was changed (prompt, tool description, label). A case from the offline stand-in is in `docs/ai-performance.md`.
 5. Screenshots of the approval panel: approved plan, rejected plan, schema-rejected plan, validator-rejected action (a TRADE with no currency), and the prompt-injection answer with its security log line.
 6. The bot arena CSV (SINGLE PLAYER > BOT ARENA) and the output of `python tools/arena_summary.py`, and the FPS numbers of `docs/performance.md`.

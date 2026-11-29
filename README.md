@@ -77,7 +77,7 @@ python -m gateway.app                                   # http://127.0.0.1:8377 
 | Pure game logic (259) and UI maths (30) | `cd tools/simtests && dotnet test` · `cd tools/uitests && dotnet test` |
 | Unity scripts against Unity + Fusion stubs | `cd tools/typecheck && dotnet build` |
 | Game data | `python tools/validate_gamedata.py` · `cd ai && python -m agent.build_contract --check` |
-| Evaluation (61 prompts) | `cd evaluation && python run_eval.py --provider mock` (offline stand-in) or `--provider anthropic` / `openai` |
+| Evaluation (61 prompts) | `cd evaluation && python run_eval.py --provider mock` (offline stand-in) or `python run_eval.py --out results/real` (the provider of `ai/.env`: OpenAI or Claude) |
 | Gateway load test | `cd evaluation && python gateway_load_test.py` |
 | Balance (bot against bot) | in the game: SINGLE PLAYER > BOT ARENA; then `python tools/arena_summary.py <csv>` |
 

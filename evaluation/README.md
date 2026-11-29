@@ -11,7 +11,8 @@
 
 ```bash
 cd evaluation
-python run_eval.py --provider anthropic     # numbers for the report (needs ai/.env)
+python run_eval.py --out results/real        # the provider of ai/.env (the one whose key is there: openai or anthropic) - numbers for the report
+python run_eval.py --provider openai --out results/openai      # name it explicitly: openai (e.g. gpt-4o-mini via ZVEZDA_OPENAI_MODEL) | anthropic | mock
 python run_eval.py --provider mock          # offline check of the pipeline only
 ```
 
