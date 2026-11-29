@@ -26,7 +26,7 @@ FOCUS = {
     ENEMY_ARMY_DESTROYED: "The enemy army is gone: press the advantage. Raid the enemy workers and buildings you have seen (MOVE_GROUP to their zone), take villages, expand, invest in the economy, trade and missions. Do NOT train more soldiers.",
     ARMY_ADVANTAGE: "You outnumber what you can see: attack it, keep producing only what the fight needs, and scout for the enemy economy.",
     POP_CAPPED: "The population cap is reached: build housing before anything that trains units.",
-    EARLY_ECONOMY: "Build up: workers on every resource, farms, housing, the production building; scout; no attack yet.",
+    EARLY_ECONOMY: "Build up: workers on every resource, the grain and housing buildings YOUR bloc has, the production building; scout; no attack yet. Never name a building you have not seen in the base status.",
     ECONOMY_SURPLUS: "A stockpile is idle: spend it (units the army lacks, technology, buildings, missions) or sell the surplus at the market.",
     STEADY: "Nothing is urgent: keep the economy growing, work the active missions, scout, and answer what appears.",
 }
