@@ -37,6 +37,12 @@ namespace Zvezda
 
         public static void Toast(string text) { ToastText = text; ToastUntil = Time.time + 4f; }
 
-        public static void Clear() { Entries.Clear(); throttle.Clear(); ToastText = ""; }
+        // Enemy units and buildings THIS player destroyed (the host tells the owner of the killer): only their times are kept, so a big fight cannot crowd the event list.
+        static readonly List<float> kills = new List<float>();
+        public static void RecordKill() { kills.Add(Time.time); if (kills.Count > 400) kills.RemoveAt(0); }
+        /// <summary>Kills in the last `seconds` seconds.</summary>
+        public static int KillsWithin(float seconds) { int n = 0; foreach (float t in kills) if (Time.time - t <= seconds) n++; return n; }
+
+        public static void Clear() { Entries.Clear(); throttle.Clear(); kills.Clear(); ToastText = ""; }
     }
 }

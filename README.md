@@ -40,8 +40,8 @@ GameActionValidator (live state) ─▶ PlayerAgent.RPC_Command ─▶ host Comm
 | `ai/agent/` | Provider-neutral tool-calling agent loop, ActionPlan JSON Schema (generated from the data) |
 | `ai/rag/` | Knowledge base (written from the data), index builder, hybrid retriever |
 | `ai/gateway/` | FastAPI gateway between Unity and the agent |
-| `ai/tests/` | 414 automated tests (tools, agent safety, prompt injection, isolation, data, trade, missions, RAG, security matrix) |
-| `evaluation/` | 55 labelled prompts, fixtures, harness, results, security tests, gateway load test |
+| `ai/tests/` | 433 automated tests (tools, agent safety, prompt injection, isolation, data, trade, missions, RAG, security matrix) |
+| `evaluation/` | 61 labelled prompts, fixtures, harness, results, security tests, gateway load test |
 | `docs/` | Design brief, architecture, setup, MCP tool reference, performance, demo script, report outline, per-phase playtest lists, design notes (`docs/design/`) |
 | `tools/` | `simtests` (259 C# tests), `uitests` (30), `typecheck` (Unity + Fusion stubs), `modelgen` (all 3D models), `validate_gamedata.py`, `arena_summary.py`, `mapgen`, `map_preview.py` |
 
@@ -73,11 +73,11 @@ python -m gateway.app                                   # http://127.0.0.1:8377 
 
 | What | Command |
 |---|---|
-| Python tests (414) | `cd ai && python -m pytest -q tests` |
+| Python tests (433) | `cd ai && python -m pytest -q tests` |
 | Pure game logic (259) and UI maths (30) | `cd tools/simtests && dotnet test` · `cd tools/uitests && dotnet test` |
 | Unity scripts against Unity + Fusion stubs | `cd tools/typecheck && dotnet build` |
 | Game data | `python tools/validate_gamedata.py` · `cd ai && python -m agent.build_contract --check` |
-| Evaluation (55 prompts) | `cd evaluation && python run_eval.py --provider mock` (offline stand-in) or `--provider anthropic` / `openai` |
+| Evaluation (61 prompts) | `cd evaluation && python run_eval.py --provider mock` (offline stand-in) or `--provider anthropic` / `openai` |
 | Gateway load test | `cd evaluation && python gateway_load_test.py` |
 | Balance (bot against bot) | in the game: SINGLE PLAYER > BOT ARENA; then `python tools/arena_summary.py <csv>` |
 

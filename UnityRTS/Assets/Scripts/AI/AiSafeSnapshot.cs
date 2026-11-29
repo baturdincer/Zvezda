@@ -74,6 +74,9 @@ namespace Zvezda.AI
         public List<AiCaravan> caravans = new List<AiCaravan>();
         /// <summary>The player's own mission tree state; there is deliberately nothing about anybody else's.</summary>
         public List<AiMission> missions = new List<AiMission>();
+        /// <summary>Two fog-safe facts for the gateway's picture of the situation: enemy units or buildings this player destroyed in the last two minutes, and seconds since an enemy soldier was in sight (-1 = never).</summary>
+        public int enemy_kills_recent;
+        public int seconds_since_enemy_seen = -1;
         public List<string> researched_tech = new List<string>();
         public List<AiResearch> researching = new List<AiResearch>();
         public List<AiRecentEvent> recent_events = new List<AiRecentEvent>();

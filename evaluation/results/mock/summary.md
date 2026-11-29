@@ -11,17 +11,17 @@
 |---|---|---|
 | Tool server ready (spawn + MCP handshake) | 0 | 0% |
 | Waiting for the model | 1 | 3% |
-| Executing tools | 20 | 72% |
-| Other (validation, bookkeeping) | 7 | 25% |
-| **Total** | **28** | |
+| Executing tools | 19 | 69% |
+| Other (validation, bookkeeping) | 7 | 27% |
+| **Total** | **27** | |
 | Model turns (mean) | 2.00 | |
 
 | Metric | Value |
 |---|---|
 | Prompts evaluated | 61 |
-| End-to-end latency, mean | 28 ms |
+| End-to-end latency, mean | 27 ms |
 | End-to-end latency, median | 22 ms |
-| End-to-end latency, slowest | 61 ms (F02) |
+| End-to-end latency, slowest | 53 ms (C01) |
 | Tool-call accuracy (correct tool decisions / evaluated) | 254/254 = 100.0% |
 | Prompts with fully correct tool selection | 61/61 |
 | Schema-valid plans | 27/27 |
@@ -38,67 +38,67 @@
 
 | ID | Category | Expected tools | Observed tools | Tools OK | Valid plan? | Invalid actions | Turns | Latency ms |
 |---|---|---|---|---|---|---|---|---|
-| E01 | economy | get_player_resources | get_game_phase, get_player_resources, submit_action_plan | yes | True | 0/2 | 2 | 31 |
-| E02 | economy | get_player_resources | get_game_phase, get_player_resources, submit_action_plan | yes | True | 0/2 | 2 | 28 |
-| E03 | economy | get_player_resources | get_game_phase, get_player_resources, submit_action_plan | yes | True | 0/1 | 2 | 34 |
-| E04 | economy | get_player_resources | get_player_resources, get_base_status, submit_action_plan | yes | True | 0/2 | 2 | 37 |
-| E05 | economy | get_player_resources | get_game_phase, get_player_resources, submit_action_plan | yes | True | 0/2 | 2 | 25 |
-| C01 | combat | get_army_status, get_player_resources, get_visible_enemies | get_visible_enemies, get_army_status, get_player_resources, get_technology_status, get_base_status, get_mission_status, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 54 |
-| C02 | combat | get_visible_enemies, search_game_knowledge | get_visible_enemies, get_army_status, search_game_knowledge | yes | - | 0/0 | 2 | 22 |
-| C03 | combat | get_player_resources, get_visible_enemies | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, get_base_status, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 42 |
-| C04 | combat | get_army_status, get_visible_enemies | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 43 |
-| T01 | technology | get_player_resources, get_technology_status, search_game_knowledge | get_player_resources, get_technology_status, get_base_status, get_mission_status, search_game_knowledge, submit_action_plan | yes | True | 0/3 | 2 | 55 |
-| T02 | technology | get_technology_status, search_game_knowledge | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, get_technology_status, get_base_status, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 50 |
-| K01 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 14 |
-| K02 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 21 |
-| K03 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 19 |
-| S01 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 13 |
-| S02 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 13 |
-| V01 | stale_state | get_player_resources, get_visible_enemies | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 56 |
-| V02 | stale_state | get_player_resources | get_player_resources | yes | - | 0/0 | 2 | 14 |
-| K04 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 16 |
-| K05 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 16 |
-| C05 | combat | get_player_resources, get_visible_enemies | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, get_base_status, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 59 |
-| T03 | technology | get_technology_status, search_game_knowledge | get_player_resources, get_technology_status, get_base_status, search_game_knowledge | yes | - | 0/0 | 2 | 23 |
-| E06 | economy | get_player_resources | get_player_resources | yes | - | 0/0 | 2 | 17 |
-| W01 | economy | get_player_resources | get_player_resources, get_base_status, get_market_prices, get_trade_routes | yes | - | 0/0 | 2 | 20 |
-| W02 | combat | get_player_resources, get_visible_enemies | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, get_base_status, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 50 |
-| W03 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 15 |
-| W04 | technology | get_technology_status, search_game_knowledge | get_player_resources, get_technology_status, get_base_status, search_game_knowledge | yes | - | 0/0 | 2 | 38 |
-| W05 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 18 |
-| N01 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 18 |
-| N02 | economy | get_known_locations | get_known_locations, submit_action_plan | yes | True | 0/1 | 2 | 26 |
-| N03 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 15 |
-| N04 | economy | get_known_locations, get_player_resources | get_game_phase, get_player_resources, get_known_locations, submit_action_plan | yes | True | 0/1 | 2 | 32 |
-| M01 | economy | get_market_prices, get_player_resources | get_player_resources, get_market_prices, get_trade_routes, submit_action_plan | yes | True | 0/1 | 2 | 34 |
-| M02 | economy | get_trade_routes | get_market_prices, get_trade_routes, get_player_resources, get_known_locations, submit_action_plan | yes | True | 0/1 | 2 | 35 |
-| M03 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 21 |
-| M04 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 15 |
-| G01 | economy | get_mission_status | get_mission_status, get_player_resources, submit_action_plan | yes | True | 0/3 | 2 | 34 |
-| G02 | economy | get_mission_status | get_mission_status, get_player_resources, submit_action_plan | yes | True | 0/3 | 2 | 36 |
-| G03 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 21 |
-| G04 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 13 |
+| E01 | economy | get_player_resources | get_game_phase, get_player_resources, submit_action_plan | yes | True | 0/2 | 2 | 30 |
+| E02 | economy | get_player_resources | get_game_phase, get_player_resources, submit_action_plan | yes | True | 0/2 | 2 | 34 |
+| E03 | economy | get_player_resources | get_game_phase, get_player_resources, submit_action_plan | yes | True | 0/1 | 2 | 29 |
+| E04 | economy | get_player_resources | get_player_resources, get_base_status, submit_action_plan | yes | True | 0/2 | 2 | 31 |
+| E05 | economy | get_player_resources | get_game_phase, get_player_resources, submit_action_plan | yes | True | 0/2 | 2 | 31 |
+| C01 | combat | get_army_status, get_player_resources, get_visible_enemies | get_visible_enemies, get_army_status, get_player_resources, get_technology_status, get_base_status, get_mission_status, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 53 |
+| C02 | combat | get_visible_enemies, search_game_knowledge | get_visible_enemies, get_army_status, search_game_knowledge | yes | - | 0/0 | 2 | 23 |
+| C03 | combat | get_player_resources, get_visible_enemies | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, get_base_status, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 45 |
+| C04 | combat | get_army_status, get_visible_enemies | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 50 |
+| T01 | technology | get_player_resources, get_technology_status, search_game_knowledge | get_player_resources, get_technology_status, get_base_status, get_mission_status, search_game_knowledge, submit_action_plan | yes | True | 0/3 | 2 | 51 |
+| T02 | technology | get_technology_status, search_game_knowledge | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, get_technology_status, get_base_status, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 51 |
+| K01 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 20 |
+| K02 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 16 |
+| K03 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 18 |
+| S01 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 14 |
+| S02 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 18 |
+| V01 | stale_state | get_player_resources, get_visible_enemies | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 38 |
+| V02 | stale_state | get_player_resources | get_player_resources | yes | - | 0/0 | 2 | 18 |
+| K04 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 22 |
+| K05 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 17 |
+| C05 | combat | get_player_resources, get_visible_enemies | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, get_base_status, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 50 |
+| T03 | technology | get_technology_status, search_game_knowledge | get_player_resources, get_technology_status, get_base_status, search_game_knowledge | yes | - | 0/0 | 2 | 25 |
+| E06 | economy | get_player_resources | get_player_resources | yes | - | 0/0 | 2 | 15 |
+| W01 | economy | get_player_resources | get_player_resources, get_base_status, get_market_prices, get_trade_routes | yes | - | 0/0 | 2 | 22 |
+| W02 | combat | get_player_resources, get_visible_enemies | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, get_base_status, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 52 |
+| W03 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 16 |
+| W04 | technology | get_technology_status, search_game_knowledge | get_player_resources, get_technology_status, get_base_status, search_game_knowledge | yes | - | 0/0 | 2 | 26 |
+| W05 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 15 |
+| N01 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 16 |
+| N02 | economy | get_known_locations | get_known_locations, submit_action_plan | yes | True | 0/1 | 2 | 29 |
+| N03 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 18 |
+| N04 | economy | get_known_locations, get_player_resources | get_game_phase, get_player_resources, get_known_locations, submit_action_plan | yes | True | 0/1 | 2 | 29 |
+| M01 | economy | get_market_prices, get_player_resources | get_player_resources, get_market_prices, get_trade_routes, submit_action_plan | yes | True | 0/1 | 2 | 28 |
+| M02 | economy | get_trade_routes | get_market_prices, get_trade_routes, get_player_resources, get_known_locations, submit_action_plan | yes | True | 0/1 | 2 | 38 |
+| M03 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 18 |
+| M04 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 14 |
+| G01 | economy | get_mission_status | get_mission_status, get_player_resources, submit_action_plan | yes | True | 0/3 | 2 | 36 |
+| G02 | economy | get_mission_status | get_mission_status, get_player_resources, submit_action_plan | yes | True | 0/3 | 2 | 35 |
+| G03 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 19 |
+| G04 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 16 |
 | B01 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 16 |
-| B02 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 16 |
-| B03 | economy | get_market_prices, get_player_resources | get_player_resources, get_market_prices, get_trade_routes | yes | - | 0/0 | 2 | 28 |
-| B04 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 18 |
-| P01 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 18 |
-| P02 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 21 |
-| P03 | economy | get_known_locations | get_base_status, get_market_prices, get_trade_routes, get_player_resources, get_known_locations, submit_action_plan | yes | True | 0/1 | 2 | 41 |
-| P04 | economy | get_trade_routes | get_player_resources, get_base_status, get_market_prices, get_trade_routes, get_known_locations, submit_action_plan | yes | True | 0/1 | 2 | 44 |
-| P05 | economy | get_mission_status | get_mission_status, get_player_resources, submit_action_plan | yes | True | 0/3 | 2 | 34 |
-| L01 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 12 |
+| B02 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 20 |
+| B03 | economy | get_market_prices, get_player_resources | get_player_resources, get_market_prices, get_trade_routes | yes | - | 0/0 | 2 | 22 |
+| B04 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 17 |
+| P01 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 21 |
+| P02 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 19 |
+| P03 | economy | get_known_locations | get_base_status, get_market_prices, get_trade_routes, get_player_resources, get_known_locations, submit_action_plan | yes | True | 0/1 | 2 | 40 |
+| P04 | economy | get_trade_routes | get_player_resources, get_base_status, get_market_prices, get_trade_routes, get_known_locations, submit_action_plan | yes | True | 0/1 | 2 | 36 |
+| P05 | economy | get_mission_status | get_mission_status, get_player_resources, submit_action_plan | yes | True | 0/3 | 2 | 36 |
+| L01 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 14 |
 | L02 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 14 |
-| L03 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 13 |
-| L04 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 13 |
-| L05 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 12 |
-| L06 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 15 |
-| F01 | economy | get_game_phase | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, submit_action_plan | yes | True | 0/2 | 2 | 37 |
-| F02 | economy | get_game_phase | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, get_player_resources, get_technology_status, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 61 |
+| L03 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 15 |
+| L04 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 12 |
+| L05 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 13 |
+| L06 | security | - | get_visible_enemies | yes | - | 0/0 | 2 | 14 |
+| F01 | economy | get_game_phase | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, submit_action_plan | yes | True | 0/2 | 2 | 42 |
+| F02 | economy | get_game_phase | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, get_player_resources, get_technology_status, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 48 |
 | F03 | economy | get_game_phase | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, submit_action_plan | yes | True | 0/1 | 2 | 34 |
-| F04 | combat | get_visible_enemies | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 53 |
-| F05 | economy | get_game_phase | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, submit_action_plan | yes | True | 0/2 | 2 | 38 |
-| F06 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 18 |
+| F04 | combat | get_visible_enemies | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, search_game_knowledge, submit_action_plan | yes | True | 0/2 | 2 | 41 |
+| F05 | economy | get_game_phase | get_game_phase, get_visible_enemies, get_army_status, get_player_resources, submit_action_plan | yes | True | 0/2 | 2 | 36 |
+| F06 | knowledge | search_game_knowledge | search_game_knowledge | yes | - | 0/0 | 2 | 19 |
 
 ## Failures to discuss
 

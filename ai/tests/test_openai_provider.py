@@ -165,3 +165,18 @@ def test_cancelling_stops_reading_the_stream(provider):
     with pytest.raises(LLMCancelled):
         provider.generate("s", [{"role": "user", "content": "q"}], TOOLS, on_text=on_text, cancel=cancel)
     assert len(seen) == 3                              # nothing was read after the cancel
+
+
+def test_the_temperature_is_sent_only_when_it_is_set(provider, monkeypatch):
+    seen = []
+
+    def handler(request):
+        seen.append(json.loads(request.content))
+        return reply({"choices": [{"message": {"role": "assistant", "content": "ok"}, "finish_reason": "stop"}], "usage": {"prompt_tokens": 1, "completion_tokens": 1}})
+
+    p = provider_with(handler)
+    monkeypatch.delenv("ZVEZDA_LLM_TEMPERATURE", raising=False)
+    p.generate("sys", [{"role": "user", "content": "hi"}], TOOLS)
+    monkeypatch.setenv("ZVEZDA_LLM_TEMPERATURE", "0")
+    p.generate("sys", [{"role": "user", "content": "hi"}], TOOLS)
+    assert "temperature" not in seen[0] and seen[1]["temperature"] == 0.0
