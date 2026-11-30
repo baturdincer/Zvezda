@@ -56,6 +56,20 @@ namespace Zvezda
         public static string CheckResearch(PlayerAgent p, Budget budget, TechDef tech)
             => Rules.CheckResearch(GameDatabase.Catalog, live, p.PlayerIndex, budget, tech);
 
+        /// <summary>The live match as a rules world (the AI plan validator wraps it in a PlannedWorld).</summary>
+        public static IRulesWorld Live => live;
+
+        // The same checks against another rules world: the AI plan validator passes a PlannedWorld, which also counts the buildings that earlier
+        // actions of the same plan put up (phase 14, plans in two steps).
+        public static string CheckTrain(PlayerAgent p, Budget budget, UnitDef unit, int count, IRulesWorld world)
+            => Rules.CheckTrain(GameDatabase.Catalog, world, p.PlayerIndex, budget, unit, count);
+
+        public static string CheckBuild(PlayerAgent p, Budget budget, BuildingDef building, IRulesWorld world)
+            => Rules.CheckBuild(GameDatabase.Catalog, world, p.PlayerIndex, budget, building);
+
+        public static string CheckResearch(PlayerAgent p, Budget budget, TechDef tech, IRulesWorld world)
+            => Rules.CheckResearch(GameDatabase.Catalog, world, p.PlayerIndex, budget, tech);
+
         // ---- technology effects -------------------------------------------------------------
         static float Effect(PlayerAgent p, string effectType, UnitDef u)
             => p == null ? 0f : Rules.Effect(GameDatabase.Catalog, live, p.PlayerIndex, effectType, u.id, u.armorClass);

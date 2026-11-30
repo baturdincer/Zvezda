@@ -1,0 +1,147 @@
+{
+  "match_id": "eval-match-01",
+  "player_index": 0,
+  "faction": "east",
+  "game_time": 95.0,
+  "resources": [
+    {
+      "id": "steel",
+      "amount": 180
+    },
+    {
+      "id": "coal",
+      "amount": 110
+    },
+    {
+      "id": "oil",
+      "amount": 50
+    },
+    {
+      "id": "grain",
+      "amount": 140
+    },
+    {
+      "id": "rare_metals",
+      "amount": 0
+    },
+    {
+      "id": "currency",
+      "amount": 100
+    }
+  ],
+  "population": 6,
+  "population_cap": 10,
+  "workers": {
+    "total": 6,
+    "idle": 2,
+    "building": 0,
+    "on_resource": [
+      {
+        "id": "steel",
+        "amount": 2
+      },
+      {
+        "id": "coal",
+        "amount": 2
+      },
+      {
+        "id": "oil",
+        "amount": 0
+      },
+      {
+        "id": "grain",
+        "amount": 0
+      },
+      {
+        "id": "rare_metals",
+        "amount": 0
+      },
+      {
+        "id": "currency",
+        "amount": 0
+      }
+    ]
+  },
+  "own_units": [
+    {
+      "type": "trudovik",
+      "count": 6,
+      "zone": "southwest_complex",
+      "avg_hp_pct": 100
+    }
+  ],
+  "own_buildings": [
+    {
+      "type": "assembly",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [
+        {
+          "unit_type": "trudovik",
+          "count": 1
+        }
+      ],
+      "researching": ""
+    },
+    {
+      "type": "enlistment_office",
+      "zone": "southwest_complex",
+      "hp_pct": 100,
+      "under_construction": false,
+      "queue": [],
+      "researching": ""
+    }
+  ],
+  "visible_enemies": [],
+  "visible_resources": [
+    {
+      "type": "steel",
+      "zone": "southwest_complex",
+      "remaining": 2100
+    },
+    {
+      "type": "coal",
+      "zone": "southwest_complex",
+      "remaining": 2050
+    },
+    {
+      "type": "oil",
+      "zone": "south_rail",
+      "remaining": 700
+    }
+  ],
+  "researched_tech": [],
+  "researching": [],
+  "recent_events": [],
+  "explored_zones": [
+    "southwest_complex",
+    "south_rail"
+  ],
+  "income_per_min": [
+    {
+      "id": "steel",
+      "amount": 170
+    },
+    {
+      "id": "coal",
+      "amount": 170
+    },
+    {
+      "id": "oil",
+      "amount": 0
+    },
+    {
+      "id": "grain",
+      "amount": 0
+    },
+    {
+      "id": "rare_metals",
+      "amount": 0
+    },
+    {
+      "id": "currency",
+      "amount": 0
+    }
+  ]
+}

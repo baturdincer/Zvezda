@@ -239,7 +239,7 @@
     {
      "index": 1,
      "ok": false,
-     "reason": "Required building missing: heavy_foundry"
+     "reason": "Insufficient resources: short {'steel': 90, 'coal': 20}"
     },
     {
      "index": 2,

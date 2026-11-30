@@ -21,7 +21,7 @@
 
 Boyutlar göreli: S bir oturumun küçük işi, M bir oturum, L birkaç oturum, XL birkaç oturum ve sen onay vermeden ilerlenmeyen tasarım adımları.
 
-**Durum:** faz 1–12 tamamlandı ve `main`'de (faz 12: entegrasyon, 55 soruluk değerlendirme, bot arena, yük testi, belgeler). Sıradaki: kullanıcının Unity'de son oynayışı, gerçek sağlayıcıyla değerlendirme, bot arena dengesi ve `v1.0` etiketi (`docs/release-v1.0.md`). Faz 13 (AI bağlamı: oyun evresi, yumuşak maske) `phase-13-ai-baglam` dalında, playtest bekliyor.
+**Durum:** faz 1–12 tamamlandı ve `main`'de (faz 12: entegrasyon, 55 soruluk değerlendirme, bot arena, yük testi, belgeler). Sıradaki: kullanıcının Unity'de son oynayışı, gerçek sağlayıcıyla değerlendirme, bot arena dengesi ve `v1.0` etiketi (`docs/release-v1.0.md`). Faz 13 (AI bağlamı: oyun evresi, yumuşak maske) `main`'de. Faz 14 (iki aşamalı planlar ve açık emirler, [14-sirali-planlar.md](14-sirali-planlar.md)) `phase-14-sirali-plan` dalında, Unity'de playtest bekliyor.
 
 Her fazın başında okunacak ortak kurallar: [00-ortak-kurallar.md](00-ortak-kurallar.md).
 

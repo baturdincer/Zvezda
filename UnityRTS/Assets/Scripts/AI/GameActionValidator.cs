@@ -19,6 +19,9 @@ namespace Zvezda.AI
         readonly HashSet<int> plannedResearch = new HashSet<int>();
         readonly Dictionary<int, int> plannedQueue = new Dictionary<int, int>();
         readonly HashSet<int> plannedCaravans = new HashSet<int>();
+        int plannedBuilders;               // BUILD actions of this plan so far: each needs its own worker (one worker builds one thing at a time)
+        // The plan is read in order: a building that an earlier action of this plan puts up counts for the later actions, which then WAIT for it.
+        readonly PlannedWorld planWorld = new PlannedWorld(GameRules.Live);
         MissionState plannedMissions;
         MissionEngine missionEngine;
 
@@ -40,8 +43,16 @@ namespace Zvezda.AI
                 case "TRAIN_UNIT":
                 {
                     var unit = GameDatabase.Unit(action.unit_type);
-                    string error = GameRules.CheckTrain(player, budget, unit, action.count);
+                    string waits = WaitsFor(action);
+                    string error = GameRules.CheckTrain(player, budget, unit, action.count, planWorld);
                     if (error != null) return ValidationResult.Fail(error);
+                    if (waits != null)
+                    {
+                        // the production building is still to be built: reserve the money and the population now, the order runs when it is finished
+                        budget.Spend(unit.CostSet.Times(action.count));
+                        budget.popFree -= unit.population * action.count;
+                        return ValidationResult.Wait(waits);
+                    }
                     var producer = AiPlanExecutor.FindProducer(player, unit, action.count, plannedQueue);
                     if (producer == null) return ValidationResult.Fail("Production queue is full");
                     plannedQueue[producer.EntityId] = Planned(producer.EntityId) + action.count;
@@ -52,15 +63,19 @@ namespace Zvezda.AI
                 case "BUILD":
                 {
                     var def = GameDatabase.Building(action.building_type);
-                    string error = GameRules.CheckBuild(player, budget, def);
+                    string waits = WaitsFor(action);
+                    string error = GameRules.CheckBuild(player, budget, def, planWorld);
                     if (error != null) return ValidationResult.Fail(error);
-                    if (AiPlanExecutor.FindWorker(player, Vector3.zero) == null) return ValidationResult.Fail("No Trudovik available to build");
+                    if (AiPlanExecutor.FindWorker(player, Vector3.zero) == null || plannedBuilders >= AiPlanExecutor.WorkerCount(player)) return ValidationResult.Fail("No Trudovik available to build");
                     if (!string.IsNullOrEmpty(action.target_zone) && !fog.ExploredZones.Contains(action.target_zone))
                         return ValidationResult.Fail("Target zone has not been explored");
-                    if (!AiPlanExecutor.FindBuildSpot(player, def, action.target_zone, out _))
+                    // a place is looked for when the order runs, if the building it needs is not finished yet
+                    if (waits == null && !AiPlanExecutor.FindBuildSpot(player, def, action.target_zone, out _))
                         return ValidationResult.Fail("No visible free location to build");
                     budget.Spend(def.CostSet);
-                    return ValidationResult.Pass();
+                    plannedBuilders++;
+                    planWorld.Planned.Add(def.id);                  // a later action of this plan may count on it
+                    return waits != null ? ValidationResult.Wait(waits) : ValidationResult.Pass();
                 }
                 case "MOVE_GROUP":
                 {
@@ -71,13 +86,14 @@ namespace Zvezda.AI
                 case "RESEARCH":
                 {
                     var tech = GameDatabase.Tech(action.tech_id);
-                    string error = GameRules.CheckResearch(player, budget, tech);
+                    string waits = WaitsFor(action);
+                    string error = GameRules.CheckResearch(player, budget, tech, planWorld);
                     if (error != null) return ValidationResult.Fail(error);
                     if (plannedResearch.Contains(tech.index)) return ValidationResult.Fail("Technology already being researched");
-                    if (AiPlanExecutor.FindIdleBureau(player, tech, plannedResearch.Count) == null) return ValidationResult.Fail("No free building to research it");
+                    if (waits == null && AiPlanExecutor.FindIdleBureau(player, tech, plannedResearch.Count) == null) return ValidationResult.Fail("No free building to research it");
                     plannedResearch.Add(tech.index);
                     budget.Spend(tech.CostSet);
-                    return ValidationResult.Pass();
+                    return waits != null ? ValidationResult.Wait(waits) : ValidationResult.Pass();
                 }
                 case "ACTIVATE_MISSION":
                 case "CLAIM_MISSION": return ValidateMission(action);
@@ -89,10 +105,15 @@ namespace Zvezda.AI
                     if (res < 0) return ValidationResult.Fail("Unknown resource");
                     if (!GameDatabase.Catalog.IsWorkable(res)) return ValidationResult.Fail("Workers cannot work on " + action.resource);
                     if (action.count < 1 || action.count > GameRules.MaxTrainCount) return ValidationResult.Fail("Invalid count");
+                    // the producer may be one that an earlier BUILD of this plan puts up: then the workers start when it is finished, and the ones that are
+                    // busy raising the plan's buildings by then are waited for (AiDeferredActions), so only the size of the work force is checked now
+                    string waits = GameDatabase.Catalog.Resources[res].IsProduced ? WaitsFor(action) : null;
+                    if (waits != null)
+                        return AiPlanExecutor.WorkerCount(player) < 1 ? ValidationResult.Fail("Not enough Trudoviks") : ValidationResult.Wait(waits);
                     if (AiPlanExecutor.WorkerIds(player, res, action.count).Count < action.count) return ValidationResult.Fail("Not enough Trudoviks");
                     if (GameDatabase.Catalog.Resources[res].IsProduced)
                     {
-                        if (AiPlanExecutor.FindWorkplace(player, res) == null) return ValidationResult.Fail("No finished " + string.Join(" or ", GameDatabase.Catalog.ProducersOf(res).ConvertAll(b => b.name)) + " with a free workplace produces " + action.resource);
+                        if (AiPlanExecutor.FindWorkplace(player, res) == null) return ValidationResult.Fail("No finished " + string.Join(" or ", GameDatabase.Catalog.ProducersOf(res).FindAll(b => Rules.IsAvailable(b.faction, player.Faction?.id)).ConvertAll(b => b.name)) + " with a free workplace produces " + action.resource);
                     }
                     else if (AiPlanExecutor.FindNode(player, fog, res) == null) return ValidationResult.Fail("No known " + action.resource + " deposit");
                     return ValidationResult.Pass();
@@ -157,5 +178,8 @@ namespace Zvezda.AI
         }
 
         int Planned(int buildingId) => plannedQueue.TryGetValue(buildingId, out int n) ? n : 0;
+
+        /// <summary>The building this action waits for (one that an earlier action of the plan builds), or null.</summary>
+        string WaitsFor(AiAction action) => PlanSequence.WaitsFor(GameDatabase.Catalog, GameRules.Live, player.PlayerIndex, planWorld.Planned, action);
     }
 }

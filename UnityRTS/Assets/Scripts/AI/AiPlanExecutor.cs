@@ -8,6 +8,8 @@ namespace Zvezda.AI
         public int index;
         public bool ok;
         public string reason = "";
+        /// <summary>Set when the action waits for a building that an earlier action of the plan builds; its later fate is on this item.</summary>
+        public AiDeferredActions.Item deferred;
     }
 
     /// <summary>
@@ -26,13 +28,25 @@ namespace Zvezda.AI
             var validator = new GameActionValidator(player, fog);
             var planned = new Dictionary<int, int>();
             var usedCaravans = new HashSet<int>();
-            int researchStarted = 0;
+            // One worker builds one thing at a time (a new order replaces the old one), and the client does not see a worker's new job until the host has
+            // replicated it: so every BUILD of a plan gets its OWN workers, the idle ones shared out over the buildings, the first building first.
+            var usedWorkers = new HashSet<int>();
+            int builds = 0;
+            foreach (var a in plan.actions) if (a != null && a.action_type == "BUILD") builds++;
+            int[] shares = PlanSequence.BuilderShares(IdleWorkerCount(player), builds, MaxBuildersPerSite);
+            int buildIndex = 0, researchStarted = 0;
             for (int i = 0; i < plan.actions.Count; i++)
             {
                 var action = plan.actions[i];
                 var check = validator.Validate(action);
                 var outcome = new ActionOutcome { index = i, ok = check.Ok, reason = check.Reason };
-                if (check.Ok && !Dispatch(action, player, fog, planned, usedCaravans, ref researchStarted))
+                if (check.Ok && check.WaitsFor != null)
+                {
+                    // a second step: legal now, carried out when the building it needs is finished
+                    outcome.deferred = AiDeferredActions.Add(player, action, check.WaitsFor, i);
+                    outcome.reason = "waits for the " + AiDeferredActions.BuildingName(check.WaitsFor);
+                }
+                else if (check.Ok && !Dispatch(action, player, fog, planned, usedCaravans, usedWorkers, shares, ref buildIndex, ref researchStarted))
                 {
                     outcome.ok = false; outcome.reason = "Could not be converted to a command";
                 }
@@ -41,7 +55,23 @@ namespace Zvezda.AI
             return outcomes;
         }
 
-        static bool Dispatch(AiAction a, PlayerAgent player, FogOfWar fog, Dictionary<int, int> planned, HashSet<int> usedCaravans, ref int researchStarted)
+        /// <summary>One action on its own, against the state now: validator, then the same command road. Used for the second step of a plan once its building stands.</summary>
+        public static ActionOutcome ExecuteOne(AiAction action, PlayerAgent player, FogOfWar fog)
+        {
+            var check = new GameActionValidator(player, fog).Validate(action);
+            var outcome = new ActionOutcome { ok = check.Ok, reason = check.Reason };
+            int researchStarted = 0, buildIndex = 0;
+            var shares = new[] { Mathf.Clamp(IdleWorkerCount(player), 1, MaxBuildersPerSite) };      // a building ordered on its own: the idle workers build it together
+            if (check.Ok && check.WaitsFor != null) { outcome.ok = false; outcome.reason = "the building it needs is not finished"; }
+            else if (check.Ok && !Dispatch(action, player, fog, new Dictionary<int, int>(), new HashSet<int>(), new HashSet<int>(), shares, ref buildIndex, ref researchStarted))
+            {
+                outcome.ok = false; outcome.reason = "Could not be converted to a command";
+            }
+            return outcome;
+        }
+
+        static bool Dispatch(AiAction a, PlayerAgent player, FogOfWar fog, Dictionary<int, int> planned, HashSet<int> usedCaravans, HashSet<int> usedWorkers,
+                             int[] shares, ref int buildIndex, ref int researchStarted)
         {
             switch (a.action_type)
             {
@@ -58,9 +88,12 @@ namespace Zvezda.AI
                 {
                     var def = GameDatabase.Building(a.building_type);
                     if (!FindBuildSpot(player, def, a.target_zone, out Vector3 spot)) return false;
-                    var worker = FindWorker(player, spot);
-                    if (worker == null) return false;
-                    player.Send(new GameCommand { Kind = CommandKind.Build, A = def.index, X = spot.x, Z = spot.z, Ids = new[] { worker.EntityId } });
+                    int want = shares != null && buildIndex < shares.Length ? shares[buildIndex] : 1;
+                    buildIndex++;
+                    var builders = FindWorkers(player, spot, want, usedWorkers);
+                    if (builders.Count == 0) return false;
+                    foreach (var id in builders) usedWorkers.Add(id);
+                    player.Send(new GameCommand { Kind = CommandKind.Build, A = def.index, X = spot.x, Z = spot.z, Ids = builders.ToArray() });
                     return true;
                 }
                 case "MOVE_GROUP":
@@ -177,6 +210,55 @@ namespace Zvezda.AI
                 return b;
             }
             return null;
+        }
+
+        /// <summary>True while one of the player's workers is raising a building.</summary>
+        public static bool AnyWorkerBuilding(PlayerAgent player)
+        {
+            foreach (var u in World.Units)
+                if (u.Alive && u.OwnerIndex == player.PlayerIndex && u.Def.IsWorker && u.UnitState == UnitState.Building) return true;
+            return false;
+        }
+
+        /// <summary>At most this many workers raise one building of an approved plan.</summary>
+        public const int MaxBuildersPerSite = 3;
+
+        /// <summary>Own workers that are not on a job at all: no resource, not building.</summary>
+        public static int IdleWorkerCount(PlayerAgent player)
+        {
+            int n = 0;
+            foreach (var u in World.Units)
+                if (u.Alive && u.OwnerIndex == player.PlayerIndex && u.Def.IsWorker && u.UnitState != UnitState.Building && u.AssignedResource < 0) n++;
+            return n;
+        }
+
+        public static int WorkerCount(PlayerAgent player)
+        {
+            int n = 0;
+            foreach (var u in World.Units)
+                if (u.Alive && u.OwnerIndex == player.PlayerIndex && u.Def.IsWorker) n++;
+            return n;
+        }
+
+        /// <summary>
+        /// Up to `count` workers for one building, nearest first, never one in `taken` (already given a building by this plan). Idle workers come before busy ones;
+        /// only the first worker may be a busy one (a plan is never allowed to pull several workers off their resources just to build).
+        /// </summary>
+        public static List<int> FindWorkers(PlayerAgent player, Vector3 near, int count, HashSet<int> taken)
+        {
+            var idle = new List<(float score, int id)>(); var busy = new List<(float score, int id)>();
+            foreach (var u in World.Units)
+            {
+                if (!u.Alive || u.OwnerIndex != player.PlayerIndex || !u.Def.IsWorker || taken.Contains(u.EntityId)) continue;
+                float d = World.FlatDistance(u.transform.position, near);
+                bool free = u.UnitState != UnitState.Building && u.AssignedResource < 0;
+                (free ? idle : busy).Add((d + (u.UnitState == UnitState.Building ? 100f : 0f), u.EntityId));
+            }
+            idle.Sort((x, y) => x.score.CompareTo(y.score)); busy.Sort((x, y) => x.score.CompareTo(y.score));
+            var ids = new List<int>();
+            for (int i = 0; i < idle.Count && ids.Count < count; i++) ids.Add(idle[i].id);
+            if (ids.Count == 0 && busy.Count > 0) ids.Add(busy[0].id);
+            return ids;
         }
 
         public static UnitEntity FindWorker(PlayerAgent player, Vector3 near)

@@ -47,6 +47,8 @@ namespace Zvezda.AI
         void Update()
         {
             if (Input.GetKeyDown(KeyCode.F1)) open = !open;
+            // second steps of approved plans ("build a Kolkhoz, then assign the workers") run when their building is finished
+            AiDeferredActions.Tick(PlayerAgent.Local, FogOfWar.Instance);
         }
 
         void OnGUI()
@@ -256,11 +258,16 @@ namespace Zvezda.AI
                 UiFit.Text("[" + (i + 1) + "] " + ActionPlanSchema.Describe(a) + (cost != null ? "     Cost: " + GameDatabase.Catalog.Describe(cost, me.Faction) : ""), UiTheme.Label, w);
                 UiFit.Text(a.reason, UiTheme.Indent, w);
                 if (outs != null && i < outs.Count)
-                    UiFit.TextColored(outs[i].ok ? "SENT TO HOST" : "REJECTED BY VALIDATOR: " + outs[i].reason, outs[i].ok ? UiTheme.Good : UiTheme.Bad, UiTheme.Indent, w);
+                {
+                    var o = outs[i];
+                    if (o.deferred != null) DrawDeferred(o.deferred, w);
+                    else UiFit.TextColored(o.ok ? "SENT TO HOST" : "REJECTED BY VALIDATOR: " + o.reason, o.ok ? UiTheme.Good : UiTheme.Bad, UiTheme.Indent, w);
+                }
                 else if (preview != null)
                 {
                     var v = preview.Validate(a);
                     if (!v.Ok) UiFit.TextColored("would be rejected now: " + v.Reason, UiTheme.Gold, UiTheme.Indent, w);
+                    else if (v.WaitsFor != null) UiFit.TextColored("second step: runs when the " + AiDeferredActions.BuildingName(v.WaitsFor) + " is finished", UiTheme.Gold, UiTheme.Indent, w);
                 }
                 else if (!interactive && i % 2 == 0)
                     UiFit.TextColored("would be rejected now: Required technology missing: five_year_plan_with_a_long_id", UiTheme.Gold, UiTheme.Indent, w);
@@ -281,13 +288,51 @@ namespace Zvezda.AI
                 GUI.enabled = true;
                 GUILayout.EndHorizontal();
             }
-            else if (st == PlanState.Approved) UiFit.TextColored("APPROVED - validated actions were sent through the normal command path.", UiTheme.Good, UiTheme.Wrap, w);
+            else if (st == PlanState.Approved) DrawApprovalSummary(outs, w);
             else if (st == PlanState.Rejected) UiFit.TextColored("REJECTED by the player - no command was sent, game state unchanged.", UiTheme.Gold, UiTheme.Wrap, w);
+        }
+
+        /// <summary>What happened to a second step: waiting for its building, sent after it was finished, refused then, or dropped.</summary>
+        static void DrawDeferred(AiDeferredActions.Item item, float w)
+        {
+            string building = AiDeferredActions.BuildingName(item.WaitsFor);
+            switch (item.Status)
+            {
+                case AiDeferredActions.State.Waiting:
+                    UiFit.TextColored(item.WaitingForWorkers ? "WAITING - the " + building + " stands; waiting for the builders to be free" : "WAITING - runs when the " + building + " is finished", UiTheme.Gold, UiTheme.Indent, w);
+                    break;
+                case AiDeferredActions.State.Sent: UiFit.TextColored("SENT TO HOST (the " + building + " is finished)", UiTheme.Good, UiTheme.Indent, w); break;
+                case AiDeferredActions.State.Refused: UiFit.TextColored("REJECTED BY VALIDATOR (after the " + building + "): " + item.Reason, UiTheme.Bad, UiTheme.Indent, w); break;
+                default: UiFit.TextColored("NOT SENT: " + item.Reason, UiTheme.Bad, UiTheme.Indent, w); break;
+            }
+        }
+
+        /// <summary>One honest line under an approved plan: what was sent, what waits for a building and what the validator refused.</summary>
+        static void DrawApprovalSummary(List<ActionOutcome> outs, float w)
+        {
+            int sent = 0, waiting = 0, refused = 0;
+            if (outs != null)
+                foreach (var o in outs)
+                {
+                    if (o.deferred != null)
+                    {
+                        if (o.deferred.Status == AiDeferredActions.State.Waiting) waiting++;
+                        else if (o.deferred.Status == AiDeferredActions.State.Sent) sent++;
+                        else refused++;
+                    }
+                    else if (o.ok) sent++; else refused++;
+                }
+            string text = "APPROVED - " + sent + " sent through the normal command path"
+                          + (waiting > 0 ? ", " + waiting + " waiting for a building" : "")
+                          + (refused > 0 ? ", " + refused + " refused by the validator" : "") + ".";
+            if (sent == 0 && waiting == 0) text = "APPROVED, but no action passed the validator - nothing was sent.";
+            UiFit.TextColored(text, refused > 0 && sent == 0 && waiting == 0 ? UiTheme.Bad : refused > 0 ? UiTheme.Gold : UiTheme.Good, UiTheme.Wrap, w);
         }
 
         void Approve(PlayerAgent me)
         {
             // Second validation, against the state as it is NOW, then execution through RPC_Command.
+            AiDeferredActions.Clear();                      // an older plan's second steps do not run beside this one
             outcomes = AiPlanExecutor.Execute(plan, me, FogOfWar.Instance);
             planState = PlanState.Approved;
             foreach (var o in outcomes)

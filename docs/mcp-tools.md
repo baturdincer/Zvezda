@@ -28,7 +28,7 @@ Common rules:
 | `get_recent_events` | read | `seconds` 5–300 (default 60) | `events[{type,zone,seconds_ago,detail}]` |
 | `estimate_plan_cost` | read | `items[1–10]` of `{kind: unit\|building\|technology, id, count 1–50}` | `total`, `available`, `affordable`, `shortage`, `population_needed`, `population_free`, `population_ok` |
 | `search_game_knowledge` | read | `query` (2–200 chars), `top_k` 1–5 (default 3) | `results[{source_id,type,title,score,text}]`, `index_hash` |
-| `submit_action_plan` | propose | `message` (the answer shown to the player), `plan` (ActionPlan) | **Terminal tool.** `accepted`, `message`, `status: PENDING_PLAYER_APPROVAL`, `legal_now[]`, `cost`; or `schema_errors[]` (the loop continues so the model can fix it) |
+| `submit_action_plan` | propose | `message` (the answer shown to the player), `plan` (ActionPlan) | **Terminal tool.** `accepted`, `message`, `status: PENDING_PLAYER_APPROVAL`, `legal_now[]` (per action `ok`, `why_not`, and `waits_for` = the building an earlier action of the plan builds and this one waits for, phase 14), `cost`; or `schema_errors[]` (the loop continues so the model can fix it) |
 
 ## Plan actions (the contract)
 
