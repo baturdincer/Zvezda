@@ -85,7 +85,7 @@ pip install -r ../tools/requirements.txt      # numpy and pillow: only for tools
 python ../tools/validate_gamedata.py          # "game data ... is valid"
 python -m agent.build_contract --check        # "contract is up to date"
 python -m rag.build_index                     # 130 chunks
-cd ../tools/simtests && dotnet test           # 259 tests, the pure game logic with the real data
+cd ../tools/simtests && dotnet test           # 266 tests, the pure game logic with the real data
 cd ../uitests && dotnet test                  # 30 tests
 cd ../typecheck && dotnet build               # the Unity scripts against Unity and Fusion stubs: 0 errors, 0 warnings
 cd ../modelgen && python build_models.py      # regenerates every 3D model and preview.png
@@ -230,7 +230,7 @@ python run_eval.py --provider openai        # or anthropic; leave --provider out
 ```
 
 Results are written to `evaluation/results/<provider>/` (or the folder given with `--out`) (`results.csv`, `summary.md`,
-`raw_logs.jsonl`). Running against a real model sends 61 prompts with several tool-calling
+`raw_logs.jsonl`). Running against a real model sends 63 prompts with several tool-calling
 turns each and is billed by your provider.
 
 ## 6. Troubleshooting

@@ -450,7 +450,7 @@ def submit_action_plan(
     """Submit your final directive for the player's approval and end your turn: `message` is shown as your answer, no
     further message follows. Call it once, only when action is wanted. On schema errors fix and resubmit. Nothing is
     executed; the game re-validates after approval. Workers can only be assigned to a produced resource (grain) when a finished farm
-    stands: build it first (BUILD) - a plan where nothing can be done now is sent back. Per action (plus action_type and reason): TRAIN_UNIT unit_type,
+    stands: put the BUILD of it FIRST in the same plan and the assignment after it - the later action waits until the building is finished (the same for TRAIN_UNIT and RESEARCH that need a building built earlier in the plan; order matters). A plan where nothing can be done now is sent back. Per action (plus action_type and reason): TRAIN_UNIT unit_type,
     count; BUILD building_type, target_zone?; MOVE_GROUP target_zone, unit_type?; RESEARCH tech_id; ASSIGN_WORKERS
     resource, count; TRADE resource, direction (buy|sell), count (lots); START_ROUTE resource, target_zone (a found trade colony), count (lots, one idle caravan); ACTIVATE_MISSION / CLAIM_MISSION mission_id (own tree). The result reports the plan's cost and which actions are legal now."""
     if isinstance(plan, dict) and isinstance(plan.get("evidence"), list):
@@ -477,11 +477,11 @@ def submit_action_plan(
         if checks and len(unwise) == len(checks) and rid not in _ADVICE_SENT:
             _ADVICE_SENT.add(rid)
             return {"accepted": False, "not_advisable_now": [{"action": c["index"] + 1, "why": c["advice"]} for c in unwise],
-                    "hint": "Every action is legal but none fits the current phase of the game (see get_game_phase). Change the plan to follow the focus, or submit it again if you are sure."}
+                    "hint": "Every action is legal but none fits the current phase of the game (see get_game_phase). Change the plan to follow the focus, or submit it again if you are sure. If the player asked for exactly this, submit it again unchanged and put your concern in the message."}
     store().put_proposal(request_id(), SESSION_ID, plan)
     out: dict = {"accepted": True, "message": message.strip(), "status": "PENDING_PLAYER_APPROVAL", **meta}
     if snap is not None:
-        out["legal_now"] = [{"action": i + 1, "ok": c["ok"], "why_not": c["reason"], **({"advice": c["advice"]} if c.get("advice") else {})} for i, c in enumerate(rules.validate_actions(plan, snap))]
+        out["legal_now"] = [{"action": i + 1, "ok": c["ok"], "why_not": c["reason"], **({"waits_for": c["waits_for"]} if c.get("waits_for") else {}), **({"advice": c["advice"]} if c.get("advice") else {})} for i, c in enumerate(rules.validate_actions(plan, snap))]
         out["cost"] = rules.plan_cost(plan, snap)
     return out
 

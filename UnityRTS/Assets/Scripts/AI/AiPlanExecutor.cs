@@ -8,6 +8,8 @@ namespace Zvezda.AI
         public int index;
         public bool ok;
         public string reason = "";
+        /// <summary>Set when the action waits for a building that an earlier action of the plan builds; its later fate is on this item.</summary>
+        public AiDeferredActions.Item deferred;
     }
 
     /// <summary>
@@ -32,13 +34,33 @@ namespace Zvezda.AI
                 var action = plan.actions[i];
                 var check = validator.Validate(action);
                 var outcome = new ActionOutcome { index = i, ok = check.Ok, reason = check.Reason };
-                if (check.Ok && !Dispatch(action, player, fog, planned, usedCaravans, ref researchStarted))
+                if (check.Ok && check.WaitsFor != null)
+                {
+                    // a second step: legal now, carried out when the building it needs is finished
+                    outcome.deferred = AiDeferredActions.Add(player, action, check.WaitsFor, i);
+                    outcome.reason = "waits for the " + AiDeferredActions.BuildingName(check.WaitsFor);
+                }
+                else if (check.Ok && !Dispatch(action, player, fog, planned, usedCaravans, ref researchStarted))
                 {
                     outcome.ok = false; outcome.reason = "Could not be converted to a command";
                 }
                 outcomes.Add(outcome);
             }
             return outcomes;
+        }
+
+        /// <summary>One action on its own, against the state now: validator, then the same command road. Used for the second step of a plan once its building stands.</summary>
+        public static ActionOutcome ExecuteOne(AiAction action, PlayerAgent player, FogOfWar fog)
+        {
+            var check = new GameActionValidator(player, fog).Validate(action);
+            var outcome = new ActionOutcome { ok = check.Ok, reason = check.Reason };
+            int researchStarted = 0;
+            if (check.Ok && check.WaitsFor != null) { outcome.ok = false; outcome.reason = "the building it needs is not finished"; }
+            else if (check.Ok && !Dispatch(action, player, fog, new Dictionary<int, int>(), new HashSet<int>(), ref researchStarted))
+            {
+                outcome.ok = false; outcome.reason = "Could not be converted to a command";
+            }
+            return outcome;
         }
 
         static bool Dispatch(AiAction a, PlayerAgent player, FogOfWar fog, Dictionary<int, int> planned, HashSet<int> usedCaravans, ref int researchStarted)

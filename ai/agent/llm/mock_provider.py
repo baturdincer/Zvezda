@@ -41,7 +41,7 @@ LIVE = re.compile(r"\b(my|i|me|we|our|now|currently|visible|see)\b|can i|should 
 KNOWLEDGE_Q = re.compile(r"^\s*(what (does|is|are|do|happens)|how (much|many|long)|explain|describe|which unit|tell me about|"
                          r"what counters)", re.I)
 ACTIONABLE = re.compile(r"should|can i|defend|plan|what do i do|how do i|recommend|\btrain|\bbuild|research now|"
-                        r"ne yap|öner|\bmove\b|send|assign|directive|give me", re.I)
+                        r"ne yap|öner|\bmove\b|send|assign|directive|give me|set up", re.I)
 
 
 def _tool_results(messages: list[dict]) -> dict[str, dict]:
@@ -159,6 +159,10 @@ class MockProvider:
         evidence = [n for n in results if n.startswith("get_")]
         evidence += [r["source_id"] for r in results.get("search_game_knowledge", {}).get("results", [])[:2]]
         phase = results.get("get_game_phase", {})
+        ordered = MockProvider._ordered_training(question, gd, res.get("bloc_id"))
+        if ordered:                       # the player gave an explicit order: it wins over the phase advice
+            ordered["evidence"] = evidence[:8]
+            return ordered
         calm = phase.get("phase") in ("ENEMY_ARMY_DESTROYED", "ARMY_ADVANTAGE") and (phase.get("army_ratio") in (None, "no enemy army in sight") or phase.get("phase") == "ENEMY_ARMY_DESTROYED")
         if calm and not enemies:
             # the enemy army is gone: no soldiers. Raid what has been seen, otherwise grow the economy (the branch below).
@@ -213,6 +217,15 @@ class MockProvider:
         elif res.get("workers"):
             w = res["workers"]
             stock = res["resources"]
+            if re.search(r"\bgrain\b|\bfood\b", question, re.I) and w["idle"] > 0 and gd.collect_of("grain") == "produce":
+                # "set up grain production": build what makes it (if nothing stands yet) and put the idle workers on it AFTER it - a two-step plan
+                makers = [b["id"] for b in gd.producers_of("grain", res.get("bloc_id")) if b.get("buildable")]
+                standing = {b["type"] for b in results.get("get_base_status", {}).get("items", []) if not b.get("under_construction")}
+                if makers and not standing & set(makers):
+                    return {"summary": "Build a grain producer, then put the idle workers on it.", "confidence": 0.7, "evidence": evidence[:8],
+                            "actions": [{"action_type": "BUILD", "building_type": makers[0], "reason": "Nothing produces grain yet."},
+                                        {"action_type": "ASSIGN_WORKERS", "resource": "grain", "count": min(w["idle"], 20),
+                                         "reason": "The idle workers start on grain as soon as it is finished."}]}
             if w["idle"] > 0:
                 known = {d["type"] for d in res.get("known_deposits", [])}       # only a deposit the player has seen can be worked
                 workable = [r for r in stock if gd.collect_of(r) == "gather" and r in known]
@@ -242,6 +255,20 @@ class MockProvider:
         else:
             return None
         return {"summary": summary, "confidence": 0.6, "evidence": evidence[:8], "actions": actions}
+
+    @staticmethod
+    def _ordered_training(question: str, gd, bloc: str | None) -> dict | None:
+        """"Train 3 Red Guards": an explicit order is proposed as asked (the phase advice is advice, not an order)."""
+        m = re.search(r"\btrain\s+(\d+)\s+", question, re.I)
+        if not m:
+            return None
+        q = question.lower()
+        unit = next((u for u in gd.units.values() if gd.available(u, bloc) and (u["name"].lower() in q or u["name"].lower() + "s" in q)), None)
+        if unit is None:
+            return None
+        n = max(1, min(20, int(m.group(1))))
+        return {"summary": f"Train {n} {unit['name']} as ordered.", "confidence": 0.8,
+                "actions": [{"action_type": "TRAIN_UNIT", "unit_type": unit["id"], "count": n, "reason": "The player asked for exactly this."}]}
 
     @staticmethod
     def _mission_plan(results: dict[str, dict], evidence: list[str]) -> dict | None:

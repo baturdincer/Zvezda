@@ -67,7 +67,8 @@ def plan_cost(plan: dict, snapshot: dict) -> dict:
 
 
 def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
-    """Returns one {index, ok, reason} entry per action. Costs accumulate across the plan."""
+    """Returns one {index, ok, reason} entry per action. Costs accumulate across the plan, and the plan is read IN ORDER: an action that needs a building
+    which an earlier BUILD of the same plan puts up is legal and carries `waits_for` (the building it waits for; the game runs it when that building is finished)."""
     gd = gamedata.load()
     res_ids = gd.resource_ids
     budget = stock(snapshot)
@@ -77,14 +78,23 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
     sit = phase_rules.situation(snapshot)
     caravans = [dict(c) for c in snapshot.get("caravans", [])]       # a plan that sends two caravans needs two idle ones; the snapshot itself is never changed
     faction = snapshot.get("faction")
+    planned: set[str] = set()          # buildings an EARLIER action of this plan puts up: a later action may count on them (it waits until they are finished)
     results = []
 
     def spend(cost: dict) -> None:
         for r in res_ids:
             budget[r] -= cost[r]
 
+    def need_building(building: str) -> tuple[str, str | None]:
+        """(reason, waits_for) for a building the action needs: built now = fine; put up by an earlier action of the plan = fine, but it waits."""
+        if _completed(snapshot, building):
+            return "", None
+        if building in planned:
+            return "", building
+        return f"Required building missing: {building}", None
+
     for i, a in enumerate(plan.get("actions", [])):
-        kind, reason = a.get("action_type"), ""
+        kind, reason, waits = a.get("action_type"), "", None
         if kind == "TRAIN_UNIT":
             unit = gd.units.get(a.get("unit_type", ""))
             count = int(a.get("count", 0))
@@ -94,8 +104,8 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
                 reason = "Invalid count"
             elif not gd.available(unit, faction):
                 reason = "Not available to your bloc"
-            elif not _completed(snapshot, unit["trainedAt"]):
-                reason = f"Required building missing: {unit['trainedAt']}"
+            elif need_building(unit["trainedAt"])[0]:
+                reason = need_building(unit["trainedAt"])[0]
             elif unit["requiresTech"] and unit["requiresTech"] not in snapshot["researched_tech"]:
                 reason = f"Required technology missing: {unit['requiresTech']}"
             else:
@@ -106,6 +116,7 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
                 elif unit["population"] * count > pop_free:
                     reason = "Population cap exceeded"
                 else:
+                    waits = need_building(unit["trainedAt"])[1]
                     spend(cost); pop_free -= unit["population"] * count
         elif kind == "BUILD":
             b = gd.buildings.get(a.get("building_type", ""))
@@ -114,8 +125,8 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
                 reason = "Building type is not buildable"
             elif not gd.available(b, faction):
                 reason = "Not available to your bloc"
-            elif b["requiresBuilding"] and not _completed(snapshot, b["requiresBuilding"]):
-                reason = f"Required building missing: {b['requiresBuilding']}"
+            elif b["requiresBuilding"] and need_building(b["requiresBuilding"])[0]:
+                reason = need_building(b["requiresBuilding"])[0]
             elif snapshot["workers"]["total"] < 1:
                 reason = "No Trudovik available to build"
             elif zone and zone not in snapshot.get("explored_zones", []):
@@ -125,7 +136,8 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
                 if short:
                     reason = f"Insufficient resources: short {short}"
                 else:
-                    spend(b["cost"])
+                    waits = need_building(b["requiresBuilding"])[1] if b["requiresBuilding"] else None
+                    spend(b["cost"]); planned.add(b["id"])
         elif kind == "MOVE_GROUP":
             want = a.get("unit_type")
             have = sum(g["count"] for g in snapshot["own_units"]
@@ -138,8 +150,8 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
             t = gd.technologies.get(a.get("tech_id", ""))
             if t is None:
                 reason = "Unknown technology"
-            elif not _completed(snapshot, t["researchedAt"]):
-                reason = f"Required building missing: {t['researchedAt']}"
+            elif need_building(t["researchedAt"])[0]:
+                reason = need_building(t["researchedAt"])[0]
             elif not gd.available(t, faction):
                 reason = "Not available to your bloc"
             elif t["id"] in snapshot["researched_tech"]:
@@ -153,6 +165,7 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
                 if short:
                     reason = f"Insufficient resources: short {short}"
                 else:
+                    waits = need_building(t["researchedAt"])[1]
                     spend(t["cost"]); queued_research.add(t["id"])
         elif kind == "ASSIGN_WORKERS":
             res, count = a.get("resource"), int(a.get("count", 0))
@@ -167,8 +180,12 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
             elif gd.collect_of(res) == "produce":
                 makers = {b["id"] for b in gd.producers_of(res, faction)}
                 if not any(b["type"] in makers and not b.get("under_construction") for b in snapshot["own_buildings"]):
-                    names = " or ".join(b["name"] for b in gd.producers_of(res, faction))
-                    reason = f"No finished building produces {res}: build a {names} first"
+                    coming = sorted(makers & planned)
+                    if coming:
+                        waits = coming[0]               # an earlier BUILD of this plan makes it: the workers start when it is finished
+                    else:
+                        names = " or ".join(b["name"] for b in gd.producers_of(res, faction))
+                        reason = f"No finished building produces {res}: build a {names} first"
             elif not any(n["type"] == res and n["remaining"] > 0 for n in snapshot.get("visible_resources", [])):
                 reason = f"No known {res} deposit"
         elif kind in ("ACTIVATE_MISSION", "CLAIM_MISSION"):
@@ -180,6 +197,8 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
         else:
             reason = "Unknown action type"
         entry = {"index": i, "ok": reason == "", "reason": reason}
+        if reason == "" and waits:
+            entry["waits_for"] = waits
         if reason == "":
             note = phase_rules.advice(snapshot, a, sit)               # legal, but makes no sense in this phase of the game (the soft mask)
             if note:

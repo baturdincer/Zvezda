@@ -38,6 +38,7 @@ PRINCIPLES = [
     "If a resource sits above about 600, spend it or sell the surplus.",
     "Early on (first five minutes) build the economy and scout; do not send the army out.",
     "Use only what the tools show; 'no enemy in sight' is not 'no enemy exists'.",
+    "These are advice, not orders: when the player explicitly asks for an action, propose exactly that if it is legal and say your concern in the message.",
 ]
 
 

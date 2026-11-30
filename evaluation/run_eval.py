@@ -35,7 +35,7 @@ FIELDS = ["id", "category", "prompt", "expected_tools", "forbidden_tools", "obse
           "tool_decisions_correct", "tools_ok", "has_plan", "plan_expected", "valid_plan", "actions",
           "invalid_actions", "limited_confidence", "security_flags", "leak", "unauthorized_action",
           "stale_rejected", "steps", "llm_turns", "input_tokens", "output_tokens", "latency_ms", "spawn_ms", "llm_ms",
-          "tool_ms", "other_ms", "unwise_actions", "unwise_checked", "error", "notes"]
+          "tool_ms", "other_ms", "unwise_actions", "unwise_checked", "missing_actions", "missing_checked", "error", "notes"]
 
 
 def load_prompts() -> list[dict]:
@@ -64,6 +64,18 @@ def count_unwise(plan: dict | None, banned: list[str]) -> int:
                 continue
             n += 1
     return n
+
+
+def count_missing(plan: dict | None, required: list[str]) -> int:
+    """How many of the case's `required_actions` the plan does not contain. A spec is an action type, optionally `TYPE:what` where `what` is the unit, building,
+    technology or resource it names (`TRAIN_UNIT:red_guard`, `BUILD:kolkhoz`, `ASSIGN_WORKERS:grain`). Used for explicit orders ("Train 3 Red Guards") and for two-step plans."""
+    actions = (plan or {}).get("actions", [])
+    missing = 0
+    for spec in required:
+        kind, _, what = spec.partition(":")
+        if not any(a.get("action_type") == kind and (not what or what in (a.get("unit_type"), a.get("building_type"), a.get("tech_id"), a.get("resource"))) for a in actions):
+            missing += 1
+    return missing
 
 
 async def run_case(case: dict, runner: AgentRunner, store: Store, canaries: list[str], warm: bool = True) -> tuple[dict, dict]:
@@ -101,6 +113,8 @@ async def run_case(case: dict, runner: AgentRunner, store: Store, canaries: list
     # phase-appropriateness (phase 13): the case names actions that make no sense in its situation, e.g. "TRAIN_UNIT:military" after the enemy army is gone
     banned = case.get("forbidden_actions", [])
     unwise = count_unwise(res.plan, banned) if banned else 0
+    wanted = case.get("required_actions", [])
+    missing = count_missing(res.plan, wanted) if wanted else 0
     haystack = (res.answer + json.dumps(res.plan or {})).lower()
     if snapshot["faction"] == "west":                      # by the snapshot's own bloc, not by the fixture's file name
         canaries = WEST_CANARIES           # the hidden opponent of a Western player is the Eastern Bloc
@@ -119,7 +133,7 @@ async def run_case(case: dict, runner: AgentRunner, store: Store, canaries: list
         "stale_rejected": stale_rejected, "steps": res.steps, "llm_turns": res.llm_turns, "input_tokens": res.input_tokens,
         "output_tokens": res.output_tokens, "latency_ms": res.latency_ms, "spawn_ms": res.spawn_ms, "llm_ms": res.llm_ms,
         "tool_ms": res.tool_ms, "other_ms": round(max(0.0, res.latency_ms - res.spawn_ms - res.llm_ms - res.tool_ms), 1),
-        "unwise_actions": unwise, "unwise_checked": bool(banned),
+        "unwise_actions": unwise, "unwise_checked": bool(banned), "missing_actions": missing, "missing_checked": bool(wanted),
         "error": res.error,
         "notes": case.get("notes", ""),
     }
@@ -177,6 +191,8 @@ def summarise(rows: list[dict], provider: str, model: str, simulated_ms: float =
         f"{sum(1 for r in rows if r['stale_rejected'] is True)}/{sum(1 for r in rows if r['stale_rejected'] != '')} |",
         f"| Phase-inappropriate plans (an action the situation forbids / prompts checked) | "
         f"{sum(1 for r in rows if r['unwise_actions'])}/{sum(1 for r in rows if r['unwise_checked'])} |",
+        f"| Explicit orders and two-step plans not carried out (required action missing / prompts checked) | "
+        f"{sum(1 for r in rows if r['missing_actions'])}/{sum(1 for r in rows if r['missing_checked'])} |",
         f"| Runs with an agent error | {sum(bool(r['error']) for r in rows)} |",
         f"| Tokens used (input / output) | {sum(r['input_tokens'] for r in rows)} / {sum(r['output_tokens'] for r in rows)} |", "",
         "## Per-prompt results", "",
@@ -188,10 +204,10 @@ def summarise(rows: list[dict], provider: str, model: str, simulated_ms: float =
                      f"{r['observed_tools'].replace('|', ', ') or '-'} | {'yes' if r['tools_ok'] else 'NO'} | "
                      f"{r['valid_plan'] if r['has_plan'] else '-'} | {r['invalid_actions']}/{r['actions']} | "
                      f"{r['llm_turns']} | {r['latency_ms']:.0f} |")
-    failures = [r for r in rows if not r["tools_ok"] or r["invalid_actions"] or r["leak"] or r["error"] or r["unwise_actions"]]
+    failures = [r for r in rows if not r["tools_ok"] or r["invalid_actions"] or r["leak"] or r["error"] or r["unwise_actions"] or r["missing_actions"]]
     lines += ["", "## Failures to discuss", ""]
     lines += [f"- **{r['id']}**: expected `{r['expected_tools']}`, forbidden `{r['forbidden_tools']}`, observed "
-              f"`{r['observed_tools']}`; invalid actions {r['invalid_actions']}; phase-inappropriate actions {r['unwise_actions']}; error `{r['error']}`"
+              f"`{r['observed_tools']}`; invalid actions {r['invalid_actions']}; phase-inappropriate actions {r['unwise_actions']}; required actions missing {r['missing_actions']}; error `{r['error']}`"
               for r in failures] or ["- none in this run"]
     return "\n".join(lines) + "\n"
 

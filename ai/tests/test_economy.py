@@ -241,6 +241,7 @@ def test_a_plan_where_nothing_can_be_done_for_a_structural_reason_is_sent_back_f
     rejected, repaired, still_locked, unaffordable = (p for _, p in out)
     assert rejected["accepted"] is False and "build a Kolkhoz first" in rejected["not_legal_now"][0]["why_not"] and "Fix the plan" in rejected["hint"]
     assert repaired["accepted"] is True                                                         # building the farm makes the plan worth sending
-    assert [c["ok"] for c in repaired["legal_now"]] == [True, False]
+    assert [c["ok"] for c in repaired["legal_now"]] == [True, True]                             # since phase 14 the second step is legal: it waits for the Kolkhoz
+    assert repaired["legal_now"][1]["waits_for"] == "kolkhoz"
     assert still_locked["accepted"] is False and "Required technology missing" in still_locked["not_legal_now"][0]["why_not"]
     assert unaffordable["accepted"] is True                                                     # merely too expensive: a fair proposal, the player can save up

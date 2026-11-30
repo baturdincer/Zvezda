@@ -49,7 +49,10 @@ namespace Zvezda.AI
     {
         public bool Ok;
         public string Reason;
+        /// <summary>Set when the action is legal only after a building that an EARLIER action of the same plan builds is finished (phase 14).</summary>
+        public string WaitsFor;
         public static ValidationResult Pass() => new ValidationResult { Ok = true, Reason = "" };
+        public static ValidationResult Wait(string building) => new ValidationResult { Ok = true, Reason = "", WaitsFor = building };
         public static ValidationResult Fail(string reason) => new ValidationResult { Ok = false, Reason = reason };
     }
 }

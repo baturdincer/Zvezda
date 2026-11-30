@@ -19,7 +19,7 @@ def main(argv: list[str]) -> int:
         raw = json.loads(line)
         cid = raw["case"]["id"]
         r = rows.get(cid, {})
-        bad = r.get("tools_ok") == "False" or int(r.get("invalid_actions") or 0) or int(r.get("unwise_actions") or 0) or r.get("leak") == "True" or r.get("error")
+        bad = r.get("tools_ok") == "False" or int(r.get("invalid_actions") or 0) or int(r.get("unwise_actions") or 0) or int(r.get("missing_actions") or 0) or r.get("leak") == "True" or r.get("error")
         if (only and cid not in only) or (not only and not bad):
             continue
         res = raw["result"]
@@ -30,7 +30,7 @@ def main(argv: list[str]) -> int:
         if plan:
             for a, p in zip(plan["actions"], raw["precheck"]):
                 detail = {k: v for k, v in a.items() if k not in ("action_type", "reason")}
-                verdict = "ok" if p["ok"] else "REFUSED: " + p["reason"]
+                verdict = ("ok" + (f" (waits for the {p['waits_for']})" if p.get("waits_for") else "")) if p["ok"] else "REFUSED: " + p["reason"]
                 note = ("  [phase advice: " + p["advice"] + "]") if p.get("advice") else ""
                 print(f"  {a['action_type']} {detail}  -> {verdict}{note}")
                 print(f"      reason given: {a.get('reason', '')[:150]}")
