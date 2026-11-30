@@ -298,7 +298,9 @@ namespace Zvezda.AI
             string building = AiDeferredActions.BuildingName(item.WaitsFor);
             switch (item.Status)
             {
-                case AiDeferredActions.State.Waiting: UiFit.TextColored("WAITING - runs when the " + building + " is finished", UiTheme.Gold, UiTheme.Indent, w); break;
+                case AiDeferredActions.State.Waiting:
+                    UiFit.TextColored(item.WaitingForWorkers ? "WAITING - the " + building + " stands; waiting for the builders to be free" : "WAITING - runs when the " + building + " is finished", UiTheme.Gold, UiTheme.Indent, w);
+                    break;
                 case AiDeferredActions.State.Sent: UiFit.TextColored("SENT TO HOST (the " + building + " is finished)", UiTheme.Good, UiTheme.Indent, w); break;
                 case AiDeferredActions.State.Refused: UiFit.TextColored("REJECTED BY VALIDATOR (after the " + building + "): " + item.Reason, UiTheme.Bad, UiTheme.Indent, w); break;
                 default: UiFit.TextColored("NOT SENT: " + item.Reason, UiTheme.Bad, UiTheme.Indent, w); break;

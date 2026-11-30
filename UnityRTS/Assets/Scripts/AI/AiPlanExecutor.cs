@@ -212,6 +212,14 @@ namespace Zvezda.AI
             return null;
         }
 
+        /// <summary>True while one of the player's workers is raising a building.</summary>
+        public static bool AnyWorkerBuilding(PlayerAgent player)
+        {
+            foreach (var u in World.Units)
+                if (u.Alive && u.OwnerIndex == player.PlayerIndex && u.Def.IsWorker && u.UnitState == UnitState.Building) return true;
+            return false;
+        }
+
         /// <summary>At most this many workers raise one building of an approved plan.</summary>
         public const int MaxBuildersPerSite = 3;
 

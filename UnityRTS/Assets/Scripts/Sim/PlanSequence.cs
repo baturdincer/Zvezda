@@ -77,6 +77,17 @@ namespace Zvezda
             return shares;
         }
 
+        /// <summary>
+        /// The second step "assign N workers" runs when its building is finished, but the workers may still be busy raising the plan's other buildings. This says
+        /// what to do right now: the number to assign (all N when enough are free), 0 = wait for the builders to finish, -1 = nobody is free and nobody will be.
+        /// </summary>
+        public static int AssignNow(int wanted, int free, bool buildersStillWorking)
+        {
+            if (free >= wanted) return wanted;
+            if (buildersStillWorking) return 0;
+            return free > 0 ? free : -1;
+        }
+
         static string Missing(IRulesWorld live, int owner, ISet<string> planned, string building)
             => !string.IsNullOrEmpty(building) && !live.HasCompletedBuilding(owner, building) && planned.Contains(building) ? building : null;
     }

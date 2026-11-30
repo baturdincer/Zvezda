@@ -105,12 +105,14 @@ namespace Zvezda.AI
                     if (res < 0) return ValidationResult.Fail("Unknown resource");
                     if (!GameDatabase.Catalog.IsWorkable(res)) return ValidationResult.Fail("Workers cannot work on " + action.resource);
                     if (action.count < 1 || action.count > GameRules.MaxTrainCount) return ValidationResult.Fail("Invalid count");
+                    // the producer may be one that an earlier BUILD of this plan puts up: then the workers start when it is finished, and the ones that are
+                    // busy raising the plan's buildings by then are waited for (AiDeferredActions), so only the size of the work force is checked now
+                    string waits = GameDatabase.Catalog.Resources[res].IsProduced ? WaitsFor(action) : null;
+                    if (waits != null)
+                        return AiPlanExecutor.WorkerCount(player) < 1 ? ValidationResult.Fail("Not enough Trudoviks") : ValidationResult.Wait(waits);
                     if (AiPlanExecutor.WorkerIds(player, res, action.count).Count < action.count) return ValidationResult.Fail("Not enough Trudoviks");
                     if (GameDatabase.Catalog.Resources[res].IsProduced)
                     {
-                        // the producer may be one that an earlier BUILD of this plan puts up: then the workers start when it is finished
-                        string waits = WaitsFor(action);
-                        if (waits != null) return ValidationResult.Wait(waits);
                         if (AiPlanExecutor.FindWorkplace(player, res) == null) return ValidationResult.Fail("No finished " + string.Join(" or ", GameDatabase.Catalog.ProducersOf(res).ConvertAll(b => b.name)) + " with a free workplace produces " + action.resource);
                     }
                     else if (AiPlanExecutor.FindNode(player, fog, res) == null) return ValidationResult.Fail("No known " + action.resource + " deposit");

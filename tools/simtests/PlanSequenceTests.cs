@@ -86,6 +86,17 @@ namespace Zvezda.SimTests
         }
 
         [Fact]
+        public void The_grain_step_takes_the_free_workers_and_waits_for_the_builders_of_the_other_buildings()
+        {
+            Assert.Equal(4, PlanSequence.AssignNow(4, 4, true));      // enough are free: all of them
+            Assert.Equal(4, PlanSequence.AssignNow(4, 6, false));
+            Assert.Equal(0, PlanSequence.AssignNow(4, 2, true));      // two are free, two still raise the Kommunalka: wait for them
+            Assert.Equal(0, PlanSequence.AssignNow(4, 0, true));
+            Assert.Equal(2, PlanSequence.AssignNow(4, 2, false));     // nobody is building any more: take what there is
+            Assert.Equal(-1, PlanSequence.AssignNow(4, 0, false));    // nobody free and nobody will be
+        }
+
+        [Fact]
         public void The_planned_world_forwards_everything_else_to_the_live_world()
         {
             var live = new FakeWorld { Faction = "west" };

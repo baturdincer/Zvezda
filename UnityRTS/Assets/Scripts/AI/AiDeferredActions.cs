@@ -21,6 +21,8 @@ namespace Zvezda.AI
             public string WaitsFor;                 // building id
             public int Index;                       // position in the plan
             public float AddedAt;
+            public float BuiltAt = -1f;             // when its building was first seen finished (for the wait for free workers)
+            public bool WaitingForWorkers;          // the building stands; the workers are still busy raising the plan's other buildings
             public State Status = State.Waiting;
             public string Reason = "";
         }
@@ -29,6 +31,8 @@ namespace Zvezda.AI
         const float Grace = 20f;
         /// <summary>A waiting order is dropped after this many seconds (the match goes on without it).</summary>
         const float MaxWait = 900f;
+        /// <summary>After its building is finished, "assign workers" waits this long for the plan's other builders to become free.</summary>
+        const float MaxWorkerWait = 240f;
 
         public static readonly List<Item> Items = new List<Item>();
 
@@ -58,7 +62,26 @@ namespace Zvezda.AI
                 float waited = Time.time - item.AddedAt;
                 if (GameRules.HasCompletedBuilding(item.PlayerIndex, item.WaitsFor))
                 {
-                    var outcome = AiPlanExecutor.ExecuteOne(item.Action, player, fog);
+                    var action = item.Action;
+                    if (action.action_type == "ASSIGN_WORKERS")
+                    {
+                        // the workers may still be raising the plan's other buildings: wait for them, then take the ones that are free (up to the number asked for)
+                        if (item.BuiltAt < 0f) item.BuiltAt = Time.time;
+                        int res = GameDatabase.ResourceIndex(action.resource);
+                        int free = res < 0 ? 0 : AiPlanExecutor.WorkerIds(player, res, action.count).Count;
+                        bool builders = AiPlanExecutor.AnyWorkerBuilding(player) && Time.time - item.BuiltAt < MaxWorkerWait;
+                        int now = PlanSequence.AssignNow(action.count, free, builders);
+                        if (now == 0) { item.WaitingForWorkers = true; continue; }       // still waiting, for the builders now
+                        if (now < 0)
+                        {
+                            item.Status = State.Refused; item.Reason = "no Trudovik was free to work there";
+                            GameEvents.Add("COMMAND_REJECTED", "", "AI action " + (item.Index + 1) + " (after the " + BuildingName(item.WaitsFor) + "): " + item.Reason);
+                            continue;
+                        }
+                        if (now != action.count)
+                            action = new AiAction { action_type = action.action_type, resource = action.resource, count = now, reason = action.reason };
+                    }
+                    var outcome = AiPlanExecutor.ExecuteOne(action, player, fog);
                     item.Status = outcome.ok ? State.Sent : State.Refused;
                     item.Reason = outcome.reason;
                     if (!outcome.ok) GameEvents.Add("COMMAND_REJECTED", "", "AI action " + (item.Index + 1) + " (after the " + BuildingName(item.WaitsFor) + "): " + outcome.reason);
