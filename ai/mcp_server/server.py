@@ -449,8 +449,8 @@ def submit_action_plan(
 ) -> dict:
     """Submit your final directive for the player's approval and end your turn: `message` is shown as your answer, no
     further message follows. Call it once, only when action is wanted. On schema errors fix and resubmit. Nothing is
-    executed; the game re-validates after approval. Workers can only be assigned to a produced resource (grain) when a finished farm
-    stands: put the BUILD of it FIRST in the same plan and the assignment after it - the later action waits until the building is finished (the same for TRAIN_UNIT and RESEARCH that need a building built earlier in the plan; order matters). A plan where nothing can be done now is sent back. Per action (plus action_type and reason): TRAIN_UNIT unit_type,
+    executed; the game re-validates after approval. Workers can only be assigned to a produced resource (grain) when a finished grain building
+    of your bloc stands: put the BUILD of it FIRST in the same plan and the assignment after it - the later action waits until the building is finished (the same for TRAIN_UNIT and RESEARCH that need a building built earlier in the plan; order matters). A plan where nothing can be done now is sent back. Per action (plus action_type and reason): TRAIN_UNIT unit_type,
     count; BUILD building_type, target_zone?; MOVE_GROUP target_zone, unit_type?; RESEARCH tech_id; ASSIGN_WORKERS
     resource, count; TRADE resource, direction (buy|sell), count (lots); START_ROUTE resource, target_zone (a found trade colony), count (lots, one idle caravan); ACTIVATE_MISSION / CLAIM_MISSION mission_id (own tree). The result reports the plan's cost and which actions are legal now."""
     if isinstance(plan, dict) and isinstance(plan.get("evidence"), list):
@@ -472,8 +472,15 @@ def submit_action_plan(
                     "hint": "None of these actions can be carried out now. Fix the plan: add the step that creates the missing prerequisite (build the "
                             "building, assign to a deposit you can see), or propose something that is legal now, and call submit_action_plan again."}
         # A plan whose every action is LEGAL but makes no sense in this phase (soft mask) is sent back ONCE per question, so the commander can think again; a second submission is accepted.
-        unwise = [c for c in checks if c["ok"] and c.get("advice")]
         rid = request_id()
+        # An action that names something of the OTHER bloc (a Farm for an Eastern player) is sent back ONCE with the bloc's own list, so the commander can swap it
+        # in the same question instead of leaving a refused line in the directive. A second submission is accepted as it is.
+        foreign = [c for c in checks if not c["ok"] and c["reason"] == "Not available to your bloc"]
+        if foreign and rid not in _BLOC_SENT:
+            _BLOC_SENT.add(rid)
+            return {"accepted": False, "not_legal_now": [{"action": c["index"] + 1, "why_not": c["reason"]} for c in foreign],
+                    "hint": "These actions use something the other bloc has. Replace them with this bloc's own: " + rules.roster_text(snap) + " Then call submit_action_plan again."}
+        unwise = [c for c in checks if c["ok"] and c.get("advice")]
         if checks and len(unwise) == len(checks) and rid not in _ADVICE_SENT:
             _ADVICE_SENT.add(rid)
             return {"accepted": False, "not_advisable_now": [{"action": c["index"] + 1, "why": c["advice"]} for c in unwise],
@@ -486,6 +493,7 @@ def submit_action_plan(
     return out
 
 
+_BLOC_SENT: set[str] = set()         # request ids whose plan was already sent back once for naming the other bloc's buildings or units
 _ADVICE_SENT: set[str] = set()      # request ids whose plan was already sent back once for not fitting the phase
 
 

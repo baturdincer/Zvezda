@@ -81,3 +81,24 @@ def test_the_prompt_tells_the_model_the_order_and_that_an_explicit_order_wins():
     assert "BUILD first" in text or "put the BUILD first" in text
     assert "explicitly asks" in text
     assert any("explicitly asks" in p for p in ph.PRINCIPLES)
+
+
+def test_the_prompt_lists_only_the_blocs_own_buildings_and_units():
+    east = system_prompt(gamedata.load().faction("east"))
+    west = system_prompt(gamedata.load().faction("west"))
+    assert "kolkhoz (Kolkhoz" in east and "kommunalka" in east and "farm (Farm" not in east and "barracks" not in east and "suburban_housing" not in east
+    assert "farm (Farm" in west and "barracks (Barracks" in west and "kolkhoz" not in west and "enlistment_office" not in west
+
+
+def test_a_plan_that_names_the_other_blocs_building_is_sent_back_once_with_the_blocs_own_list(store):
+    """Seen in the game: an Eastern player got `Build Farm`, `Build Suburban Housing`, `Build Barracks` and three refused lines."""
+    from .test_mcp_server import run_tools
+    session = store.create_session("eval-match-bloc", 0, "tester")
+    store.put_snapshot(session["session_id"], load_fixture("early_economy"))
+    mixed = plan(act("BUILD", building_type="farm"), act("TRAIN_UNIT", unit_type="trudovik", count=1))
+    _, out = run_tools(session["session_id"], [("submit_action_plan", {"plan": mixed, "message": "m"}),
+                                               ("submit_action_plan", {"plan": mixed, "message": "m"})], request_id="req-bloc")
+    first, second = (p for _, p in out)
+    assert first["accepted"] is False and "Not available to your bloc" in first["not_legal_now"][0]["why_not"]
+    assert "kolkhoz" in first["hint"] and "farm" not in first["hint"]
+    assert second["accepted"] is True                         # sent back once, then taken as it is

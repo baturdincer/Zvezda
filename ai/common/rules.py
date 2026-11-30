@@ -66,6 +66,15 @@ def plan_cost(plan: dict, snapshot: dict) -> dict:
     return out
 
 
+def roster_text(snapshot: dict) -> str:
+    """The buildings and units of the snapshot's bloc, as ids a plan may use (for the hint that sends a plan back)."""
+    gd = gamedata.load()
+    faction = snapshot.get("faction")
+    buildings = ", ".join(f"{b['id']}" for b in gd.buildings.values() if b.get("buildable", True) and gd.available(b, faction))
+    units = ", ".join(f"{u['id']}" for u in gd.units.values() if gd.available(u, faction))
+    return f"building_type: {buildings}; unit_type: {units}."
+
+
 def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
     """Returns one {index, ok, reason} entry per action. Costs accumulate across the plan, and the plan is read IN ORDER: an action that needs a building
     which an earlier BUILD of the same plan puts up is legal and carries `waits_for` (the building it waits for; the game runs it when that building is finished)."""
