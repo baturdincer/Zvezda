@@ -112,3 +112,21 @@ def test_every_build_of_a_plan_needs_its_own_worker():
     out = check(snap, act("BUILD", building_type="kolkhoz"), act("BUILD", building_type="kommunalka"), act("BUILD", building_type="enlistment_office"))
     assert [c["ok"] for c in out] == [True, True, False]
     assert out[2]["reason"] == "No Trudovik available to build"
+
+
+def test_a_step_that_needs_a_building_nothing_builds_is_sent_back_once_to_get_the_build_in_front(store):
+    """Seen in the game: `Build Kommunalka`, `Assign 4 Trudoviks to grain` - no Kolkhoz in the plan, so the second step was refused."""
+    from .test_mcp_server import run_tools
+    session = store.create_session("eval-match-repair", 0, "tester")
+    store.put_snapshot(session["session_id"], load_fixture("early_economy"))
+    broken = plan(act("BUILD", building_type="kommunalka"), act("ASSIGN_WORKERS", resource="grain", count=4))
+    fixed = plan(act("BUILD", building_type="kolkhoz"), act("BUILD", building_type="kommunalka"), act("ASSIGN_WORKERS", resource="grain", count=4))
+    _, out = run_tools(session["session_id"], [("submit_action_plan", {"plan": broken, "message": "m"}),
+                                               ("submit_action_plan", {"plan": fixed, "message": "m"}),
+                                               ("submit_action_plan", {"plan": broken, "message": "m"})], request_id="req-repair2")
+    first, second, third = (p for _, p in out)
+    assert first["accepted"] is False and "No finished building produces grain" in first["not_legal_now"][0]["why_not"]
+    assert "BEFORE them" in first["hint"] and "kolkhoz" in first["hint"]
+    assert second["accepted"] is True and all(e["ok"] for e in second["legal_now"])
+    # sent back only once per question: the same broken plan is accepted as it is the second time (the refused line then shows in the panel)
+    assert third["accepted"] is True

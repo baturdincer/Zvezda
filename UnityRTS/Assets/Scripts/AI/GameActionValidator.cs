@@ -113,7 +113,7 @@ namespace Zvezda.AI
                     if (AiPlanExecutor.WorkerIds(player, res, action.count).Count < action.count) return ValidationResult.Fail("Not enough Trudoviks");
                     if (GameDatabase.Catalog.Resources[res].IsProduced)
                     {
-                        if (AiPlanExecutor.FindWorkplace(player, res) == null) return ValidationResult.Fail("No finished " + string.Join(" or ", GameDatabase.Catalog.ProducersOf(res).ConvertAll(b => b.name)) + " with a free workplace produces " + action.resource);
+                        if (AiPlanExecutor.FindWorkplace(player, res) == null) return ValidationResult.Fail("No finished " + string.Join(" or ", GameDatabase.Catalog.ProducersOf(res).FindAll(b => Rules.IsAvailable(b.faction, player.Faction?.id)).ConvertAll(b => b.name)) + " with a free workplace produces " + action.resource);
                     }
                     else if (AiPlanExecutor.FindNode(player, fog, res) == null) return ValidationResult.Fail("No known " + action.resource + " deposit");
                     return ValidationResult.Pass();

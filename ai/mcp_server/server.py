@@ -480,6 +480,14 @@ def submit_action_plan(
             _BLOC_SENT.add(rid)
             return {"accepted": False, "not_legal_now": [{"action": c["index"] + 1, "why_not": c["reason"]} for c in foreign],
                     "hint": "These actions use something the other bloc has. Replace them with this bloc's own: " + rules.roster_text(snap) + " Then call submit_action_plan again."}
+        # A step that needs a building which does not exist and which no earlier step of the plan builds (grain workers without a Kolkhoz/Farm, a unit without its
+        # production building) is sent back ONCE too: the commander adds the BUILD in front of it (a later step waits for it) or drops the step.
+        missing = [c for c in checks if not c["ok"] and c["reason"].startswith(("No finished building produces", "Required building missing"))]
+        if missing and rid not in _REPAIR_SENT:
+            _REPAIR_SENT.add(rid)
+            return {"accepted": False, "not_legal_now": [{"action": c["index"] + 1, "why_not": c["reason"]} for c in missing],
+                    "hint": "These steps need a building that does not exist yet. Put the BUILD of it BEFORE them in the same plan (a later step waits until it is finished; "
+                            "use this bloc's own building: " + rules.roster_text(snap) + ") or drop the step, then call submit_action_plan again."}
         unwise = [c for c in checks if c["ok"] and c.get("advice")]
         if checks and len(unwise) == len(checks) and rid not in _ADVICE_SENT:
             _ADVICE_SENT.add(rid)
@@ -493,6 +501,7 @@ def submit_action_plan(
     return out
 
 
+_REPAIR_SENT: set[str] = set()       # request ids whose plan was already sent back once for a step that needs a building nothing builds
 _BLOC_SENT: set[str] = set()         # request ids whose plan was already sent back once for naming the other bloc's buildings or units
 _ADVICE_SENT: set[str] = set()      # request ids whose plan was already sent back once for not fitting the phase
 
