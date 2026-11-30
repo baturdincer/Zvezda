@@ -59,6 +59,24 @@ namespace Zvezda
             return null;
         }
 
+        /// <summary>
+        /// How many builders each BUILD of a plan gets. One worker can build one thing at a time (a new order replaces the old one), so the idle workers are
+        /// shared out over the plan's buildings, the earlier buildings first (the first one is usually what the later steps wait for); every building gets at least one
+        /// and none more than `maxPerBuilding`.
+        /// </summary>
+        public static int[] BuilderShares(int idleWorkers, int buildActions, int maxPerBuilding)
+        {
+            var shares = new int[buildActions < 0 ? 0 : buildActions];
+            if (shares.Length == 0) return shares;
+            int each = idleWorkers / shares.Length, extra = idleWorkers % shares.Length;
+            for (int i = 0; i < shares.Length; i++)
+            {
+                int n = each + (i < extra ? 1 : 0);
+                shares[i] = n < 1 ? 1 : n > maxPerBuilding ? maxPerBuilding : n;
+            }
+            return shares;
+        }
+
         static string Missing(IRulesWorld live, int owner, ISet<string> planned, string building)
             => !string.IsNullOrEmpty(building) && !live.HasCompletedBuilding(owner, building) && planned.Contains(building) ? building : null;
     }

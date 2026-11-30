@@ -102,3 +102,13 @@ def test_a_plan_that_names_the_other_blocs_building_is_sent_back_once_with_the_b
     assert first["accepted"] is False and "Not available to your bloc" in first["not_legal_now"][0]["why_not"]
     assert "kolkhoz" in first["hint"] and "farm" not in first["hint"]
     assert second["accepted"] is True                         # sent back once, then taken as it is
+
+
+def test_every_build_of_a_plan_needs_its_own_worker():
+    """Seen in the game: three BUILD actions went to the same worker, whose last order replaced the others: only the last building went up."""
+    snap = load_fixture("early_economy")
+    snap["workers"]["total"] = 2
+    snap["resources"] = [{**r, "amount": 999} for r in snap["resources"]]
+    out = check(snap, act("BUILD", building_type="kolkhoz"), act("BUILD", building_type="kommunalka"), act("BUILD", building_type="enlistment_office"))
+    assert [c["ok"] for c in out] == [True, True, False]
+    assert out[2]["reason"] == "No Trudovik available to build"

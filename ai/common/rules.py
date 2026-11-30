@@ -87,6 +87,7 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
     sit = phase_rules.situation(snapshot)
     caravans = [dict(c) for c in snapshot.get("caravans", [])]       # a plan that sends two caravans needs two idle ones; the snapshot itself is never changed
     faction = snapshot.get("faction")
+    builders = 0                         # BUILD actions of the plan so far
     planned: set[str] = set()          # buildings an EARLIER action of this plan puts up: a later action may count on them (it waits until they are finished)
     results = []
 
@@ -136,8 +137,8 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
                 reason = "Not available to your bloc"
             elif b["requiresBuilding"] and need_building(b["requiresBuilding"])[0]:
                 reason = need_building(b["requiresBuilding"])[0]
-            elif snapshot["workers"]["total"] < 1:
-                reason = "No Trudovik available to build"
+            elif snapshot["workers"]["total"] <= builders:
+                reason = "No Trudovik available to build"             # one worker builds one thing at a time: every BUILD of a plan needs its own
             elif zone and zone not in snapshot.get("explored_zones", []):
                 reason = "Target zone has not been explored"
             else:
@@ -146,7 +147,7 @@ def validate_actions(plan: dict, snapshot: dict) -> list[dict]:
                     reason = f"Insufficient resources: short {short}"
                 else:
                     waits = need_building(b["requiresBuilding"])[1] if b["requiresBuilding"] else None
-                    spend(b["cost"]); planned.add(b["id"])
+                    spend(b["cost"]); planned.add(b["id"]); builders += 1
         elif kind == "MOVE_GROUP":
             want = a.get("unit_type")
             have = sum(g["count"] for g in snapshot["own_units"]

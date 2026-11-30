@@ -75,6 +75,17 @@ namespace Zvezda.SimTests
         }
 
         [Fact]
+        public void Idle_workers_are_shared_out_over_the_buildings_of_a_plan_earlier_buildings_first()
+        {
+            Assert.Equal(new[] { 2, 1, 1 }, PlanSequence.BuilderShares(4, 3, 3));        // the Kolkhoz (first) gets the extra worker
+            Assert.Equal(new[] { 1, 1 }, PlanSequence.BuilderShares(0, 2, 3));           // nobody idle: one (busy) worker each
+            Assert.Equal(new[] { 1, 1, 1 }, PlanSequence.BuilderShares(2, 3, 3));        // fewer idle workers than buildings: at least one each
+            Assert.Equal(new[] { 3, 3 }, PlanSequence.BuilderShares(10, 2, 3));          // never more than the cap
+            Assert.Equal(new[] { 4 }, PlanSequence.BuilderShares(4, 1, 4));
+            Assert.Empty(PlanSequence.BuilderShares(5, 0, 3));
+        }
+
+        [Fact]
         public void The_planned_world_forwards_everything_else_to_the_live_world()
         {
             var live = new FakeWorld { Faction = "west" };

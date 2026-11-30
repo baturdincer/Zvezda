@@ -19,6 +19,7 @@ namespace Zvezda.AI
         readonly HashSet<int> plannedResearch = new HashSet<int>();
         readonly Dictionary<int, int> plannedQueue = new Dictionary<int, int>();
         readonly HashSet<int> plannedCaravans = new HashSet<int>();
+        int plannedBuilders;               // BUILD actions of this plan so far: each needs its own worker (one worker builds one thing at a time)
         // The plan is read in order: a building that an earlier action of this plan puts up counts for the later actions, which then WAIT for it.
         readonly PlannedWorld planWorld = new PlannedWorld(GameRules.Live);
         MissionState plannedMissions;
@@ -65,13 +66,14 @@ namespace Zvezda.AI
                     string waits = WaitsFor(action);
                     string error = GameRules.CheckBuild(player, budget, def, planWorld);
                     if (error != null) return ValidationResult.Fail(error);
-                    if (AiPlanExecutor.FindWorker(player, Vector3.zero) == null) return ValidationResult.Fail("No Trudovik available to build");
+                    if (AiPlanExecutor.FindWorker(player, Vector3.zero) == null || plannedBuilders >= AiPlanExecutor.WorkerCount(player)) return ValidationResult.Fail("No Trudovik available to build");
                     if (!string.IsNullOrEmpty(action.target_zone) && !fog.ExploredZones.Contains(action.target_zone))
                         return ValidationResult.Fail("Target zone has not been explored");
                     // a place is looked for when the order runs, if the building it needs is not finished yet
                     if (waits == null && !AiPlanExecutor.FindBuildSpot(player, def, action.target_zone, out _))
                         return ValidationResult.Fail("No visible free location to build");
                     budget.Spend(def.CostSet);
+                    plannedBuilders++;
                     planWorld.Planned.Add(def.id);                  // a later action of this plan may count on it
                     return waits != null ? ValidationResult.Wait(waits) : ValidationResult.Pass();
                 }
