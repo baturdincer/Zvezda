@@ -48,7 +48,7 @@ def steel_of(room: int, seat: int) -> int:
 
 
 def snapshot_for(room: int, seat: int) -> dict:
-    s = load_fixture("under_attack_north")
+    s = load_fixture("under_attack_north" if seat == 0 else "west_under_attack")      # each seat's own bloc: a plan for a bloc whose base lacks the production building is (rightly) sent back
     s["match_id"] = f"room-{room:02d}"                   # the gateway's match id: the room's id, not anything a player typed
     s["player_index"] = seat
     s["faction"] = "east" if seat == 0 else "west"
